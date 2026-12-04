@@ -22,12 +22,24 @@
       var V = { ming: [1, 0], jie: [0, 1], mei: [-1, -1] };
       var keys = s.abl.removeMei ? ['ming', 'jie'] : ['ming', 'jie', 'mei'];
       var rawSum = keys.reduce(function (a, k) { return a + s.params[k]; }, 0);
+      var labels = { ming: '小明', jie: '借给', mei: '妹妹' };
+      if (rawSum <= 1e-12) {
+        return {
+          valid: false,
+          html: '<p class="rl-warn">当前保留下来的权重都是 0。非负权重之和必须大于 0 才能归一化；0/0 没有定义，不能把它当成 [0,0]。</p>',
+          out: null,
+          obs: [
+            { label: '参与的词', value: keys.map(function (k) { return labels[k]; }).join('、') },
+            { label: '归一化', value: '无法计算（总权重为 0）' }
+          ]
+        };
+      }
       var w = {};
-      keys.forEach(function (k) { w[k] = rawSum ? s.params[k] / rawSum : 0; });
+      keys.forEach(function (k) { w[k] = s.params[k] / rawSum; });
       var out = [0, 0];
       keys.forEach(function (k) { for (var j = 0; j < 2; j++) out[j] += w[k] * V[k][j]; });
-      var labels = { ming: '小明', jie: '借给', mei: '妹妹' };
       return {
+        valid: true,
         html: bars(keys.map(function (k) { return { label: labels[k], value: w[k], text: (w[k] * 100).toFixed(1) + '%' }; })) +
           '<p class="rl-result-line">加权结果：<b>' + vec(out, 4) + '</b></p>',
         out: out,
@@ -45,11 +57,14 @@
         'names = ["小明", "借给", "妹妹"]\n' +
         'active = [0, 1] if remove_meimei else [0, 1, 2]\n' +
         'total = sum(weights_input[i] for i in active)\n' +
-        'weights = {i: (weights_input[i] / total if total else 0.0) for i in active}\n' +
-        'result = [sum(weights[i] * vectors[i][j] for i in active) for j in range(2)]\n' +
         'print("参与的词：", [names[i] for i in active])\n' +
-        'print("归一化权重：", [round(weights[i], 4) for i in active])\n' +
-        'print("加权结果：", [round(x, 4) for x in result])';
+        'if total <= 0:\n' +
+        '    print("总权重为 0，无法归一化；0/0 没有定义。")\n' +
+        'else:\n' +
+        '    weights = {i: weights_input[i] / total for i in active}\n' +
+        '    result = [sum(weights[i] * vectors[i][j] for i in active) for j in range(2)]\n' +
+        '    print("归一化权重：", [round(weights[i], 4) for i in active])\n' +
+        '    print("加权结果：", [round(x, 4) for x in result])';
     },
     goal: {
       question: '只调三个词的权重，让结果尽量接近 [0,0]。做到后再想：如果删掉“妹妹”，还能做到吗？',
@@ -68,14 +83,14 @@
     title: '第 1 篇实验：自己决定合并几轮',
     intro: '教学语料取“故事书”3 次、“故事会”1 次。第一轮先合“故｜事”，第二轮再合“故事｜书”。',
     watch: '#bpeDemo',
-    params: [{ key: 'rounds', label: 'BPE 合并轮数', min: 0, max: 2, step: 1, value: 2, digits: 0 }],
+    params: [{ key: 'rounds', label: 'BPE 合并轮数', min: 0, max: 2, step: 1, value: 0, digits: 0 }],
     presets: [{ label: '逐字切开', set: { rounds: 0 }, abl: { noMerge: true } }, { label: '合并两轮', set: { rounds: 2 }, abl: { noMerge: false } }],
-    ablations: [{ key: 'noMerge', label: '拆掉合并器', help: '一个汉字就是一个 Token，不再统计相邻组合。' }],
+    ablations: [{ key: 'noMerge', label: '拆掉合并器', value: true, help: '一个汉字就是一个 Token，不再统计相邻组合。' }],
     compute: function (s) {
       var rounds = s.abl.noMerge ? 0 : Math.round(s.params.rounds);
       var tokens = rounds === 0 ? ['故', '事', '书', '故', '事', '会'] : rounds === 1 ? ['故事', '书', '故事', '会'] : ['故事书', '故事', '会'];
       return {
-        html: '<p class="rl-result-line">' + tokens.map(function (t) { return '<span class="rl-token">' + t + '</span>'; }).join('') + '</p>' +
+        html: '<p class="rl-result-line rl-token-line">' + tokens.map(function (t) { return '<span class="rl-token">' + t + '</span>'; }).join('<span class="rl-token-sep">|</span>') + '</p>' +
           table(['轮次', '这一轮做什么'], [['0', '逐字切开'], ['1', '“故｜事”相邻 4 次，先合成故事'], ['2', '“故事｜书”相邻 3 次，再合成故事书']].slice(0, rounds + 1)),
         obs: [{ label: '合并轮数', value: rounds }, { label: '两个词的切分', value: tokens.join(' / ') }]
       };
@@ -102,7 +117,7 @@
         '                next_word.append(word[j]); j += 1\n' +
         '        corpus[i] = next_word\n' +
         'print("合并轮数：", rounds)\n' +
-        'print(["".join(word) for word in corpus])';
+        'print(["|".join(word) for word in corpus])';
     },
     goal: {
       question: '如果目标是让“故事书”成为一个 Token，至少要合并几轮？“故事会”会不会也被自动当成一个完整词？',
@@ -119,9 +134,9 @@
     intro: '选择一个词，精确修改它的起始向量。同一个 Token 无论出现在哪里，查的都是同一行。',
     watch: '#lookupTableDemo',
     params: [
-      { key: 'token', label: '查看 Token', options: ['小明', '妹妹', '故事'], value: '妹妹' },
+      { key: 'token', label: '查看 Token', options: ['小明', '妹妹', '故事'], value: '小明' },
       { key: 'x', label: '第一格', min: -3, max: 3, step: 0.1, value: 1 },
-      { key: 'y', label: '第二格', min: -3, max: 3, step: 0.1, value: 2 }
+      { key: 'y', label: '第二格', min: -3, max: 3, step: 0.1, value: 0 }
     ],
     presets: [
       { label: '小明 [1,0]', set: { token: '小明', x: 1, y: 0 }, abl: { idOnly: false } },
@@ -131,7 +146,7 @@
     ablations: [{ key: 'idOnly', label: '只用编号当数字', help: '编号能查找，但编号大小不表示词义或重要性。' }],
     compute: function (s) {
       var ids = { 小明: 2, 妹妹: 17, 故事: 11 };
-      var pos = { 小明: '第 3 个词', 妹妹: '第 20 个词', 故事: '第 13、27 个词' };
+      var pos = { 小明: '第 3 个词', 妹妹: '第 20 个词', 故事: '第 13、30 个词' };
       var vecValue = s.abl.idOnly ? [ids[s.params.token]] : [s.params.x, s.params.y];
       return {
         html: table(['项目', '值'], [['Token', s.params.token], ['编号（从 0 开始）', ids[s.params.token]], ['起始向量 E[' + ids[s.params.token] + ']', s.abl.idOnly ? '[' + vecValue[0] + ']' : vec(vecValue, 2)], ['在原句中的位置', pos[s.params.token]]]),
@@ -165,6 +180,7 @@
   defs['chapter-03'] = {
     title: '第 3 篇实验：关掉位置，交换两个人',
     intro: '用第 17 篇的三词简化注意力：Q 固定为 [1,0]，位置提示加在第二格。比较“小明借给妹妹”和“妹妹借给小明”。',
+    prediction: { key: 'order_without_position', question: '先猜：关掉位置提示，只交换两个词，两句话的取回向量会怎样？', options: [{value:'same',label:'完全相同'},{value:'different',label:'会不同'},{value:'unsure',label:'还不确定'}], after: '猜完再动手。若 Q/K/V 都不含位置，加权求和不认词序。' },
     watch: '#positionCodeDemo',
     params: [{ key: 'p', label: '位置提示强度', min: 0, max: 1, step: 0.05, value: 1 }],
     presets: [{ label: '关掉位置', set: { p: 0 }, abl: { off: true } }, { label: '恢复位置', set: { p: 1 }, abl: { off: false } }],
@@ -298,7 +314,7 @@
     title: '第 6 篇实验：改 Q 的方向和长度',
     intro: '候选资料固定为妹妹 [4,0]、封面 [0,4]。点积同时受方向和长度影响。',
     watch: '#qAngleDemo',
-    params: [{ key: 'x', label: 'Q 第一格', min: -2, max: 2, step: 0.1, value: 1 }, { key: 'y', label: 'Q 第二格', min: -2, max: 2, step: 0.1, value: 0 }],
+    params: [{ key: 'x', label: 'Q 第一格', min: -5, max: 5, step: 0.1, value: 1 }, { key: 'y', label: 'Q 第二格', min: -5, max: 5, step: 0.1, value: 0 }],
     presets: [{ label: '她 [1,0]', set: { x: 1, y: 0 }, abl: { normalize: false } }, { label: '蓝色 [0,1]', set: { x: 0, y: 1 }, abl: { normalize: false } }, { label: '放大3倍 [3,0]', set: { x: 3, y: 0 }, abl: { normalize: false } }],
     ablations: [{ key: 'normalize', label: '只看方向：把 Q 长度归一化', help: '归一化后，向量长短的影响被拿掉，只剩夹角。' }],
     compute: function (s) {
@@ -333,8 +349,14 @@
   defs['chapter-07'] = {
     title: '第 7 篇实验：温度能不能让低分词反超？',
     intro: '固定分数 [4,0]。温度为正的时候，softmax 会保持原始分数的大小顺序。',
+    prediction: { key: 'temperature_reverse', question: '先猜：只要温度 T>0，降低温度能不能让低分候选反超高分？', options: [{value:'cannot',label:'不能，顺序不变'},{value:'can',label:'可能反超'},{value:'equal',label:'最终会相等'}], after: '去调 60/70/80/90% 几档目标。温度改变差距，不改变正温度下的大小顺序。' },
     watch: '#attentionStageDemo',
-    params: [{ key: 'a', label: '妹妹分数', min: -4, max: 8, step: 0.1, value: 4 }, { key: 'b', label: '封面分数', min: -4, max: 8, step: 0.1, value: 0 }, { key: 't', label: '温度 T', min: 0.1, max: 3, step: 0.1, value: 1 }],
+    params: [
+      { key: 'target', label: '这一轮想验证的目标', options: [{ label: '妹妹达到 60%', value: 60 }, { label: '妹妹达到 70%', value: 70 }, { label: '妹妹达到 80%', value: 80 }, { label: '妹妹达到 90%', value: 90 }, { label: '证明封面不可能反超', value: 'impossible' }], value: 80 },
+      { key: 'a', label: '妹妹分数', min: -4, max: 8, step: 0.1, value: 4 },
+      { key: 'b', label: '封面分数', min: -4, max: 8, step: 0.1, value: 0 },
+      { key: 't', label: '温度 T', min: 0.1, max: 20, step: 0.01, value: 1 }
+    ],
     presets: [{ label: '原题 [4,0]，T=1', set: { a: 4, b: 0, t: 1 }, abl: { noExp: false } }, { label: 'T=3', set: { a: 4, b: 0, t: 3 }, abl: { noExp: false } }],
     ablations: [{ key: 'noExp', label: '拆掉指数，直接除以总和', help: '负分和零总和会让“比例”失去意义。' }],
     compute: function (s) {
@@ -353,14 +375,24 @@
         'total = sum(scores)\nif total:\n    print("直接除以总分：", [round(x / total, 6) for x in scores])\nelse:\n    print("总分为 0，直接除法没有合法的比例解释。")';
     },
     goal: {
-      question: '保持妹妹 4 分、封面 0 分，只调正温度。能不能让封面概率超过妹妹？把温度拖到 3 试试。',
-      hint: 'T 越大，分布越平；T 趋近无穷时，两边趋近各 50%，但顺序不会反过来。',
+      question: '先选一个目标概率，只调温度反推 T。再选“证明封面不可能反超”，连续试几个温度，解释为什么公式已经给出答案。',
+      hint: '若 P=P妹妹，分差是 4，则 T=4 / ln(P/(1-P))。证明反超时看 P妹妹/P封面=e^(4/T)。',
       applyLabel: '恢复 4、0 和 T=1',
       apply: function (s) { s.params.a = 4; s.params.b = 0; s.params.t = 1; s.abl.noExp = false; },
       check: function (s, r) {
-        var onlyTemperature = s.params.a === 4 && s.params.b === 0 && !s.abl.noExp;
-        var noReverse = r.obs && parseFloat(r.obs[1].value) >= 50;
-        return { ok: onlyTemperature && noReverse, text: onlyTemperature ? '不能。只要 T>0，exp(a/T) 与 exp(b/T) 的大小关系不变，封面最多被拉到接近一半。' : '你改了原始分数或拆掉了指数；这已经不是“只调温度”的对照。' };
+        var onlyTemperature = Math.abs(s.params.a - 4) < 1e-9 && Math.abs(s.params.b) < 1e-9 && !s.abl.noExp;
+        if (!onlyTemperature) return { ok: false, text: '先保持原始分 [4,0]，并且不要拆掉指数；这一轮只研究温度。' };
+        var pSister = parseFloat(r.obs[1].value) / 100;
+        if (s.params.target === 'impossible') {
+          if (s.params.t <= 1.01) return { ok: false, text: '先把温度调到 3、8 或更大，亲眼看概率怎样靠近一半。' };
+          return { ok: pSister >= 0.5, text: '对。只要 T>0，e^(4/T)>1，所以妹妹概率始终大于封面；T 再大也只能逼近 50%，不能反超。' };
+        }
+        var target = Number(s.params.target) / 100;
+        var expectedT = 4 / Math.log(target / (1 - target));
+        if (Math.abs(pSister - target) <= 0.012) {
+          return { ok: true, text: '达到约 ' + (target * 100).toFixed(0) + '%。对应 T≈' + expectedT.toFixed(2) + '。把 60%、70%、90% 也各试一次，看看目标越接近 50%，T 要怎样变化。' };
+        }
+        return { ok: false, text: '当前妹妹约 ' + (pSister * 100).toFixed(1) + '%。目标是 ' + (target * 100).toFixed(0) + '%；理论 T≈' + expectedT.toFixed(2) + '，可以在输入框直接填这个数。' };
       }
     }
   };
@@ -369,9 +401,9 @@
     title: '第 8 篇实验：正查反查为什么会死锁',
     intro: '同一组输入分别当 Q 和 K。选择“拆开 K”后，使用正文的教学变换 [a,b]→[b,-a]。',
     watch: '#queryKeyDemo',
-    params: [{ key: 'splitK', label: 'K 的算法', options: [{ label: '拆开：K=[b,-a]', value: 1 }, { label: '不拆开：K=原向量', value: 0 }], value: 1 }],
+    params: [{ key: 'splitK', label: 'K 的算法', options: [{ label: '拆开：K=[b,-a]', value: 1 }, { label: '不拆开：K=原向量', value: 0 }], value: 0 }],
     presets: [{ label: '拆开独立 K', set: { splitK: 1 }, abl: { sharedK: false } }, { label: '共用 K=X', set: { splitK: 0 }, abl: { sharedK: true } }],
-    ablations: [{ key: 'sharedK', label: '拆掉独立的 Key，正查反查共用同一向量', help: '勾选后 K=X，正反查只是交换点积顺序，分数相同。' }],
+    ablations: [{ key: 'sharedK', label: '拆掉独立的 Key，正查反查共用同一向量', value: true, help: '勾选后 K=X，正反查只是交换点积顺序，分数相同。' }],
     compute: function (s) {
       var split = s.abl.sharedK ? 0 : Number(s.params.splitK);
       var X = { '小明': [1, 0], '借给': [0, 1], '妹妹': [-1, -1] };
@@ -413,6 +445,7 @@
   defs['chapter-09'] = {
     title: '第 9 篇实验：注意力不变，只改 V',
     intro: '分数固定为 [1,-1]，注意力约为 [0.881,0.119]。修改 V 的格子，观察取回内容怎样变。',
+    prediction: { key: 'v_only_effect', question: '先猜：只改 V、不动 Q/K，注意力权重和取回结果会怎样？', options: [{value:'weights_same_output_change',label:'权重不变，输出变'},{value:'both_change',label:'权重和输出都变'},{value:'both_same',label:'都不变'}], after: '猜完再改 V。Q/K 决定看谁，V 决定取走什么。' },
     watch: '#qkvDemo',
     params: [
       { key: 'v00', label: '借给 V 第一格', min: -2, max: 2, step: 0.1, value: 0 },
@@ -420,7 +453,7 @@
       { key: 'v10', label: '妹妹 V 第一格', min: -2, max: 2, step: 0.1, value: -1 },
       { key: 'v11', label: '妹妹 V 第二格', min: -2, max: 2, step: 0.1, value: -1 }
     ],
-    presets: [{ label: '原题 V', set: { v00: 0, v01: 1, v10: -1, v11: -1 }, abl: { useKAsV: false } }, { label: 'V[0,1]=2', set: { v00: 0, v01: 2, v10: -1, v11: -1 }, abl: { useKAsV: false } }, { label: '两个第二格都=2', set: { v00: 0, v01: 2, v10: -1, v11: 2 }, abl: { useKAsV: false } }],
+    presets: [{ label: '原题 V', set: { v00: 0, v01: 1, v10: -1, v11: -1 }, abl: { useKAsV: false } }, { label: 'B：第二列 [2,-1]', set: { v00: 0, v01: 2, v10: -1, v11: -1 }, abl: { useKAsV: false } }, { label: 'A：第二列 [2,2]', set: { v00: 0, v01: 2, v10: -1, v11: 2 }, abl: { useKAsV: false } }],
     ablations: [{ key: 'useKAsV', label: '拆掉独立的 V，直接用 K 取回', help: '这会把“用来匹配的线索”和“真正取走的内容”混在一起。' }],
     compute: function (s) {
       var w = softmax([1, -1]);
@@ -460,10 +493,50 @@
       }
     },
     research: {
-      intro: '建议先保存原始状态，再做两组 V 修改。你也可以把两个 V 第二格都改成 2，主动找一个教材预设之外的反例。',
+      intro: '这一题要留下 A/B 两份能重跑的记录。先选 A：第二列 [2,2]，保存；再选 B：第二列 [2,-1]，写清结论并保存。系统会同时核对两组参数和输出。',
       validate: function (s, r) {
         if (s.abl.useKAsV) return { ok: false, text: '当前使用的是“K 顶替 V”的消融状态。先恢复独立 V，才能验证“只改 V”。' };
-        return { ok: true, evidence: '当前注意力为 [' + r.weights.map(function (x) { return fmt(x, 4); }).join(', ') + ']，输出为 [' + r.out.map(function (x) { return fmt(x, 4); }).join(', ') + ']。' };
+        function isA(p, out) {
+          return p && Math.abs(p.v01 - 2) < 1e-9 && Math.abs(p.v11 - 2) < 1e-9 && Math.abs(out - 2) < 0.01;
+        }
+        function isB(p, out) {
+          return p && Math.abs(p.v01 - 2) < 1e-9 && Math.abs(p.v11 + 1) < 1e-9 && Math.abs(out - 1.642) < 0.02;
+        }
+        var currentOut = r.out ? r.out[1] : null;
+        var hasA = isA(s.params, currentOut);
+        var hasB = isB(s.params, currentOut);
+        (s.records || []).forEach(function (rec) {
+          var out = null;
+          (rec.observations || []).forEach(function (o) {
+            if (o.label === '输出第二格') out = parseFloat(o.value);
+          });
+          if (isA(rec.params, out)) hasA = true;
+          if (isB(rec.params, out)) hasB = true;
+        });
+        var evidenceNow = '当前 V 第二列 [' + fmt(s.params.v01, 2) + ',' + fmt(s.params.v11, 2) +
+          ']，输出第二格 ' + (currentOut === null ? '—' : fmt(currentOut, 4)) + '。';
+        if (!hasA || !hasB) {
+          if (isA(s.params, currentOut) || isB(s.params, currentOut)) {
+            return {
+              ok: true,
+              complete: false,
+              text: '这一组先封存了。' + (hasA ? '现在切到 B：第二列 [2,-1]，输出约 1.642，再保存一次。' : '现在切到 A：第二列 [2,2]，输出约 2.000，再保存一次。'),
+              evidence: evidenceNow
+            };
+          }
+          return {
+            ok: false,
+            text: 'A/B 还没齐：A 是第二列 [2,2]、输出第二格约 2.000；B 是 [2,-1]、输出第二格约 1.642。请分别实际操作并保存。当前' +
+              (hasA ? '已有 A，缺 B。' : hasB ? '已有 B，缺 A。' : '两组都还没保存。')
+          };
+        }
+        return {
+          ok: true,
+          complete: true,
+          text: 'A/B 已齐。错误猜测也可以保存，只要结论解释了注意力没变、V 的内容怎样改变取回结果。',
+          evidence: 'A：V 第二列 [2,2]，输出第二格约 2.000；B：V 第二列 [2,-1]，输出第二格约 1.642。两组注意力均为 [' +
+            r.weights.map(function (x) { return fmt(x, 4); }).join(', ') + ']。'
+        };
       }
     }
   };

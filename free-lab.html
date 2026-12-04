@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>自由研究台：一个能拆能改的小 Transformer</title>
+  <link href="favicon.ico" rel="icon" type="image/x-icon"/>
+  <style>
+    :root{--ink:#172033;--muted:#5d6b82;--line:#d9e2f1;--blue:#2563eb;--cyan:#0891b2;--teal:#0f766e;--orange:#c2410c;--purple:#7c3aed;--green:#15803d;--pink:#be185d;--bg:#f6f8fd}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    a{color:var(--blue)} .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 64px}
+    .hero{border:1px solid #c7d7fe;border-radius:22px;padding:26px;background:radial-gradient(circle at 100% 0,#dbeafe,transparent 38%),radial-gradient(circle at 0 100%,#ccfbf1,transparent 34%),#fff;box-shadow:0 14px 34px rgba(37,99,235,.09)}
+    .kicker{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--teal);margin:0 0 8px}.hero h1{font-size:clamp(25px,4vw,38px);line-height:1.25;margin:0 0 12px}.hero p{color:var(--muted);margin:8px 0}.back{display:inline-block;margin-bottom:14px;text-decoration:none;font-weight:700}
+    .notice{border-left:4px solid var(--orange);background:#fff7ed;color:#7c2d12;padding:12px 14px;border-radius:10px;margin:16px 0}
+    .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 22px rgba(15,23,42,.05)}
+    .panel h2{font-size:19px;margin:0 0 12px}.field{display:grid;gap:6px;margin:12px 0}.field span{font-size:14px;font-weight:700}.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;border:1px solid #c6d2e4;border-radius:10px;padding:9px 10px;font:inherit;background:#fff}.field textarea{min-height:66px;resize:vertical}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks{display:grid;gap:8px;margin-top:12px}.check{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;padding:10px;border-radius:11px;border:1px solid #e2e8f0;background:#f8fafc;font-size:14px}.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--purple)}.check b{display:block}.check small{color:var(--muted);line-height:1.55}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.btn{appearance:none;border:1px solid #b9c7dc;background:#fff;color:#1e3a8a;border-radius:11px;padding:9px 14px;font:inherit;font-weight:750;cursor:pointer;min-height:40px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}.btn.ghost{border-style:dashed;background:#f8fafc}.btn:disabled{opacity:.6;cursor:wait}
+    .codewrap{margin-top:14px}.editor{width:100%;min-height:520px;border:1px solid #183247;border-radius:14px;padding:14px;background:#0b1f2a;color:#d9f7e9;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical}
+    .output{margin-top:12px;min-height:88px;border-radius:14px;padding:14px;background:#071a20;color:#baf7d0;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}.output.muted{color:#9fb6c3}
+    .map{margin-top:22px}.map table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:16px;overflow:hidden}.map th,.map td{padding:10px 12px;border-bottom:1px solid #e5ebf5;text-align:left;vertical-align:top}.map th{background:#eef4ff;color:#243b6b}.map tr:last-child td{border-bottom:0}.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;color:#fff;background:var(--cyan);white-space:nowrap}
+    .idea-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.idea{border-radius:14px;padding:14px;border:1px solid;background:#fff}.idea b{display:block;margin-bottom:6px}.idea p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}.i1{border-color:#bae6fd;background:#f0f9ff}.i2{border-color:#ddd6fe;background:#faf5ff}.i3{border-color:#bbf7d0;background:#f0fdf4}
+    .save-note{font-size:13px;color:var(--muted);margin-top:9px}
+    @media(max-width:860px){.grid{grid-template-columns:1fr}.idea-grid{grid-template-columns:1fr}.editor{min-height:420px}.wrap{padding-top:18px}.hero{padding:20px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← 回第一册目录</a>
+  <header class="hero">
+    <p class="kicker">C 自由研究版 · 全书共用小模型原型</p>
+    <h1>自己写句子、改维度、拆零件，在浏览器里直接跑</h1>
+    <p>这里不是第 18 篇那个固定种子的教学模型。它是一个更小的编码器—解码器原型：词表从你给的句子现场长出来，矩阵维度可以改，位置、掩码、残差、归一化、FFN 和交叉注意力都能拆。</p>
+    <p>代码就在页面里，可随便改。第一次运行会从 CDN 加载 Pyodide 和 NumPy，需要联网；代码只在本机浏览器执行。</p>
+    <div class="notice">它没有训练过，输出通常是乱码。这里用来摸结构、形状、开关和因果关系，不用来证明语义能力。每篇正文里的手算例仍保持原来的小数，不强行换成这个模型。</div>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="模型设置">
+      <h2>先改一组设置</h2>
+      <div class="field"><label for="source">原句。词之间可用竖线；不写竖线就按单字切</label><textarea id="source">小明|把|蓝色|封面|的|故事|书|借给|了|妹妹</textarea></div>
+      <div class="field"><label for="prefix">回答前缀</label><textarea id="prefix">书|借给|了</textarea></div>
+      <div class="two">
+        <div class="field"><label for="dModel">模型维度</label><select id="dModel"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></div>
+        <div class="field"><label for="heads">注意力头数</label><select id="heads"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="dFf">FFN 中间维度</label><input id="dFf" type="number" min="4" max="64" step="4" value="16"/></div>
+        <div class="field"><label for="layers">编码器/解码器层数</label><select id="layers"><option value="1" selected>1</option><option value="2">2</option></select></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="temp">温度</label><input id="temp" type="number" min="0.1" max="3" step="0.1" value="1"/></div>
+        <div class="field"><label for="steps">最多接几个词</label><input id="steps" type="number" min="1" max="12" step="1" value="4"/></div>
+      </div>
+      <div class="field"><label for="seed">随机种子</label><input id="seed" type="number" value="7"/></div>
+      <div class="checks">
+        <label class="check"><input id="usePosition" type="checkbox" checked/><span><b>位置编码</b><small>关掉后，加法和注意力不保留词序。</small></span></label>
+        <label class="check"><input id="useCausal" type="checkbox" checked/><span><b>解码器因果掩码</b><small>关掉后，当前位置能偷看后面的回答词。</small></span></label>
+        <label class="check"><input id="useCross" type="checkbox" checked/><span><b>交叉注意力</b><small>关掉后，回答端不回查原句。</small></span></label>
+        <label class="check"><input id="useResidual" type="checkbox" checked/><span><b>残差连接</b><small>关掉后，子层输出不再加回输入。</small></span></label>
+        <label class="check"><input id="useNorm" type="checkbox" checked/><span><b>层归一化</b><small>关掉后，尺度可能随层数和矩阵变大而飘。</small></span></label>
+        <label class="check"><input id="useFfn" type="checkbox" checked/><span><b>FFN</b><small>关掉后，只剩注意力的加权搬运。</small></span></label>
+        <label class="check"><input id="sample" type="checkbox"/><span><b>按概率抽样</b><small>不勾就贪心选最高分；温度只改变显示的概率。</small></span></label>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="runBtn" type="button">在浏览器里运行</button>
+        <button class="btn ghost" id="regenBtn" type="button">用表单重生成代码</button>
+        <button class="btn teal" id="downloadBtn" type="button">下载 Python</button>
+      </div>
+      <p class="save-note" id="dirtyNote">改表单会同步改下面的 CONFIG。直接改代码后，表单不会覆盖你的修改；需要同步时点“重生成”。设置会存在本机浏览器。</p>
+    </section>
+
+    <section class="panel codewrap">
+      <h2>当前模型代码</h2>
+      <textarea class="editor" id="codeEditor" spellcheck="false" aria-label="可编辑的 Transformer Python 代码"></textarea>
+      <pre class="output muted" id="output">还没有运行。第一次加载 Python 环境可能要等十几秒。</pre>
+    </section>
+  </div>
+
+  <section class="panel map">
+    <h2>这一个小模型，怎样对应第一册的零件</h2>
+    <table>
+      <thead><tr><th>篇目</th><th>在这里摸什么</th><th>代码位置 / 开关</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag">1–2</span></td><td>切词、词表、Token 编号和输入向量。</td><td><code>tokenize()</code>、<code>E</code></td></tr>
+        <tr><td><span class="tag">3</span></td><td>位置编码；交换词序后，没有位置信息会发生什么。</td><td><code>use_position</code>、<code>position()</code></td></tr>
+        <tr><td><span class="tag">4、16</span></td><td>因果掩码；故意把未来分数设成 0，和设成 <code>-inf</code> 对照。</td><td><code>use_causal</code>、<code>attention()</code></td></tr>
+        <tr><td><span class="tag">5–10</span></td><td>Q、K、V 和输出矩阵；维度由 <code>d_model</code>、<code>n_heads</code> 决定。</td><td><code>mha_parameters()</code>、<code>mha()</code></td></tr>
+        <tr><td><span class="tag">7、11</span></td><td>softmax、温度、<code>sqrt(d_k)</code> 缩放。</td><td><code>softmax()</code>、<code>attention()</code></td></tr>
+        <tr><td><span class="tag">12</span></td><td>多头分别计算，再拼回模型维度。</td><td><code>n_heads</code>、<code>np.concatenate(...)</code></td></tr>
+        <tr><td><span class="tag">13、15</span></td><td>残差和层归一化。</td><td><code>use_residual</code>、<code>use_norm</code>、<code>add_norm()</code></td></tr>
+        <tr><td><span class="tag">14</span></td><td>ReLU 前馈网络。</td><td><code>use_ffn</code>、<code>ffn()</code></td></tr>
+        <tr><td><span class="tag">17</span></td><td>解码器回查原句的交叉注意力。</td><td><code>use_cross</code>、解码器 <code>cross</code></td></tr>
+        <tr><td><span class="tag">18</span></td><td>最后一行输出变成词表分数，再选词、接回去。</td><td><code>generate()</code></td></tr>
+      </tbody>
+    </table>
+    <div class="idea-grid">
+      <div class="idea i1"><b>实验一：词序还重要吗</b><p>记下原句输出，关掉位置编码，再交换两个人名。看注意力和生成分布是否还能区分顺序。</p></div>
+      <div class="idea i2"><b>实验二：拆零件会不会报错</b><p>依次关掉残差、归一化、FFN 和交叉注意力。先猜输出形状和数值尺度，再运行。</p></div>
+      <div class="idea i3"><b>实验三：任意维度和自定义词表</b><p>把维度改成 16、头数改成 4，再把原句换成带竖线的自定义句子。若头数不能整除维度，页面会拦住。</p></div>
+    </div>
+  </section>
+</div>
+
+<script type="text/plain" id="pythonTemplate">import json
+import numpy as np
+
+# ===== 自由研究设置：表单会改写这一段 =====
+CONFIG = json.loads(r'''__CONFIG_JSON__''')
+# ==========================================
+
+
+def tokenize(text):
+    text = str(text).strip()
+    if "|" in text:
+        return [x.strip() for x in text.split("|") if x.strip()]
+    return [x for x in text.replace(" ", "") if x]
+
+
+def softmax(x, temperature=1.0):
+    z = np.asarray(x, dtype=float) / max(float(temperature), 1e-6)
+    z = z - z.max(axis=-1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(axis=-1, keepdims=True)
+
+
+def position_encoding(n, d):
+    pos = np.arange(n)[:, None]
+    i = np.arange(d)[None, :]
+    angle = pos / np.power(10000.0, 2.0 * (i // 2) / d)
+    p = np.zeros((n, d))
+    p[:, 0::2] = np.sin(angle[:, 0::2])
+    p[:, 1::2] = np.cos(angle[:, 1::2])
+    return 0.1 * p
+
+
+def layer_norm(x, gamma, beta, eps=1e-5):
+    mean = x.mean(axis=-1, keepdims=True)
+    var = ((x - mean) ** 2).mean(axis=-1, keepdims=True)
+    return gamma * (x - mean) / np.sqrt(var + eps) + beta
+
+
+def attention(q, k, v, causal=False):
+    dk = q.shape[-1]
+    scores = q @ k.T / np.sqrt(dk)
+    if causal:
+        mask = np.triu(np.ones(scores.shape, dtype=bool), k=1)
+        scores = np.where(mask, -np.inf, scores)
+    weights = softmax(scores)
+    return weights @ v, weights
+
+
+class TinyTransformer:
+    def __init__(self, vocab_size, cfg):
+        self.cfg = cfg
+        self.vocab_size = vocab_size
+        self.d = int(cfg["d_model"])
+        self.h = int(cfg["n_heads"])
+        self.dk = self.d // self.h
+        self.dff = int(cfg["d_ff"])
+        self.layers = int(cfg["n_layers"])
+        self.rng = np.random.default_rng(int(cfg["seed"]))
+        self.E = self.randn((vocab_size, self.d)) * 0.2
+        self.enc = [self.make_layer(decoder=False) for _ in range(self.layers)]
+        self.dec = [self.make_layer(decoder=True) for _ in range(self.layers)]
+        self.W_out = self.randn((self.d, vocab_size)) * 0.2
+        self.b_out = np.zeros(vocab_size)
+
+    def randn(self, shape):
+        return self.rng.normal(0.0, 1.0, shape)
+
+    def linear(self, a, b):
+        return self.randn((a, b)) * 0.2
+
+    def mha_params(self):
+        return {
+            "heads": [
+                {"Q": self.linear(self.d, self.dk),
+                 "K": self.linear(self.d, self.dk),
+                 "V": self.linear(self.d, self.dk)}
+                for _ in range(self.h)
+            ],
+            "O": self.linear(self.h * self.dk, self.d),
+        }
+
+    def make_layer(self, decoder):
+        p = {
+            "self": self.mha_params(),
+            "W1": self.linear(self.d, self.dff),
+            "b1": np.zeros(self.dff),
+            "W2": self.linear(self.dff, self.d),
+            "b2": np.zeros(self.d),
+            "norm1": (np.ones(self.d), np.zeros(self.d)),
+            "norm2": (np.ones(self.d), np.zeros(self.d)),
+        }
+        if decoder:
+            p["cross"] = self.mha_params()
+            p["norm_cross"] = (np.ones(self.d), np.zeros(self.d))
+        return p
+
+    def mha(self, x, memory, params, causal=False):
+        outputs, all_weights = [], []
+        for head in params["heads"]:
+            q = x @ head["Q"]
+            k = memory @ head["K"]
+            v = memory @ head["V"]
+            value, weights = attention(q, k, v, causal=causal and self.cfg["use_causal"])
+            outputs.append(value)
+            all_weights.append(weights)
+        joined = np.concatenate(outputs, axis=-1)
+        return joined @ params["O"], all_weights
+
+    def add_norm(self, x, sublayer, norm_params):
+        y = x + sublayer if self.cfg["use_residual"] else sublayer
+        if self.cfg["use_norm"]:
+            y = layer_norm(y, norm_params[0], norm_params[1])
+        return y
+
+    def ffn(self, x, p):
+        hidden = np.maximum(0.0, x @ p["W1"] + p["b1"])
+        return hidden @ p["W2"] + p["b2"]
+
+    def encode(self, ids):
+        x = self.E[ids]
+        if self.cfg["use_position"]:
+            x = x + position_encoding(len(ids), self.d)
+        self.last_enc_weights = []
+        for p in self.enc:
+            attn, weights = self.mha(x, x, p["self"], causal=False)
+            self.last_enc_weights.append(weights)
+            h = self.add_norm(x, attn, p["norm1"])
+            if self.cfg["use_ffn"]:
+                ff = self.ffn(h, p)
+                h = self.add_norm(h, ff, p["norm2"])
+            x = h
+        return x
+
+    def decode(self, answer_ids, memory):
+        y = self.E[answer_ids]
+        if self.cfg["use_position"]:
+            y = y + position_encoding(len(answer_ids), self.d)
+        self.last_self_weights = []
+        self.last_cross_weights = []
+        for p in self.dec:
+            self_attn, self_w = self.mha(y, y, p["self"], causal=True)
+            self.last_self_weights.append(self_w)
+            h = self.add_norm(y, self_attn, p["norm1"])
+
+            if self.cfg["use_cross"]:
+                cross_attn, cross_w = self.mha(h, memory, p["cross"], causal=False)
+                self.last_cross_weights.append(cross_w)
+                h = self.add_norm(h, cross_attn, p["norm_cross"])
+
+            if self.cfg["use_ffn"]:
+                ff = self.ffn(h, p)
+                h = self.add_norm(h, ff, p["norm2"])
+            y = h
+        return y @ self.W_out + self.b_out
+
+    def run(self, source_ids, answer_ids):
+        memory = self.encode(source_ids)
+        return self.decode(answer_ids, memory)
+
+
+def main():
+    cfg = CONFIG
+    if cfg["d_model"] % cfg["n_heads"] != 0:
+        raise ValueError("d_model 必须能被 n_heads 整除。")
+
+    source_tokens = tokenize(cfg["source"])
+    prefix_tokens = tokenize(cfg["prefix"])
+    if not source_tokens or not prefix_tokens:
+        raise ValueError("原句和回答前缀都不能为空。")
+
+    vocab = ["<bos>"] + sorted(set(source_tokens + prefix_tokens))
+    word_id = {w: i for i, w in enumerate(vocab)}
+    source_ids = np.array([word_id[w] for w in source_tokens])
+    answer_tokens = prefix_tokens[:]
+    answer_ids = np.array([word_id[w] for w in answer_tokens])
+
+    model = TinyTransformer(len(vocab), cfg)
+    print("词表：", vocab)
+    print("原句：", "|".join(source_tokens))
+    print("前缀：", "|".join(prefix_tokens))
+    print("维度：", cfg["d_model"], "；头数：", cfg["n_heads"], "；层数：", cfg["n_layers"])
+    print("开关：", {k: cfg[k] for k in [
+        "use_position", "use_causal", "use_cross", "use_residual", "use_norm", "use_ffn"
+    ]})
+
+    rng = np.random.default_rng(int(cfg["seed"]) + 1000)
+    stop_words = {"。", "！", "？", ".", "!", "?"}
+    for step in range(int(cfg["max_new_tokens"])):
+        scores = model.run(source_ids, answer_ids)[-1]
+        probs = softmax(scores, cfg["temperature"])
+        probs[word_id["<bos>"]] = 0.0
+        probs = probs / probs.sum()
+
+        if cfg["sample"]:
+            next_id = int(rng.choice(len(vocab), p=probs))
+        else:
+            next_id = int(np.argmax(probs))
+
+        top = np.argsort(-probs)[:3]
+        top_text = "，".join(f"{vocab[i]} {probs[i]:.3%}" for i in top)
+        print(f"第 {step + 1} 步：选 {vocab[next_id]}；前三概率 {top_text}")
+
+        answer_tokens.append(vocab[next_id])
+        answer_ids = np.append(answer_ids, next_id)
+        if vocab[next_id] in stop_words:
+            print("遇到结束标点，停止。")
+            break
+
+    print("最终回答：", "|".join(answer_tokens))
+    if model.last_cross_weights:
+        w = model.last_cross_weights[-1][0][-1]
+        print("最后一层最后一个回答位置的交叉注意力：", np.round(w, 4).tolist())
+    else:
+        print("交叉注意力已关闭：回答端没有回查原句。")
+
+
+main()
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var editor = $('codeEditor'), output = $('output'), runBtn = $('runBtn');
+  var STORAGE_KEY = 'transformer-free-lab-v1';
+  var pyodidePromise = null;
+
+  var fields = [
+    ['source', 'source', 'text'], ['prefix', 'prefix', 'text'],
+    ['dModel', 'd_model', 'number'], ['heads', 'n_heads', 'number'],
+    ['dFf', 'd_ff', 'number'], ['layers', 'n_layers', 'number'],
+    ['temp', 'temperature', 'number'], ['steps', 'max_new_tokens', 'number'],
+    ['seed', 'seed', 'number']
+  ];
+  var checks = [
+    ['usePosition', 'use_position'], ['useCausal', 'use_causal'], ['useCross', 'use_cross'],
+    ['useResidual', 'use_residual'], ['useNorm', 'use_norm'], ['useFfn', 'use_ffn'], ['sample', 'sample']
+  ];
+
+  function defaultConfig() {
+    return {
+      source: '小明|把|蓝色|封面|的|故事|书|借给|了|妹妹',
+      prefix: '书|借给|了',
+      d_model: 8, n_heads: 2, d_ff: 16, n_layers: 1,
+      temperature: 1, max_new_tokens: 4, seed: 7,
+      use_position: true, use_causal: true, use_cross: true,
+      use_residual: true, use_norm: true, use_ffn: true, sample: false
+    };
+  }
+
+  function readForm() {
+    var cfg = defaultConfig();
+    fields.forEach(function (pair) {
+      var el = $(pair[0]);
+      cfg[pair[1]] = pair[2] === 'number' ? Number(el.value) : el.value;
+    });
+    checks.forEach(function (pair) { cfg[pair[1]] = $(pair[0]).checked; });
+    return cfg;
+  }
+
+  function writeForm(cfg) {
+    fields.forEach(function (pair) {
+      if (cfg[pair[1]] !== undefined) $(pair[0]).value = cfg[pair[1]];
+    });
+    checks.forEach(function (pair) {
+      if (cfg[pair[1]] !== undefined) $(pair[0]).checked = !!cfg[pair[1]];
+    });
+  }
+
+  function buildCode(cfg) {
+    var tpl = $('pythonTemplate').textContent;
+    return tpl.replace('__CONFIG_JSON__', JSON.stringify(cfg, null, 2));
+  }
+
+  function syncCode(force) {
+    if (!force && editor.dataset.dirty === '1') return;
+    editor.value = buildCode(readForm());
+    editor.dataset.dirty = '0';
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readForm())); } catch (e) {}
+  }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved) writeForm(Object.assign(defaultConfig(), saved));
+  } catch (e) {}
+
+  syncCode(true);
+
+  fields.forEach(function (pair) {
+    $(pair[0]).addEventListener('input', function () { syncCode(false); saveSettings(); });
+    $(pair[0]).addEventListener('change', function () { syncCode(false); saveSettings(); });
+  });
+  checks.forEach(function (pair) {
+    $(pair[0]).addEventListener('change', function () { syncCode(false); saveSettings(); });
+  });
+  editor.addEventListener('input', function () { editor.dataset.dirty = '1'; });
+  $('regenBtn').addEventListener('click', function () {
+    syncCode(true);
+    output.className = 'output muted';
+    output.textContent = '已按当前表单重新生成。直接运行即可。';
+  });
+
+  $('downloadBtn').addEventListener('click', function () {
+    var blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'unified_transformer_lab.py';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  });
+
+  function loadPyodide() {
+    if (window.pyodide) return Promise.resolve(window.pyodide);
+    if (pyodidePromise) return pyodidePromise;
+    pyodidePromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+      s.onload = function () {
+        window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' })
+          .then(function (py) { return py.loadPackage(['numpy']).then(function () { resolve(py); }); })
+          .catch(reject);
+      };
+      s.onerror = function () { reject(new Error('Pyodide 没加载成功。检查网络，或把代码下载到本地 Python 运行。')); };
+      document.head.appendChild(s);
+    });
+    return pyodidePromise;
+  }
+
+  runBtn.addEventListener('click', function () {
+    var cfg = readForm();
+    if (cfg.d_model % cfg.n_heads !== 0) {
+      output.className = 'output';
+      output.textContent = '头数得能整除模型维度。比如维度 8，可以配 1、2、4 个头。';
+      return;
+    }
+    runBtn.disabled = true;
+    runBtn.textContent = 'Python 环境加载中…';
+    output.className = 'output muted';
+    output.textContent = '第一次要下载 NumPy，稍等。之后再跑会快一些。';
+    loadPyodide().then(function (py) {
+      var chunks = [];
+      py.setStdout({ batched: function (s) { chunks.push(s); } });
+      py.setStderr({ batched: function (s) { chunks.push(s); } });
+      return py.runPythonAsync(editor.value).then(function () {
+        output.className = 'output';
+        output.textContent = chunks.join('\n') || '运行结束，但没有打印内容。';
+      });
+    }).catch(function (err) {
+      output.className = 'output';
+      output.textContent = String(err && err.message ? err.message : err);
+    }).finally(function () {
+      runBtn.disabled = false;
+      runBtn.textContent = '重新运行';
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -5,8 +5,26 @@
 (function () {
   'use strict';
 
-  var STATE_KEY = 'transformer-research-lab-v2';
-  var DONE_KEY = 'transformer-research-layers-v2';
+  var STATE_PREFIX = 'transformer-research-lab-v3:';
+  var DONE_PREFIX = 'transformer-research-layers-v3:';
+  var LEGACY_STATE_KEY = 'transformer-research-lab-v2';
+  var LEGACY_DONE_KEY = 'transformer-research-layers-v2';
+  var SITE_VERSION = '20261205-lab3';
+
+  function chapterStateKey(id) { return STATE_PREFIX + id; }
+  function chapterDoneKey(id) { return DONE_PREFIX + id; }
+  function loadChapterState(id) {
+    var current = loadJSON(chapterStateKey(id), null);
+    if (current) return current;
+    var legacy = loadJSON(LEGACY_STATE_KEY, {});
+    return legacy[id] || {};
+  }
+  function loadChapterDone(id) {
+    var current = loadJSON(chapterDoneKey(id), null);
+    if (current) return current;
+    var legacy = loadJSON(LEGACY_DONE_KEY, {});
+    return legacy[id] || {};
+  }
 
   function h(tag, attrs, children) {
     var node = document.createElement(tag);
@@ -35,6 +53,27 @@
 
   function saveJSON(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  var pyodidePromise = null;
+  function loadPyodideRuntime() {
+    if (window.pyodide) return Promise.resolve(window.pyodide);
+    if (pyodidePromise) return pyodidePromise;
+    pyodidePromise = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+      script.onload = function () {
+        window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' })
+          .then(function (py) {
+            return py.loadPackage(['numpy']).then(function () { return py; });
+          })
+          .then(resolve)
+          .catch(reject);
+      };
+      script.onerror = function () { reject(new Error('Python 运行环境没有加载成功，请检查网络后重试。')); };
+      document.head.appendChild(script);
+    });
+    return pyodidePromise;
   }
 
   function fmt(n, digits) {
@@ -90,10 +129,10 @@
   }
 
   function markLayer(chapter, level) {
-    var done = loadJSON(DONE_KEY, {});
-    done[chapter] = done[chapter] || {};
-    done[chapter][level] = true;
-    saveJSON(DONE_KEY, done);
+    var done = loadChapterDone(chapter) || {};
+    done[level] = true;
+    done.updatedAt = new Date().toISOString();
+    saveJSON(chapterDoneKey(chapter), done);
     document.querySelectorAll('[data-rl-level="' + level + '"][data-rl-chapter="' + chapter + '"]')
       .forEach(function (node) { node.classList.add('is-done'); });
   }
@@ -129,8 +168,8 @@
     var old = document.getElementById('researchLab');
     if (old) old.remove();
 
-    var savedAll = loadJSON(STATE_KEY, {});
-    var saved = savedAll[id] || {};
+    var stateKey = chapterStateKey(id);
+    var saved = loadChapterState(id);
     var params = {}, abl = {}, custom = {};
     (cfg.params || []).forEach(function (p) {
       params[p.key] = saved.params && saved.params[p.key] !== undefined ? saved.params[p.key] : p.value;
@@ -148,7 +187,11 @@
       custom: custom,
       notes: saved.notes || {},
       baseline: saved.baseline || null,
-      records: Array.isArray(saved.records) ? saved.records : []
+      records: Array.isArray(saved.records) ? saved.records : [],
+      touched: Array.isArray(saved.touched) ? saved.touched : [],
+      prediction: saved.prediction || null,
+      external: saved.external || null,
+      goalPassed: !!saved.goalPassed
     };
 
     function defaultControlState() {
@@ -160,15 +203,37 @@
     }
 
     function persist() {
-      savedAll[id] = {
+      saveJSON(stateKey, {
+        version: SITE_VERSION,
         params: state.params,
         abl: state.abl,
         custom: state.custom,
         notes: state.notes,
         baseline: state.baseline,
-        records: state.records
+        records: state.records,
+        touched: state.touched,
+        prediction: state.prediction,
+        external: state.external,
+        goalPassed: state.goalPassed,
+        updatedAt: new Date().toISOString()
+      });
+    }
+
+    function touch(key) {
+      if (key && state.touched.indexOf(key) === -1) state.touched.push(key);
+    }
+
+    function currentControlSnapshot() {
+      return {
+        params: clone(state.params),
+        abl: clone(state.abl),
+        custom: clone(state.custom)
       };
-      saveJSON(STATE_KEY, savedAll);
+    }
+
+    function sameControls(a, b) {
+      return JSON.stringify({ p: a.params, a: a.abl, c: a.custom }) ===
+        JSON.stringify({ p: b.params, a: b.abl, c: b.custom });
     }
 
     function observations(result, observeState) {
@@ -200,8 +265,35 @@
       return Object.keys(diff.params).length || Object.keys(diff.abl).length || Object.keys(diff.custom).length;
     }
 
+    function computeState(snapshot) {
+      var snap = snapshot || currentControlSnapshot();
+      var experimentState = {
+        params: clone(snap.params || {}),
+        abl: clone(snap.abl || {}),
+        custom: clone(snap.custom || {})
+      };
+      var result = cfg.compute ? cfg.compute(experimentState) : {};
+      return { state: experimentState, result: result, obs: observations(result, experimentState) };
+    }
+
+    function baselineEvidence() {
+      if (!state.baseline) return null;
+      var computed = computeState(state.baseline);
+      return {
+        params: clone(state.baseline.params || {}),
+        abl: clone(state.baseline.abl || {}),
+        custom: clone(state.baseline.custom || {}),
+        obs: state.baseline.obs || computed.obs,
+        savedAt: state.baseline.savedAt || null
+      };
+    }
+
     var output = h('div', { class: 'rl-output', 'aria-live': 'polite' });
     var codePre = h('pre', { class: 'rl-code-pre' });
+    var codeEditor = h('textarea', { class: 'rl-python-editor', spellcheck: 'false', 'aria-label': '可修改的 Python 代码' });
+    var pyOutput = h('pre', { class: 'rl-python-output', hidden: 'hidden' });
+    var runPythonButton = h('button', { class: 'rl-btn primary', type: 'button' }, '在浏览器里运行这段 Python');
+    codeEditor.addEventListener('input', function () { codeEditor.dataset.edited = '1'; });
     var goalFeedback = h('div', { class: 'rl-feedback', 'aria-live': 'polite' });
     var researchFeedback = h('div', { class: 'rl-feedback', 'aria-live': 'polite' });
     var compareBody = h('tbody');
@@ -245,6 +337,7 @@
 
     var controls = h('div', { class: 'rl-controls' });
     var controlRefs = {};
+    var customRefs = {};
     (cfg.params || []).forEach(function (p) {
       var row = h('label', { class: 'rl-control' });
       var out = h('output', {}, fmt(state.params[p.key], p.digits));
@@ -256,6 +349,7 @@
           'aria-label': p.label,
           onchange: function (e) {
             state.params[p.key] = isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value);
+            touch(p.key); state.goalPassed = false;
             syncControls(); persist(); renderOutput(); markLayer(id, 2);
           }
         }, p.options.map(function (o) {
@@ -272,6 +366,7 @@
           oninput: function (e) {
             var v = Number(e.target.value);
             state.params[p.key] = v;
+            touch(p.key); state.goalPassed = false;
             if (num) num.value = v;
             out.textContent = fmt(v, p.digits);
             persist(); renderOutput(); markLayer(id, 2);
@@ -286,7 +381,8 @@
             if (p.min !== undefined) v = Math.max(p.min, v);
             if (p.max !== undefined) v = Math.min(p.max, v);
             state.params[p.key] = v;
-            syncControls(); persist(); renderOutput(); markLayer(id, 3);
+            touch(p.key); state.goalPassed = false;
+            syncControls(); persist(); renderOutput();
           }
         });
         row.appendChild(h('div', { class: 'rl-range-row' }, [range, num]));
@@ -300,32 +396,107 @@
       presetRow.appendChild(h('button', {
         class: 'rl-btn ghost',
         onclick: function () {
-          Object.keys(preset.set || {}).forEach(function (k) { state.params[k] = preset.set[k]; });
-          Object.keys(preset.abl || {}).forEach(function (k) { state.abl[k] = preset.abl[k]; });
-          syncControls(); persist(); renderOutput(); markLayer(id, 3);
+          Object.keys(preset.set || {}).forEach(function (k) { state.params[k] = preset.set[k]; touch(k); });
+          Object.keys(preset.abl || {}).forEach(function (k) { state.abl[k] = preset.abl[k]; touch(k); });
+          state.goalPassed = false;
+          syncControls(); persist(); renderOutput();
         }
       }, preset.label));
     });
     if (cfg.presets && cfg.presets.length) controls.appendChild(presetRow);
     l23.appendChild(controls);
+
+    var prediction = cfg.prediction || null;
+    var predictionBox = h('div', { class: 'rl-prediction' });
+    function predictionAnswered() {
+      return !prediction || (state.prediction && state.prediction[prediction.key || 'value']);
+    }
+    function renderPrediction() {
+      if (!prediction) return;
+      var key = prediction.key || 'value';
+      var chosen = state.prediction && state.prediction[key];
+      predictionBox.innerHTML = '';
+      predictionBox.appendChild(h('b', {}, prediction.question || '先猜一下：改变后结果会怎样？'));
+      var row = h('div', { class: 'rl-prediction-options' });
+      (prediction.options || ['变大', '变小', '不变', '还不确定']).forEach(function (opt) {
+        var value = typeof opt === 'object' ? opt.value : opt;
+        var label = typeof opt === 'object' ? opt.label : opt;
+        row.appendChild(h('button', {
+          type: 'button',
+          class: 'rl-btn ' + (chosen === value ? 'primary' : 'ghost'),
+          onclick: function () {
+            state.prediction = state.prediction || {};
+            state.prediction[key] = value;
+            state.prediction.at = new Date().toISOString();
+            touch('prediction:' + key);
+            persist();
+            renderPrediction();
+            output.hidden = false;
+            if (codeDetails) codeDetails.hidden = false;
+          }
+        }, label));
+      });
+      predictionBox.appendChild(row);
+      if (chosen) predictionBox.appendChild(h('small', {}, prediction.after || '猜完再动手。结果和猜测不一样的地方，就是值得停下来想的位置。'));
+    }
+    if (prediction) {
+      renderPrediction();
+      l23.appendChild(predictionBox);
+    }
+    output.hidden = !predictionAnswered();
     l23.appendChild(output);
 
+    var codeDetails = null;
     if (cfg.code) {
-      l23.appendChild(h('details', { class: 'rl-code' }, [
-        h('summary', {}, '看这组操作对应的 Python（可直接复制运行）'),
+      codeEditor.value = codePre.textContent;
+      runPythonButton.addEventListener('click', function () {
+        runPythonButton.disabled = true;
+        runPythonButton.textContent = 'Python 环境加载中，第一次会稍慢…';
+        pyOutput.hidden = false;
+        pyOutput.textContent = '正在加载 Python 运行环境…';
+        loadPyodideRuntime().then(function (py) {
+          var chunks = [];
+          py.setStdout({ batched: function (s) { chunks.push(s); } });
+          py.setStderr({ batched: function (s) { chunks.push(s); } });
+          return py.runPythonAsync(codeEditor.value).then(function () {
+            pyOutput.textContent = chunks.join('\n') || '运行结束，没有打印内容。可以在代码末尾加 print(...)。';
+          });
+        }).catch(function (err) {
+          pyOutput.textContent = String(err.message || err);
+        }).finally(function () {
+          runPythonButton.disabled = false;
+          runPythonButton.textContent = '重新运行修改后的 Python';
+        });
+      });
+      codeDetails = h('details', { class: 'rl-code' }, [
+        h('summary', {}, '看这组操作对应的 Python（可复制、可修改、可直接运行）'),
         codePre,
-        h('button', {
-          class: 'rl-btn secondary',
-          onclick: function (event) {
-            var text = codePre.textContent;
-            if (navigator.clipboard) navigator.clipboard.writeText(text);
-            var btn = event.currentTarget;
-            var old = btn.textContent;
-            btn.textContent = '已复制';
-            setTimeout(function () { btn.textContent = old; }, 1200);
-          }
-        }, '复制代码')
-      ]));
+        h('div', { class: 'rl-python-actions' }, [
+          h('button', {
+            class: 'rl-btn secondary',
+            type: 'button',
+            onclick: function (event) {
+              var text = codeEditor.value || codePre.textContent;
+              if (navigator.clipboard) navigator.clipboard.writeText(text);
+              var btn = event.currentTarget;
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1200);
+            }
+          }, '复制代码'),
+          h('button', {
+            class: 'rl-btn ghost',
+            type: 'button',
+            onclick: function () { codeEditor.value = codePre.textContent; pyOutput.hidden = true; }
+          }, '恢复成当前网页参数')
+        ]),
+        codeEditor,
+        runPythonButton,
+        pyOutput,
+        h('small', { class: 'rl-muted' }, '浏览器运行由 Pyodide 提供。代码只在本机执行；需要 NumPy 的完整模型也可以直接跑。')
+      ]);
+      codeDetails.hidden = !predictionAnswered();
+      l23.appendChild(codeDetails);
     }
 
     var goal = cfg.goal || cfg.challenge;
@@ -345,8 +516,17 @@
           onclick: function () {
             var result = lastResult || {};
             var res = goal.check ? goal.check(state, result) : { ok: null, text: '把当前数字和目标对照一下。' };
+            var unchanged = sameControls(state, defaultControlState());
+            if (res.ok === true && unchanged && goal.requireChange !== false && !goal.allowDefault) {
+              res = {
+                ok: false,
+                text: goal.defaultWarn || '你还没有调整参数或开关。先按目标动手试一次，再检查结果。'
+              };
+            }
             goalFeedback.className = 'rl-feedback ' + (res.ok === true ? 'ok' : res.ok === false ? 'warn' : '');
             goalFeedback.textContent = res.text;
+            state.goalPassed = res.ok === true;
+            persist();
             if (res.ok === true) markLayer(id, 3);
           }
         }, goal.button || '检查我是否达到目标'),
@@ -366,6 +546,7 @@
           type: 'checkbox', 'data-key': a.key, checked: state.abl[a.key] ? 'checked' : null,
           onchange: function (e) {
             state.abl[a.key] = e.target.checked;
+            touch(a.key); state.goalPassed = false;
             persist(); renderOutput(); markLayer(id, 4);
           }
         });
@@ -390,18 +571,19 @@
               var d = defaultControlState();
               state.params = d.params; state.abl = d.abl; state.custom = d.custom;
               state.baseline = clone(d);
+              state.touched = [];
+              state.goalPassed = false;
+              state.external = null;
               syncControls(); persist(); renderOutput();
             }
           }, '恢复默认状态'),
           h('button', {
             class: 'rl-btn ghost',
             onclick: function () {
-              state.baseline = {
-                params: clone(state.params),
-                abl: clone(state.abl),
-                custom: clone(state.custom),
-                obs: observations(lastResult)
-              };
+              state.baseline = Object.assign(currentControlSnapshot(), {
+                obs: observations(lastResult),
+                savedAt: new Date().toISOString()
+              });
               persist(); renderCompare();
             }
           }, '把当前状态存为基线')
@@ -425,8 +607,10 @@
         if (f.options) {
           input = h('select', {
             'data-custom': f.key,
+            disabled: f.readonly ? 'disabled' : null,
             onchange: function (e) {
               state.custom[f.key] = isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value);
+              touch(f.key); state.goalPassed = false;
               persist(); renderOutput();
             }
           }, f.options.map(function (o) {
@@ -434,16 +618,20 @@
             var label = typeof o === 'object' ? o.label : o;
             return h('option', { value: val, selected: String(val) === String(state.custom[f.key]) ? 'selected' : null }, label);
           }));
+          customRefs[f.key] = input;
         } else {
           input = h('input', {
             type: f.type || 'number', min: f.min, max: f.max, step: f.step, value: state.custom[f.key],
+            readonly: f.readonly ? 'readonly' : null,
             'data-custom': f.key,
             oninput: function (e) {
               state.custom[f.key] = f.type === 'text' ? e.target.value : Number(e.target.value);
+              touch(f.key); state.goalPassed = false;
               persist(); renderOutput();
             }
           });
         }
+        customRefs[f.key] = input;
         customBox.appendChild(h('label', { class: 'rl-custom-field' }, [h('span', {}, f.label), input]));
       });
       l5.appendChild(customBox);
@@ -465,10 +653,16 @@
         onclick: function () {
           var diff = stateDiff(state.baseline);
           var changed = hasDiff(diff);
-          var customChanged = Object.keys(diff.custom).length > 0;
           var hypothesisText = (state.notes.hypothesis || '').trim();
           var conclusionText = (state.notes.conclusion || '').trim();
           var vr = research.validate ? research.validate(state, lastResult, state.baseline) : { ok: true };
+          var baselineSnapshot = baselineEvidence();
+          var currentSnapshot = {
+            params: clone(state.params),
+            abl: clone(state.abl),
+            custom: clone(state.custom),
+            obs: observations(lastResult)
+          };
 
           if (hypothesisText.length < 4 || conclusionText.length < 4) {
             researchFeedback.className = 'rl-feedback warn';
@@ -480,6 +674,11 @@
             researchFeedback.textContent = '还没有改变参数、开关或自定义题目。先做一次能和基线区分开的实验。';
             return;
           }
+          if (research.requireExternal && !state.external) {
+            researchFeedback.className = 'rl-feedback warn';
+            researchFeedback.textContent = research.externalMissing || '系统还没有读到你在真实实验台里的操作证据。先在下方实验台跑一次。';
+            return;
+          }
           if (vr && vr.ok === false) {
             researchFeedback.className = 'rl-feedback warn';
             researchFeedback.textContent = vr.text || '自定义验证还没完成。';
@@ -487,13 +686,21 @@
           }
 
           state.records.unshift({
+            id: 'r' + Date.now() + '-' + Math.random().toString(16).slice(2, 8),
+            version: SITE_VERSION,
+            chapter: id,
+            url: location.href.split('#')[0],
             time: new Date().toISOString(),
             hypothesis: hypothesisText,
             conclusion: conclusionText,
+            baseline: baselineSnapshot,
+            current: currentSnapshot,
+            diff: diff,
             params: clone(state.params),
             abl: clone(state.abl),
             custom: clone(state.custom),
-            observations: observations(lastResult),
+            observations: currentSnapshot.obs,
+            external: state.external ? clone(state.external) : null,
             evidence: vr && vr.evidence ? vr.evidence : null
           });
           state.notes.hypothesis = '';
@@ -502,9 +709,10 @@
           conclusion.value = '';
           persist();
           renderRecords();
-          researchFeedback.className = 'rl-feedback ok';
+          var completeResearch = !vr || vr.complete !== false;
+          researchFeedback.className = completeResearch ? 'rl-feedback ok' : 'rl-feedback warn';
           researchFeedback.textContent = vr && vr.text ? vr.text : '已保存这份实验记录。它存在当前浏览器里，刷新后仍可复查。';
-          markLayer(id, 5);
+          if (completeResearch) markLayer(id, 5);
         }
       }, '保存这次实验记录')
     ]));
@@ -526,6 +734,10 @@
       (cfg.ablations || []).forEach(function (a) {
         var ref = controlRefs[a.key];
         if (ref && ref.checkbox) ref.checkbox.checked = !!state.abl[a.key];
+      });
+      ((cfg.research && cfg.research.fields) || []).forEach(function (f) {
+        var input = customRefs[f.key];
+        if (input && document.activeElement !== input) input.value = state.custom[f.key];
       });
     }
 
@@ -593,20 +805,52 @@
         var obs = (r.observations || []).slice(0, 6).map(function (x) {
           return '<li>' + esc(x.label) + '：<b>' + esc(x.value) + '</b></li>';
         }).join('');
+        var baseObs = ((r.baseline && r.baseline.obs) || []).slice(0, 6).map(function (x) {
+          return '<li>' + esc(x.label) + '：<b>' + esc(x.value) + '</b></li>';
+        }).join('');
         return '<details class="rl-record" ' + (i === 0 ? 'open' : '') + '><summary>实验记录 ' + (state.records.length - i) + ' · ' + esc(time) + '</summary>' +
-          '<p><b>假设：</b>' + esc(r.hypothesis) + '</p>' +
-          '<p><b>结论：</b>' + esc(r.conclusion) + '</p>' +
-          (r.evidence ? '<p class="rl-evidence"><b>复核证据：</b>' + esc(r.evidence) + '</p>' : '') +
-          (obs ? '<ul class="rl-record-obs">' + obs + '</ul>' : '') +
+          '<p><b>我想验证：</b>' + esc(r.hypothesis) + '</p>' +
+          '<p><b>解释：</b>' + esc(r.conclusion) + '</p>' +
+          '<div class="rl-record-ab"><div><b>实验 A</b><ul>' + (baseObs || '<li>未保存观测快照</li>') + '</ul></div>' +
+          '<div><b>实验 B</b><ul>' + (obs || '<li>未保存观测快照</li>') + '</ul></div></div>' +
+          (r.evidence ? '<p class="rl-evidence"><b>客观证据：</b>' + esc(r.evidence) + '</p>' : '') +
+          (r.external ? '<p class="rl-evidence"><b>实验台轨迹：</b>' + esc(r.external.summary || JSON.stringify(r.external.data || {})) + '</p>' : '') +
+          '<button type="button" class="rl-btn ghost rl-replay" data-replay="' + esc(r.id || i) + '">一键重跑这组 A/B</button>' +
           '</details>';
       }).join('');
     }
+
+    recordList.addEventListener('click', function (event) {
+      var btn = event.target.closest ? event.target.closest('[data-replay]') : null;
+      if (!btn) return;
+      var key = btn.getAttribute('data-replay');
+      var record = state.records.find(function (r, i) { return String(r.id || i) === key; });
+      if (!record) return;
+      var current = record.current || { params: record.params, abl: record.abl, custom: record.custom };
+      state.params = clone(current.params || {});
+      state.abl = clone(current.abl || {});
+      state.custom = clone(current.custom || {});
+      state.baseline = record.baseline ? clone(record.baseline) : defaultControlState();
+      state.external = record.external ? clone(record.external) : null;
+      state.goalPassed = false;
+      if (codeEditor) delete codeEditor.dataset.edited;
+      syncControls();
+      persist();
+      renderOutput();
+      researchFeedback.className = 'rl-feedback ok';
+      researchFeedback.textContent = '已恢复这份记录保存时的参数、自定义题和外部实验轨迹。可以继续改，也可以重新保存。';
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     function renderOutput() {
       try {
         lastResult = cfg.compute ? cfg.compute(state) : {};
         output.innerHTML = lastResult.html || '';
-        if (cfg.code) codePre.textContent = cfg.code(state, lastResult);
+        if (cfg.code) {
+          var generatedCode = cfg.code(state, lastResult);
+          codePre.textContent = generatedCode;
+          if (document.activeElement !== codeEditor && !codeEditor.dataset.edited) codeEditor.value = generatedCode;
+        }
       } catch (err) {
         lastResult = {};
         output.innerHTML = '<p class="rl-error">这组数算不下去：' + esc(err.message) + '</p>';
@@ -626,8 +870,47 @@
     renderRecords();
     persist();
 
-    var done = loadJSON(DONE_KEY, {})[id] || {};
-    [1, 2, 3, 4, 5].forEach(function (lv) { if (done[lv]) markLayer(id, lv); });
+    var done = loadChapterDone(id) || {};
+    [1, 2, 3, 4, 5].forEach(function (lv) {
+      if (done[lv]) {
+        document.querySelectorAll('[data-rl-level="' + lv + '"][data-rl-chapter="' + id + '"]')
+          .forEach(function (node) { node.classList.add('is-done'); });
+      }
+    });
+
+    window.addEventListener('storage', function (event) {
+      if (event.key !== stateKey || !event.newValue) return;
+      var incoming;
+      try { incoming = JSON.parse(event.newValue); } catch (e) { return; }
+      if (document.activeElement && /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return;
+      state.records = Array.isArray(incoming.records) ? incoming.records : state.records;
+      state.baseline = incoming.baseline || state.baseline;
+      renderRecords();
+      renderCompare();
+    });
+
+    document.addEventListener('research-evidence', function (event) {
+      var detail = event.detail || {};
+      if (detail.chapter !== id) return;
+      state.external = {
+        at: new Date().toISOString(),
+        summary: detail.summary || '',
+        data: detail.data || {}
+      };
+      if (detail.custom) {
+        Object.keys(detail.custom).forEach(function (key) {
+          state.custom[key] = detail.custom[key];
+          touch(key);
+          var input = root.querySelector('[data-custom="' + key + '"]');
+          if (input) input.value = state.custom[key];
+        });
+      }
+      persist();
+      if (detail.feedback) {
+        researchFeedback.className = 'rl-feedback ok';
+        researchFeedback.textContent = detail.feedback;
+      }
+    });
   }
 
   window.ResearchLab = {

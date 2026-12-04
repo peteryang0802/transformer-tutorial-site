@@ -45,3 +45,18 @@
   .rl-baseline-head .rl-preset-row{margin-top:10px}
   .rl-custom-fields{grid-template-columns:1fr 1fr}
 }
+
+/* v3：预测、可编辑 Python、A/B 快照和只读轨迹 */
+.rl-token-line{line-height:2.1}.rl-token-sep{color:#0ea5e9;font-weight:800;margin:0 2px}
+.rl-prediction{margin:14px 0;padding:14px;border:1px solid #bae6fd;border-radius:14px;background:linear-gradient(180deg,#f0f9ff,#f8fcff)}
+.rl-prediction>b{display:block;color:#075985;line-height:1.7}.rl-prediction-options{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.rl-prediction-options .rl-btn{border-color:#7dd3fc;background:#fff;color:#075985;font-size:14px;min-height:36px}
+.rl-prediction-options .rl-btn.primary{background:#0284c7;border-color:#0284c7;color:#fff}
+.rl-prediction small{color:#475569;line-height:1.7}
+.rl-python-editor{width:100%;min-height:280px;margin-top:10px;border:1px solid #244854;border-radius:12px;padding:13px;background:#0b222b;color:#d9f7e9;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto;resize:vertical}
+.rl-python-output{margin:10px 0 0;padding:12px;border-radius:12px;background:#071a20;color:#baf7d0;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+.rl-python-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rl-python-actions .rl-btn{font-size:13px;min-height:36px}
+.rl-custom-field input[readonly],.rl-custom-field select[disabled]{background:#f1f5f9;color:#475569;cursor:not-allowed;border-style:dashed}
+.rl-record-ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.rl-record-ab>div{border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;background:#f8fafc}.rl-record-ab b{color:#5b21b6}.rl-record-ab ul{margin:7px 0 0;padding-left:18px}.rl-record-ab li{font-size:13px;line-height:1.65;color:#475569}
+.rl-replay{margin-top:8px}
+@media(max-width:640px){.rl-record-ab{grid-template-columns:1fr}.rl-python-editor{min-height:220px;font-size:12px}.rl-prediction-options .rl-btn{flex:1 1 auto}}

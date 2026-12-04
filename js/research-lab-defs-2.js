@@ -10,6 +10,7 @@
   defs['chapter-10'] = {
     title: '第 10 篇实验：给 W_K 加第六道题',
     intro: '四个系数只在 -1、0、1 之间试，共 81 个矩阵。先过正文五题，再输入你自己的第六题，看唯一答案是否还成立。',
+    prediction: { key: 'strict_conflict', question: '如果两道题用同一组 Q、A、B，却要求相反的严格顺序，扩大 W 范围或增加矩阵维度能解决吗？', options: [{value:'impossible',label:'不能，题目本身矛盾'},{value:'range',label:'能，只是范围不够'},{value:'unsure',label:'还不确定'}], after: '在自定义第六题里试一个严格相反的要求。线性打分公式不能同时满足 A>B 和 B>A。' },
     watch: '#candidateFilterDemo',
     params: [
       { key: 'w00', label: 'W₀₀（第一行第一列）', min: -1, max: 1, step: 1, value: 1, digits: 0 },
@@ -80,6 +81,18 @@
       var A = [Number(c.a0) || 0, Number(c.a1) || 0];
       var B = [Number(c.b0) || 0, Number(c.b1) || 0];
       var scoreA = qk(q, A), scoreB = qk(q, B);
+      function sameVec(x, y) { return x.length === y.length && x.every(function (v, i) { return Math.abs(v - y[i]) < 1e-9; }); }
+      var directConflict = null;
+      questions.forEach(function (item) {
+        var sameQuery = sameVec(q, item.q);
+        var samePairNormal = sameVec(A, item.a) && sameVec(B, item.b);
+        var samePairSwapped = sameVec(A, item.b) && sameVec(B, item.a);
+        if (!sameQuery) return;
+        if ((samePairNormal && (c.pref === 'B' || c.pref === 'EQ')) ||
+            (samePairSwapped && (c.pref === 'A' || c.pref === 'EQ'))) {
+          directConflict = item.name;
+        }
+      });
       function sixthOK(sa, sb) {
         if (c.pref === 'B') return sb > sa;
         if (c.pref === 'EQ') return sa === sb;
@@ -90,7 +103,7 @@
         if (sixthOK(qk(q, A, m), qk(q, B, m))) count6++;
       });
       var conflicts = [];
-      if (count6 === 0) {
+      if (count6 === 0 && !directConflict) {
         questions.forEach(function (item, i) {
           var restCount = 0;
           candidates.forEach(function (m) {
@@ -105,17 +118,28 @@
       }
 
       var prefText = c.pref === 'B' ? 'B 更高' : c.pref === 'EQ' ? '两者相等' : 'A 更高';
+      var sixthMessage;
+      if (count6 === 0 && directConflict) {
+        sixthMessage = '<p class="rl-warn">第六题和“' + directConflict + '”使用同一组 Q、A、B，却要求相反的严格顺序。这是题目本身严格矛盾：无论怎样扩大系数范围或矩阵维度，只要还是同一个线性打分公式，都不可能同时满足。先改 Q、候选向量或希望的顺序。</p>';
+      } else if (count6 === 0) {
+        sixthMessage = '<p class="rl-warn">没有候选能同时满足六题。';
+        if (conflicts.length) sixthMessage += '可以检查：' + conflicts.join('；') + '。若放宽某一题才有解，说明是约束冲突；若所有题本身不矛盾，再考虑系数范围、矩阵维度或模型能力。';
+        sixthMessage += '</p>';
+      } else if (count6 === 1) {
+        sixthMessage = '<p class="rl-ok">加入第六题后仍只剩一个矩阵。</p>';
+      } else {
+        sixthMessage = '<p class="rl-ok">第六题没有把候选筛到唯一；还需要更多关系。</p>';
+      }
       var customHtml = '<div class="rl-custom-result"><p>第六题当前矩阵得分：A=<b>' + fmt(scoreA, 3) + '</b>，B=<b>' + fmt(scoreB, 3) + '</b>；你希望<b>' + prefText + '</b>。</p>' +
         '<p>81 个矩阵中，原五题全过的有 <b>' + candidates.length + '</b> 个；同时满足第六题的有 <b>' + count6 + '</b> 个。</p>' +
-        (count6 === 0 ? '<p class="rl-warn">没有候选能同时满足六题。' + (conflicts.length ? '可以检查：' + conflicts.join('；') + '。' : '也可能是允许的系数范围或矩阵维度太小。') + '</p>' :
-          count6 === 1 ? '<p class="rl-ok">加入第六题后仍只剩一个矩阵。</p>' : '<p class="rl-ok">第六题没有把候选筛到唯一；还需要更多关系。</p>') +
-        '</div>';
+        sixthMessage + '</div>';
 
       return {
         html: '<p class="rl-result-line">当前矩阵通过 <b>' + pass + '/5</b> 道。</p>' +
           table(['题目', '希望高的分', '对照分', '结果'], checks.map(function (x) { return [x[0], fmt(x[1]), fmt(x[2]), x[3] ? '过' : '不过']; })) +
           customHtml,
-        custom: { scoreA: scoreA, scoreB: scoreB, count5: candidates.length, count6: count6, conflicts: conflicts },
+        effective: { w: w, noMatrix: !!s.abl.noMatrix },
+        custom: { scoreA: scoreA, scoreB: scoreB, count5: candidates.length, count6: count6, conflicts: conflicts, directConflict: directConflict },
         obs: [
           { label: '前五题通过数', value: pass + '/5' },
           { label: '原五题候选数', value: candidates.length },
@@ -125,7 +149,9 @@
         ]
       };
     },
-    code: function (s) {
+    code: function (s, r) {
+      var effectiveW = (r && r.effective && r.effective.w) ||
+        (s.abl.noMatrix ? [1, 0, 0, 1] : [s.params.w00, s.params.w01, s.params.w10, s.params.w11]);
       return 'from itertools import product\n\n' +
         'questions = [\n' +
         '    ([1, 0], [4, 0], [0, 4]), ([0, 1], [0, 4], [4, 0]),\n' +
@@ -145,7 +171,11 @@
         '    sa, sb = qk(q, A, w), qk(q, B, w)\n' +
         '    return sa > sb if pref == "A" else sb > sa if pref == "B" else sa == sb\n' +
         'left = [w for w in valid if sixth(w)]\n' +
-        'current = [' + [s.params.w00, s.params.w01, s.params.w10, s.params.w11].join(', ') + ']\n' +
+        '# 拆掉可学习矩阵时，网页和代码都使用实际生效的单位矩阵。\n' +
+        'matrix_enabled = ' + (s.abl.noMatrix ? 'False' : 'True') + '\n' +
+        'current = [' + effectiveW.join(', ') + '] if not matrix_enabled else [' + [s.params.w00, s.params.w01, s.params.w10, s.params.w11].join(', ') + ']\n' +
+        'print("matrix_enabled =", matrix_enabled)\n' +
+        'print("当前实际矩阵：", current)\n' +
         'print("当前矩阵 A/B：", qk(q, A, current), qk(q, B, current))\n' +
         'print("原五题候选：", len(valid), "加入第六题后：", len(left))';
     },
@@ -166,8 +196,8 @@
     intro: '用两个候选的简化分数 [gap,0] 观察 softmax。真实高维向量的分差起伏会随 √d 增大。',
     watch: '#spotlightScaleDemo',
     params: [
-      { key: 'gap', label: '原始分差', min: 1, max: 40, step: 1, value: 10, digits: 0 },
-      { key: 'd', label: '向量格数 d', options: [2, 8, 128], value: 128 }
+      { key: 'gap', label: '原始分差', min: 1, max: 40, step: 1, value: 4, digits: 0 },
+      { key: 'd', label: '向量格数 d', options: [2, 8, 128], value: 8 }
     ],
     presets: [{ label: 'd=128，分差10', set: { d: 128, gap: 10 }, abl: { noScale: false } }, { label: '拆掉缩放对照', set: { d: 128, gap: 10 }, abl: { noScale: true } }],
     ablations: [{ key: 'noScale', label: '拆掉除以 √d', help: '保留原始点积分差，高维时更容易把权重几乎全压到一处。' }],
@@ -292,6 +322,7 @@
   defs['chapter-14'] = {
     title: '第 14 篇实验：拆掉 ReLU，一道题卡住两种回答',
     intro: 'a 表示妈妈买的，b 表示蓝封面。中间判断是 f=ReLU(a+b-1)；第二问继续用 a+b-f。',
+    prediction: { key: 'relu_negative', question: '先猜：ReLU 收到负数时，会怎样处理？', options: [{value:'zero',label:'压成 0'},{value:'bigger',label:'变得更大'},{value:'unchanged',label:'原样保留'}], after: '把 a、b 都调到很小，看中间判断 f。' },
     watch: '#truthTableDemo',
     params: [
       { key: 'a', label: 'a：妈妈买的（0/1）', options: [0, 1], value: 1 },
@@ -355,15 +386,17 @@
       var x = [s.params.x1, s.params.x2, s.params.x3, s.params.x4];
       var mu = x.reduce(function (a, b) { return a + b; }, 0) / x.length;
       var variance = x.reduce(function (a, v) { return a + (v - mu) * (v - mu); }, 0) / x.length;
+      var rawStd = Math.sqrt(variance);
       var std = Math.sqrt(variance + 1e-5);
       var y = s.abl.noNorm ? x : x.map(function (v) { return (v - mu) / std; });
       return {
-        html: '<p>均值 ' + fmt(mu, 4) + '，方差 ' + fmt(variance, 6) + '，标准差（含 ε）' + fmt(std, 4) + '</p>' +
+        html: '<p>均值 ' + fmt(mu, 4) + '，方差 ' + fmt(variance, 6) + '，原始标准差 ' + fmt(rawStd, 4) + '；加 ε 后的分母 ' + fmt(std, 6) + '</p>' +
           '<p class="rl-result-line">' + (s.abl.noNorm ? '原始行' : '归一化行') + '：<b>' + vec(y, 3) + '</b></p>',
         obs: [
           { label: '均值', value: fmt(mu, 4) },
           { label: '方差', value: fmt(variance, 6) },
-          { label: '标准差（含 ε）', value: fmt(std, 4) },
+          { label: '原始标准差', value: fmt(rawStd, 4) },
+          { label: '含 ε 的分母', value: fmt(std, 6) },
           { label: s.abl.noNorm ? '原始行' : '归一化行', value: vec(y, 3) }
         ]
       };
@@ -371,9 +404,9 @@
     code: function (s) {
       return 'x = [' + [s.params.x1, s.params.x2, s.params.x3, s.params.x4].map(function (x) { return fmt(x, 2); }).join(', ') + ']\n' +
         'use_norm = ' + (s.abl.noNorm ? 'False' : 'True') + '\nmean = sum(x) / len(x)\n' +
-        'variance = sum((v - mean) ** 2 for v in x) / len(x)\nstd = (variance + 1e-5) ** 0.5\n' +
+        'variance = sum((v - mean) ** 2 for v in x) / len(x)\nraw_std = variance ** 0.5\nstd = (variance + 1e-5) ** 0.5\n' +
         'y = x if not use_norm else [(v - mean) / std for v in x]\n' +
-        'print("均值、方差、标准差：", mean, variance, std)\nprint(y)';
+        'print("均值、方差、原始标准差、含epsilon分母：", mean, variance, raw_std, std)\nprint(y)';
     },
     goal: {
       question: '把四格都设成同一个数并保持归一化。方差是多少？加了 ε 后，归一化行为什么是全 0？',
@@ -390,18 +423,24 @@
   defs['chapter-16'] = {
     title: '第 16 篇实验：改未来的词，前面能不能偷看',
     intro: '看第二行“书”预测“借给”时，未来位置的分数会不会影响当前权重。',
+    prediction: { key: 'future_zero_vs_mask', question: '先猜：把未来位置的分数填成 0，而不是 -∞，当前词还会给未来分配权重吗？', options: [{value:'yes',label:'会，0 经过 softmax 仍为正'},{value:'no',label:'不会，权重是 0'},{value:'unsure',label:'还不确定'}], after: '分别试“-∞遮住”和“错误地填 0”。0 不是没有权重，只是一个普通分数。' },
     watch: '#maskDemo',
     params: [{ key: 'future', label: '未来词“借给”的分数', min: -4, max: 100, step: 1, value: 4, digits: 0 }],
     presets: [{ label: '未来=4，有掩码', set: { future: 4 }, abl: { maskOff: false } }, { label: '未来=100，有掩码', set: { future: 100 }, abl: { maskOff: false } }, { label: '未来=4，拆掩码', set: { future: 4 }, abl: { maskOff: true } }],
-    ablations: [{ key: 'maskOff', label: '拆掉因果掩码', help: '未来位置也进入 softmax，训练时可能直接看到答案。' }],
+    ablations: [
+      { key: 'maskOff', label: '拆掉因果掩码', help: '未来位置也进入 softmax，训练时可能直接看到答案。' },
+      { key: 'zeroAsMask', label: '把未来分数改成 0，代替负无穷', help: 'e^0=1，所以 0 分仍会分到概率；真正遮住要在 softmax 前写成 -∞。' }
+    ],
     compute: function (s) {
-      var scores = s.abl.maskOff ? [0, 0, s.params.future] : [0, 0, -Infinity];
+      var maskedScore = s.abl.zeroAsMask ? 0 : -Infinity;
+      var scores = s.abl.maskOff ? [0, 0, s.params.future] : [0, 0, maskedScore];
       var p = softmax(scores);
+      var maskLabel = s.abl.maskOff ? '错误地允许' : (s.abl.zeroAsMask ? '填成 0（仍参与）' : '遮住为 -∞');
       return {
         html: table(['位置', '是否允许“书”看', '权重'], [
           ['〈起〉', '允许', (p[0] * 100).toFixed(1) + '%'],
           ['书', '允许', (p[1] * 100).toFixed(1) + '%'],
-          ['借给（未来答案）', s.abl.maskOff ? '错误地允许' : '遮住为 -∞', s.abl.maskOff ? (p[2] * 100).toFixed(1) + '%' : '0.0%']
+          ['借给（未来答案）', maskLabel, (p[2] * 100).toFixed(1) + '%']
         ]),
         obs: [
           { label: '未来分数', value: s.params.future },
@@ -412,8 +451,8 @@
       };
     },
     code: function (s) {
-      return 'from math import exp, isfinite\n\nfuture_score = ' + s.params.future + '\nmask_enabled = ' + (s.abl.maskOff ? 'False' : 'True') + '\nscores = [0, 0, future_score]\n' +
-        'if mask_enabled:\n    scores[2] = float("-inf")\n' +
+      return 'from math import exp, isfinite\n\nfuture_score = ' + s.params.future + '\nmask_enabled = ' + (s.abl.maskOff ? 'False' : 'True') + '\nuse_zero_as_mask = ' + (!s.abl.maskOff && s.abl.zeroAsMask ? 'True' : 'False') + '\nscores = [0, 0, future_score]\n' +
+        'if mask_enabled:\n    scores[2] = 0 if use_zero_as_mask else float("-inf")\n' +
         'ex = [0.0 if not isfinite(x) and x < 0 else exp(x) for x in scores]\n' +
         'total = sum(ex)\nweights = [x / total for x in ex]\n' +
         'print("原始分：", scores)\nprint("三个位置的注意力比例：", [round(x, 6) for x in weights])';
@@ -436,6 +475,7 @@
   defs['chapter-17'] = {
     title: '第 17 篇实验：交换人物、关闭位置、断开回查',
     intro: '沿用三词二维简化例。Q 固定为 [1,0]，位置加在第二格；交叉注意力决定回答侧是否真的回查原句。',
+    prediction: { key: 'cross_off_cd', question: '先猜：断开回答端对原句的交叉注意力后，C、D 两个回答位置的向量还会随原句人物交换而变吗？', options: [{value:'no',label:'不会，C/D 会相同'},{value:'yes',label:'仍会随原句变'},{value:'unsure',label:'还不确定'}], after: '断开交叉注意力后，对照回答侧 C/D 的实际向量。' },
     watch: '#headWalk',
     params: [{ key: 'p', label: '位置提示', min: 0, max: 1, step: 0.05, value: 1 }],
     presets: [
@@ -458,17 +498,36 @@
         return { w: w, out: out };
       }
       var A = run('小明'), B = run('妹妹');
-      var warning = s.abl.noCross ? '<p class="rl-warn">交叉注意力已断开。下面的原句侧计算只用于观察；回答侧收不到交换后的信息。</p>' : '';
+      var answerPrefix = [0.1, 0.1];
+      function answerVector(source) {
+        if (s.abl.noCross) return answerPrefix.slice();
+        return [answerPrefix[0] + 0.5 * source.out[0], answerPrefix[1] + 0.5 * source.out[1]];
+      }
+      var answerA = answerVector(A), answerB = answerVector(B);
+      var warning = s.abl.noCross ? '<p class="rl-warn">交叉注意力已断开。下面 C、D 是固定回答前缀算出的回答侧向量；两种输入句子不再影响回答。</p>' : '';
       return {
+        answerA: answerA,
+        answerB: answerB,
         html: warning + table(['原句', '最高权重', '取回向量第二格'], [
           ['小明借给妹妹', '小明 ' + (A.w[0] * 100).toFixed(1) + '%', fmt(A.out[1], 4)],
           ['妹妹借给小明', '小明 ' + (B.w[2] * 100).toFixed(1) + '%', fmt(B.out[1], 4)]
-        ]) + '<p>注意力最高的词是小明，不代表最终一定生成“小明”；注意力负责取信息，输出层还要给候选词打分。</p>',
+        ]) +
+        table(['固定回答前缀下的条件', '回答侧向量'], [
+          ['A：输入原句，交叉注意力' + (s.abl.noCross ? '断开' : '接通'), vec(answerA, 4)],
+          ['B：交换人物，交叉注意力' + (s.abl.noCross ? '断开' : '接通'), vec(answerB, 4)],
+          ['C：输入原句，但断开交叉注意力', vec(answerPrefix, 4)],
+          ['D：交换人物，但断开交叉注意力', vec(answerPrefix, 4)]
+        ]) +
+        '<p>注意力最高的词是小明，不代表最终一定生成“小明”；注意力负责取信息，输出层还要给候选词打分。</p>',
         obs: [
           { label: '位置强度', value: fmt(p, 2) },
           { label: '原句第二格', value: fmt(A.out[1], 4) },
           { label: '交换句第二格', value: fmt(B.out[1], 4) },
-          { label: '交叉注意力', value: s.abl.noCross ? '断开' : '接通' }
+          { label: '交叉注意力', value: s.abl.noCross ? '断开' : '接通' },
+          { label: '回答侧 A', value: vec(answerA, 4) },
+          { label: '回答侧 B', value: vec(answerB, 4) },
+          { label: '断开后 C', value: vec(answerPrefix, 4) },
+          { label: '断开后 D', value: vec(answerPrefix, 4) }
         ]
       };
     },
@@ -481,16 +540,24 @@
         '    w = [x / sum(ex) for x in ex]\n' +
         '    out = [sum(w[i] * V[i][j] for i in range(3)) for j in range(2)]\n' +
         '    return w, out\n' +
-        'for name, first in [("原句", "小明"), ("交换", "妹妹")]:\n' +
-        '    w, out = run(first)\n    print(name, [round(x, 4) for x in w], [round(x, 4) for x in out])\n' +
-        'print("交叉注意力：", cross_attention_enabled)';
+        'answer_prefix = [0.1, 0.1]\n' +
+        'answers = {}\n' +
+        'for name, first in [("A", "小明"), ("B", "妹妹")]:\n' +
+        '    w, out = run(first)\n' +
+        '    answers[name] = answer_prefix if not cross_attention_enabled else [answer_prefix[j] + 0.5 * out[j] for j in range(2)]\n' +
+        '    print(name, "注意力", [round(x, 4) for x in w], "原句向量", [round(x, 4) for x in out], "回答向量", [round(x, 4) for x in answers[name]])\n' +
+        'print("交叉注意力：", cross_attention_enabled)\n' +
+        'print("C/D（断开时的两种输入）：", answer_prefix, answer_prefix)';
     },
     goal: {
       question: '先关位置，确认两种词序的第二格相同；再断开交叉注意力，理解回答侧为什么收不到原句交换。两个零件补的是不是同一个漏洞？',
       applyLabel: '关掉位置做对照',
       apply: function (s) { s.abl.positionOff = true; s.abl.noCross = false; s.params.p = 0; },
       check: function (s, r) {
-        if (s.abl.noCross) return { ok: true, text: '交叉注意力断开后，回答侧不能回查被交换的原句。位置编码解决“词和座位”的表示问题，交叉注意力解决“回答时从哪里取原句信息”的传递问题。' };
+        if (s.abl.noCross) {
+          var sameAnswer = Math.abs(r.answerA[0] - r.answerB[0]) < 1e-9 && Math.abs(r.answerA[1] - r.answerB[1]) < 1e-9;
+          return { ok: sameAnswer, text: sameAnswer ? 'C 和 D 都是 ' + vec(r.answerA, 4) + '。断开交叉注意力后，固定回答前缀收不到原句交换的信息。位置编码解决“词和座位”的表示问题，交叉注意力解决“回答时从哪里取原句信息”的传递问题。' : '回答侧仍随原句变化，说明交叉注意力没有真正断开。' };
+        }
         var same = Math.abs(parseFloat(r.obs[1].value) - parseFloat(r.obs[2].value)) < .001;
         return { ok: s.abl.positionOff && same, text: same ? '位置关掉后，原句和交换句的第二格都约为 ' + r.obs[1].value + '。再断开交叉注意力，看信息传递被切断的效果。' : '先关掉位置，或把位置强度设为 0。' };
       }
@@ -559,29 +626,36 @@
       }
     },
     research: {
-      intro: '在下方完整模型里分别跑 A、B、C 三句，强制接“妹妹”或“买”。先记录句子和强制选择，再把实际生成结果抄进来；别人只看这条记录，也能用同一设置复现。',
+      intro: '下面三格由完整生成实验台自动写入，不能手填。先选句子、温度和参数，再接词或强制选词；系统会保存真实轨迹、最后分数和停止原因。',
+      requireExternal: true,
+      externalMissing: '先在下方完整生成实验台里改一次参数、温度或选词。空着手填一段结论，不算真实实验。',
       fields: [
         {
-          key: 'case', label: '测试句', type: 'select', value: 'A',
+          key: 'case', label: '测试句（由实验台同步）', type: 'select', value: 'A', readonly: true,
           options: [
             { value: 'A', label: 'A 原句' },
             { value: 'B', label: 'B 交换小明和妹妹' },
             { value: 'C', label: 'C 删掉“蓝色”' }
           ]
         },
-        { key: 'forced', label: '强制选择的词（没有可留空）', type: 'text', value: '' },
-        { key: 'generated', label: '实际生成的词序列', type: 'text', value: '' }
+        { key: 'forced', label: '最后一次强制选择（没有则为空）', type: 'text', value: '', readonly: true },
+        { key: 'generated', label: '实际接出的词序列（自动同步）', type: 'text', value: '', readonly: true }
       ],
       validate: function (s) {
         var generated = (s.custom.generated || '').trim();
-        if (generated.length < 2) {
-          return { ok: false, text: '先在完整实验台里跑一次，把实际生成的词序列填进来。' };
+        var data = s.external && s.external.data ? s.external.data : {};
+        var trajectory = Array.isArray(data.chosen) ? data.chosen.join(' ') : '';
+        if (!s.external || !generated || generated !== trajectory) {
+          return { ok: false, text: '记录和实验台当前轨迹对不上。回到下方实验台实际接词，等三格自动更新后再封存。' };
         }
         return {
           ok: true,
-          evidence: '测试句=' + s.custom.case +
-            '；强制选择=' + ((s.custom.forced || '').trim() || '无') +
-            '；生成结果=' + generated + '。'
+          evidence: '测试句=' + data.case +
+            '；模式=' + data.mode + '；温度=' + data.temperature +
+            '；强制选择=' + (data.chosen && data.chosen.length ? generated : '无') +
+            '；生成结果=' + generated +
+            '；停止状态=' + data.stopReason +
+            '；“妹妹”最后得分=' + (typeof data.sisterScore === 'number' ? data.sisterScore.toFixed(4) : '—') + '。'
         };
       }
     }
