@@ -1,15 +1,12 @@
 /* 第一册五层动手研究台
- * L1 看过程：回到原有分步演示
- * L2 拖滑块 / L3 精调参数：同一组状态，滑块和数字框同步
- * L4 拆零件：关闭某个算法部件，做对照
- * L5 提假设：先记录自己的题和预测，再用当前状态验证
- * 纯静态、无依赖。状态只存本机浏览器。
+ * L1 看过程；L2 观察变化；L3 按目标调参；L4 拆零件；L5 保存可复核的自主实验。
+ * 纯静态、无依赖。参数、笔记、基线和实验记录只存本机浏览器。
  */
 (function () {
   'use strict';
 
-  var STATE_KEY = 'transformer-research-lab-v1';
-  var DONE_KEY = 'transformer-research-layers-v1';
+  var STATE_KEY = 'transformer-research-lab-v2';
+  var DONE_KEY = 'transformer-research-layers-v2';
 
   function h(tag, attrs, children) {
     var node = document.createElement(tag);
@@ -48,7 +45,7 @@
   }
 
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
@@ -78,14 +75,18 @@
 
   function softmax(xs, temperature) {
     var t = temperature === undefined ? 1 : temperature;
-    var m = Math.max.apply(null, xs);
-    var ex = xs.map(function (x) { return Math.exp((x - m) / t); });
+    var m = Math.max.apply(null, xs.filter(function (x) { return isFinite(x); }));
+    var ex = xs.map(function (x) { return x === -Infinity ? 0 : Math.exp((x - m) / t); });
     var sum = ex.reduce(function (a, b) { return a + b; }, 0);
-    return ex.map(function (x) { return x / sum; });
+    return ex.map(function (x) { return sum ? x / sum : 0; });
   }
 
   function dot(a, b) {
     return a.reduce(function (s, x, i) { return s + x * b[i]; }, 0);
+  }
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
   }
 
   function markLayer(chapter, level) {
@@ -98,91 +99,164 @@
   }
 
   function layerHead(level, title, hint, chapter) {
+    var titleBox = h('div', {}, [h('strong', {}, title), hint ? h('p', {}, hint) : null]);
     return h('div', { class: 'rl-layer-head' }, [
       h('span', { class: 'rl-level', 'data-rl-level': level, 'data-rl-chapter': chapter }, 'L' + level),
-      h('div', {}, [h('strong', {}, title), hint ? h('p', {}, hint) : null])
+      titleBox
     ]);
   }
 
-  function mount(cfg) {
+  function findWatchTarget(cfg, mountNode) {
+    if (cfg.watch) {
+      var direct = document.querySelector(cfg.watch);
+      if (direct) return direct;
+    }
+    var scope = mountNode && mountNode.parentElement ? mountNode.parentElement : document;
+    var candidates = scope.querySelectorAll('.demo-card,.step-player,.math-lab,.interactive-card,[id$="Demo"],[id$="Lab"],[id$="Walk"]');
+    for (var i = candidates.length - 1; i >= 0; i--) {
+      var node = candidates[i];
+      if (node !== mountNode && node.offsetParent !== null) return node;
+    }
+    return document.querySelector('.demo-card,.step-player,.math-lab');
+  }
+
+  function mount(chapter, maybeCfg) {
+    var cfg = typeof chapter === 'string' ? maybeCfg : chapter;
+    var id = typeof chapter === 'string' ? chapter : cfg.id;
+    if (!cfg || !id) return;
+    cfg.id = id;
+
     var old = document.getElementById('researchLab');
     if (old) old.remove();
 
     var savedAll = loadJSON(STATE_KEY, {});
-    var saved = savedAll[cfg.id] || {};
-    var state = { params: {}, abl: {}, notes: saved.notes || {}, challengeDone: !!saved.challengeDone };
+    var saved = savedAll[id] || {};
+    var params = {}, abl = {}, custom = {};
     (cfg.params || []).forEach(function (p) {
-      state.params[p.key] = saved.params && saved.params[p.key] !== undefined ? saved.params[p.key] : p.value;
+      params[p.key] = saved.params && saved.params[p.key] !== undefined ? saved.params[p.key] : p.value;
     });
     (cfg.ablations || []).forEach(function (a) {
-      state.abl[a.key] = saved.abl && saved.abl[a.key] !== undefined ? saved.abl[a.key] : !!a.value;
+      abl[a.key] = saved.abl && saved.abl[a.key] !== undefined ? saved.abl[a.key] : !!a.value;
+    });
+    (cfg.research && cfg.research.fields || []).forEach(function (f) {
+      custom[f.key] = saved.custom && saved.custom[f.key] !== undefined ? saved.custom[f.key] : f.value;
     });
 
+    var state = {
+      params: params,
+      abl: abl,
+      custom: custom,
+      notes: saved.notes || {},
+      baseline: saved.baseline || null,
+      records: Array.isArray(saved.records) ? saved.records : []
+    };
+
+    function defaultControlState() {
+      var d = { params: {}, abl: {}, custom: {} };
+      (cfg.params || []).forEach(function (p) { d.params[p.key] = p.value; });
+      (cfg.ablations || []).forEach(function (a) { d.abl[a.key] = !!a.value; });
+      (cfg.research && cfg.research.fields || []).forEach(function (f) { d.custom[f.key] = f.value; });
+      return d;
+    }
+
     function persist() {
-      savedAll[cfg.id] = { params: state.params, abl: state.abl, notes: state.notes, challengeDone: state.challengeDone };
+      savedAll[id] = {
+        params: state.params,
+        abl: state.abl,
+        custom: state.custom,
+        notes: state.notes,
+        baseline: state.baseline,
+        records: state.records
+      };
       saveJSON(STATE_KEY, savedAll);
+    }
+
+    function observations(result, observeState) {
+      var list = cfg.observe ? cfg.observe(observeState || state, result) : (result && result.obs);
+      return Array.isArray(list) ? list.map(function (x) {
+        return { label: x.label, value: x.value === undefined ? '—' : String(x.value) };
+      }) : [];
+    }
+
+    function stateDiff(base) {
+      base = base || { params: {}, abl: {}, custom: {} };
+      var out = { params: {}, abl: {}, custom: {} };
+      ['params', 'abl', 'custom'].forEach(function (group) {
+        var current = state[group] || {};
+        var oldValues = base[group] || {};
+        Object.keys(current).forEach(function (key) {
+          var a = oldValues[key], b = current[key];
+          if (typeof a === 'object' || typeof b === 'object') {
+            if (JSON.stringify(a) !== JSON.stringify(b)) out[group][key] = { from: a, to: b };
+          } else if (String(a) !== String(b)) {
+            out[group][key] = { from: a, to: b };
+          }
+        });
+      });
+      return out;
+    }
+
+    function hasDiff(diff) {
+      return Object.keys(diff.params).length || Object.keys(diff.abl).length || Object.keys(diff.custom).length;
     }
 
     var output = h('div', { class: 'rl-output', 'aria-live': 'polite' });
     var codePre = h('pre', { class: 'rl-code-pre' });
-    var feedback = h('div', { class: 'rl-feedback', 'aria-live': 'polite' });
-
-    function renderOutput() {
-      var result;
-      try {
-        result = cfg.compute ? cfg.compute(state) : {};
-      } catch (err) {
-        result = { html: '<p class="rl-error">这组数算不下去：' + esc(err.message) + '</p>' };
-      }
-      output.innerHTML = result.html || '';
-      if (cfg.code) codePre.textContent = cfg.code(state, result);
-    }
+    var goalFeedback = h('div', { class: 'rl-feedback', 'aria-live': 'polite' });
+    var researchFeedback = h('div', { class: 'rl-feedback', 'aria-live': 'polite' });
+    var compareBody = h('tbody');
+    var changeLine = h('p', { class: 'rl-change-line' });
+    var recordList = h('div', { class: 'rl-records' });
 
     var root = h('section', { class: 'rlab', id: 'researchLab', 'aria-label': cfg.title || '动手研究台' });
 
     root.appendChild(h('header', { class: 'rl-head' }, [
-      h('div', { class: 'rl-kicker' }, '五层动手台 · 先猜，再改，再拆'),
+      h('div', { class: 'rl-kicker' }, '五层动手台 · 先猜，再改，再拆，最后留下证据'),
       h('h2', {}, cfg.title || '把这一段拿到手里试'),
       h('p', {}, cfg.intro || '上面的慢放负责讲清楚。这里可以改数、拆掉零件，再拿自己的问题验一次。')
     ]));
 
+    var mountNode = document.getElementById('researchLabMount') ||
+      document.querySelector('.chapter-summary') || document.querySelector('nav.nav-bar');
+
     /* L1 */
     var l1 = h('div', { class: 'rl-layer rl-l1' });
-    l1.appendChild(layerHead(1, '看一遍计算过程', '如果还没跟上，先回到上面的分步演示。', cfg.id));
-    var watchTarget = cfg.watch ? document.querySelector(cfg.watch) : document.querySelector('.demo-card,.step-player,.math-lab');
+    l1.appendChild(layerHead(1, '看一遍计算过程', '如果还没跟上，先回到上面的分步演示。', id));
+    var watchTarget = findWatchTarget(cfg, mountNode);
     if (watchTarget) {
       l1.appendChild(h('button', {
         class: 'rl-btn secondary',
         onclick: function () {
           watchTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          markLayer(cfg.id, 1);
+          markLayer(id, 1);
         }
       }, cfg.watchLabel || '回到上面的演示'));
     } else {
-      l1.appendChild(h('p', { class: 'rl-muted' }, '这一篇以正文推导为主。'));
+      l1.appendChild(h('p', { class: 'rl-muted' }, '这一篇以正文推导为主，可以直接从下面的数字开始。'));
     }
     root.appendChild(l1);
 
-    /* L2 + L3 */
+    /* L2 */
     var l23 = h('div', { class: 'rl-layer rl-l23' });
-    var head23 = layerHead(2, '拖滑块看变化，也可以直接填数', '拖动是第二层；把数字改成你想试的值，是第三层。', cfg.id);
-    var l3Badge = h('span', { class: 'rl-level l3', 'data-rl-level': 3, 'data-rl-chapter': cfg.id }, 'L3');
-    head23.insertBefore(l3Badge, head23.querySelector('strong'));
+    var head23 = layerHead(2, '拖滑块看变化，也可以精确填数', 'L2 是看见数字跟着手动。L3 要反过来：先定一个想要的结果，再调参数。', id);
+    var titleBox = head23.querySelector('div');
+    titleBox.insertBefore(h('span', { class: 'rl-level l3', 'data-rl-level': 3, 'data-rl-chapter': id }, 'L3'), titleBox.querySelector('strong'));
     l23.appendChild(head23);
+
     var controls = h('div', { class: 'rl-controls' });
+    var controlRefs = {};
     (cfg.params || []).forEach(function (p) {
       var row = h('label', { class: 'rl-control' });
-      row.appendChild(h('span', { class: 'rl-control-label' }, [
-        document.createTextNode(p.label),
-        h('output', {}, fmt(state.params[p.key], p.digits))
-      ]));
+      var out = h('output', {}, fmt(state.params[p.key], p.digits));
+      row.appendChild(h('span', { class: 'rl-control-label' }, [document.createTextNode(p.label), out]));
 
       if (p.options) {
         var select = h('select', {
+          'data-key': p.key,
           'aria-label': p.label,
           onchange: function (e) {
             state.params[p.key] = isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value);
-            sync(); persist(); renderOutput(); markLayer(cfg.id, 3);
+            syncControls(); persist(); renderOutput(); markLayer(id, 2);
           }
         }, p.options.map(function (o) {
           var val = typeof o === 'object' ? o.value : o;
@@ -190,28 +264,33 @@
           return h('option', { value: val, selected: String(val) === String(state.params[p.key]) ? 'selected' : null }, label);
         }));
         row.appendChild(select);
+        controlRefs[p.key] = { output: out, select: select };
       } else {
         var range = h('input', {
           type: 'range', min: p.min, max: p.max, step: p.step || 0.01, value: state.params[p.key],
-          'aria-label': p.label,
+          'data-key': p.key, 'aria-label': p.label,
           oninput: function (e) {
-            state.params[p.key] = Number(e.target.value);
-            sync(); renderOutput(); markLayer(cfg.id, 2);
+            var v = Number(e.target.value);
+            state.params[p.key] = v;
+            if (num) num.value = v;
+            out.textContent = fmt(v, p.digits);
+            persist(); renderOutput(); markLayer(id, 2);
           }
         });
         var num = h('input', {
           type: 'number', min: p.min, max: p.max, step: p.step || 0.01, value: state.params[p.key],
-          'aria-label': p.label + '（精确输入）',
+          'data-key': p.key, 'aria-label': p.label + '（精确输入）',
           onchange: function (e) {
             var v = Number(e.target.value);
-            if (!isFinite(v)) return;
+            if (!isFinite(v)) { e.target.value = state.params[p.key]; return; }
             if (p.min !== undefined) v = Math.max(p.min, v);
             if (p.max !== undefined) v = Math.min(p.max, v);
             state.params[p.key] = v;
-            sync(); persist(); renderOutput(); markLayer(cfg.id, 3);
+            syncControls(); persist(); renderOutput(); markLayer(id, 3);
           }
         });
         row.appendChild(h('div', { class: 'rl-range-row' }, [range, num]));
+        controlRefs[p.key] = { output: out, range: range, number: num };
       }
       controls.appendChild(row);
     });
@@ -222,7 +301,8 @@
         class: 'rl-btn ghost',
         onclick: function () {
           Object.keys(preset.set || {}).forEach(function (k) { state.params[k] = preset.set[k]; });
-          sync(); persist(); renderOutput(); markLayer(cfg.id, 3);
+          Object.keys(preset.abl || {}).forEach(function (k) { state.abl[k] = preset.abl[k]; });
+          syncControls(); persist(); renderOutput(); markLayer(id, 3);
         }
       }, preset.label));
     });
@@ -231,34 +311,65 @@
     l23.appendChild(output);
 
     if (cfg.code) {
-      var details = h('details', { class: 'rl-code' }, [
-        h('summary', {}, '看这组操作对应的 Python'),
+      l23.appendChild(h('details', { class: 'rl-code' }, [
+        h('summary', {}, '看这组操作对应的 Python（可直接复制运行）'),
         codePre,
         h('button', {
           class: 'rl-btn secondary',
-          onclick: function () {
+          onclick: function (event) {
             var text = codePre.textContent;
             if (navigator.clipboard) navigator.clipboard.writeText(text);
+            var btn = event.currentTarget;
+            var old = btn.textContent;
+            btn.textContent = '已复制';
+            setTimeout(function () { btn.textContent = old; }, 1200);
           }
         }, '复制代码')
-      ]);
-      l23.appendChild(details);
+      ]));
+    }
+
+    var goal = cfg.goal || cfg.challenge;
+    if (goal) {
+      l23.appendChild(h('div', { class: 'rl-goal' }, [
+        h('h4', {}, 'L3 目标反推'),
+        h('p', { class: 'rl-question' }, goal.question),
+        goal.applyLabel ? h('button', {
+          class: 'rl-btn ghost',
+          onclick: function () {
+            if (goal.apply) goal.apply(state);
+            syncControls(); persist(); renderOutput();
+          }
+        }, goal.applyLabel) : null,
+        h('button', {
+          class: 'rl-btn primary',
+          onclick: function () {
+            var result = lastResult || {};
+            var res = goal.check ? goal.check(state, result) : { ok: null, text: '把当前数字和目标对照一下。' };
+            goalFeedback.className = 'rl-feedback ' + (res.ok === true ? 'ok' : res.ok === false ? 'warn' : '');
+            goalFeedback.textContent = res.text;
+            if (res.ok === true) markLayer(id, 3);
+          }
+        }, goal.button || '检查我是否达到目标'),
+        goalFeedback,
+        goal.hint ? h('details', { class: 'rl-hint' }, [h('summary', {}, '给我一点提示'), h('p', {}, goal.hint)]) : null
+      ]));
     }
     root.appendChild(l23);
 
     /* L4 */
     if (cfg.ablations && cfg.ablations.length) {
       var l4 = h('div', { class: 'rl-layer rl-l4' });
-      l4.appendChild(layerHead(4, '拆掉一个零件', '关掉它，再看结果差在哪。这里的“关掉”是教学对照，不一定等于真实实现里的严格消融。', cfg.id));
+      l4.appendChild(layerHead(4, '拆掉一个零件', '其他条件保持不变，只关掉一个机制。这里的“关掉”是教学对照，不一定等于真实实现里的严格消融。', id));
       var abBox = h('div', { class: 'rl-ablations' });
-      cfg.ablations.forEach(function (a) {
+      (cfg.ablations || []).forEach(function (a) {
         var input = h('input', {
-          type: 'checkbox', checked: state.abl[a.key] ? 'checked' : null,
+          type: 'checkbox', 'data-key': a.key, checked: state.abl[a.key] ? 'checked' : null,
           onchange: function (e) {
             state.abl[a.key] = e.target.checked;
-            persist(); renderOutput(); markLayer(cfg.id, 4);
+            persist(); renderOutput(); markLayer(id, 4);
           }
         });
+        controlRefs[a.key] = { checkbox: input };
         abBox.appendChild(h('label', { class: 'rl-check' }, [input, h('span', {}, [h('b', {}, a.label), h('small', {}, a.help || '')])]));
       });
       l4.appendChild(abBox);
@@ -267,70 +378,260 @@
 
     /* L5 */
     var l5 = h('div', { class: 'rl-layer rl-l5' });
-    l5.appendChild(layerHead(5, '自己出题，自己验证', '把假设写下来，再改参数验证。答错不丢人，猜完才记得住。', cfg.id));
-    if (cfg.challenge) {
-      var ch = cfg.challenge;
-      l5.appendChild(h('div', { class: 'rl-challenge' }, [
-        h('p', { class: 'rl-question' }, ch.question),
-        ch.applyLabel ? h('button', {
-          class: 'rl-btn ghost',
-          onclick: function () {
-            if (ch.apply) ch.apply(state);
-            sync(); persist(); renderOutput();
-          }
-        }, ch.applyLabel) : null,
-        h('button', {
-          class: 'rl-btn primary',
-          onclick: function () {
-            var res = ch.check ? ch.check(state) : { ok: null, text: '把你的判断和当前结果对照一下。' };
-            feedback.className = 'rl-feedback ' + (res.ok === true ? 'ok' : res.ok === false ? 'warn' : '');
-            feedback.textContent = res.text;
-            state.challengeDone = true;
-            persist(); markLayer(cfg.id, 5);
-          }
-        }, ch.button || '检查我的验证结果'),
-        feedback,
-        ch.hint ? h('details', { class: 'rl-hint' }, [h('summary', {}, '给我一点提示'), h('p', {}, ch.hint)]) : null
-      ]));
+    l5.appendChild(layerHead(5, '自己出题，做一份能复查的实验记录', '先留下原始状态，再改参数或加新例题。写下假设和实际结论，保存后别人只看记录也能复现。', id));
+
+    l5.appendChild(h('div', { class: 'rl-baseline' }, [
+      h('div', { class: 'rl-baseline-head' }, [
+        h('b', {}, '实验 A：对照基线'),
+        h('div', { class: 'rl-preset-row' }, [
+          h('button', {
+            class: 'rl-btn ghost',
+            onclick: function () {
+              var d = defaultControlState();
+              state.params = d.params; state.abl = d.abl; state.custom = d.custom;
+              state.baseline = clone(d);
+              syncControls(); persist(); renderOutput();
+            }
+          }, '恢复默认状态'),
+          h('button', {
+            class: 'rl-btn ghost',
+            onclick: function () {
+              state.baseline = {
+                params: clone(state.params),
+                abl: clone(state.abl),
+                custom: clone(state.custom),
+                obs: observations(lastResult)
+              };
+              persist(); renderCompare();
+            }
+          }, '把当前状态存为基线')
+        ])
+      ]),
+      changeLine,
+      h('div', { class: 'rl-table-wrap' }, [
+        h('table', { class: 'rl-table rl-compare' }, [
+          h('thead', {}, h('tr', {}, [h('th', {}, '观察对象'), h('th', {}, '实验 A'), h('th', {}, '当前实验 B'), h('th', {}, '是否变化')])),
+          compareBody
+        ])
+      ])
+    ]));
+
+    var research = cfg.research || {};
+    if (research.intro) l5.appendChild(h('p', { class: 'rl-research-intro' }, research.intro));
+    if (research.fields && research.fields.length) {
+      var customBox = h('div', { class: 'rl-custom-fields' });
+      research.fields.forEach(function (f) {
+        var input;
+        if (f.options) {
+          input = h('select', {
+            'data-custom': f.key,
+            onchange: function (e) {
+              state.custom[f.key] = isNaN(Number(e.target.value)) ? e.target.value : Number(e.target.value);
+              persist(); renderOutput();
+            }
+          }, f.options.map(function (o) {
+            var val = typeof o === 'object' ? o.value : o;
+            var label = typeof o === 'object' ? o.label : o;
+            return h('option', { value: val, selected: String(val) === String(state.custom[f.key]) ? 'selected' : null }, label);
+          }));
+        } else {
+          input = h('input', {
+            type: f.type || 'number', min: f.min, max: f.max, step: f.step, value: state.custom[f.key],
+            'data-custom': f.key,
+            oninput: function (e) {
+              state.custom[f.key] = f.type === 'text' ? e.target.value : Number(e.target.value);
+              persist(); renderOutput();
+            }
+          });
+        }
+        customBox.appendChild(h('label', { class: 'rl-custom-field' }, [h('span', {}, f.label), input]));
+      });
+      l5.appendChild(customBox);
     }
 
     var hypothesis = h('textarea', {
-      class: 'rl-note', rows: 2, placeholder: '我准备改哪个数？我猜结果会怎样？',
+      class: 'rl-note', rows: 2, placeholder: '我准备改哪个数 / 加什么题？我猜结果会怎样？',
       oninput: function (e) { state.notes.hypothesis = e.target.value; persist(); }
     }, state.notes.hypothesis || '');
     var conclusion = h('textarea', {
-      class: 'rl-note', rows: 2, placeholder: '跑完以后，实际看到了什么？我原来的猜测哪里对、哪里错？',
+      class: 'rl-note', rows: 3, placeholder: '实际看到了什么？和实验 A 比，哪个量变了？我的猜测哪里对、哪里错？',
       oninput: function (e) { state.notes.conclusion = e.target.value; persist(); }
     }, state.notes.conclusion || '');
     l5.appendChild(h('label', { class: 'rl-note-label' }, ['我的假设', hypothesis]));
     l5.appendChild(h('label', { class: 'rl-note-label' }, ['验证结论', conclusion]));
-    root.appendChild(l5);
+    l5.appendChild(h('div', { class: 'rl-preset-row' }, [
+      h('button', {
+        class: 'rl-btn primary',
+        onclick: function () {
+          var diff = stateDiff(state.baseline);
+          var changed = hasDiff(diff);
+          var customChanged = Object.keys(diff.custom).length > 0;
+          var hypothesisText = (state.notes.hypothesis || '').trim();
+          var conclusionText = (state.notes.conclusion || '').trim();
+          var vr = research.validate ? research.validate(state, lastResult, state.baseline) : { ok: true };
 
-    function sync() {
-      root.querySelectorAll('.rl-control').forEach(function (label) {
-        var range = label.querySelector('input[type="range"]');
-        var num = label.querySelector('input[type="number"]');
-        var out = label.querySelector('output');
-        var key = range ? range.getAttribute('aria-label') : null;
-        var p = (cfg.params || []).find(function (x) { return x.label === key; });
-        if (!p) return;
-        if (range) range.value = state.params[p.key];
-        if (num) num.value = state.params[p.key];
-        if (out) out.textContent = fmt(state.params[p.key], p.digits);
+          if (hypothesisText.length < 4 || conclusionText.length < 4) {
+            researchFeedback.className = 'rl-feedback warn';
+            researchFeedback.textContent = '先把假设和实际结论各写几句。猜错没关系，空着不能算完成一次研究。';
+            return;
+          }
+          if (!changed && !research.allowNoChange) {
+            researchFeedback.className = 'rl-feedback warn';
+            researchFeedback.textContent = '还没有改变参数、开关或自定义题目。先做一次能和基线区分开的实验。';
+            return;
+          }
+          if (vr && vr.ok === false) {
+            researchFeedback.className = 'rl-feedback warn';
+            researchFeedback.textContent = vr.text || '自定义验证还没完成。';
+            return;
+          }
+
+          state.records.unshift({
+            time: new Date().toISOString(),
+            hypothesis: hypothesisText,
+            conclusion: conclusionText,
+            params: clone(state.params),
+            abl: clone(state.abl),
+            custom: clone(state.custom),
+            observations: observations(lastResult),
+            evidence: vr && vr.evidence ? vr.evidence : null
+          });
+          state.notes.hypothesis = '';
+          state.notes.conclusion = '';
+          hypothesis.value = '';
+          conclusion.value = '';
+          persist();
+          renderRecords();
+          researchFeedback.className = 'rl-feedback ok';
+          researchFeedback.textContent = vr && vr.text ? vr.text : '已保存这份实验记录。它存在当前浏览器里，刷新后仍可复查。';
+          markLayer(id, 5);
+        }
+      }, '保存这次实验记录')
+    ]));
+    l5.appendChild(researchFeedback);
+    l5.appendChild(recordList);
+    if (cfg.research) root.appendChild(l5);
+
+    var lastResult = {};
+
+    function syncControls() {
+      (cfg.params || []).forEach(function (p) {
+        var ref = controlRefs[p.key];
+        if (!ref) return;
+        if (ref.range) ref.range.value = state.params[p.key];
+        if (ref.number) ref.number.value = state.params[p.key];
+        if (ref.select) ref.select.value = state.params[p.key];
+        if (ref.output) ref.output.textContent = fmt(state.params[p.key], p.digits);
+      });
+      (cfg.ablations || []).forEach(function (a) {
+        var ref = controlRefs[a.key];
+        if (ref && ref.checkbox) ref.checkbox.checked = !!state.abl[a.key];
       });
     }
 
-    var mountNode = document.getElementById('researchLabMount') || document.querySelector('.chapter-summary') || document.querySelector('nav.nav-bar');
+    function renderCompare() {
+      var baselineResult = null;
+      if (state.baseline) {
+        if (state.baseline.obs) {
+          baselineResult = { obs: state.baseline.obs };
+        } else if (cfg.compute) {
+          try {
+            baselineResult = cfg.compute({
+              params: clone(state.baseline.params || {}),
+              abl: clone(state.baseline.abl || {}),
+              custom: clone(state.baseline.custom || {})
+            });
+          } catch (err) { baselineResult = { obs: [] }; }
+        }
+      }
+      var baselineState = state.baseline ? {
+        params: clone(state.baseline.params || {}),
+        abl: clone(state.baseline.abl || {}),
+        custom: clone(state.baseline.custom || {})
+      } : null;
+      var baseObs = state.baseline ? observations(baselineResult || { obs: [] }, baselineState) : [];
+      var currentObs = observations(lastResult);
+      var labels = [];
+      var map = {};
+      baseObs.concat(currentObs).forEach(function (row) {
+        if (labels.indexOf(row.label) === -1) labels.push(row.label);
+        map[row.label] = map[row.label] || { base: '—', current: '—' };
+      });
+      baseObs.forEach(function (r) { map[r.label].base = r.value; });
+      currentObs.forEach(function (r) { map[r.label].current = r.value; });
+
+      compareBody.innerHTML = labels.map(function (label) {
+        var item = map[label];
+        var changed = String(item.base) !== String(item.current);
+        return '<tr' + (changed ? ' class="rl-changed-row"' : '') + '><td>' + esc(label) +
+          '</td><td>' + esc(item.base) + '</td><td>' + esc(item.current) +
+          '</td><td>' + (changed ? '变了' : '没变') + '</td></tr>';
+      }).join('');
+
+      var diff = stateDiff(state.baseline);
+      var names = [];
+      (cfg.params || []).forEach(function (p) {
+        if (diff.params[p.key]) names.push(p.label);
+      });
+      (cfg.ablations || []).forEach(function (a) {
+        if (diff.abl[a.key]) names.push(a.label);
+      });
+      (research.fields || []).forEach(function (f) {
+        if (diff.custom[f.key]) names.push(f.label);
+      });
+      changeLine.textContent = names.length ? '当前相对基线改动：' + names.join('、') : '当前和基线使用同一组设置。';
+    }
+
+    function renderRecords() {
+      if (!state.records.length) {
+        recordList.innerHTML = '<p class="rl-muted">还没有保存的实验。保存后会列在这里。</p>';
+        return;
+      }
+      recordList.innerHTML = state.records.map(function (r, i) {
+        var time = '';
+        try { time = new Date(r.time).toLocaleString('zh-CN', { hour12: false }); } catch (e) {}
+        var obs = (r.observations || []).slice(0, 6).map(function (x) {
+          return '<li>' + esc(x.label) + '：<b>' + esc(x.value) + '</b></li>';
+        }).join('');
+        return '<details class="rl-record" ' + (i === 0 ? 'open' : '') + '><summary>实验记录 ' + (state.records.length - i) + ' · ' + esc(time) + '</summary>' +
+          '<p><b>假设：</b>' + esc(r.hypothesis) + '</p>' +
+          '<p><b>结论：</b>' + esc(r.conclusion) + '</p>' +
+          (r.evidence ? '<p class="rl-evidence"><b>复核证据：</b>' + esc(r.evidence) + '</p>' : '') +
+          (obs ? '<ul class="rl-record-obs">' + obs + '</ul>' : '') +
+          '</details>';
+      }).join('');
+    }
+
+    function renderOutput() {
+      try {
+        lastResult = cfg.compute ? cfg.compute(state) : {};
+        output.innerHTML = lastResult.html || '';
+        if (cfg.code) codePre.textContent = cfg.code(state, lastResult);
+      } catch (err) {
+        lastResult = {};
+        output.innerHTML = '<p class="rl-error">这组数算不下去：' + esc(err.message) + '</p>';
+        if (cfg.code) codePre.textContent = '# 当前参数触发了计算错误：' + err.message;
+      }
+      renderCompare();
+    }
+
     if (mountNode && mountNode.id === 'researchLabMount') mountNode.appendChild(root);
-    else if (mountNode && mountNode.classList.contains('chapter-summary')) mountNode.parentNode.insertBefore(root, mountNode);
+    else if (mountNode && mountNode.classList && mountNode.classList.contains('chapter-summary')) mountNode.parentNode.insertBefore(root, mountNode);
     else if (mountNode) document.body.insertBefore(root, mountNode);
     else document.body.appendChild(root);
 
+    if (!state.baseline) state.baseline = defaultControlState();
+    syncControls();
     renderOutput();
+    renderRecords();
+    persist();
 
-    var done = loadJSON(DONE_KEY, {})[cfg.id] || {};
-    [1, 2, 3, 4, 5].forEach(function (lv) { if (done[lv]) markLayer(cfg.id, lv); });
+    var done = loadJSON(DONE_KEY, {})[id] || {};
+    [1, 2, 3, 4, 5].forEach(function (lv) { if (done[lv]) markLayer(id, lv); });
   }
 
-  window.ResearchLab = { mount: mount, h: h, fmt: fmt, table: table, bars: bars, softmax: softmax, dot: dot, esc: esc };
+  window.ResearchLab = {
+    mount: mount, h: h, fmt: fmt, table: table, bars: bars,
+    softmax: softmax, dot: dot, esc: esc, clone: clone
+  };
 })();

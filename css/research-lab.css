@@ -17,3 +17,31 @@
 #ch18PlaygroundMount{margin:26px 0}.rl-full-note{font-size:13px;color:var(--rl-muted);margin-top:10px}
 @media(max-width:700px){.rl-head,.rl-layer{padding-left:15px;padding-right:15px}.rl-controls{grid-template-columns:1fr}.rl-range-row{grid-template-columns:minmax(0,1fr) 72px}.rl-bar-row{grid-template-columns:52px minmax(0,1fr) 54px}.rlab{border-radius:14px;margin:26px 0}.rl-table{font-size:13px}.rl-table th,.rl-table td{padding:7px 6px}.rl-btn{width:auto}.rl-preset-row .rl-btn{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.rl-track i,.rl-btn{transition:none!important;scroll-behavior:auto!important}}
+
+/* v2：目标反推、基线对照和实验记录 */
+.rl-goal{margin:14px 0 4px;padding:14px;border:1px solid #b9e2df;border-radius:14px;background:linear-gradient(180deg,#f0fdfa,#f8fffe)}
+.rl-goal h4{margin:0 0 8px;color:#0f766e;font-size:15px}
+.rl-baseline{margin:14px 0;padding:14px;border:1px solid #ddd6fe;border-radius:14px;background:#faf8ff}
+.rl-baseline-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.rl-baseline-head .rl-preset-row{margin:0}
+.rl-change-line{margin:8px 0;color:#5b4b8a;font-size:14px}
+.rl-compare td:nth-child(4){font-weight:700;color:#6d28d9;white-space:nowrap}
+.rl-changed-row{background:#f5f3ff}
+.rl-custom-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.rl-custom-field{display:grid;gap:6px;font-size:13px;color:#334155}
+.rl-custom-field input,.rl-custom-field select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}
+.rl-custom-result{margin-top:10px;padding:10px 12px;border-left:3px solid #7c3aed;background:#f5f3ff;border-radius:8px}
+.rl-ok{color:#047857;font-weight:700}
+.rl-records{display:grid;gap:10px;margin-top:12px}
+.rl-record{border:1px solid #d7e3e0;border-radius:12px;padding:10px 12px;background:#fff}
+.rl-record summary{cursor:pointer;font-weight:700;color:#0f766e}
+.rl-record p{margin:8px 0}
+.rl-record-obs{margin:8px 0;padding-left:20px;color:#475569;font-size:14px}
+.rl-evidence{padding:8px 10px;background:#ecfeff;border-radius:8px;color:#155e75}
+.rl-feedback.ok{border-color:#86efac;background:#f0fdf4;color:#166534}
+.rl-feedback.warn{border-color:#fdba74;background:#fff7ed;color:#9a3412}
+@media(max-width:640px){
+  .rl-baseline-head{display:block}
+  .rl-baseline-head .rl-preset-row{margin-top:10px}
+  .rl-custom-fields{grid-template-columns:1fr 1fr}
+}
