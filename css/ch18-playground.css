@@ -1,0 +1,14 @@
+/* 第18篇完整生成实验台，样式只作用于自己的挂载点 */
+.ch18-playground{--ink:#172f37;--teal:#006859;--line:#b7c7c4;--soft:#e4ede8;--warn:#9b431e;
+  color:var(--ink);border:1px solid #b9d2ca;border-radius:18px;background:#f6faf8;padding:22px;margin:28px 0;box-shadow:0 10px 28px rgba(15,60,55,.08)}
+.ch18-playground h3{font-size:clamp(21px,3vw,27px);line-height:1.35;margin:8px 0 12px}
+.ch18-playground p{line-height:1.75}.ch18-playground button,.ch18-playground select{font:inherit;font-size:15px;border:1px solid #a3b6b1;background:#fff;color:#103b42;padding:7px 13px;border-radius:8px;cursor:pointer;margin:3px 2px;min-height:40px}
+.ch18-playground button:hover,.ch18-playground button:focus-visible{border-color:#00766c;background:#dff2eb}.ch18-playground button:disabled{opacity:.46;cursor:default}
+.ch18-playground .go{background:#05655e;color:#fff}.ch18-playground .go:hover{background:#04524c}
+.ch18-playground input[type=range]{accent-color:#006c61;vertical-align:middle;width:170px;max-width:46vw}.ch18-playground input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.ch18-playground .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}.ch18-playground .sentence{font-size:22px;font-weight:750;margin:14px 0;overflow-wrap:anywhere}.ch18-playground .hint{padding:14px 18px;background:var(--soft);border-left:4px solid #177a6b;border-radius:8px}
+.ch18-playground .plain{background:#fff;padding:18px;border-radius:13px;margin:14px 0;border:1px solid #d8e5df}.ch18-playground .txt{color:var(--warn);font-weight:650;min-height:28px}
+.ch18-playground table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;display:table;overflow-x:auto}.ch18-playground th,.ch18-playground td{padding:8px 6px;border-bottom:1px solid #d3dcd7;font-size:14px}.ch18-playground th{color:#536871}.ch18-playground #rows td:nth-child(3){width:34%}.ch18-playground meter{width:100%;height:20px}
+.ch18-playground details{margin-top:12px}.ch18-playground summary{cursor:pointer;font-weight:750;color:var(--teal);padding:10px 0}.ch18-playground pre{background:#102e38;color:#f5f6e5;font:13px/1.65 ui-monospace,Menlo,monospace;padding:16px;white-space:pre;overflow:auto;border-radius:10px}
+.ch18-playground output{font-variant-numeric:tabular-nums;font-weight:700}.ch18-playground small{color:#49626b;line-height:1.7}
+@media(max-width:590px){.ch18-playground{padding:15px;border-radius:14px}.ch18-playground .plain{padding:12px}.ch18-playground .sentence{font-size:19px}.ch18-playground th,.ch18-playground td{font-size:13px;padding:6px 3px}.ch18-playground #rows td:nth-child(3){width:22%}.ch18-playground button{padding:6px 10px}}
