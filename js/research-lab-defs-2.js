@@ -753,6 +753,9 @@
     presets: [{ label: '课文原值', set: { x3: -1.521, w4: -0.048 }, abl: { fit: false } }, { label: '手改成 -0.4', set: { x3: -1.521, w4: -0.4 }, abl: { fit: false } }],
     ablations: [{ key: 'fit', label: '换成四题最小二乘校准表', help: '这不是完整训练；只校准妹妹、小明、句号三列及偏置，部分系数绝对值接近 480。' }],
     compute: function (s) {
+      if (typeof document !== 'undefined') {
+        document.dispatchEvent(new CustomEvent('ch18:fit-state', { detail: { fit: !!s.abl.fit } }));
+      }
       var other = 0.374;
       var contribution = s.params.x3 * s.params.w4;
       var score = other + contribution;
