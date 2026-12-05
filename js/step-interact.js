@@ -998,11 +998,12 @@
         container.appendChild(el('p', 'lab-hint',
             '矩阵一多容易记混。点任意一块，看它的名字、形状（几行几列）和在干嘛。'));
 
-        // 三阶段的矩阵节点，按 E/P→两头→拼接 组织
+        // 三阶段的矩阵节点：入口保留“拼接投影 / 同维相加”两条路线，在四维 X 汇合
         var nodes = [
-            { id: 'E', name: 'E', shape: '27 × 4', stage: 1, desc: '起始向量表，按 Token 编号查取' },
-            { id: 'P', name: 'P', shape: '31 × 4', stage: 1, desc: '位置表，记每个位置的位置编码' },
-            { id: 'X', name: 'X', shape: '31 × 4', stage: 1, desc: '输入：查到的起始向量加位置' },
+            { id: 'Cat', name: '[C,p]', shape: '31 × 3', stage: 1, desc: '第3篇主线资料卡：两格内容 C=E[ids]（31×2）加座位号 p（31×1）；词表 E 是 27 行，C 是本句 31 行' },
+            { id: 'Wproj', name: 'W投影', nameHtml: 'W<sub>proj</sub>', shape: '3 × 4', stage: 1, desc: '三格一起线性投影到模型宽度 d=4，即第10篇的分块矩阵 [W_E; w_p]；[C,p]W投影 得 31×4' },
+            { id: 'Add', name: 'C₄+P', shape: '31 × 4', stage: 1, desc: '另一条保留的加法线：内容先在四维，C₄=E[ids]（此维下词表 E 为 27×4）与同维位置向量 P（31×4）逐格相加' },
+            { id: 'X', name: 'X', shape: '31 × 4', stage: 1, desc: '两条路线在进多头前汇合到同一个四维句子矩阵：拼接后投影，或同维相加；每行四格' },
             { id: 'q1', name: 'Q', shape: '31 × 2', stage: 2, head: 1, desc: '头1 的问题，每行两格' },
             { id: 'k1', name: 'K', shape: '31 × 2', stage: 2, head: 1, desc: '头1 供辨认的线索' },
             { id: 'v1', name: 'V', shape: '31 × 2', stage: 2, head: 1, desc: '头1 被取回的资料' },
@@ -1015,7 +1016,7 @@
             { id: 'Z', name: 'Z', shape: '31 × 4', stage: 3, desc: '组合后的最终结果，每行四格' }
         ];
 
-        var stageTitles = ['1 · 准备输入', '2 · 两个头各算各的', '3 · 拼接再组合'];
+        var stageTitles = ['1 · 两条位置路线，汇合到四维 X', '2 · 两个头各算各的', '3 · 拼接再组合'];
         var map = el('div', 'mm-map');
         for (var st = 1; st <= 3; st++) {
             var block = el('div', 'mm-stage mm-stage-' + st);

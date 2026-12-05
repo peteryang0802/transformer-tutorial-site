@@ -69,6 +69,15 @@
 <li>蓝封面那组答案是 1，要求 <span class="mi">w<sub>a</sub></span>＝1。</li>
 </ul>
 <p>一个数没法同时等于 0 和 1。</p>
+<aside class="bridge-card">
+<h3>先分清你要的是“精确数值”，还是“过线判真”</h3>
+<p>刚才的矛盾有个前提：要求这一步的线性输出本身就精确等于答案 0 或 1（连续数值）。在这个要求下，同一个 <span class="mi">w<sub>a</sub></span> 被红封面要求成 0、被蓝封面要求成 1，单一线性乘加给不出。</p>
+<p>换一种要求就不一样：不要求分数本身是 0/1，只规定“<strong>分数过了某条线，就判成真</strong>”。这时 <span class="mi">s＝a+b</span> 数着对上几条，阈值卡在“对 1 条”和“对 2 条”之间（比如减 1 再用 ReLU 把负数压成 0），就能把“两条都满足”分出来：</p>
+<div class="formula">AND(a,b) ＝ ReLU(a+b−1)</div>
+<p>第二问“至少一条”不用另起炉灶，用总数减去 AND 那份：</p>
+<div class="formula">OR(a,b) ＝ a+b−AND(a,b)</div>
+<p>注意“只有这一种构造”是有范围的：它指的是<strong>在“线性求和＋固定阈值/ReLU 判真”这一种结构里</strong>，阈值取在 1、2 之间即可，<span class="mi">s−1</span> 是其中一个好算的取法。跳出这个结构，<span class="mi">ab</span> 等直接公式也能表示 AND（下面会诚实比较）；它不是所有算法里唯一的答案。</p>
+</aside>
 <p><span class="mi">a+b</span> 数的是对上几条：</p>
 <ul class="bullet-list">
 <li>对上 0 条或 1 条，答 0。</li>
@@ -193,11 +202,13 @@
 <p>第一张图先看每一行怎么算。再把它放回整个编码器：</p>
 <ul class="bullet-list">
 <li>注意力先加回一次。</li>
+<li>整理尺度（下一篇的层归一化）。</li>
 <li>接着轮到 FFN。</li>
 <li>FFN 算完，再把改变量加回这一行。</li>
 </ul>
+<p>要说明白：前面用 <span class="mi">a、b</span> 两个 0/1 值讲 AND、OR，是为了把“线性乘加不够、需要一次弯折”这件事单独拆出来的最小逻辑例。真实那台模型不会先把一整句压成“妈妈买没买、封面蓝不蓝”两个逻辑值再判 AND；它手里始终是 31 行向量，顺序是注意力、残差加回、层归一化整理，然后才进 FFN。归一化放在加法前还是加法后，是两种都有人用的安排，第 15 篇会再交代；这一册先走“加回后整理、再交 FFN”这条线。</p>
 <figure class="tutorial-figure">
-<img alt="照第13篇办法，先把注意力查回的数加进这一行，再算FFN" class="zoomable" height="636" loading="lazy" src="../assets/images/img-70.webp" width="1100"/>
+<img alt="照第13篇办法，先把注意力查回的数加进这一行，整理后再算FFN" class="zoomable" height="636" loading="lazy" src="../assets/images/img-70.webp" width="1100"/>
 <figcaption>FFN 算完，照样加回。</figcaption>
 </figure>
 <p>图先把位置关系摆清楚。下面再用分步演示，把整条编码器流程走一遍。</p>

@@ -518,12 +518,20 @@
     intro: '层归一化先减平均数，再除以标准差；实际分母还会加一个很小的 ε。',
     watch: '#varianceLab',
     params: [
-      { key: 'x1', label: '第一格', min: -5, max: 5, step: 0.5, value: 1 },
-      { key: 'x2', label: '第二格', min: -5, max: 5, step: 0.5, value: 2 },
-      { key: 'x3', label: '第三格', min: -5, max: 5, step: 0.5, value: 3 },
-      { key: 'x4', label: '第四格', min: -5, max: 5, step: 0.5, value: 4 }
+      { key: 'x1', label: '第一格', min: -100, max: 100, step: 0.5, value: 1 },
+      { key: 'x2', label: '第二格', min: -100, max: 100, step: 0.5, value: 2 },
+      { key: 'x3', label: '第三格', min: -100, max: 100, step: 0.5, value: 3 },
+      { key: 'x4', label: '第四格', min: -100, max: 100, step: 0.5, value: 4 },
+      { key: 'gamma', label: 'γ 乘（四列演示共用一个值；真实模型每列独立）', min: 0, max: 2, step: 0.1, value: 1 },
+      { key: 'beta', label: 'β 加（四列演示共用一个值；真实模型每列独立）', min: -2, max: 2, step: 0.1, value: 0 }
     ],
-    presets: [{ label: '全部填 1', set: { x1: 1, x2: 1, x3: 1, x4: 1 }, abl: { noNorm: false } }, { label: '1,2,3,4', set: { x1: 1, x2: 2, x3: 3, x4: 4 }, abl: { noNorm: false } }],
+    presets: [
+      { label: '全 1', set: { x1: 1, x2: 1, x3: 1, x4: 1, gamma: 1, beta: 0 }, abl: { noNorm: false } },
+      { label: '全 2', set: { x1: 2, x2: 2, x3: 2, x4: 2, gamma: 1, beta: 0 }, abl: { noNorm: false } },
+      { label: '全 100', set: { x1: 100, x2: 100, x3: 100, x4: 100, gamma: 1, beta: 0 }, abl: { noNorm: false } },
+      { label: '1,1,1,0', set: { x1: 1, x2: 1, x3: 1, x4: 0, gamma: 1, beta: 0 }, abl: { noNorm: false } },
+      { label: '1,2,3,4', set: { x1: 1, x2: 2, x3: 3, x4: 4, gamma: 1, beta: 0 }, abl: { noNorm: false } }
+    ],
     ablations: [{ key: 'noNorm', label: '拆掉均值和标准差整理', help: '整体放大、平移会继续带到 Q/K 点积里。' }],
     compute: function (s) {
       var x = [s.params.x1, s.params.x2, s.params.x3, s.params.x4];
@@ -531,34 +539,45 @@
       var variance = x.reduce(function (a, v) { return a + (v - mu) * (v - mu); }, 0) / x.length;
       var rawStd = Math.sqrt(variance);
       var std = Math.sqrt(variance + 1e-5);
-      var y = s.abl.noNorm ? x : x.map(function (v) { return (v - mu) / std; });
+      var gamma = s.params.gamma == null ? 1 : s.params.gamma;
+      var beta = s.params.beta == null ? 0 : s.params.beta;
+      var normed = x.map(function (v) { return (v - mu) / std; });
+      var finalY = s.abl.noNorm ? x : normed.map(function (v) { return gamma * v + beta; });
       return {
         html: '<p>均值 ' + fmt(mu, 4) + '，方差 ' + fmt(variance, 6) + '，原始标准差 ' + fmt(rawStd, 4) + '；加 ε 后的分母 ' + fmt(std, 6) + '</p>' +
-          '<p class="rl-result-line">' + (s.abl.noNorm ? '原始行' : '归一化行') + '：<b>' + vec(y, 3) + '</b></p>',
+          (s.abl.noNorm
+            ? '<p class="rl-result-line">已拆掉整理，原始行：<b>' + vec(x, 3) + '</b></p>'
+            : '<p class="rl-result-line">归一化行：<b>' + vec(normed, 3) + '</b></p>' +
+              '<p class="rl-result-line">再乘 γ=' + fmt(gamma, 2) + '、加 β=' + fmt(beta, 2) + '：<b>' + vec(finalY, 3) + '</b></p>'),
         obs: [
           { label: '均值', value: fmt(mu, 4) },
           { label: '方差', value: fmt(variance, 6) },
           { label: '原始标准差', value: fmt(rawStd, 4) },
           { label: '含 ε 的分母', value: fmt(std, 6) },
-          { label: s.abl.noNorm ? '原始行' : '归一化行', value: vec(y, 3) }
+          { label: s.abl.noNorm ? '原始行' : '归一化行', value: vec(s.abl.noNorm ? x : normed, 3) },
+          { label: s.abl.noNorm ? '未做 γβ' : 'γβ 之后', value: vec(finalY, 3) }
         ]
       };
     },
     code: function (s) {
+      var gamma = s.params.gamma == null ? 1 : s.params.gamma;
+      var beta = s.params.beta == null ? 0 : s.params.beta;
       return 'x = [' + [s.params.x1, s.params.x2, s.params.x3, s.params.x4].map(function (x) { return fmt(x, 2); }).join(', ') + ']\n' +
+        'gamma, beta = ' + fmt(gamma, 2) + ', ' + fmt(beta, 2) + '\n' +
         'use_norm = ' + (s.abl.noNorm ? 'False' : 'True') + '\nmean = sum(x) / len(x)\n' +
         'variance = sum((v - mean) ** 2 for v in x) / len(x)\nraw_std = variance ** 0.5\nstd = (variance + 1e-5) ** 0.5\n' +
-        'y = x if not use_norm else [(v - mean) / std for v in x]\n' +
-        'print("均值、方差、原始标准差、含epsilon分母：", mean, variance, raw_std, std)\nprint(y)';
+        'normed = x if not use_norm else [(v - mean) / std for v in x]\n' +
+        'y = normed if not use_norm else [gamma * v + beta for v in normed]\n' +
+        'print("均值、方差、原始标准差、含epsilon分母：", mean, variance, raw_std, std)\nprint("归一化：", normed)\nprint("gamma/beta 之后：", y)';
     },
     goal: {
-      question: '把四格都设成同一个数并保持归一化。方差是多少？加了 ε 后，归一化行为什么是全 0？',
+      question: '把四格都设成同一个数（先试全 1，再切全 2、全 100）并保持归一化。方差是多少？归一化行为什么是全 0？拖动 γ、β 后，最终行由哪个数决定？',
       applyLabel: '全部填 1',
-      apply: function (s) { Object.assign(s.params, { x1: 1, x2: 1, x3: 1, x4: 1 }); s.abl.noNorm = false; },
+      apply: function (s) { Object.assign(s.params, { x1: 1, x2: 1, x3: 1, x4: 1, gamma: 1, beta: 0 }); s.abl.noNorm = false; },
       check: function (s, r) {
         var allEqual = s.params.x1 === s.params.x2 && s.params.x2 === s.params.x3 && s.params.x3 === s.params.x4;
         var ok = allEqual && !s.abl.noNorm && r.obs[1].value === '0';
-        return { ok: ok, text: ok ? '对。方差为 0；ε 让分母不是严格的 0，分子都是 0，所以这一排变成全 0。之后还有 γ、β 两个可学习旋钮把尺度和高低调回来。' : '先把四格设成相同的数，并恢复归一化。' };
+        return { ok: ok, text: ok ? '对。方差为 0；ε 让分母不是严格的 0，但分子都是 0，归一化行是全 0；γ·0 仍是 0，最终只剩共同的 β。所以全 1、全 2、全 100 在这一步会落到同一行。把最后一格改成 0，行内有了起伏，就不会塌平。' : '先把四格设成相同的数，并恢复归一化（不要勾选拆掉整理）。' };
       }
     }
   };
