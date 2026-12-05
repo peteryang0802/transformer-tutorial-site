@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 5 篇：让“她”找到远处的“妹妹”</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261114r3" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r6" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -44,6 +44,20 @@
 </ul>
 <p>这里得强调一条和人的习惯相悖的认知：<strong>电脑只认得数字</strong>。位置、先后、谁和谁更近、谁更重要，所有这些都得变成数字放进向量，靠计算传递。人靠文字理解意思，机器全程只有数字和运算。</p>
 <div class="demo-card" data-chapter="05" data-station="1" id="relayDemo"></div>
+<aside class="transfer-card">
+  <span class="qlabel">迁移思考</span>
+  <h3>同样隔三格，为什么“妹妹”传到“她”只剩 2？</h3>
+  <p>第 4 篇里，“果篮”和“苹果”隔三格，初始差是 [4, 0]，第二轮“苹果”拿到 [3, 0]。</p>
+  <p>这里看“妹妹｜，｜因为｜她”。只给“妹妹”这一维加 4，其他位置先不变。同样隔三格，第二轮“她”拿到多少？先自己走一遍。</p>
+  <details><summary>展开路径和答案</summary>
+    <p>第一轮同步更新时，“，”前面是“的”和“妹妹”，一个没变、一个加了 4，平均后得到 2。</p>
+    <p>“因为”前面是“妹妹”和还没更新的“，”。旧的“，”差值是 0，所以这一轮也得到 2。</p>
+    <p>第二轮，“她”同时读到上一轮的“，”和“因为”：</p>
+    <div class="formula">(2 + 2) / 2 = 2</div>
+    <p>为什么第 4 篇是 3？因为“里”靠近句首，前面只有“果篮”一个有效邻居，4 没有被另一个旧向量平分；到“的”那一轮才是 [4, 0] 和 [0, 0] 平均成 2。</p>
+    <p>所以信息能传多远、每轮剩多少，不只看距离，还看边界上有几个有效邻居、更新时用的是哪一轮的旧值。</p>
+  </details>
+</aside>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">

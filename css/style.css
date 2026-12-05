@@ -2,6 +2,7 @@
 html {
     color-scheme: light only;
     background: #ffffff;
+    scroll-padding-top: 64px;
 }
 
 /* ===== 全局重置 ===== */

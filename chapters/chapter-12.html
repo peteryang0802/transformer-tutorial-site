@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 12 篇：分两路查，再拼起来</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261114r3" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r6" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -155,7 +155,13 @@
 <p>至于 1 是由 0.94+0.06 来的，还是 0.5+0.5 来的，最终这一步看不出来。</p>
 <p>这张 4×4 矩阵的秩只有 2。说大白话，它像只告诉你两个人的工资合计是 3 万，却没说每人各拿多少。分头信息在这一步被压掉了一部分。</p>
 <p>前面的 A/B 实验是说，同一个拼接结果可能来自不同机制；这里再进一步：不同的拼接结果，经过 W<sub>O</sub> 也可能得到相同改动。</p>
-<p>留个问题：如果要求 W<sub>O</sub> 保留两个头拼接后的全部信息，它得满足什么数学条件？</p>
+<p>留个问题：如果要求 W<sub>O</sub> 对任意四维输入都能唯一恢复原来的四个数，它得满足什么数学条件？</p>
+<details class="collapse">
+<summary>展开数学条件</summary>
+<p>这张 4×4 矩阵必须满秩，也就是 rank(W<sub>O</sub>)=4，等价于行列式不等于 0。</p>
+<p>如果只要求区分少数几组特定输入，条件可以更弱；满秩保证的是任意四维输入都不被这一步压掉。</p>
+<p>再往前想一步：既然 W<sub>O</sub> 可能合并、压缩信息，为什么还要有残差连接？下一篇的加法先给原向量留一条近路。不过残差能保留原始输入走过的路径，却不能保证整个多层计算过程处处可逆。</p>
+</details>
 </div>
 </details>
 <p><a href="chapter-13.html#book-residual">接着看第 13 篇怎样把它加回“书”这一行 →</a></p>
@@ -164,6 +170,16 @@
 <script>
 (() => {
   const box = document.getElementById('book-second');
+  const outer = document.querySelector('#book-update > details');
+  const inner = document.querySelector('#book-update > details > .collapse-content > details');
+  const storageKey = 'transformer-ch12-book-state-v1';
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem(storageKey) || '{}'); } catch (e) { saved = {}; }
+
+  if (outer && saved.outerOpen) outer.open = true;
+  if (inner && saved.innerOpen) inner.open = true;
+  if (typeof saved.secondOn === 'boolean') box.checked = saved.secondOn;
+
   function renderBook() {
     const second = box.checked ? [0.06, 0.94] : [0, 0];
     const delta = [0.94 + second[0], 0.06 + second[1]];
@@ -172,18 +188,20 @@
     document.getElementById('book-delta').textContent = row(0, delta);
     document.getElementById('book-after').textContent = row(1, delta);
   }
-  box.addEventListener('change', renderBook);
+  function saveState() {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        outerOpen: !!(outer && outer.open),
+        innerOpen: !!(inner && inner.open),
+        secondOn: box.checked
+      }));
+    } catch (e) {}
+  }
+  box.addEventListener('change', () => { renderBook(); saveState(); });
+  if (outer) outer.addEventListener('toggle', saveState);
+  if (inner) inner.addEventListener('toggle', saveState);
   window.addEventListener('pageshow', renderBook);
   renderBook();
-
-  const detail = box.closest('details');
-  const storageKey = 'transformer-details-open:ch12-book-update';
-  try {
-    if (sessionStorage.getItem(storageKey) === '1' && detail) detail.open = true;
-    if (detail) detail.addEventListener('toggle', () => {
-      sessionStorage.setItem(storageKey, detail.open ? '1' : '0');
-    });
-  } catch (e) {}
 })();
 </script>
 </aside>
