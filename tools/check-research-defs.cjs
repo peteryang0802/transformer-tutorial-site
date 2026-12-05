@@ -60,6 +60,11 @@ function obsNumber(result, label) {
   const item = (result.obs || []).find(x => x.label === label);
   return item ? parseFloat(String(item.value).replace('%', '')) : NaN;
 }
+function obsVector(result, label) {
+  const item = (result.obs || []).find(x => x.label === label);
+  if (!item) return [];
+  return String(item.value).match(/-?\d+(?:\.\d+)?/g).map(Number);
+}
 
 for (const [id, def] of Object.entries(defs)) {
   for (const [name, state] of variants(def)) {
@@ -113,6 +118,26 @@ r = compute('chapter-16', { params: { future: 100, maskMode: 'zero' } });
 check('ch16 zero fill gets 10.65% when legal scores are 0 and 2', Math.abs(obsNumber(r.result, '未来答案权重') - 10.65) < 0.05);
 r = compute('chapter-16', { params: { future: 100, maskMode: 'off' } });
 check('ch16 off lets future dominate', obsNumber(r.result, '未来答案权重') > 99.9);
+
+// 第 15 篇：任意常数行经减均值都塌成 0，γ·0+β=β；有起伏的 [1,1,1,0] 不塌
+for (const c of [0, 1, 2, 100]) {
+  const cr = compute('chapter-15', { params: { x1: c, x2: c, x3: c, x4: c, gamma: 1, beta: 0.5 } });
+  check('ch15 constant row ' + c + ' has zero variance', obsNumber(cr.result, '方差') === 0);
+  const finalVec = obsVector(cr.result, 'γβ 之后');
+  check('ch15 constant row ' + c + ' final all equals beta',
+    finalVec.length === 4 && finalVec.every(v => Math.abs(v - 0.5) < 1e-6));
+}
+const uneven = compute('chapter-15', { params: { x1: 1, x2: 1, x3: 1, x4: 0, gamma: 1, beta: 0 } });
+check('ch15 [1,1,1,0] keeps nonzero variance', obsNumber(uneven.result, '方差') > 0);
+
+// 第 17 篇：断开交叉注意力后 C=D=固定前缀；关掉位置后两种词序回答相同（机制不同）
+const noCross = compute('chapter-17', { abl: { noCross: true } });
+check('ch17 noCross makes answer A/B equal prefix',
+  noCross.result.answerA.every((v, i) => Math.abs(v - [0.1, 0.1][i]) < 1e-9) &&
+  noCross.result.answerB.every((v, i) => Math.abs(v - [0.1, 0.1][i]) < 1e-9));
+const posOff = compute('chapter-17', { params: { p: 0 }, abl: { positionOff: true, noCross: false } });
+check('ch17 position-off aligns swapped answers at second cell',
+  Math.abs(posOff.result.answerA[1] - posOff.result.answerB[1]) < 1e-6);
 
 r = compute('preface', { params: { ming: 0.00001, jie: 0, mei: 0 } });
 check('preface code preserves 1e-5', r.code.includes('0.00001'), r.code.split('\n')[0]);
