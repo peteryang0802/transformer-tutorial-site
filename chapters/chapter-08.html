@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 8 篇：分开“我查”和“被查”（Key）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -93,12 +93,17 @@
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 只转拿来匹配的箭头</h2>
-<p>“借给”的 <span class="mi">Q</span> 是 [0,1]，点积结果就是对方第二格：小明 0、妹妹 -1，难怪小明排前。</p>
-<p>要让妹妹反超，就让她箭头终点变高。<span class="mi">Q</span> 留在原地，只把“小明”“妹妹”拿来匹配的箭头，转同一个角度，长度不变。</p>
-<p>小明顺时针转 90° 朝下，第二格变 -1；妹妹转到左上，第二格变 1。</p>
-<p>写成数字：<span class="mi">[a, b] → K＝[b, -a]</span>。</p>
-<p>三个位置都按这条规则算，三道题竟然全过。</p>
+<h2>4. 从两道题把 K 的格子倒推出来</h2>
+<p>先看第二题。“借给”的 <span class="mi">Q</span> 是 <span class="mi">[0,1]</span>，点积时只读取对方 <span class="mi">K</span> 的第二格。若暂时让 <span class="mi">K</span> 等于原向量，小明第二格是 0，妹妹第二格是 -1，妹妹反而落后。</p>
+<p>我们希望妹妹的第二格更大。能不能不重新学一组数，只把原向量第一格 <span class="mi">a</span> 取反，放到第二格？</p>
+<div class="formula">K<sub>2</sub> = -a</div>
+<p>这样小明的 <span class="mi">a=1</span>，第二格变成 -1；妹妹的 <span class="mi">a=-1</span>，第二格变成 1。第二题过了。</p>
+<p>再看第一题。小明的 <span class="mi">Q</span> 是 <span class="mi">[1,0]</span>，只读取 <span class="mi">K</span> 的第一格。要让“借给”排在妹妹前面，可以直接把原来的第二格 <span class="mi">b</span> 放到第一格：</p>
+<div class="formula">K<sub>1</sub> = b</div>
+<p>两条要求合起来，就得到：</p>
+<div class="formula"><span class="mi">[a,b] → K=[b,-a]</span></div>
+<p>还剩第三题。妹妹的 <span class="mi">Q=[-1,-1]</span>：小明的 <span class="mi">K=[0,-1]</span>，得分是 1；“借给”的 <span class="mi">K=[1,0]</span>，得分是 -1。小明排在前面，第三题也过了。</p>
+<p>从图上看，这个变换正好是把箭头顺时针转 90°。我们不是先从几何书上搬来一个旋转公式，而是先按两道题的需要，把两个格子的位置和正负定出来；几何解释是回头才看见的。</p>
 <p>这套拿自己 <span class="mi">Q</span> 跟对方 <span class="mi">K</span> 点积的办法，叫 <strong>QK 点积匹配法</strong>。正查反查，终于能打出不同的分。</p>
 <p>不过这规则是写死的，过了眼前三道题，换组要求还灵不灵？先打个问号。</p>
 <div class="demo-card" data-chapter="08" data-station="3" id="arrowRotateDemo"></div>
@@ -130,8 +135,8 @@
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261114r3"></script>
 <script src="../js/common-ui.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '08';
@@ -148,9 +153,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

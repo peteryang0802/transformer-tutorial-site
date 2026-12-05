@@ -562,7 +562,7 @@
             drawAxes(canvas);
             drawArrow(canvas, [1, 0], '#dc2626', 'K');
             drawArrow(canvas, q, '#2563eb', 'Q');
-            info.textContent = '夹角 ' + angle + '°，点积 = cos ' + angle + '° = ' + fmt(Math.cos(rad));
+            info.textContent = '单位箭头夹角 ' + angle + '°，图上点积 = ' + fmt(Math.cos(rad)) + '；若候选仍是 [4,0]，还要乘回长度 4。';
         }
         paint();
     }

@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 15 篇：把尺度理一理（层归一化）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -40,8 +40,8 @@
 <p>拿“书”四格 <span class="mi">A</span>，每格先乘 2，再加 10，得到 <span class="mi">B</span>。两组内部的起伏一模一样。</p>
 <p>最直白的想法，是把 <span class="mi">B</span> 整体除以一个数，压回 <span class="mi">A</span> 的大小。试试除以 10：</p>
 <ul class="bullet-list">
-<li>中心从 12 变成 1.2，没回到 1。</li>
-<li>落差仍是 <span class="mi">A</span> 的两倍，也没对齐。</li>
+<li><span class="mi">B</span> 从 [10,10,14,14] 变成 [1,1,1.4,1.4]，中心从 12 变成 1.2，没回到 1。</li>
+<li>原来的最大落差是 4；除以 10 后变成 0.4。<span class="mi">A</span> 的落差是 2，这时 <span class="mi">B</span> 的落差反而只有 <span class="mi">A</span> 的五分之一。</li>
 </ul>
 <p>只除以一个数，中心和尺子顾不到两头。所以分两步：</p>
 <ul class="bullet-list">
@@ -138,8 +138,8 @@
 <script src="../js/progress.js?v=20261114r3"></script>
 <script src="../js/common-ui.js?v=20261114r3"></script>
 <script src="../js/math-interact.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '15';
@@ -157,9 +157,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

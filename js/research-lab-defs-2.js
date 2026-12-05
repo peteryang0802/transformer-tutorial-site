@@ -283,7 +283,7 @@
     presets: [
       { label: 'A：一头妈妈、一头蓝色', set: { mode: 'attention', m1: 4, b1: 0, m2: 0, b2: 4, infer: 'unsure' }, abl: { head2Off: false } },
       { label: 'B：都看妈妈，换第二头V', set: { mode: 'value', m1: 4, b1: 0, m2: 4, b2: 0, infer: 'unsure' }, abl: { head2Off: false } },
-      { label: '关掉第二头', set: { mode: 'attention', m1: 8, b1: 0, m2: 0, b2: 4 }, abl: { head2Off: true } }
+      { label: '关掉第二头', set: { mode: 'attention', m1: 4, b1: 0, m2: 0, b2: 4 }, abl: { head2Off: true } }
     ],
     ablations: [{ key: 'head2Off', label: '关掉第二头', help: '第二路输出被置零，拼接后的后两格不再携带这一路结果。' }],
     compute: function (s) {
@@ -756,14 +756,17 @@
       var other = 0.374;
       var contribution = s.params.x3 * s.params.w4;
       var score = other + contribution;
+      var scoreHtml = s.abl.fit
+        ? '<p class="rl-warn">当前已勾选四题校准。下面的单系数近似公式只适用于未校准的原始输出表，不能再当作校准后的妹妹分数；真实分数请在下方“完整生成实验台”切到“校准表”查看。</p>'
+        : '<p class="rl-result-line">妹妹的近似分数：<b>' + fmt(score, 3) + '</b>（正文随机表约 0.447；手改 -0.4 后约 0.98）。</p>';
       return {
-        html: '<p class="rl-result-line">妹妹的近似分数：<b>' + fmt(score, 3) + '</b>（正文随机表约 0.447；手改 -0.4 后约 0.98）。</p>' +
+        html: scoreHtml +
           '<p>这只是“妹妹”一列的单步拆解。真正生成时，每接一个词都会改变回答序列，并重新计算下一轮。</p>' +
           (s.abl.fit ? '<p class="rl-warn">四题校准后：A 原句→妹妹。，B 交换→小明。；删掉“蓝色”的 C 句没有参加校准，可能输出“小明小明小明妹妹”。删词同时改变长度和位置，不能单独证明模型理解“颜色与收书人无关”。</p>' : ''),
         obs: [
           { label: '第四格 x', value: fmt(s.params.x3, 3) },
-          { label: '系数 w', value: fmt(s.params.w4, 3) },
-          { label: '单步近似分', value: fmt(score, 3) },
+          { label: '系数 w', value: s.abl.fit ? '已由三列最小二乘替代' : fmt(s.params.w4, 3) },
+          { label: '单步近似分', value: s.abl.fit ? '见完整生成实验台' : fmt(score, 3) },
           { label: '参数模式', value: s.abl.fit ? '四题校准' : '单系数' }
         ]
       };

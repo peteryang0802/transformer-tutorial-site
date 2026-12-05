@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 17 篇：回答时回查原句（交叉注意力）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -93,6 +93,13 @@
 <li>多头：同一份资料分几路看。</li>
 <li>交叉注意力：换一份资料，到那边去看。</li>
 </ul>
+<details class="collapse math-card">
+<summary><span class="math-tag">接回第3篇</span> 原句行号换了，回查还认得出顺序吗？</summary>
+<div class="collapse-content">
+<p>交叉注意力最后也是按权重汇总原句的 <span class="mi">V</span>。如果原句各行没有位置向量，编码器也没有用其他方式保留行号，那么把“小明”和“妹妹”两行整体交换，只会改变资料摆放顺序；回答端的同一个 <span class="mi">Q</span> 对整组行做加权求和时，拿到的内容集合仍可能相同。</p>
+<p>所以，交叉注意力解决的是“回答端到原句找资料”，不会自动解决“谁在谁前面、谁是动作发出者”。顺序和所属关系，仍要靠前面的位置信息、因果结构或其他对应关系保留下来。第18篇会用完整小模型做一次拆掉原句位置的对照。</p>
+</div>
+</details>
 <div id="s2Guess"></div>
 <p>先猜一猜它会怎么回查。再打开下面的演示，亲手走一遍。</p>
 <div class="demo-card">
@@ -362,9 +369,10 @@
                 </div>`).join('');
         }
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

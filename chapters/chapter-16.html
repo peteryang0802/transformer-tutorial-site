@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 16 篇：只准看已经写出来的（掩码）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -83,6 +83,18 @@
 <li>改前面的输入，后面仍能跟着变。</li>
 </ul>
 <p>这样练习和真写的规矩就对上了。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">动手篡改未来</span> 把后面的答案分数调到 100，会发生什么？</summary>
+<div class="collapse-content">
+<p>到本篇研究台做三组对照。当前位置只有三个候选，把“未来答案”的原始分从 0 调到 100，其他分数不动。</p>
+<ul class="bullet-list">
+<li>正确掩码：未来格在 softmax 前被盖住，权重仍是 0。把未来词从“妹妹”换成“小明”，当前行也不会读到。</li>
+<li>用 0 当掩码：<span class="mi">e⁰=1</span>，未来候选仍约占三分之一。</li>
+<li>不掩码：100 分远高于其他分，未来答案几乎拿走全部权重。</li>
+</ul>
+<p>这组对照改的是同一个未来输入，差别只在有没有在 softmax 前挡住它。它验证的是“当前行不能读取后面”，不是说模型已经学会了因果推理。</p>
+</div>
+</details>
 <div class="demo-card" data-chapter="16" data-station="3" id="maskDemo"></div>
 <p>先在电路板上看遮挡怎么生效。再用下三角网格，逐行确认哪些位置能看。</p>
 <div class="demo-card" data-chapter="16" data-station="3" id="triangleDemo"></div>
@@ -102,9 +114,9 @@
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261114r3"></script>
 <script src="../js/common-ui.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/circuit-board.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '16';
@@ -121,9 +133,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

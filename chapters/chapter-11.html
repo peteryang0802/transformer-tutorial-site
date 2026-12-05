@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 11 篇：分数差太多，怎么稳住（缩放）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -70,6 +70,24 @@
 </ul>
 <p>变的只是格数，配比却更容易偏。</p>
 <p>格数本身没告诉电脑哪份更值得取，却影响了配方。这件事必须摆平。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">先问为什么</span> 格数变多，分差一定按平方根涨吗？</summary>
+<div class="collapse-content">
+<p>不一定。维度增加本身不保证平方根规律，还要看每一格的数怎样生成。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>做法</th><th>从 2 格加到 8 格</th><th>分差变化</th></tr></thead>
+<tbody>
+<tr><td>原来的数不动，后面补 6 个 0</td><td>格数变 4 倍</td><td>点积不变</td></tr>
+<tr><td>把原来的一组数重复 4 遍</td><td>格数变 4 倍</td><td>总和变 4 倍</td></tr>
+<tr><td>每格独立、同尺度随机生成</td><td>格数变 4 倍</td><td>标准差约变 2 倍，也就是 √4</td></tr>
+</tbody>
+</table>
+</div>
+<p>所以平方根来自“许多独立、尺度相近的波动相加”，不是因为符号 <span class="mi">d</span> 里藏着平方根。若各格高度相关、很多格是 0，或者数值尺度随维度改变，缩放公式的效果也要重新检查。</p>
+<p>在本篇两候选、每格从 -1/0/1 中等概率取值的设定下，另有一份独立理论复算：2 格时某一方权重超过 95% 的概率约 <span class="mi">5.49%</span>，8 格约 <span class="mi">34.30%</span>，128 格约 <span class="mi">81.46%</span>。128 格除以 <span class="mi">√128</span> 后，这个概率约降到 <span class="mi">0.169%</span>。网页里的两万次模拟是随机近似，换一批随机数会有小幅波动。</p>
+</div>
+</details>
 <div class="demo-card" data-chapter="11" data-station="1" id="gridStatDemo"></div>
 <div id="soft-2"></div>
 <p class="pause-point">这里可以先歇一下，下次从这一站接着读。</p></section>
@@ -138,9 +156,9 @@
 <script src="../js/progress.js?v=20261114r3"></script>
 <script src="../js/common-ui.js?v=20261114r3"></script>
 <script src="../js/math-interact.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/spotlight-scale.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script src="../js/sentence-data.js?v=20261114r3"></script>
 <script src="../js/token-strip.js?v=20261114r3"></script>
 <script>
@@ -166,9 +184,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

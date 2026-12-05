@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 7 篇：把分数变成比例（softmax）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -37,6 +37,25 @@
 <p>可点积有时会算出负数。比如 -1 和 2，总和是 1，除完还是 -1 和 2。一份资料怎么能占 -100%？</p>
 <p>再比如 -1 和 1，总和是 0，连除都没法除。</p>
 <p>那就换思路：先把每个分数变成正数，再除以总和，这样总和一定为正，而且原来得分高的，变完还得排在前面。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">先留一个竞争者</span> 把最低分整体抬高，行不行？</summary>
+<div class="collapse-content">
+<p>比如分数是 <span class="mi">[4,0]</span>，最低分是 0。给每个数都加 1，得到 <span class="mi">[5,1]</span>，再除以总和 6：</p>
+<div class="formula">[5/6, 1/6] ≈ [83.3%, 16.7%]</div>
+<p>没有负数，总和为 1，大小顺序也没变。眼前这道题，它能过。</p>
+<p>但候选增加后，问题来了。若分数变成 <span class="mi">[4,0,-4]</span>，为了让最低的 -4 变成 1，要整体加 5，得到 <span class="mi">[9,5,1]</span>。原来前两名的比从 <span class="mi">5∶1</span> 变成 <span class="mi">9∶5</span>。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>办法</th><th>只有 4、0</th><th>加入 -4 后</th><th>前两名的比值</th></tr></thead>
+<tbody>
+<tr><td>抬高最低分</td><td>[5,1]</td><td>[9,5,1]</td><td>5∶1 变成 9∶5</td></tr>
+<tr><td>指数</td><td>[e⁴,1]</td><td>[e⁴,1,e⁻⁴]</td><td>始终是 e⁴∶1</td></tr>
+</tbody>
+</table>
+</div>
+<p>指数函数有个有用的性质：只要原来两个分数没变，增加别的候选，不会改变这两个候选之间的权重比。注意，它们各自占总量的百分比仍可能下降；不变的是二者的比值。</p>
+</div>
+</details>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -67,6 +86,17 @@
 <li>“封面”约 1.8%。</li>
 </ul>
 <p>大于 0、总和为 1、顺序不变，三条都通过。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">30 个 0 分候选</span> 0 分是不是就完全没有影响？</summary>
+<div class="collapse-content">
+<p>假设妹妹得 4 分，其余候选都得 0 分。</p>
+<ul class="bullet-list">
+<li>只有 2 个候选时，妹妹的权重是 <span class="mi">e⁴/(e⁴+1)≈98.20%</span>。</li>
+<li>一共 31 个候选时，分母里有 30 个 <span class="mi">e⁰=1</span>，所以是 <span class="mi">e⁴/(e⁴+30)≈64.54%</span>。</li>
+</ul>
+<p>其余 30 个候选每个分不到多少，可合起来仍拿走约 <span class="mi">35.46%</span>。所以在 softmax 里，0 分不等于从分母里消失；候选数量本身也会影响最高分的占比。</p>
+</div>
+</details>
 <p>比起直接除得 100%，这种“先指数、再除以总和”的比例柔和很多，会随分数缓缓变化，同时仍让最高分拿最大份额。</p>
 <p>这算法叫 <strong>softmax</strong>。</p>
 <div class="formula">
@@ -107,9 +137,9 @@
 <script src="../js/common-ui.js?v=20261114r3"></script>
 <script src="../js/math-interact.js?v=20261114r3"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/attention-stage.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '07';
@@ -126,9 +156,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

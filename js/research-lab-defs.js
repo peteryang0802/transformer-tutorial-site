@@ -308,8 +308,8 @@
       hint: '“她”要找人物；“蓝色”要找封面。',
       check: function (s) {
         if (s.abl.fixedAverage) return { ok: false, text: '现在固定成各半，查询不能改变配比。先恢复“按查询调比例”。' };
-        if (s.params.w > .7) return { ok: true, text: '这一组更适合“她”。再把滑块降到 30% 以下，模拟“蓝色”的查询。' };
-        if (s.params.w < .3) return { ok: true, text: '这一组更适合“蓝色”。同一个资料柜，查询不同，拿走的比例也不同。' };
+        if (s.params.w >= .7) return { ok: true, text: '这一组达到 70% 及以上，更适合“她”。再把滑块降到 30% 及以下，模拟“蓝色”的查询。' };
+        if (s.params.w <= .3) return { ok: true, text: '这一组达到 30% 及以下，更适合“蓝色”。同一个资料柜，查询不同，拿走的比例也不同。' };
         return { ok: false, text: '当前仍在中间区域。“她”试 70% 以上，“蓝色”试 30% 以下。' };
       }
     }
@@ -406,9 +406,9 @@
     title: '第 8 篇实验：正查反查为什么会死锁',
     intro: '同一组输入分别当 Q 和 K。选择“拆开 K”后，使用正文的教学变换 [a,b]→[b,-a]。',
     watch: '#queryKeyDemo',
-    params: [{ key: 'splitK', label: 'K 的算法', options: [{ label: '拆开：K=[b,-a]', value: 1 }, { label: '不拆开：K=原向量', value: 0 }], value: 0 }],
+    params: [{ key: 'splitK', label: 'K 的算法', options: [{ label: '拆开：K=[b,-a]', value: 1 }, { label: '不拆开：K=原向量', value: 0 }], value: 1 }],
     presets: [{ label: '拆开独立 K', set: { splitK: 1 }, abl: { sharedK: false } }, { label: '共用 K=X', set: { splitK: 0 }, abl: { sharedK: true } }],
-    ablations: [{ key: 'sharedK', label: '拆掉独立的 Key，正查反查共用同一向量', value: true, help: '勾选后 K=X，正反查只是交换点积顺序，分数相同。' }],
+    ablations: [{ key: 'sharedK', label: '拆掉独立的 Key，正查反查共用同一向量', value: false, help: '勾选后 K=X，正反查只是交换点积顺序，分数相同。', onChange: function (s, checked) { s.params.splitK = checked ? 0 : 1; } }],
     compute: function (s) {
       var split = s.abl.sharedK ? 0 : Number(s.params.splitK);
       var X = { '小明': [1, 0], '借给': [0, 1], '妹妹': [-1, -1] };

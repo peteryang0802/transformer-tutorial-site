@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 4 篇：让前面的词也参加计算</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -23,11 +23,12 @@
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. “讲”换成“读”，“故事”怎么没变</h2>
 <p>只看句尾，把“讲”换成“读”。</p>
-<p>第 30 处还是“故事”。它查到的起始向量一样，加上的位置数字也一样，所以按上一篇的办法，“故事”的向量纹丝不动。</p>
+<p>第 30 处还是“故事”。它查到的起始向量一样，位置也没变，所以只看自己这一行时，“故事”的向量纹丝不动。</p>
 <p>可前面都从讲故事改成读故事了，它还像戴着耳机，什么也没听见。</p>
 <p>到了新工作场所，除了明白自己的岗位，还得了解跟自己有交集的同事。</p>
 <p>对 Token 来说，要“知其位，瞻前邻”：向量里除了位置信息，还得有周围 Token 的信息。</p>
 <p>能不能把前面几个词的向量拿过来，跟“故事”自己的一起算？</p>
+<p>还有一件事先点明：这一篇直接按句子表的行号取“前面两行”。这就是第3篇留过的近路——只要算法还按原句顺序使用行号，行号本身就在告诉电脑谁在前、谁在后。下面为了看清邻居内容怎样传，先只算内容格；位置格原样保留，不参与这次平均。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -40,12 +41,12 @@
 <li>前面只有一个 Token，就直接加它。</li>
 <li>排在最前面的，就照抄自己。</li>
 </ul>
-<p>用“讲｜这个｜故事”算一次：</p>
+<p>用“讲｜这个｜故事”算一次。下面的第二格先留作位置格，不参与这轮内容平均：</p>
 <ul class="bullet-list">
-<li>“讲”是 [2, 0]。</li>
-<li>“这个”是 [4, 0]。</li>
+<li>“讲”的内容格是 [2, 0]。</li>
+<li>“这个”的内容格是 [4, 0]。</li>
 <li>平均是 [3, 0]。</li>
-<li>“故事”原来 [1, 1]，加上邻居的 [3, 0]，得到 [4, 1]。</li>
+<li>“故事”的内容格 [1, 1] 加上邻居的 [3, 0]，得到 [4, 1]；位置格另外原样保留。</li>
 </ul>
 <figure class="tutorial-figure">
 <img alt="先把讲[2,0]和这个[4,0]求平均得[3,0]，再加回故事[1,1]，得到新结果[4,1]" class="zoomable" height="519" loading="lazy" src="../assets/images/img-09.webp" width="1100"/>
@@ -56,6 +57,16 @@
 <div class="collapse-content">
 <p>两个数各参考一半，就是把它俩加起来除以 2，得到的数正好在中间。向量求平均也一样，每一格分开算，再拼回一个向量。</p>
 <div id="meanLab"></div>
+</div>
+</details>
+<details class="collapse math-card">
+<summary><span class="math-tag">只换顺序</span> 两个邻居交换位置，总和会变吗？</summary>
+<div class="collapse-content">
+<p>把“讲｜这个”换成“这个｜讲”，取的还是同样两个向量：</p>
+<div class="formula">( [2,0] + [4,0] ) / 2 = [3,0]</div>
+<div class="formula">( [4,0] + [2,0] ) / 2 = [3,0]</div>
+<p>平均和加法都不看先后。只要窗口里的词完全相同，只是顺序换了，这一步传给“故事”的内容和就相同。</p>
+<p>这不是说白做了邻居汇总。词换成另一个词，数会变；但“同一组邻居怎样排列”的信息，仍要靠行号、位置向量或后面的匹配方式保留。第3篇遇到的交换问题，在这里还没有被平均加法解决。</p>
 </div>
 </details>
 <div id="soft-2"></div>
@@ -130,7 +141,7 @@
 <script src="../js/common-ui.js?v=20261114r3"></script>
 <script src="../js/math-interact.js?v=20261114r3"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '04';
@@ -147,9 +158,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

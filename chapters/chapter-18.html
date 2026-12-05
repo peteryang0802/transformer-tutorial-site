@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 18 篇：给词表打分，选出下一个词</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 <link href="../css/ch18-playground.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
@@ -133,13 +133,76 @@
 <p>正确该接的目标定为 2 分，另外两个定为 0 分。</p>
 <p>程序反过来找合适的系数和偏置，让四道题都贴近目标。</p>
 <p>调好后，用同一套系数，两句都能完整生成。</p>
-<p>训练大语言模型，本质就是拿海量文本反复做“猜下一个 Token”：</p>
+<p>现实里训练大语言模型，会拿海量文本反复做“猜下一个 Token”：</p>
 <ul class="bullet-list">
 <li>看猜对的那个词分到多大概率。</li>
-<li>再一点点微调全部参数。</li>
+<li>再用一套自动调整参数的方法，一点点改动全部系数。</li>
 </ul>
-<p class="tip-text">课堂示例数值：这里只拿少量题目演示参数怎么调，不是大语言模型的完整训练过程。</p>
+<p class="tip-text">我们还没有在第一册推导“怎样根据误差自动改全部参数”。这里的最小二乘校准，只是用少量题目把三列输出系数反解出来，让你看清输入、参数和选词之间的关系；它不是完整训练过程。</p>
 <p class="tip-text">这几句是练过的例子。要判断模型会不会举一反三，还得拿没练过的句子测。</p>
+<details class="collapse math-card" open>
+<summary><span class="math-tag">毕业对照一</span> 把原句位置拆掉，交换人物还分得清吗？</summary>
+<div class="collapse-content">
+<p>用本篇已经校准好的小模型，固定输出参数和回答前缀“书借给了”，只把原句端的位置向量清零，不重新校准。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>原句</th><th>妹妹得分</th><th>小明得分</th><th>选择</th></tr></thead>
+<tbody>
+<tr><td>正常位置：小明借给妹妹</td><td>2.000</td><td>0.000</td><td>妹妹</td></tr>
+<tr><td>正常位置：妹妹借给小明</td><td>0.000</td><td>2.000</td><td>小明</td></tr>
+<tr><td>拆掉位置：小明借给妹妹</td><td>13.616</td><td>-11.389</td><td>妹妹</td></tr>
+<tr><td>拆掉位置：妹妹借给小明</td><td>13.616</td><td>-11.389</td><td>妹妹</td></tr>
+</tbody>
+</table>
+</div>
+<p>前两行说明校准表本身能区分交换后的句子。后两行里，两句的分数完全相同；回答端最后一行四维向量之间的欧氏距离，在有原句位置时约为 <span class="mi">0.00480428</span>，清零原句位置后变成 <span class="mi">0</span>。</p>
+<p>这正是第3篇问题在整机上的样子：如果这台小模型没有其他原句顺序线索，交换人物只改变资料行的排列；回答端做加权汇总后，得到的是同一组内容。数学能提前说明“两句结果会相同”，但不能只靠对称性推出最终一定选妹妹；具体选哪个词，仍由校准后的参数决定。</p>
+</div>
+</details>
+<details class="collapse math-card">
+<summary><span class="math-tag">毕业对照二</span> 删掉“蓝色”后，答错是因为颜色，还是因为座位移动？</summary>
+<div class="collapse-content">
+<p>三组实验使用同一套参数，回答前缀都是“书借给了”。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>实验</th><th>妹妹得分</th><th>小明得分</th><th>选择</th></tr></thead>
+<tbody>
+<tr><td>A. 保留“蓝色”</td><td>2.000</td><td>0.000</td><td>妹妹</td></tr>
+<tr><td>B. 删掉“蓝色”，后面的词往前移</td><td>-0.836</td><td>2.794</td><td>小明</td></tr>
+<tr><td>C. 删掉“蓝色”，其他词保留原座位号</td><td>2.414</td><td>-0.415</td><td>妹妹</td></tr>
+</tbody>
+</table>
+</div>
+<p>B 和 C 的文字内容、Token 数量和参数都一样，唯一差别是剩余词的位置怎样分配，最终选择却不同。它说明这台教学模型对位置安排很敏感：B 的错误不能全部归因于“缺少蓝色语义”，座位移动本身已经足以改变分数。</p>
+<p>这个结论不能外推成“所有大模型删词后的错误都来自位置”。它只是提醒：做删词实验时，要同时设置“删内容但保留原座位”的对照，否则内容变化和位置变化被绑在了一起。</p>
+</div>
+</details>
+<details class="collapse math-card">
+<summary><span class="math-tag">毕业实验菜单</span> 把搭好的 Transformer 一件件拆掉</summary>
+<div class="collapse-content">
+<p>不必预设每个零件拆掉后一定变差。有些零件在这几句小数据上可能没有明显影响，甚至让某个输出更顺；观察“哪条信息断了、在什么前提下断”更重要。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>改动</th><th>回看章节</th><th>重点观察</th></tr></thead>
+<tbody>
+<tr><td>原句位置清零或保留空洞座位</td><td>第3篇、第17篇</td><td>交换人物、删词和座位移动分别怎样影响结果。</td></tr>
+<tr><td>改变候选数量和零分候选</td><td>第7篇</td><td>最高分不变时，绝对权重和其余候选合计权重怎样变。</td></tr>
+<tr><td>强制 Q、K 共用同一向量</td><td>第8篇</td><td>哪些正反查询会被对称分数绑住。</td></tr>
+<tr><td>固定注意力权重，只改 V</td><td>第9篇</td><td>输出何时会因线性抵消保持不变。</td></tr>
+<tr><td>取消 <span class="mi">√d</span> 缩放</td><td>第11篇</td><td>分数差距和权重集中度怎样随维度变化。</td></tr>
+<tr><td>关闭一个注意力头或交换该头的 V</td><td>第12篇</td><td>多头负责的配对信息是否消失；一次只改一个变量。</td></tr>
+<tr><td>把本轮增量置零或令 <span class="mi">Z=-X</span></td><td>第13篇</td><td>残差在什么情况下仍会丢失或抵消原信息。</td></tr>
+<tr><td>去掉 ReLU 或改用直接乘法公式</td><td>第14篇</td><td>固定真值表、通用组合和错误绑定分别能否处理。</td></tr>
+<tr><td>去掉层归一化</td><td>第15篇</td><td>均值、方差和后续分数尺度怎样漂移。</td></tr>
+<tr><td>关闭因果掩码或把未来分设为 0</td><td>第16篇</td><td>当前行是否能读取尚未生成的答案。</td></tr>
+<tr><td>断开回答端到原句的交叉注意力</td><td>第17篇</td><td>回答是否还能随原句人物对调而改变。</td></tr>
+<tr><td>保持参数不变，换未校准的新句</td><td>第18篇</td><td>哪些变化属于举一反三，哪些只是位置或词表覆盖。</td></tr>
+</tbody>
+</table>
+</div>
+<p>完整模型的 Python 可在本篇实验台下载。做对照时，每次只改一个条件，并同时记录输入、位置分配、参数模式、回答前缀和最终分数；局部小实验的结论不要直接说成整机性能。</p>
+</div>
+</details>
 <p>回到现实，看 2017 年《Attention Is All You Need》的图 1。</p>
 <ul class="bullet-list">
 <li>左边读原句，右边生成回答。</li>
@@ -223,8 +286,8 @@
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261114r3"></script>
 <script src="../js/common-ui.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '18';
@@ -241,9 +304,10 @@
         })();
     </script>
 <script src="../js/ch18-playground.js?v=20261205-lab5"></script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

@@ -579,8 +579,9 @@
           type: 'checkbox', 'data-key': a.key, checked: state.abl[a.key] ? 'checked' : null,
           onchange: function (e) {
             state.abl[a.key] = e.target.checked;
+            if (typeof a.onChange === 'function') a.onChange(state, e.target.checked);
             touch(a.key); state.goalPassed = false;
-            persist(); renderOutput(); markLayer(id, 4);
+            syncControls(); persist(); renderOutput(); markLayer(id, 4);
           }
         });
         controlRefs[a.key] = { checkbox: input };

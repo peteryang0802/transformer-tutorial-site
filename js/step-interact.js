@@ -862,7 +862,9 @@
         var statBody = el('div', 'gst-statbody');
         statWrap.appendChild(statBody);
 
+        var currentStat = 0;
         function renderStat(i) {
+            currentStat = i;
             var s = stats[i];
             statBody.innerHTML =
                 '<div class="gst-statcard ' + s.cls + '">' +
@@ -875,8 +877,36 @@
         makePicker(pickerWrap, stats.map(function (s) { return s.g; }), 0, renderStat);
         renderStat(0);
 
+        function runRandomStats(dim) {
+            var count = 0;
+            for (var n = 0; n < 20000; n++) {
+                var s1 = 0, s2 = 0;
+                for (var j = 0; j < dim; j++) {
+                    var q = Math.floor(Math.random() * 3) - 1;
+                    s1 += q * (Math.floor(Math.random() * 3) - 1);
+                    s2 += q * (Math.floor(Math.random() * 3) - 1);
+                }
+                var m = Math.max(s1, s2);
+                var w1 = Math.exp(s1 - m), w2 = Math.exp(s2 - m);
+                if (Math.max(w1, w2) / (w1 + w2) > 0.95) count++;
+            }
+            return count;
+        }
+        var rerunBtn = el('button', 'run-btn gst-rerun', '重新随机跑两万回');
+        rerunBtn.type = 'button';
+        rerunBtn.addEventListener('click', function () {
+            var dims = [2, 8, 128];
+            var count = runRandomStats(dims[currentStat]);
+            var pct = Math.round(count / 20000 * 1000) / 10;
+            stats[currentStat].cnt = count.toLocaleString('en-US') + ' 回';
+            stats[currentStat].pct = pct;
+            stats[currentStat].cls = pct >= 70 ? 'high' : (pct >= 20 ? 'mid' : 'low');
+            renderStat(currentStat);
+        });
+        container.appendChild(rerunBtn);
+
         container.appendChild(el('p', 'gst-concl',
-            '格数越多，“几乎全用一处”越常见；这里的百分数统计的是查询次数，不是某一处的取用比例。'));
+            '格数越多，“几乎全用一处”越常见；这里的百分数统计的是查询次数，不是某一处的取用比例。初始数字是固定种子的课堂模拟，点按钮可另跑一组随机数。'));
     }
 
     /* ============================================================
@@ -1118,7 +1148,7 @@
     function renderThreeRow(container) {
         container.classList.add('demo-lab', 'sp-lab');
         container.appendChild(el('p', 'lab-hint',
-            '三排的平均数、标准差都一样，只有摆放位置不同。切换看标准化后，A、B 对上、C 仍分得开。'));
+            'A 和 C 的平均数、标准差相同；B 是 A 整体乘 2 再加 10，平均数为 12、标准差为 2。切换看标准化后，A、B 对齐，C 因高低摆放不同仍分得开。'));
 
         var rows = [
             { label: 'A', before: [0, 0, 2, 2], mean: 1, std: 1, after: [-1, -1, 1, 1], cls: 'a' },

@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 14 篇：同一行里重新组合（FFN）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -100,6 +100,15 @@
 </ul>
 <p>它在 0 处拐弯，不是一条直线。</p>
 <div class="demo-card" data-chapter="14" data-station="1" id="reluDemo"></div>
+<aside class="math-boundary">
+<h3>先别急着接受：直接相乘不就解决了吗？</h3>
+<p>对这张只有两个条件的真值表，你的反问是对的。若 <span class="mi">a</span> 表示妈妈买的，<span class="mi">b</span> 表示蓝色封面，那么“两个都满足”可以直接写成：</p>
+<div class="formula">f(a,b)=ab</div>
+<p>“至少满足一条”也有直接公式：</p>
+<div class="formula">g(a,b)=a+b-ab</div>
+<p>这两个公式在 0/1 输入下都正确。ReLU 不是用来证明“乘法不行”的；恰恰相反，第3篇和第6篇已经用过乘法制造配对关系。</p>
+<p>真正的新要求是：以后可能有成千上万个特征，我们不想每遇到一种新组合，就由人专门写一条 <span class="mi">ab</span>、<span class="mi">a+b-ab</span>。前面已经有统一的矩阵乘加，若再配一个逐格执行的简单弯折，很多组合就能由同一套结构去试，系数根据预测误差调整。这里只能说明它是一条通用候选路线，不能证明它对所有问题都比专门公式好。</p>
+</aside>
 <p>动手点完，再看静态图：不够的部分都会被压到 0。</p>
 <figure class="tutorial-figure">
 <img alt="买2元抵完付1元，只值5毛抵完付0，不够的归零" class="zoomable" height="550" loading="lazy" src="../assets/images/img-66.webp" width="1100"/>
@@ -136,6 +145,16 @@
 <img alt="第一问答f=0时可能没对上也可能刚好对上一条，第二问在这两种情况下不同" class="zoomable" height="578" loading="lazy" src="../assets/images/img-68.webp" width="1100"/>
 <figcaption>光看一个数，分不出。</figcaption>
 </figure>
+<details class="collapse math-card">
+<summary><span class="math-tag">反例</span> 前面把配对混丢了，FFN 还能找回来吗？</summary>
+<div class="collapse-content">
+<p>看两本书：妈妈买了一本红色封面的书，爸爸买了一本蓝色封面的书。</p>
+<p>整句话里同时有“妈妈买”和“蓝色封面”，但“蓝色”属于爸爸那本书，不属于妈妈那本。如果前面的汇总只留下一堆不分对象的特征：</p>
+<div class="formula">{妈妈，买，红色，爸爸，蓝色，封面}</div>
+<p>却把“哪个人对应哪本书、哪种颜色”的连线弄丢了，那么 FFN 即使在每一行里算得再准，也只能重新组合已经混在一起的数。它不一定能恢复“妈妈的书是红色”这个对应关系。</p>
+<p>这又接回第3篇的教训：位置、主语、物品和所属关系，要在前面的计算里尽量保留。后面的逐行变换不是万能修补匠；输入时已经丢掉的配对，后面未必算得回来。</p>
+</div>
+</details>
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
@@ -195,9 +214,9 @@
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261114r3"></script>
 <script src="../js/common-ui.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/circuit-board.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '14';
@@ -214,9 +233,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

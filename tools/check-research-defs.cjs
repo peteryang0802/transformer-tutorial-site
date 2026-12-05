@@ -155,6 +155,49 @@ check('ch10 exports selected search range', r.code.includes('search_n = 3'));
     d12.goal.check(s12, b12).ok === true);
 }
 
+{
+  const offPreset = defs['chapter-12'].presets.find(p => p.label === '关掉第二头');
+  check('ch12 head2-off preset keeps head1 score at 4', offPreset && offPreset.set.m1 === 4);
+  const off = compute('chapter-12', { params: offPreset.set, abl: offPreset.abl });
+  check('ch12 head2-off preserves 94.4% first-head weight', Math.abs(obsNumber(off.result, '第一头妈妈权重') - 0.9442) < 0.01);
+  check('ch12 head2-off zeros second output', obsNumber(off.result, '第二头妈妈权重') === 0);
+}
+
+{
+  const d5 = defs['chapter-05'];
+  for (const w of [0.7, 0.3]) {
+    const s5 = defaults(d5);
+    s5.params.w = w;
+    check(`ch05 accepts boundary weight ${w}`, d5.goal.check(s5, d5.compute(s5)).ok === true);
+  }
+}
+
+{
+  const d8 = defs['chapter-08'];
+  const s8 = defaults(d8);
+  check('ch08 defaults to independent K', s8.abl.sharedK === false && Number(s8.params.splitK) === 1);
+  const shared = d8.ablations.find(a => a.key === 'sharedK');
+  shared.onChange(s8, true);
+  check('ch08 checking shared K selects K=X', s8.params.splitK === 0);
+  shared.onChange(s8, false);
+  check('ch08 unchecking shared K restores rotated K', s8.params.splitK === 1);
+  const out8 = d8.compute(s8);
+  check('ch08 restored K passes all three questions', (out8.obs || []).every(x => String(x.value).startsWith('通过')));
+}
+
+{
+  const fit = compute('chapter-18', { abl: { fit: true } });
+  check('ch18 fit mode does not show stale single score', fit.result.html.includes('不能再当作校准后的妹妹分数') &&
+    fit.result.obs.find(x => x.label === '单步近似分').value === '见完整生成实验台');
+}
+
+{
+  const ch15Html = fs.readFileSync(path.join(root, 'chapters/chapter-15.html'), 'utf8');
+  const threeRowJs = fs.readFileSync(path.join(root, 'js/step-interact.js'), 'utf8');
+  check('ch15 divided range is 0.4 and one fifth of A range', ch15Html.includes('[1,1,1.4,1.4]') && ch15Html.includes('五分之一'));
+  check('ch15 three-row hint distinguishes B mean/std', threeRowJs.includes('A 和 C 的平均数、标准差相同') && threeRowJs.includes('平均数为 12、标准差为 2'));
+}
+
 cp.execFileSync(process.execPath, [path.join(root, 'tools', 'check-chapter03-lab.cjs')], { cwd: root, stdio: 'inherit' });
 
 console.log(`states=${states} invariants=${invariantCount} failures=${failures.length} python=${runPython ? 'on' : 'off'}`);

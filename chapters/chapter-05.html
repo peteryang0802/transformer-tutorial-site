@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 5 篇：让“她”找到远处的“妹妹”</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -27,6 +27,7 @@
 <p>看“妹妹｜，｜因为｜她”：从“她”往前数，第一是“因为”，第二是逗号，目标“妹妹”落在第三，读三个刚好够到。</p>
 <p>可线索再远一点呢？把“下周”挪到“她”前面，变成“妹妹｜，｜因为｜下周｜她”，“妹妹”跑到第四了。</p>
 <p>线索每挪一步，我们就得不断扩大往前的窗口。这个办法很被动。</p>
+<p>先分清两种读法：读一句已经完整写好的话时，可以同时看左边和右边；做接龙时，后面的词还不存在，只能看已经写出来的左边。这一篇沿接龙设定往前找。以后处理完整句子的分类或理解，才允许一次看到两侧。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -42,7 +43,7 @@
 <li>隔得越远，轮次越多。</li>
 <li>沿路无关词语的信息也会混进来，容易走样。</li>
 </ul>
-<p>这里得强调一条和人的习惯相悖的认知：<strong>电脑只认得数字</strong>。位置、先后、谁和谁更近、谁更重要，所有这些都得变成数字放进向量，靠计算传递。人靠文字理解意思，机器全程只有数字和运算。</p>
+<p>这里得把话说准：电脑只认得数字，但位置不一定非要写进 Token 向量。只要算法还直接使用矩阵行号，行号本身就是一种位置信息；只有当计算只看单行向量、不再知道它原来在第几行时，先后和距离才需要另外编码进向量或分数。</p>
 <div class="demo-card" data-chapter="05" data-station="1" id="relayDemo"></div>
 <aside class="transfer-card">
   <span class="qlabel">迁移思考</span>
@@ -113,10 +114,10 @@
 <script src="../js/progress.js?v=20261114r3"></script>
 <script src="../js/common-ui.js?v=20261114r3"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/sentence-data.js?v=20261114r3"></script>
 <script src="../js/token-strip.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/step-interact.js?v=20261205-audit1"></script>
 <script>
         (function () {
             var chapterId = '05';
@@ -136,9 +137,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

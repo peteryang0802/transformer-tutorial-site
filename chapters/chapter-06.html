@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 6 篇：带着问题去找（Query）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -31,7 +31,26 @@
 <li>读“蓝色”，问题换成“什么东西是蓝的”，去关联“封面”。</li>
 </ul>
 <p>问题不一样，要找的线索就不一样。所以不能只看手上有什么素材，还得带上“我现在要找什么”。</p>
-<p>把心里这个问题转成电脑能算的数字，最简单的办法：直接拿当前位置的向量来做比对。</p>
+<details class="collapse math-card" open>
+<summary><span class="math-tag">从第3篇的乘法接着想</span> 问题和资料，能不能也对应相乘？</summary>
+<div class="collapse-content">
+<p>第3篇试过，把内容和位置放到相乘的两格里，<span class="mi">ep</span> 就有机会把两者连起来。现在要连的是“我要找什么”和“资料里有什么”，也可以先试同一招：对应格相乘，再把乘积加起来。</p>
+<p>人为约定两格的意思：第一格记“找人物”，第二格记“找物品颜色”。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>当前问题</th><th>Q</th><th>候选</th><th>资料向量</th><th>对应相乘再相加</th></tr></thead>
+<tbody>
+<tr><td>她</td><td>[1,0]</td><td>妹妹</td><td>[4,0]</td><td>1×4＋0×0＝4</td></tr>
+<tr><td>她</td><td>[1,0]</td><td>封面</td><td>[0,4]</td><td>1×0＋0×4＝0</td></tr>
+<tr><td>蓝色</td><td>[0,1]</td><td>妹妹</td><td>[4,0]</td><td>0×4＋1×0＝0</td></tr>
+<tr><td>蓝色</td><td>[0,1]</td><td>封面</td><td>[0,4]</td><td>0×0＋1×4＝4</td></tr>
+</tbody>
+</table>
+</div>
+<p>同一个候选柜，换一个问题，分数就跟着换。这里的格意是为了演算人为指定的，不是说模型天生知道第一格一定是人物；它先证明“乘法加总”这个打分形状能用。</p>
+</div>
+</details>
+<p>把心里这个问题转成电脑能算的数字，刚才这套对应相乘再相加，就是一条能试的路。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -53,6 +72,7 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 两个向量怎么算匹配分</h2>
+<p>刚才“对应格相乘、再加起来”的算法，数学上叫<strong>点积</strong>。这一节换一张图，看看它和方向、长度有什么关系。</p>
 <p>只有两个数字的向量，可以画成坐标系里的箭头。</p>
 <p>先用甜辣口味讲：用 [喜甜, 喜辣] 记口味。</p>
 <ul class="bullet-list">
@@ -64,7 +84,7 @@
 <img alt="两种口味偏好的坐标箭头：两人都爱甜箭头重合夹角0度，一甜一辣箭头垂直夹角90度" class="zoomable" height="611" loading="lazy" src="../assets/images/img-17.webp" width="1100"/>
 <figcaption>口味一样箭头就重合，不重合箭头就岔开，先看朝向。</figcaption>
 </figure>
-<p>可电脑看不了图，只能算。把第一个向量写成横行，第二个转成竖列，对应位置相乘、再把乘积加起来，这叫<strong>点积</strong>。两个向量记作 <span class="mi">a</span>、<span class="mi">b</span>，<span class="mi">b</span> 转置记作 <span class="mi">b<sup>T</sup></span>，点积就写成 <span class="mi">ab<sup>T</sup></span>。点积同时受方向和长度影响，这里刻意让向量等长，方便单独看方向，长度的影响留到后面。</p>
+<p>可电脑看不了图，只能算。把第一个向量写成横行，第二个转成竖列，对应位置相乘、再把乘积加起来，这叫<strong>点积</strong>。两个向量记作 <span class="mi">a</span>、<span class="mi">b</span>，<span class="mi">b</span> 转置记作 <span class="mi">b<sup>T</sup></span>，点积就写成 <span class="mi">ab<sup>T</sup></span>。点积同时受方向和长度影响。下面这组手工数并不同长：<span class="mi">Q=[1,0]</span>、<span class="mi">妹妹=[4,0]</span>；后面的角度实验为了先单独看方向，会把箭头缩成单位长度，所以图上初始显示 1，乘回妹妹的长度 4，才是这里的 4。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>点积怎么算？转置又是什么？</summary>
 <div class="collapse-content">
@@ -115,7 +135,7 @@
 <script src="../js/common-ui.js?v=20261114r3"></script>
 <script src="../js/math-interact.js?v=20261114r3"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261114r3"></script>
+<script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/spring-pull.js?v=20261114r3"></script>
 <script>
         (function () {
@@ -133,9 +153,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-audit1"></script>
+<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
 </body>
 </html>

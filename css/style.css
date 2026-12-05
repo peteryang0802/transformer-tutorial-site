@@ -2800,8 +2800,23 @@ body .mv-table th,
 body .mv-table td {
     border-color: #b8c4d4;
 }
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0;
+}
+.table-scroll table {
+    min-width: 520px;
+    margin: 0;
+}
+.chapter-lineage > summary {
+    cursor: pointer;
+    font-weight: 800;
+}
 @media (max-width: 600px) {
     body table { font-size: 13.5px; }
     body table th,
     body table td { padding: 6px 7px; }
+    .table-scroll table { min-width: 480px; }
 }
