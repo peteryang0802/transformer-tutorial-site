@@ -533,17 +533,20 @@
     }
 
     var goal = cfg.goal || cfg.challenge;
+    var goalQuestionEl = null, goalApplyBtn = null;
     if (goal) {
-      l23.appendChild(h('div', { class: 'rl-goal' }, [
-        h('h4', {}, 'L3 目标反推'),
-        h('p', { class: 'rl-question' }, goal.question),
-        goal.applyLabel ? h('button', {
+      goalQuestionEl = h('p', { class: 'rl-question' }, typeof goal.question === 'function' ? goal.question(state) : goal.question);
+      goalApplyBtn = goal.applyLabel ? h('button', {
           class: 'rl-btn ghost',
           onclick: function () {
             if (goal.apply) goal.apply(state);
             syncControls(); persist(); renderOutput();
           }
-        }, goal.applyLabel) : null,
+        }, typeof goal.applyLabel === 'function' ? goal.applyLabel(state) : goal.applyLabel) : null;
+      l23.appendChild(h('div', { class: 'rl-goal' }, [
+        h('h4', {}, 'L3 目标反推'),
+        goalQuestionEl,
+        goalApplyBtn,
         h('button', {
           class: 'rl-btn primary',
           onclick: function () {
@@ -912,6 +915,8 @@
 
     function renderOutput() {
       updateModeBadge();
+      if (goalQuestionEl && goal && typeof goal.question === 'function') goalQuestionEl.textContent = goal.question(state);
+      if (goalApplyBtn && goal && typeof goal.applyLabel === 'function') goalApplyBtn.textContent = goal.applyLabel(state);
       try {
         lastResult = cfg.compute ? cfg.compute(state) : {};
         if (lastResult.visit) {

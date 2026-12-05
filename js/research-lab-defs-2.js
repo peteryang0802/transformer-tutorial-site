@@ -141,8 +141,9 @@
       if (count6 === 0 && directConflict) {
         sixthMessage = '<p class="rl-warn">第六题和“' + directConflict + '”使用同一组 Q、A、B，却要求相反的严格顺序。这是题目本身严格矛盾：无论怎样扩大系数范围或矩阵维度，只要还是同一个线性打分公式，都不可能同时满足。先改 Q、候选向量或希望的顺序。</p>';
       } else if (count6 === 0) {
-        sixthMessage = '<p class="rl-warn">没有候选能同时满足六题。';
-        if (conflicts.length) sixthMessage += '可以检查：' + conflicts.join('；') + '。若放宽某一题才有解，说明是约束冲突；若所有题本身不矛盾，再考虑系数范围、矩阵维度或模型能力。';
+        sixthMessage = '<p class="rl-warn">在当前整数网格里没有候选能同时满足六题。';
+        if (conflicts.length) sixthMessage += '逐题放开看：' + conflicts.join('；') + '。注意“放宽某一题后在当前范围找到候选”本身不能直接断定题目互相矛盾——也可能是系数格子太粗（例如实数解取整、整体缩放后落不进 [-' + searchN + ',' + searchN + ']）。只有两种情况才算严格的条件冲突：一是同一组 Q、同一对候选却要求相反顺序（上面已直接标出）；二是扩大到实数、或继续扩大整数搜索后仍然无解。若题面并不矛盾，再去考虑系数范围、矩阵维度或模型能力。';
+        else sixthMessage += '这可能是题面要求互相冲突，也可能是搜索范围或系数粒度不够；可以扩大整数范围，或在实数范围求解后再判断。';
         sixthMessage += '</p>';
       } else if (count6 === 1) {
         sixthMessage = '<p class="rl-ok">在当前整数范围内，六题全过的矩阵只有 [' + sixSolutions[0].join(', ') + ']。这个“唯一”只对本次搜索范围和这六道题成立。</p>';
@@ -160,6 +161,8 @@
           table(['题目', '希望高的分', '对照分', '结果'], checks.map(function (x) { return [x[0], fmt(x[1]), fmt(x[2]), x[3] ? '过' : '不过']; })) +
           customHtml,
         effective: { w: w, noMatrix: !!s.abl.noMatrix },
+        passCount: pass,
+        pass5: pass === 5,
         custom: { searchN: searchN, solutions: sixSolutions, scoreA: scoreA, scoreB: scoreB, count5: candidates.length, count6: count6, conflicts: conflicts, directConflict: directConflict },
         obs: [
           { label: '搜索范围', value: '[' + (-searchN) + ',' + searchN + ']' },
@@ -206,13 +209,17 @@
         'print("六题全过矩阵：", left)';
     },
     goal: {
-      question: '先找到五道全过的矩阵。然后在下面的研究区加入第六道题：换一句新关系，输入 Q、A、B 和你希望的顺序。',
-      hint: '正文唯一候选是 [a,b]→[a,b-a]，即 W=[[1,-1],[0,1]]。',
-      applyLabel: '填入五题全过矩阵',
+      question: '先在当前整数范围内找到五道原题全过的矩阵（严格大于，平局不算）。然后在下面的研究区加入第六道题：换一句新关系，输入 Q、A、B 和你希望的顺序。正文那组 W=[[1,-1],[0,1]] 是 [-1,1] 网格里的一个答案；扩大范围后的合法解、整体乘倍数的等价解，只要五题真的全过，都算对。',
+      hint: '正文候选是 [a,b]→[a,b-a]，即 W=[[1,-1],[0,1]]。注意“唯一”只对指定范围和这几道题成立；扩大整数范围或在实数里求解，可能出现别的合法矩阵。',
+      applyLabel: '填入正文五题全过矩阵',
       apply: function (s) { s.abl.noMatrix = false; Object.assign(s.params, { w00: 1, w01: -1, w10: 0, w11: 1 }); },
-      check: function (s) {
-        var ok = !s.abl.noMatrix && s.params.w00 === 1 && s.params.w01 === -1 && s.params.w10 === 0 && s.params.w11 === 1;
-        return { ok: ok, text: ok ? '这组在正文的 [-1,1] 整数范围里五题全过。继续到 L5，把搜索范围扩大，或加入你自己的第六题。' : '可以先用“五题全过”按钮填入，再逐行看分数。' };
+      check: function (s, r) {
+        var n = Math.max(1, Math.min(3, parseInt(s.params.searchRange, 10) || 1));
+        if (s.abl.noMatrix) return { ok: false, text: '当前固定 K=X（单位矩阵），这组循环顺序过不去。恢复可学习矩阵再调。' };
+        var ok = !!(r && r.pass5);
+        return { ok: ok, text: ok
+          ? '当前矩阵在 [' + (-n) + ',' + n + '] 整数范围、严格大于的规则下，五道原题全部通过。它不必等于正文那一个 W；若你扩大了范围或用了倍数解，这同样是合法答案。继续到研究区加第六题。'
+          : '当前通过 ' + (r && typeof r.passCount === 'number' ? r.passCount : 0) + '/5。可以用“填入正文五题全过矩阵”，也可以自己调一组在当前范围全过的系数，逐行核对两个分数。' };
       }
     }
   };
@@ -388,40 +395,56 @@
       }
     },
     research: {
-      intro: '把 A、B 两组分别操作、保存。两份记录的拼接向量都应约为 [0.944, 0.056, 0.056, 0.944]，但注意力权重和 V 坐标不同。',
+      allowNoChange: true,
+      intro: '把 A、B 两组分别操作、保存。A 是打开时的基线，可以直接写假设和结论封存。两份记录的拼接向量都应约为 [0.944, 0.056, 0.056, 0.944]，但注意力权重和 V 坐标不同。“能不能反推”是你的结论，单独填写；改结论不会替你造出另一组没运行、没封存的实验。',
       validate: function (s, r) {
         function nums(text) { return (String(text || '').match(/-?\d+(?:\.\d+)?/g) || []).map(Number); }
         function isA(p, out) {
-          return p.mode === 'attention' && Math.abs(p.m1 - 4) < .05 && Math.abs(p.b1) < .05 &&
-            Math.abs(p.m2) < .05 && Math.abs(p.b2 - 4) < .05 &&
+          return p && p.mode === 'attention' && Math.abs(p.m1 - 4) < .05 && Math.abs(p.b1) < .05 &&
+            Math.abs(p.m2) < .05 && Math.abs(p.b2 - 4) < .05 && !p.head2Off &&
             out && out.length === 4 && Math.abs(out[0] - .944) < .02 && Math.abs(out[3] - .944) < .02;
         }
         function isB(p, out) {
-          return p.mode === 'value' && Math.abs(p.m1 - 4) < .05 && Math.abs(p.b1) < .05 &&
-            Math.abs(p.m2 - 4) < .05 && Math.abs(p.b2) < .05 &&
+          return p && p.mode === 'value' && Math.abs(p.m1 - 4) < .05 && Math.abs(p.b1) < .05 &&
+            Math.abs(p.m2 - 4) < .05 && Math.abs(p.b2) < .05 && !p.head2Off &&
             out && out.length === 4 && Math.abs(out[0] - .944) < .02 && Math.abs(out[3] - .944) < .02;
         }
-        function outFrom(p, result) {
-          if (result && result.obs) {
-            for (var i = 0; i < result.obs.length; i++) if (result.obs[i].label === '拼接向量') return nums(result.obs[i].value);
-          }
-          return null;
-        }
-        var currentOut = outFrom(s.params, r);
-        var hasA = isA(s.params, currentOut), hasB = isB(s.params, currentOut);
-        (s.records || []).forEach(function (rec) {
+        function recordOut(rec) {
           var out = null;
           (rec.observations || []).forEach(function (o) { if (o.label === '拼接向量') out = nums(o.value); });
-          if (isA(rec.params, out)) hasA = true;
-          if (isB(rec.params, out)) hasB = true;
-        });
-        if (!hasA || !hasB) {
-          if (isA(s.params, currentOut) || isB(s.params, currentOut)) {
-            return { ok: true, complete: false, text: '这一组先封存。再切到另一组，确认拼接向量相近后保存。', evidence: '当前拼接：' + vec(currentOut || [], 4) };
-          }
-          return { ok: false, text: 'A/B 还没齐。A 是注意力分工、V 相同；B 是注意力相同、第二头 V 坐标互换。' };
+          return out;
         }
-        return { ok: true, complete: true, text: 'A/B 已齐。结论要写清：为什么相同输出不能唯一反推内部关注。', evidence: 'A：两头权重分别偏向妈妈、蓝色，V 相同；B：两头都偏向妈妈，第二头 V 互换。两组拼接均约 [0.944,0.056,0.056,0.944]。' };
+        var currentOut = null;
+        if (r && r.obs) r.obs.forEach(function (o) { if (o.label === '拼接向量') currentOut = nums(o.value); });
+        var currentKind = isA(s.params, currentOut) ? 'A' : (isB(s.params, currentOut) ? 'B' : null);
+        var savedA = false, savedB = false;
+        (s.records || []).forEach(function (rec) {
+          var p = Object.assign({}, rec.params || {}, { head2Off: rec.abl && rec.abl.head2Off });
+          var out = recordOut(rec);
+          if (isA(p, out)) savedA = true;
+          if (isB(p, out)) savedB = true;
+        });
+        // 点保存时，当前这一组即将入库，因此用“已封存 + 本次当前标准组”判断 A/B 是否即将齐全。
+        var willA = savedA || currentKind === 'A';
+        var willB = savedB || currentKind === 'B';
+        var tag = function (done) { return done ? '已封存' : '未封存'; };
+        if (willA && willB) {
+          return {
+            ok: true, complete: true,
+            text: 'A、B 两组实验都有记录了（本次保存的是' + (currentKind ? '标准 ' + currentKind + ' 组' : '补充结论或自由参数') + '）。注意：实验参数和“能不能反推”的判断分开保存——只改结论不会改变注意力、V 或拼接向量，也不会凭空多出一组实验。',
+            evidence: '保存前已封存 A=' + savedA + '、B=' + savedB + '；本次当前标准组=' + (currentKind || '无') + '。A：两头分别偏向妈妈、蓝色，V 相同；B：两头都偏向妈妈，第二头 V 互换；两组拼接均约 [0.944,0.056,0.056,0.944]。'
+          };
+        }
+        var missing = [];
+        if (!willA) missing.push('A');
+        if (!willB) missing.push('B');
+        var where = currentKind
+          ? '当前面板就是标准 ' + currentKind + ' 组，写好这组的假设和结论后点“保存这次实验记录”即可封存（基线不必先改参数）。'
+          : '当前不是标准 A/B 参数；它可以作为自由探索保存，但不计入这两组标准对照。';
+        return {
+          ok: true, complete: false,
+          text: '还差 ' + missing.join('、') + ' 组标准实验记录。' + where + ' 当前封存状态：A ' + tag(savedA) + '，B ' + tag(savedB) + '。'
+        };
       }
     }
   };

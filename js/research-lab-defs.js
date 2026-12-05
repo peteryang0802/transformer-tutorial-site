@@ -419,9 +419,11 @@
         ['书借给谁', score('借给', '妹妹'), score('借给', '小明'), score('借给', '妹妹') > score('借给', '小明')],
         ['谁借给她', score('妹妹', '小明'), score('妹妹', '借给'), score('妹妹', '小明') > score('妹妹', '借给')]
       ];
+      var sharedFail = split === 0 && rows.some(function (r) { return !r[3]; });
       return {
         html: table(['问题', '希望靠前', '另一处', '是否通过'], rows.map(function (r) { return [r[0], fmt(r[1]), fmt(r[2]), r[3] ? '通过' : '没过/打平']; })),
-        obs: rows.map(function (r) { return { label: r[0], value: r[3] ? '通过（' + fmt(r[1]) + ' > ' + fmt(r[2]) + '）' : '未通过（' + fmt(r[1]) + ' vs ' + fmt(r[2]) + '）' }; })
+        obs: rows.map(function (r) { return { label: r[0], value: r[3] ? '通过（' + fmt(r[1]) + ' > ' + fmt(r[2]) + '）' : '未通过（' + fmt(r[1]) + ' vs ' + fmt(r[2]) + '）' }; }),
+        visit: sharedFail ? { ch8SawSharedFail: true } : null
       };
     },
     code: function (s) {
@@ -436,16 +438,41 @@
         '    print(name, score(q, a), score(q, b), score(q, a) > score(q, b))';
     },
     goal: {
-      question: '先勾选“拆掉独立的 Key”，看三道题里的循环矛盾；再取消勾选，使用 [a,b]→[b,-a]，检查是否三道都过。',
+      question: '第一步先切到“共用 K=X”，亲眼看三道题的循环矛盾；第二步再恢复独立 K=[b,-a]，让三道都过。只停在初始的正确终点、没看过共用失败，不算走完对照。',
       applyLabel: '恢复独立 K',
+      requireChange: false,
       apply: function (s) { s.abl.sharedK = false; s.params.splitK = 1; },
       check: function (s, r) {
+        s.flags = s.flags || {};
         var split = !s.abl.sharedK && Number(s.params.splitK) === 1;
         var allPass = r.obs && r.obs.every(function (x) { return x.value.indexOf('通过') === 0; });
-        return { ok: split && allPass, text: split ? '这组固定变换让三道题都过了。它仍是教学特例；第 10 篇会把它写成可学习的系数矩阵。' : '当前 K=X 或选择了原向量。第二题和第三题可能过不了，A>B>C>A 的死结还在。' };
+        if (!split) {
+          return { ok: false, text: '现在是共用 K=X。看上面三行分数：正反查只是交换点积顺序，“小明>借给、借给>妹妹、妹妹>小明”的循环要求没法同时成立。先确认这个死结，再切回“拆开独立 K”。' };
+        }
+        if (!allPass) {
+          return { ok: false, text: '已经切回独立 K=[b,-a]，但三题还没全过。对照上面每一行的两个分数检查。' };
+        }
+        if (!s.flags.ch8SawSharedFail) {
+          return { ok: false, text: '三题现在都过了，可这是打开实验时的初始状态，你还没看过“共用 K”那一步。请先切到“共用 K=X”看到至少一题没过，再切回来；走过完整的先死后生，才算完成这道对照。' };
+        }
+        return { ok: true, text: '这就走完了：先在共用 K 时看到 A>B>C>A 的死结，再用独立的 K=[b,-a] 让三题都通过。这个固定变换仍是教学特例；第 10 篇会把它写成可学习的系数矩阵。' };
       }
     }
   };
+
+  // 第9篇反例模式的统一判据：锁归一化后的有效权重、两个 V 都相对起点改变、用未舍入残差判抵消。
+  function ch9CancelState(s) {
+    var wSum = Number(s.params.ceW1) + Number(s.params.ceW2);
+    if (!(wSum > 1e-12)) return { bad: '两个权重都是 0，没法归一化。至少保留一个正权重。' };
+    var a = Number(s.params.ceW1) / wSum, b = Number(s.params.ceW2) / wSum;
+    var baseA = 0.8, baseB = 0.2, v10 = 1, v20 = 6;
+    var weightMoved = Math.abs(a - baseA) > 1e-4 || Math.abs(b - baseB) > 1e-4;
+    var dv1 = Number(s.params.ceV1) - v10, dv2 = Number(s.params.ceV2) - v20;
+    var bothChanged = Math.abs(dv1) > 0.05 && Math.abs(dv2) > 0.05;
+    var residual = baseA * dv1 + baseB * dv2; // 固定基准权重下的加权变化量
+    var y = baseA * Number(s.params.ceV1) + baseB * Number(s.params.ceV2);
+    return { a: a, b: b, dv1: dv1, dv2: dv2, residual: residual, y: y, weightMoved: weightMoved, bothChanged: bothChanged };
+  }
 
   defs['chapter-09'] = {
     title: '第 9 篇实验：注意力不变，只改 V',
@@ -482,7 +509,7 @@
         if (wSum <= 1e-12) throw new Error('两个权重都是 0，没法归一化，也没法做加权平均。至少保留一个正权重。');
         var a = s.params.ceW1 / wSum;
         var b = s.params.ceW2 / wSum;
-        var fixedWeights = Math.abs(a - 0.8) < 0.01 && Math.abs(b - 0.2) < 0.01;
+        var fixedWeights = Math.abs(a - 0.8) < 1e-4 && Math.abs(b - 0.2) < 1e-4;
         var y = a * s.params.ceV1 + b * s.params.ceV2;
         return {
           html: '<p>这一组把注意力权重简化成 <b>' + fmt(a, 2) + '</b> 和 <b>' + fmt(b, 2) + '</b>，专门看线性抵消。</p>' +
@@ -537,22 +564,34 @@
         'print("注意力：", [round(x, 6) for x in w])\nprint("V：", V)\nprint("输出：", [round(x, 6) for x in out])';
     },
     goal: {
-      question: '目标：保持注意力约为 [0.881,0.119]，让输出第二格接近 1.642。可以只改借给的 V 第二格，也可以试别的组合。',
-      applyLabel: '填入经典操作 V[0,1]=2',
-      apply: function (s) { s.params.v00 = 0; s.params.v01 = 2; s.params.v10 = -1; s.params.v11 = -1; s.abl.useKAsV = false; },
+      question: function (s) {
+        return s.params.mode === 'cancel'
+          ? '反例模式：有效权重保持 0.8/0.2，把 V₁、V₂ 两个都从起点 (1,6) 改掉，让加权输出仍约为 2。只改一个 V、或先改了权重再凑出 2，都不算“固定权重下的抵消”。'
+          : '目标：保持注意力约为 [0.881,0.119]，让输出第二格接近 1.642。可以只改借给的 V 第二格，也可以切到反例模式找一组变了 V 却抵消的数。';
+      },
+      applyLabel: function (s) { return s.params.mode === 'cancel' ? '填入真抵消例 V=(1.5,4)' : '填入经典操作 V[0,1]=2'; },
+      apply: function (s) {
+        if (s.params.mode === 'cancel') {
+          s.params.ceW1 = 0.8; s.params.ceW2 = 0.2; s.params.ceV1 = 1.5; s.params.ceV2 = 4;
+        } else {
+          s.params.v00 = 0; s.params.v01 = 2; s.params.v10 = -1; s.params.v11 = -1; s.abl.useKAsV = false;
+        }
+      },
       check: function (s, r) {
         if (s.params.mode === 'cancel') {
-          var cancelSum = Number(s.params.ceW1) + Number(s.params.ceW2);
-          if (cancelSum <= 1e-12) return { ok: false, text: '两个权重都是 0，没法归一化。至少保留一个正权重。' };
-          var cancelA = s.params.ceW1 / cancelSum, cancelB = s.params.ceW2 / cancelSum;
-          if (Math.abs(cancelA - 0.8) > 0.01 || Math.abs(cancelB - 0.2) > 0.01) {
-            return { ok: false, text: '权重已经从 0.8/0.2 改成 ' + fmt(cancelA, 2) + '/' + fmt(cancelB, 2) + '。这是另一组实验，不能和起点输出 2 直接做“只改 V”的比较。先恢复 0.8/0.2；如果要研究新权重，请重新记录基准 V、基准输出和变化条件。' };
+          var c = ch9CancelState(s);
+          if (c.bad) return { ok: false, text: c.bad };
+          if (c.weightMoved) {
+            return { ok: false, text: '有效权重已经不是 0.8/0.2（当前归一化为 ' + fmt(c.a, 4) + '/' + fmt(c.b, 4) + '）。改了权重再凑出 2，证明的是另一组权重，不是“固定权重下改 V 的抵消”。先把两个权重恢复成 0.8、0.2；要研究新权重，请另存基准 V、基准输出和变化条件。' };
           }
-          var changedPair = Math.abs(s.params.ceV1 - 1) > 0.01 || Math.abs(s.params.ceV2 - 6) > 0.01;
-          var sameOutput = r.scalarY !== undefined && Math.abs(r.scalarY - 2) < 0.02;
-          if (!sameOutput) return { ok: false, text: '当前结果是 ' + (r.scalarY === undefined ? '—' : fmt(r.scalarY, 3)) + '。固定权重 0.8/0.2，从 V=(1,6)、输出 2 出发，再同时改两个 V，争取让结果仍是 2。' };
-          if (!changedPair) return { ok: false, text: '结果已经是 2，但还没改 V。把 V₁、V₂ 都改成 2，或找另一组满足抵消条件的数。' };
-          return { ok: true, text: '找到反例了。权重没有变，V 确实变了，但两个变化在加权求和里抵消，所以输出可以不变。结论要带条件：0.8ΔV₁+0.2ΔV₂=0。' };
+          if (!c.bothChanged) {
+            return { ok: false, text: '要找的是两个 V 都改变、输出却不变。当前 V₁=' + fmt(s.params.ceV1, 2) + '、V₂=' + fmt(s.params.ceV2, 2) + '，相对起点 (1,6) 至少有一个没动。两个都改，例如 V₁=1.5、V₂=4。' };
+          }
+          if (Math.abs(c.residual) > 0.01) {
+            return { ok: false, text: '两个 V 都改了，但变化没有抵消：0.8ΔV₁+0.2ΔV₂=' + c.residual.toFixed(4) + '，输出约 ' + c.y.toFixed(3) + '（起点是 2）。让两项变化一正一负，把这个和压到接近 0。' };
+          }
+          var exact = Math.abs(c.residual) < 1e-9;
+          return { ok: true, text: '反例成立：有效权重仍是 0.8/0.2，V₁、V₂ 都从 (1,6) 改了，加权变化量 0.8ΔV₁+0.2ΔV₂=' + (exact ? '0（精确抵消）' : c.residual.toFixed(4) + '（教学容差内近似为 0）') + '，输出仍约为 2。结论有前提：固定权重、线性加权；权重一旦改变，就是另一组实验。' };
         }
         var ok = !s.abl.useKAsV && r.out && Math.abs(r.out[1] - 1.642) < 0.02 && Math.abs(r.weights[0] - 0.881) < 0.01;
         return { ok: ok, text: ok ? '对。注意力比例没有变，输出第二格约为 ' + fmt(r.out[1], 3) + '。Q/K 决定看谁，V 决定拿走什么。' : '当前第二格是 ' + (r.out ? fmt(r.out[1], 3) : '—') + '。经典填法是把 V[0,1] 调成 2，并恢复独立 V；也可以切到反例模式。' };
@@ -562,25 +601,21 @@
       intro: '可以走两条路。常规对照：A 第二列 [2,2]、B 第二列 [2,-1]，分别保存。也可以切到反例模式，找一组 V 变了、输出却不变的数，保存抵消条件。',
       validate: function (s, r) {
         if (s.params.mode === 'cancel') {
-          var researchSum = Number(s.params.ceW1) + Number(s.params.ceW2);
-          if (researchSum <= 1e-12) return { ok: false, text: '两个权重都是 0，无法保存这组加权反例。' };
-          var researchA = s.params.ceW1 / researchSum, researchB = s.params.ceW2 / researchSum;
-          if (Math.abs(researchA - 0.8) > 0.01 || Math.abs(researchB - 0.2) > 0.01) {
-            return { ok: false, text: '当前权重不是基准 0.8/0.2。请恢复基准权重；若要研究新权重，需要另存一组基准参数和目标输出。' };
+          var rc = ch9CancelState(s);
+          if (rc.bad) return { ok: false, text: rc.bad };
+          if (rc.weightMoved) {
+            return { ok: false, text: '当前有效权重不是基准 0.8/0.2（归一化为 ' + fmt(rc.a, 4) + '/' + fmt(rc.b, 4) + '）。请恢复基准权重；若研究新权重，需要另存一组基准参数和目标输出，不能作为“只改 V”的反例。' };
           }
-          var changed = Math.abs(s.params.ceV1 - 1) > 0.01 || Math.abs(s.params.ceV2 - 6) > 0.01;
-          var keeps = r.scalarY !== undefined && Math.abs(r.scalarY - 2) < 0.02;
-          if (!changed || !keeps) {
-            return { ok: false, text: '反例记录要同时满足：权重保持 0.8/0.2，V 相对起点 (1,6) 发生变化，且加权结果仍约为 2。当前' + (!changed ? '还没有改 V。' : '输出不是 2。') };
+          if (!rc.bothChanged || Math.abs(rc.residual) > 0.01) {
+            return { ok: false, text: '反例记录要同时满足：有效权重保持 0.8/0.2、两个 V 都相对 (1,6) 改变、加权变化量接近 0（输出约 2）。当前' + (!rc.bothChanged ? '至少一个 V 没改。' : '残差=' + rc.residual.toFixed(4) + '，没有抵消。') };
           }
-          var dv1 = s.params.ceV1 - 1, dv2 = s.params.ceV2 - 6;
           return {
             ok: true,
             complete: true,
             text: '反例成立。写清两个 V 的变化量，以及它们为什么在线性求和中抵消。',
-            evidence: '基准 w=(0.800,0.200)，V0=(1.000,6.000)，y0=2.000；当前 V=(' +
-              fmt(s.params.ceV1, 3) + ',' + fmt(s.params.ceV2, 3) + ')，ΔV=(' + fmt(dv1, 3) + ',' + fmt(dv2, 3) +
-              ')，输出=' + fmt(r.scalarY, 4) + '。抵消条件：0.8ΔV1+0.2ΔV2≈' + fmt(0.8 * dv1 + 0.2 * dv2, 4) + '。'
+            evidence: '模式=cancel（固定权重只改 V）；基准有效权重 w=(0.8000,0.2000)，V0=(1.000,6.000)，y0=2.000；当前 V=(' +
+              fmt(s.params.ceV1, 3) + ',' + fmt(s.params.ceV2, 3) + ')，ΔV=(' + fmt(rc.dv1, 3) + ',' + fmt(rc.dv2, 3) +
+              ')，未舍入残差 0.8ΔV1+0.2ΔV2=' + rc.residual.toExponential(3) + '，当前输出=' + fmt(r.scalarY, 4) + '。'
           };
         }
         if (s.abl.useKAsV) return { ok: false, text: '当前使用的是“K 顶替 V”的消融状态。先恢复独立 V，才能验证“只改 V”。' };
