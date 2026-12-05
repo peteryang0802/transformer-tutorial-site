@@ -7,7 +7,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>数学番外：为什么要把编号变成高维向量？</title>
 <link href="favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="css/style.css?v=20261205-r7" rel="stylesheet"/>
+<link href="css/style.css?v=20261205-r8" rel="stylesheet"/>
 <style>
   .extra-hero { border: 1px solid #c7d2fe; background: linear-gradient(135deg,#eef2ff,#f0f9ff); border-radius: 18px; padding: 20px; margin: 18px 0; }
   .extra-hero .kicker { display:inline-block; font-size:13px; font-weight:800; color:#4338ca; background:#e0e7ff; border-radius:999px; padding:4px 12px; margin-bottom:10px; }
@@ -57,7 +57,7 @@
 <tr><td>只区分 Token 身份</td><td>不同整数、One-Hot、互异随机向量都能做到。</td></tr>
 <tr><td>高维向量的价值</td><td>多出可以独立调节的方向，很多关系更容易用线性计算提取。</td></tr>
 <tr><td>一维是否绝对不行</td><td>不是。非线性网络、多个阈值和多项式插值都可能解决；代价和学习难度不同。</td></tr>
-<tr><td>训练时的 Embedding</td><td>标准全参数训练通常会更新它；冻结也可以，但后面的网络要承担更多工作。</td></tr>
+<tr><td>训练时的 Embedding</td><td>完整训练往往会更新它；冻结也可以，但后面的网络要承担更多工作。</td></tr>
 </tbody>
 </table>
 </div>
@@ -85,7 +85,7 @@
 
 <section class="station">
 <h2 id="linear-1d">2. 三个点，一条直线</h2>
-<p>先造一个只有三个词的小世界。这里的编号是为了计算方便临时排的，不是原句词表里的真实编号。</p>
+<p>先造一个只有三个词的小世界。这里的编号是为了计算方便临时排的，不是前面那句词表里的正式编号。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Token</th><th>编号 x</th><th>是不是人</th></tr></thead>
@@ -267,12 +267,12 @@ EW + b = [ 1  1  0 ]
 
 <section class="station">
 <h2 id="trainable">8. 为什么还允许训练 E</h2>
-<p>前面的二维坐标一直冻结。真实的标准 Transformer 在训练时，通常会让 Embedding 矩阵和后面的权重一起更新；推理回答问题时，训练好的 E 一般固定。参考原论文 <a href="https://arxiv.org/pdf/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>。</p>
+<p>前面的二维坐标一直冻结。完整模型进入训练阶段后，通常会让 Embedding 矩阵和后面的权重一起更新；回答问题时，训练好的 E 一般固定。训练具体怎样更新，留到第二册展开。</p>
 <p>如果允许更新 E，模型不只是学习“怎样解释已有坐标”，还可以重新安排词的位置。比如一个假想的训练结果是：</p>
 <div class="math-pre">爸爸 [1, 1]
 妈妈 [1, −1]
 汽车 [0, 0]</div>
-<p>这时第一格可以帮助区分人和物，第二格可以帮助区分爸爸和妈妈。真实模型不会这么整齐，某个固定坐标也不一定对应某个语义属性。</p>
+<p>这时第一格可以帮助区分人和物，第二格可以帮助区分爸爸和妈妈。完整模型不会这么整齐，某个固定坐标也不一定对应某个语义属性。</p>
 <p>从模型诞生起就冻结 E、只训练后面的网络，原则上也可能学会任务。只要初始向量仍能区分 Token，后面的层就可以学习如何解释它们。代价是表示空间不能主动调整，后面的网络可能要承担更多工作。</p>
 <p>训练具体怎样更新参数，是第二册的内容。第一册把 E 当作人为设定、推理时固定的教学数字，先把一句话内部的计算走通。</p>
 </section>

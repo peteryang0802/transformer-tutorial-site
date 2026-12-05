@@ -2773,3 +2773,35 @@ sup { vertical-align: 0.6em; }
     .oh-cell { min-width: 30px; padding: 4px 5px; }
     .oh-formula { font-size: 13px; }
 }
+
+/* ===== 全书数据表：统一可见表格线 ===== */
+body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 15px;
+}
+body table th,
+body table td {
+    border: 1px solid #b8c4d4;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.65;
+}
+body table thead th {
+    background: #eef4fb;
+    color: #1e293b;
+    font-weight: 800;
+}
+body .rl-table th,
+body .rl-table td,
+body .mv-table th,
+body .mv-table td {
+    border-color: #b8c4d4;
+}
+@media (max-width: 600px) {
+    body table { font-size: 13.5px; }
+    body table th,
+    body table td { padding: 6px 7px; }
+}

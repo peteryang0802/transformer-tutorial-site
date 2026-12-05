@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 9 篇：比例该乘在哪组数上（Value）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r7" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r8" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -98,7 +98,7 @@
 <aside class="math-boundary green">
   <h3>已证明的是这组线性关系，不是“注意力等于解释”</h3>
   <p>在固定权重 <span class="mi">0.8/0.2</span>、只有两个 <span class="mi">V</span> 的简化模型里，<span class="mi">0.8ΔV<sub>1</sub>+0.2ΔV<sub>2</sub>=0</span> 确实能让输出不变。这个结论有前提：加权求和、权重不变、没有非线性和后续变换把抵消拆开。</p>
-  <p>它不能证明：真实多层模型里的某个注意力权重就是模型做决定的唯一原因。后面的 <span class="mi">W<sub>O</sub></span>、残差、LayerNorm 和下一层，都可能重新分配这条信息。</p>
+  <p>它不能证明：多层计算里的某个注意力权重就是模型做决定的唯一原因。后面把多份结果合并、把原向量加回去、调整尺度，再进入下一层，都可能重新分配这条信息。</p>
   <div class="proof-grid">
     <div class="proved"><b>这一篇能站住</b><ul><li>Q、K、V 在这版流程里的分工。</li><li>固定权重下，V 的变化可以在线性求和中抵消。</li></ul></div>
     <div class="unproved"><b>还不能外推</b><ul><li>注意力高权重一定代表因果上最重要。</li><li>换成最大值、门控或多层非线性后，抵消条件仍原样成立。</li></ul></div>
