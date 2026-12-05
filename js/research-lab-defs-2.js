@@ -526,6 +526,7 @@
       { key: 'beta', label: 'β 加（四列演示共用一个值；真实模型每列独立）', min: -2, max: 2, step: 0.1, value: 0 }
     ],
     presets: [
+      { label: '全 0', set: { x1: 0, x2: 0, x3: 0, x4: 0, gamma: 1, beta: 0 }, abl: { noNorm: false } },
       { label: '全 1', set: { x1: 1, x2: 1, x3: 1, x4: 1, gamma: 1, beta: 0 }, abl: { noNorm: false } },
       { label: '全 2', set: { x1: 2, x2: 2, x3: 2, x4: 2, gamma: 1, beta: 0 }, abl: { noNorm: false } },
       { label: '全 100', set: { x1: 100, x2: 100, x3: 100, x4: 100, gamma: 1, beta: 0 }, abl: { noNorm: false } },
@@ -543,12 +544,17 @@
       var beta = s.params.beta == null ? 0 : s.params.beta;
       var normed = x.map(function (v) { return (v - mu) / std; });
       var finalY = s.abl.noNorm ? x : normed.map(function (v) { return gamma * v + beta; });
+      var allEqual = x.every(function (v) { return v === x[0]; });
+      var constantNote = (allEqual && !s.abl.noNorm)
+        ? '<p class="rl-note">这一行四格相同。无论 c 取 0、1、2 还是 100，减均值后都是 0，γ·0 还是 0，最终都等于 β=' + fmt(beta, 2) + '；所以“全 0”和“全 1”在同一组 γ、β 下的最终结果差值是 0。γ、β 能调幅度和高低，却不能把一个常数行的共同均值单独还原回来。</p>'
+        : '';
       return {
         html: '<p>均值 ' + fmt(mu, 4) + '，方差 ' + fmt(variance, 6) + '，原始标准差 ' + fmt(rawStd, 4) + '；加 ε 后的分母 ' + fmt(std, 6) + '</p>' +
           (s.abl.noNorm
             ? '<p class="rl-result-line">已拆掉整理，原始行：<b>' + vec(x, 3) + '</b></p>'
             : '<p class="rl-result-line">归一化行：<b>' + vec(normed, 3) + '</b></p>' +
-              '<p class="rl-result-line">再乘 γ=' + fmt(gamma, 2) + '、加 β=' + fmt(beta, 2) + '：<b>' + vec(finalY, 3) + '</b></p>'),
+              '<p class="rl-result-line">再乘 γ=' + fmt(gamma, 2) + '、加 β=' + fmt(beta, 2) + '：<b>' + vec(finalY, 3) + '</b></p>') +
+          constantNote,
         obs: [
           { label: '均值', value: fmt(mu, 4) },
           { label: '方差', value: fmt(variance, 6) },
@@ -583,8 +589,8 @@
   };
 
   defs['chapter-16'] = {
-    title: '第 16 篇实验：改未来的词，前面能不能偷看',
-    intro: '看第二行“书”预测“借给”时，未来位置的分数会不会影响当前权重。',
+    title: '第 16 篇实验：改未来词的分数，前面能不能偷看',
+    intro: '看第二行“书”预测“借给”时，未来位置的分数会不会影响当前权重。两个允许位置〈起〉、书的演示分数固定为 0、2；滑杆只改未来词“借给”的分数。',
     prediction: { key: 'future_zero_vs_mask', question: '先猜：把未来位置的分数填成 0，而不是 -∞，当前词还会给未来分配权重吗？', options: [{value:'yes',label:'会，0 经过 softmax 仍为正'},{value:'no',label:'不会，权重是 0'},{value:'unsure',label:'还不确定'}], after: '分别试“-∞遮住”和“错误地填 0”。0 不是没有权重，只是一个普通分数。' },
     watch: '#maskDemo',
     params: [
@@ -607,15 +613,19 @@
     ablations: [],
     compute: function (s) {
       var mode = s.params.maskMode || (s.abl.maskOff ? 'off' : (s.abl.zeroAsMask ? 'zero' : 'correct'));
-      var scores = mode === 'off' ? [0, 0, s.params.future] : [0, 0, mode === 'zero' ? 0 : -Infinity];
+      var legal = [0, 2];
+      var futureRaw = mode === 'off' ? s.params.future : (mode === 'zero' ? 0 : -Infinity);
+      var scores = [legal[0], legal[1], futureRaw];
       var p = softmax(scores);
       var maskLabel = mode === 'off' ? '完全允许（不遮）' : (mode === 'zero' ? '错误填 0（e⁰=1，仍参与）' : '正确遮住为 -∞');
+      var scoreText = function (x) { return x === -Infinity ? '-∞' : String(x); };
       return {
-        html: table(['位置', '是否允许“书”看', '权重'], [
-          ['〈起〉', '允许', (p[0] * 100).toFixed(1) + '%'],
-          ['书', '允许', (p[1] * 100).toFixed(1) + '%'],
-          ['借给（未来答案）', maskLabel, (p[2] * 100).toFixed(1) + '%']
-        ]),
+        html: '<p class="rl-note">原始分：〈起〉=' + scoreText(scores[0]) + '，书=' + scoreText(scores[1]) + '，借给=' + scoreText(scores[2]) + '</p>' +
+          table(['位置', '是否允许“书”看', '原始分', '权重'], [
+            ['〈起〉', '允许', scoreText(scores[0]), (p[0] * 100).toFixed(1) + '%'],
+            ['书', '允许', scoreText(scores[1]), (p[1] * 100).toFixed(1) + '%'],
+            ['借给（未来答案）', maskLabel, scoreText(scores[2]), (p[2] * 100).toFixed(1) + '%']
+          ]),
         obs: [
           { label: '未来分数', value: s.params.future },
           { label: '〈起〉权重', value: (p[0] * 100).toFixed(2) + '%' },
@@ -626,7 +636,7 @@
     },
     code: function (s) {
       var mode = s.params.maskMode || (s.abl.maskOff ? 'off' : (s.abl.zeroAsMask ? 'zero' : 'correct'));
-      return 'from math import exp, isfinite\n\nfuture_score = ' + codeNum(s.params.future) + '\nmask_mode = ' + JSON.stringify(mode) + '\nscores = [0, 0, future_score]\n' +
+      return 'from math import exp, isfinite\n\nfuture_score = ' + codeNum(s.params.future) + '\nmask_mode = ' + JSON.stringify(mode) + '\nscores = [0, 2, future_score]  # 〈起〉、书两个合法位置的演示分\n' +
         'if mask_mode == "correct":\n    scores[2] = float("-inf")\nelif mask_mode == "zero":\n    scores[2] = 0\n' +
         'ex = [0.0 if not isfinite(x) and x < 0 else exp(x) for x in scores]\n' +
         'total = sum(ex)\nweights = [x / total for x in ex]\n' +
@@ -639,9 +649,9 @@
       check: function (s, r) {
         var mode = s.params.maskMode || 'correct';
         if (mode === 'off') return { ok: true, text: '完全拆掉掩码后，未来答案权重约为 ' + r.obs[3].value + '。练习时这样偷看后文，真到自己写的时候，可没有答案摆在那儿。' };
-        if (mode === 'zero') return { ok: false, text: '现在是错误掩码：未来分被填成 0，但 e⁰=1，所以它仍参与归一化。正确做法是 softmax 前填 -∞。' };
-        var unchanged = Math.abs(parseFloat(r.obs[1].value) - 50) < .01 && Math.abs(parseFloat(r.obs[2].value) - 50) < .01 && r.obs[3].value === '0.00%';
-        return { ok: unchanged && s.params.future >= 8, text: unchanged ? '正确掩码下，未来格在 softmax 前是 -∞。无论未来分数是 4、8 还是 100，它的指数都是 0，前两个位置保持各 50%。' : '继续提高未来分数；只要正确掩码开着，前两格不应变化。' };
+        if (mode === 'zero') return { ok: false, text: '现在是错误掩码：未来分被填成 0，但 e⁰=1，所以它仍参与归一化，当前约占 ' + r.obs[3].value + '。在合法分是 0、2 这组演示数下，它等于 1/(e²+2)≈10.65%，不是三分之一；只有另外两个分也恰好都是 0 时，三个 e⁰ 相等，才是三分之一。正确做法是 softmax 前填 -∞。' };
+        var unchanged = Math.abs(parseFloat(r.obs[1].value) - 11.92) < .05 && Math.abs(parseFloat(r.obs[2].value) - 88.08) < .05 && r.obs[3].value === '0.00%';
+        return { ok: unchanged && s.params.future >= 8, text: unchanged ? '正确掩码下，未来格在 softmax 前是 -∞。无论未来分数是 4、8 还是 100，它的指数都是 0；两个合法位置固定为 0、2，权重保持约 11.92% 和 88.08%，不随未来分变化。' : '继续提高未来分数；只要正确掩码开着，前两格不应变化。' };
       }
     },
     research: {

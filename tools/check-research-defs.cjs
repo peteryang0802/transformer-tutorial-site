@@ -108,8 +108,9 @@ check('ch12 B swaps V coordinates', r.code.includes('v2_mother, v2_blue = [0, 1]
 
 r = compute('chapter-16', { params: { future: 100, maskMode: 'correct' } });
 check('ch16 -inf masks future', obsNumber(r.result, '未来答案权重') === 0);
+check('ch16 legal 0/2 weights 11.92/88.08', Math.abs(obsNumber(r.result, '〈起〉权重') - 11.92) < 0.05 && Math.abs(obsNumber(r.result, '书权重') - 88.08) < 0.05);
 r = compute('chapter-16', { params: { future: 100, maskMode: 'zero' } });
-check('ch16 zero still gets one third', Math.abs(obsNumber(r.result, '未来答案权重') - 33.33) < 0.05);
+check('ch16 zero fill gets 10.65% when legal scores are 0 and 2', Math.abs(obsNumber(r.result, '未来答案权重') - 10.65) < 0.05);
 r = compute('chapter-16', { params: { future: 100, maskMode: 'off' } });
 check('ch16 off lets future dominate', obsNumber(r.result, '未来答案权重') > 99.9);
 
