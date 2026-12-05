@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 18 篇：给词表打分，选出下一个词</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 <link href="../css/ch18-playground.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
@@ -140,8 +140,9 @@
 </ul>
 <p class="tip-text">我们还没有在第一册推导“怎样根据误差自动改全部参数”。这里的最小二乘校准，只是用少量题目把三列输出系数反解出来，让你看清输入、参数和选词之间的关系；它不是完整训练过程。</p>
 <p class="tip-text">这几句是练过的例子。要判断模型会不会举一反三，还得拿没练过的句子测。</p>
-<details class="collapse math-card" open>
-<summary><span class="math-tag">毕业对照一</span> 把原句位置拆掉，交换人物还分得清吗？</summary>
+<p class="tip-text">先记住这个发现：把第3篇发明的原句位置编码清零后，A、B 两句交换人物得到完全相同的分数，机器又分不清小明和妹妹了。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">毕业对照一</span> 展开看具体分数和距离</summary>
 <div class="collapse-content">
 <p>用本篇已经校准好的小模型，固定输出参数和回答前缀“书借给了”，只把原句端的位置向量清零，不重新校准。</p>
 <div class="table-scroll">
@@ -309,5 +310,6 @@
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/reading-mode.js?v=20261205-read3"></script>
 </body>
 </html>

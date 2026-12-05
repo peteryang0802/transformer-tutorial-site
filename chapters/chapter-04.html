@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 4 篇：让前面的词也参加计算</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -123,11 +123,11 @@
 <div class="formula">([4, 0] + [2, 0]) / 2 = [3, 0]</div>
 <p>到这儿，两句里的“苹果”才真正走出不同的新向量。</p>
 <p>但这只能说明远处的信息传过来了，不能证明电脑已经分清“水果苹果”和“手机品牌苹果”。向量出现差异，和我们说的“理解”还不能直接画等号。</p>
-<p>还有个更远的问题。如果有用的词离当前位置有 99 格，按这种一站一站接力的办法，至少要传多少轮？</p>
-<p>答案是 50 轮。每轮最多向前两格，49 轮只能走 98 格，剩下一格还得再走一轮。能不能让“苹果”直接去找最有用的信息？</p>
-<p><a href="chapter-05.html">带着这个问题读第 5 篇 →</a></p>
+<p>如果有用的词离得很远，一站一站往前传，就要等很多轮。具体要多少轮，展开上面的计算可以看到。</p>
 </div>
 </details>
+<p>现在留下一个问题：能不能不让“苹果”等邻居一站站传话，而是直接去找最有用的资料？</p>
+<p><a class="run-btn" href="chapter-05.html">带着这个问题读第 5 篇 →</a></p>
 </aside>
 <div id="soft-3"></div>
 </section>
@@ -163,5 +163,6 @@
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/reading-mode.js?v=20261205-read3"></script>
 </body>
 </html>

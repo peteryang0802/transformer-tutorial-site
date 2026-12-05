@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 12 篇：分两路查，再拼起来</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -123,9 +123,8 @@
 <aside id="book-update">
 <p><strong>盯住“书”这一行。两路各给它添了什么？</strong></p>
 <p>沿用刚才的配方，第一头取回 [0.94, 0.06]，第二头取回 [0.06, 0.94]。原来的 [1, 1, 0, 0] 先放在一边，这一轮取回的数先放进后两格。能不能让两路合起来，正好给出 [1, 1] 的新增信息？</p>
-<details class="collapse math-card">
-<summary>试着接通、切断第二头，看看哪几格会变</summary>
-<div class="collapse-content">
+<div class="book-control core-control">
+<p class="core-control-title"><strong>动手接通、切断第二头，看看哪几格会变。</strong></p>
 <p>下面这张输出矩阵是<strong>人为选定</strong>的教学道具，不是训练出来的真实参数。选它，是为了让每一步都能手算。</p>
 <div class="mtx-block">
   <span class="mtx-name">W<sub>O</sub> =</span>
@@ -156,17 +155,15 @@
 <p>这张 4×4 矩阵的秩只有 2。说大白话，它像只告诉你两个人的工资合计是 3 万，却没说每人各拿多少。分头信息在这一步被压掉了一部分。</p>
 <p>前面的 A/B 实验是说，同一个拼接结果可能来自不同机制；这里再进一步：不同的拼接结果，经过 W<sub>O</sub> 也可能得到相同改动。</p>
 <p>留个问题：如果要求 W<sub>O</sub> 对任意四维输入都能唯一恢复原来的四个数，它得满足什么数学条件？</p>
-<details class="collapse">
-<summary>展开数学条件</summary>
-<p>这张 4×4 矩阵必须满秩，也就是 rank(W<sub>O</sub>)=4，等价于行列式不等于 0。</p>
+<div class="sub-answer">
+<p><strong>数学条件：</strong>这张 4×4 矩阵必须满秩，也就是 rank(W<sub>O</sub>)=4，等价于行列式不等于 0。</p>
 <p>如果只要求区分少数几组特定输入，条件可以更弱；满秩保证的是任意四维输入都不被这一步压掉。</p>
 <p>再往前想一步：既然 W<sub>O</sub> 可能合并、压缩信息，为什么还要有残差连接？下一篇的加法先给原向量留一条近路。不过残差能保留原始输入走过的路径，却不能保证整个多层计算过程处处可逆。</p>
-</details>
+</div>
 </div>
 </details>
 <p><a href="chapter-13.html#book-residual">接着看第 13 篇怎样把它加回“书”这一行 →</a></p>
 </div>
-</details>
 <script>
 (() => {
   const box = document.getElementById('book-second');
@@ -257,5 +254,6 @@
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/reading-mode.js?v=20261205-read3"></script>
 </body>
 </html>

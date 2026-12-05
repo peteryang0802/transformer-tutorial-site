@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 14 篇：同一行里重新组合（FFN）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -100,15 +100,19 @@
 </ul>
 <p>它在 0 处拐弯，不是一条直线。</p>
 <div class="demo-card" data-chapter="14" data-station="1" id="reluDemo"></div>
-<aside class="math-boundary">
-<h3>先别急着接受：直接相乘不就解决了吗？</h3>
-<p>对这张只有两个条件的真值表，你的反问是对的。若 <span class="mi">a</span> 表示妈妈买的，<span class="mi">b</span> 表示蓝色封面，那么“两个都满足”可以直接写成：</p>
+<p>你的反问是对的：直接相乘确实可以解决这道题。<span class="mi">ab</span> 能表示“两个都满足”，<span class="mi">a+b-ab</span> 也能表示“至少满足一条”。</p>
+<p>但以后可能有几千种组合。我们是否愿意为每一种组合单独发明公式？能不能找到一种可以反复使用的通用计算结构？</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">深入思考</span> 乘法、固定乘加和 ReLU 到底差在哪？</summary>
+<div class="collapse-content">
+<p>若 <span class="mi">a</span> 表示妈妈买的，<span class="mi">b</span> 表示蓝色封面，那么“两个都满足”可以直接写成：</p>
 <div class="formula">f(a,b)=ab</div>
 <p>“至少满足一条”也有直接公式：</p>
 <div class="formula">g(a,b)=a+b-ab</div>
 <p>这两个公式在 0/1 输入下都正确。ReLU 不是用来证明“乘法不行”的；恰恰相反，第3篇和第6篇已经用过乘法制造配对关系。</p>
 <p>真正的新要求是：以后可能有成千上万个特征，我们不想每遇到一种新组合，就由人专门写一条 <span class="mi">ab</span>、<span class="mi">a+b-ab</span>。前面已经有统一的矩阵乘加，若再配一个逐格执行的简单弯折，很多组合就能由同一套结构去试，系数根据预测误差调整。这里只能说明它是一条通用候选路线，不能证明它对所有问题都比专门公式好。</p>
-</aside>
+</div>
+</details>
 <p>动手点完，再看静态图：不够的部分都会被压到 0。</p>
 <figure class="tutorial-figure">
 <img alt="买2元抵完付1元，只值5毛抵完付0，不够的归零" class="zoomable" height="550" loading="lazy" src="../assets/images/img-66.webp" width="1100"/>
@@ -238,5 +242,6 @@
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/reading-mode.js?v=20261205-read3"></script>
 </body>
 </html>
