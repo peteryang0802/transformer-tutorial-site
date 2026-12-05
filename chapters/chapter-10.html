@@ -112,6 +112,25 @@
 </div>
 <p><span class="mi">±3</span> 这一档的第一个解是 <span class="mi">W<sub>K</sub>＝[[1,-2],[0,3]]</span>。前两档一个都没搜到，只能说明“在这个范围、这 6 道题下没有”，不能证明更大范围或实数里不存在；这 7 个解也还要继续接受新候选、新句子的检验。</p>
 <p>这一组“第 6 篇三选一＋第 8 篇三题”的合并枚举，和下面研究台里那道自定义第六题（<span class="mi">Q=[1,2]</span>、<span class="mi">A=[3,1]</span>、<span class="mi">B=[2,4]</span>）是<strong>两套不同的要求</strong>：题目、坐标、候选数都不一样，结果分开记录，别把这边的 7 个和那边的 1 个当成同一场考试。</p>
+
+<details class="collapse math-card">
+<summary><span class="math-tag">先猜后看</span>如果把正在查的这一行自己也放回候选，谁的分最高？</summary>
+<p>前面几道题，候选写的都是“别人”：妹妹、封面、小明。可在真实的自注意力里，当前这个位置自己也在候选名单中，它的 <span class="mi">Q</span> 会和自己的 <span class="mi">K</span> 打一次分。先猜：沿用第 8 篇三行，取上面搜到的 <span class="mi">W<sub>K</sub>＝[[1,-2],[0,3]]</span>，三行同时对包括自己在内的三个 <span class="mi">K</span> 打分，最高分会落在别人那列，还是对角的自己？</p>
+<p>三行输入是 <span class="mi">[1,0]、[0,1]、[-1,-1]</span>（前两行就是第 8 篇的小明、借给；这里只按行号看数）。先算出 <span class="mi">K＝XW<sub>K</sub></span> 三行：<span class="mi">[1,-2]、[0,3]、[-1,-1]</span>。下表是 <span class="mi">Q<sub>i</sub>·K<sub>j</sub></span>，每行最高分用绿底标出：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>当前查询行</th><th>对第 1 行 K<br>[1,-2]</th><th>对第 2 行 K<br>[0,3]</th><th>对第 3 行 K<br>[-1,-1]</th></tr></thead>
+<tbody>
+<tr><td>第 1 行 Q=[1,0]</td><td style="background:#d1fae5"><b>1（自己）</b></td><td>0</td><td>-1</td></tr>
+<tr><td>第 2 行 Q=[0,1]</td><td>-2</td><td style="background:#d1fae5"><b>3（自己）</b></td><td>-1</td></tr>
+<tr><td>第 3 行 Q=[-1,-1]</td><td>1</td><td>-3</td><td style="background:#d1fae5"><b>2（自己）</b></td></tr>
+</tbody>
+</table>
+</div>
+<p>三行的最高分都在对角，也就是每行最愿意看自己。这不是算错：自己本来就是合法候选，这组 <span class="mi">W<sub>K</sub></span> 也确实是 <span class="mi">±3</span> 范围内能过前面六题的解之一。</p>
+<p>但要注意任务目标。第 8 篇练的是“小明查借给”这种跨词取回；如果题目要求答案必须来自另一个词，“每行都看自己”反而说明当前投影还没把查询导向该去的位置。要不要在生成时挡住某些位置（第 16 篇的因果掩码挡的是未来词，不是自己），取决于要解决的事，不能一见“自己分高”就判错。</p>
+<p>还有一件事别混：在 <span class="mi">±2</span> 网格里没搜到解，不等于这些要求互相矛盾；扩大到 <span class="mi">±3</span> 就有解，说明那首先是搜索范围问题。只有把同一组 <span class="mi">Q</span>、候选行和“谁严格最高”原样固定，推出方向相反的不等式（例如同一个 <span class="mi">K</span> 分量既要 <span class="mi">a&gt;c</span>、换一道题又要 <span class="mi">c&gt;a</span>），才是线性打分下的绝对矛盾。范围不够、题目打架、形式装不下，是三种不同的“没找到”，下面的折叠接着拆。</p>
+</details>
 </div>
 </details>
 <p>筛完之后，先把选中的矩阵代回三行，看它是不是真的算对。</p>
