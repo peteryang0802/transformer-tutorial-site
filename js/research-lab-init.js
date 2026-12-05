@@ -11,7 +11,7 @@
     var id = chapterId();
     try {
       var cfg = window.ResearchLabDefs && window.ResearchLabDefs[id];
-      if (cfg && window.ResearchLab) window.ResearchLab.mount(id, cfg);
+      if (cfg && cfg.mount !== false && window.ResearchLab) window.ResearchLab.mount(id, cfg);
     } catch (err) {
       console.error('研究台启动失败：' + id, err);
       var mount = document.getElementById('researchLabMount');

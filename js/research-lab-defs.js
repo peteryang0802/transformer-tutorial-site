@@ -182,8 +182,9 @@
   };
 
   defs['chapter-03'] = {
-    title: '第 3 篇实验：关掉位置，交换两个人',
-    intro: '用第 17 篇的三词简化注意力：Q 固定为 [1,0]，位置提示加在第二格。比较“小明借给妹妹”和“妹妹借给小明”。',
+    mount: false,
+    title: '第 3 篇实验（已归档）：关掉位置，交换两个人',
+    intro: '这个实验借用了后面才会发明的匹配分数和加权汇总，且妹妹的教学向量与第 3 篇正文不同。先从第 3 篇主线撤下，等讲到对应计算时再作为回访实验启用。',
     prediction: { key: 'order_without_position', question: '先猜：关掉位置提示，只交换两个词，两句话的取回向量会怎样？', options: [{value:'same',label:'完全相同'},{value:'different',label:'会不同'},{value:'unsure',label:'还不确定'}], after: '猜完再动手。若 Q/K/V 都不含位置，加权求和不认词序。' },
     watch: '#positionCodeDemo',
     params: [{ key: 'p', label: '位置提示强度', min: 0, max: 1, step: 0.05, value: 1 }],
