@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 12 篇：分两路查，再拼起来</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13-1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -92,7 +92,7 @@
 <li>第一路：4 和 0。</li>
 <li>第二路：0 和 4。</li>
 </ul>
-<p>先除以 <span class="mi">√2</span>，再 softmax。每个头的 <span class="mi">q</span>、<span class="mi">k</span> 是两格，所以 <span class="mi">√d＝√2</span>。</p>
+<p>先除以 <span class="mi">√2</span>，再 softmax。每个头的 <span class="mi">q</span>、<span class="mi">k</span> 是两格，也就是每头维度 <span class="mi">d<sub>k</sub>＝2</span>，所以缩放因子是 <span class="mi">√d<sub>k</sub>＝√2</span>。注意前面的 <span class="mi">d＝4</span> 是两个头拼回来的模型总宽度；<span class="mi">d<sub>k</sub></span> 是每个头自己的维度，两个记号别混。</p>
 <p>结果，第一路多取“妈妈”，第二路多取“蓝色”。</p>
 <p>再给两个词设 <span class="mi">v</span>：</p>
 <ul class="bullet-list">

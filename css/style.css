@@ -3164,21 +3164,17 @@ select { max-width: 100%; }
         box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
     }
     .card-table td {
-        display: grid;
-        grid-template-columns: 34% 1fr;
-        gap: 10px;
-        align-items: start;
+        display: block;
         text-align: left;
         border: 0;
         border-bottom: 1px dashed #eef2f7;
         padding: 9px 0;
         font-size: 14px;
         line-height: 1.65;
+        overflow-wrap: anywhere;
     }
     .card-table td:last-child { border-bottom: 0; }
     .card-table td:first-child {
-        grid-column: 1 / -1;
-        display: block;
         font-weight: 800;
         font-size: 15px;
         color: #0f172a;
@@ -3189,9 +3185,20 @@ select { max-width: 100%; }
     }
     .card-table td[data-label]::before {
         content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
         font-weight: 700;
         color: #475569;
         font-size: 12.5px;
         line-height: 1.6;
+    }
+    /* 覆盖 .table-scroll table 的 min-width:480/520，卡片宽度跟随屏幕，不再横向截断 */
+    .table-scroll table.compare-table {
+        min-width: 0;
+        width: 100%;
+    }
+    .compare-table td .mi {
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }
