@@ -40,25 +40,25 @@
     <div class="gc-act-head"><span class="gc-act-no">第一幕</span><h2>回到当年的岔路口</h2>
       <p class="gc-goal">先站队，先猜。猜完不用马上知道对错，答案由你后面亲手算。</p></div>
 
-    <p>第 3 篇的主线是给每个 Token 单独留一格 <span class="mi">[a,b,p]</span>，相加的 <span class="mi">E+P</span> 作为共享备选。第 10 篇算过：</p>
-    <div class="formula"><span class="mi">[E,p]</span>[<span class="mi">W<sub>E</sub></span>; <span class="mi">w<sub>p</sub></span>] = <span class="mi">EW<sub>E</sub></span> + <span class="mi">p w<sub>p</sub></span></div>
-    <p>今天把三条入口都摆出来。行向量，句长 31，模型宽 4，词表 28。</p>
+    <p>先把词表和本句分开：整张词表是 <span class="mi">E</span>（28×4），当前这句话按编号查出来的内容矩阵是 <span class="mi">C=E[ids]</span>（31×4）。第 3 篇还没有独立词表，那时写的内容矩阵 <span class="mi">E</span> 就是这里的 <span class="mi">C</span>。当年的主线是给每个 Token 单独留一格 <span class="mi">[a,b,p]</span>，相加的 <span class="mi">C+P</span> 作为共享备选。第 10 篇算过：</p>
+    <div class="formula"><span class="mi">[C,p]</span>[<span class="mi">W<sub>E</sub></span>; <span class="mi">w<sub>p</sub></span>] = <span class="mi">CW<sub>E</sub></span> + <span class="mi">p w<sub>p</sub></span></div>
+    <p>今天把三条入口都摆出来。行向量，句长 31，模型宽 4，词表 28。下面的 A/B/C 是三个架构方案的编号；第三个方案另记为 <b>C<sub>src</sub></b>（只用源内容），它和内容矩阵 <span class="mi">C</span> 不是一回事。</p>
 
     <div class="gc-entries">
       <div class="gc-entry a">
         <h4>A · 拼接</h4>
-        <div class="gc-mono">X<sub>A</sub> = [E, p̃] W<sub>in</sub><sup>A</sup></div>
-        <p class="shape"><span class="mi">[E,p̃]</span> 是 31×5，W 是 5×4。多一个固定随机投影，无偏置，种子 11。p̃ 是归一化座位号。</p>
+        <div class="gc-mono">X<sub>A</sub> = [C, p̃] W<sub>in</sub><sup>A</sup></div>
+        <p class="shape"><span class="mi">[C,p̃]</span> 是 31×5，W 是 5×4。多一个固定随机投影，无偏置，种子 11。p̃ 是归一化座位号。</p>
       </div>
       <div class="gc-entry b">
         <h4>B · 相加（现网）</h4>
-        <div class="gc-mono">X<sub>B</sub> = E + λP<sub>source</sub></div>
-        <p class="shape">E 和 P 都是 31×4。λ 是你手里的强度，不是学出来的参数。λ=1 就是第 18 篇。</p>
+        <div class="gc-mono">X<sub>B</sub> = C + λP<sub>source</sub></div>
+        <p class="shape">C 和 P 都是 31×4，C=E[ids]。λ 是你手里的强度，不是学出来的参数。λ=1 就是第 18 篇。</p>
       </div>
       <div class="gc-entry c">
-        <h4>C · 无位置</h4>
-        <div class="gc-mono">X<sub>C</sub> = E</div>
-        <p class="shape">31×4。只看词的内容，不给任何显式位置。</p>
+        <h4>C<sub>src</sub> · 无位置（方案 C）</h4>
+        <div class="gc-mono">X<sub>C<sub>src</sub></sub> = C</div>
+        <p class="shape">31×4，C=E[ids]。只看词的内容，不给任何显式位置。</p>
       </div>
     </div>
 
@@ -292,9 +292,9 @@
       <div style="margin-top:12px">
         <p>A 同时改了两件事：内容过了投影 W<sub>E</sub><sup>A</sup>，位置以 p̃w<sub>p</sub><sup>A</sup> 加入；B 的内容是裸 E。所以不能把 A、B 的差别全算到“拼接对相加”头上。</p>
         <p>把 A 的位置项拿掉，只留内容投影：</p>
-        <div class="formula">X<sub>A0</sub> = E W<sub>E</sub><sup>A</sup></div>
-        <p>A0 仍然逐行作用、仍然没有位置。实跑它的秩是 3、残差是 2、交换句首步距离在 10⁻¹⁶ 量级，和 C 一样无法区分。A 的区分力来自位置项，而不是内容投影。真正受控的“拼接 vs 相加”需要让两边内容预处理一致，留到以后。</p>
-        <p>原始座位号 1..31 直接拼进去，入口行范数均值约 <b id="rawMean">–</b>、最大 <b id="rawMax">–</b>；归一化后约 <b id="normMean">–</b>、<b id="normMax">–</b>，和 E 的尺度接近。归一化只是工程处理，不改变“给的是绝对座位”这件事。</p>
+        <div class="formula">X<sub>A0</sub> = C W<sub>E</sub><sup>A</sup></div>
+        <p>A0 仍然逐行作用、仍然没有位置。实跑它的秩是 3、残差是 2、交换句首步距离在 10⁻¹⁶ 量级，和无位置的 C<sub>src</sub> 一样无法区分。A 的区分力来自位置项，而不是内容投影。真正受控的“拼接 vs 相加”需要让两边内容预处理一致，留到以后。</p>
+        <p>原始座位号 1..31 直接拼进去，入口行范数均值约 <b id="rawMean">–</b>、最大 <b id="rawMax">–</b>；归一化后约 <b id="normMean">–</b>、<b id="normMax">–</b>，和 C 的尺度接近。归一化只是工程处理，不改变“给的是绝对座位”这件事。</p>
       </div>
     </details>
   </section>
