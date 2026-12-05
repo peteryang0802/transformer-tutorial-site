@@ -99,7 +99,7 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">先猜后看</span>LN 把输入整理好了，再把 W<sub>K</sub> 放大 10 倍，K 还会不会跟着大？</summary>
 <p>先猜：固定这一行 <span class="mi">X</span> 不变，整理也照做，只把投影矩阵 <span class="mi">W<sub>K</sub></span> 整体乘 10，算出来的 <span class="mi">K</span> 是不变、变大 10 倍，还是被 LN 压回去？</p>
-<p>用一个好算的极简例，数字是为演示设的，不是训练参数。设整理后的 <span class="mi">X＝[1,1]</span>，<span class="mi">W<sub>K</sub></span> 先取单位阵 <span class="mi">[[1,0],[0,1]]</span>：</p>
+<p>用一个好算的极简例，数字是为演示设的，不是训练参数。先直接假设进投影的这一行是 <span class="mi">X＝[1,1]</span>（相当于这一行的 <span class="mi">γ、β</span> 或上游偏移恰好让它落在 <span class="mi">[1,1]</span>，也可以理解成暂时跳过归一化、单独看乘矩阵这一步），<span class="mi">W<sub>K</sub></span> 先取单位阵 <span class="mi">[[1,0],[0,1]]</span>。注意别和前面那个四格原始常数行 <span class="mi">[1,1,1,1]</span> 对号：在默认 <span class="mi">γ＝1、β＝0</span> 下，常数行减完均值是 <span class="mi">0</span>，归一化输出约为 <span class="mi">[0,0,0,0]</span>，不会自己变成 <span class="mi">[1,1]</span>；这里的两格 <span class="mi">[1,1]</span> 是为讲乘法另外给定的输入。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>做法</th><th>W<sub>K</sub></th><th>K＝XW<sub>K</sub></th></tr></thead>
@@ -156,6 +156,10 @@
 <div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
+<aside class="route-card">
+<p class="route-label">前面的问题，这里回收 · 第 4 篇的“原值＋增量”、第 13 篇的残差</p>
+<p>第 4 篇做邻居平均时，用的就是“原来的自己＋取来的邻居资料”；第 13 篇把这个形状推广成本层算出的增量 <span class="mi">Z</span>，并留一条直通线，保证 <span class="mi">Z＝0</span> 时加号这一步仍是 <span class="mi">X</span>（但不保证任意增量都不抵消，<span class="mi">Z＝−X</span> 的反例还在第 13 篇折叠里）。到了本篇要补另一半：残差保住的共同大小，可能在减均值时被洗掉——一行若全相等，归一化后只剩 <span class="mi">β</span>。残差管“别被这一层直接顶替”，层归一化管“行内的尺度和起伏”，两件事各管一段，不矛盾。</p>
+</aside>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：编码器一层的完整结构，以及堆叠起来的编码器。</p><p>下一篇接着看：给回答侧加因果掩码。</p></div><nav class="nav-bar">
 <a href="chapter-14.html">← 第 14 篇</a>
 <a href="chapter-16.html">第 16 篇 →</a>
