@@ -98,6 +98,20 @@
 </div>
 <p>上一篇从 <span class="mi">E</span> 查起始向量、从 <span class="mi">P</span> 查位置向量，相加得到 <span class="mi">X</span>。这次加进了前面词的线索，更新的是 <span class="mi">X</span>，<span class="mi">E</span> 和 <span class="mi">P</span> 照旧。</p>
 <div class="demo-card" data-chapter="04" data-station="2" id="talkReadDemo"></div>
+<aside id="apple-context">
+<p><strong>换你来试。人一下就懂的“苹果”，电脑分得清吗？</strong></p>
+<p>果篮｜里｜的｜<strong>苹果</strong><br>手机店｜里｜的｜<strong>苹果</strong></p>
+<p>每一格算一个 Token。按本篇的办法，每个位置只看前面两格，所有位置一起更新。先遮住第一格想想：“苹果”这一轮能看到“果篮”或“手机店”吗？两处的数会不会不同？</p>
+<details class="collapse math-card">
+<summary>揭开第一格，追一追线索能走多远</summary>
+<div class="collapse-content">
+<p>看不见。“苹果”前面只有“的”和“里”。这两个词在两句里一样，“苹果”自己的起始向量也一样，所以第一轮算完，两边还是相同。</p>
+<p>“的”能往前看到“里”和第一格的“果篮”或“手机店”。只要第一格的向量不同，“的”这一轮就开始有了差别。</p>
+<p>等第二轮，“苹果”读到更新过的“的”，远处的线索才传得过来。可如果有用的词离得很远，难道要这样一站一站接力几十次？能不能让“苹果”直接去找最有用的信息？</p>
+<p><a href="chapter-05.html">带着这个问题读第 5 篇 →</a></p>
+</div>
+</details>
+</aside>
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>

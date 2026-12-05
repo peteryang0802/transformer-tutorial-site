@@ -120,6 +120,51 @@
 <img alt="把两个头各取回的两格按顺序接起来，四个数都不改" class="zoomable" height="733" loading="lazy" src="../assets/images/img-52.webp" width="1100"/>
 <figcaption>拼接就是按顺序接，不改数。</figcaption>
 </figure>
+<aside id="book-update">
+<p><strong>盯住“书”这一行。两路各给它添了什么？</strong></p>
+<p>沿用刚才的配方，第一头取回 [0.94, 0.06]，第二头取回 [0.06, 0.94]。原来的 [1, 1, 0, 0] 先放在一边，这一轮取回的数先放进后两格。能不能让两路合起来，正好给出 [1, 1] 的新增信息？</p>
+<details class="collapse math-card">
+<summary>试着接通、切断第二头，看看哪几格会变</summary>
+<div class="collapse-content">
+<p>我们特意给这道题选了一张简单的输出矩阵：</p>
+<div class="mtx-block">
+  <span class="mtx-name">W<sub>O</sub> =</span>
+  <span class="mtx"><span class="mtx-numgrid" style="grid-template-columns:repeat(4,auto)">
+    <span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">1</span><span class="mtx-cell">0</span>
+    <span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">1</span>
+    <span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">1</span><span class="mtx-cell">0</span>
+    <span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">1</span>
+  </span></span>
+</div>
+<p>拼起来的四格记作 [a, b, c, d]。乘完以后，前两格是 0；第 3 格是 a+c，第 4 格是 b+d。</p>
+<div class="formula"><strong>[a, b, c, d] × W<sub>O</sub> = [0, 0, a+c, b+d]</strong></div>
+<p>也可以换个看法。第一头提出改动 [0, 0, a, b]，第二头提出改动 [0, 0, c, d]。先分头算改动，再逐格相加，和先拼接、再乘 W<sub>O</sub> 是同一笔账。</p>
+<label><input type="checkbox" id="book-second" checked> 接通第二头</label>
+<div aria-live="polite">
+<p>第一头贡献　[0, 0, 0.94, 0.06]<br>第二头贡献　<span id="book-part">[0, 0, 0.06, 0.94]</span><br>这轮改动量　<strong id="book-delta">[0, 0, 1, 1]</strong></p>
+<p>“书”原有 [1, 1, 0, 0]。把改动加回去，得到 <strong id="book-after">[1, 1, 1, 1]</strong>。</p>
+</div>
+<p>这张 W<sub>O</sub> 特意把前两格的改动设成 0。换一张表，四格都可能变。还要记住，这里算出来的是“要加回去的改动”，不是新的整行。要是直接拿它覆盖原行，前面的两个 1 就被 0 抹掉了。</p>
+<p><a href="chapter-13.html#book-residual">接着看第 13 篇怎样把它加回“书”这一行 →</a></p>
+</div>
+</details>
+<script>
+(() => {
+  const box = document.getElementById('book-second');
+  function renderBook() {
+    const second = box.checked ? [0.06, 0.94] : [0, 0];
+    const delta = [0.94 + second[0], 0.06 + second[1]];
+    const row = (start, values) => '[' + [start, start, ...values].join(', ') + ']';
+    document.getElementById('book-part').textContent = row(0, second);
+    document.getElementById('book-delta').textContent = row(0, delta);
+    document.getElementById('book-after').textContent = row(1, delta);
+  }
+  box.addEventListener('change', renderBook);
+  window.addEventListener('pageshow', renderBook);
+  renderBook();
+})();
+</script>
+</aside>
 <p>拼接确认后，再用矩阵地图把这一篇出现的矩阵整理一遍。</p>
 <div class="demo-card" data-chapter="12" data-station="3" id="matrixMapDemo"></div>
 <div id="soft-4"></div>
