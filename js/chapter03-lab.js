@@ -108,12 +108,20 @@
       a.every(function (x, i) { return Math.abs(x - b[i]) < 1e-9; });
   }
 
-  function quantizeTenth(value) {
-    return Math.round((numberOrZero(value) + Number.EPSILON) * 10) / 10;
+  // 标量、一维向量、rows 嵌套数组统一走数值容差比较。
+  // 不能用 String 完全相等：2.8000000000000003 与 2.8 数学上相等，字符串却不同。
+  function sameValue(a, b, eps) {
+    var tol = eps == null ? 1e-9 : eps;
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      return a.every(function (x, i) { return sameValue(x, b[i], tol); });
+    }
+    if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < tol;
+    return a === b;
   }
 
-  function signature(value) {
-    return Array.isArray(value) ? value.map(String).join(',') : String(value);
+  function quantizeTenth(value) {
+    return Math.round((numberOrZero(value) + Number.EPSILON) * 10) / 10;
   }
 
   function computePair(options) {
@@ -125,7 +133,7 @@
     return {
       a: { rows: aRows, value: aValue },
       b: { rows: bRows, value: bValue },
-      same: signature(aValue) === signature(bValue)
+      same: sameValue(aValue, bValue)
     };
   }
 
@@ -147,11 +155,24 @@
     add: '相加保持两格，却把内容和位置混在一起。若后面把每一行不加区别地直接相加，交换带来的变化会被加法交换律抵消。'
   };
 
+  function squareNote(method) {
+    if (method === 'add') {
+      return '当前是“先相加再平方”：(e+p)² 展开会出现 2ep，内容和位置的配对有机会影响结果。它只是验证读法，不是完整语言模型。';
+    }
+    if (method === 'mul') {
+      return '当前行在乘法那一步已经变成 e×p，再平方得到的是 (ep)²，配对在相乘时就进入了数值，并不需要 (e+p)² 里的 2ep。';
+    }
+    if (method === 'catp' || method === 'catv') {
+      return '当前位置接在新增的最后一格，第二格仍然是内容 e；只平方第二格读不到位置，交换人物后这一项可能不变。要让位置参与，得读最后一格，或用内容格乘位置格（epProduct）。';
+    }
+    return '当前没有把位置放进内容格，第二格平方只是 e²；交换座位不会改变它。2ep 是“先相加再平方”才有的项，不能套用到乘法、拼接或不加位置的状态。';
+  }
+
   var READ_NOTES = {
     rows: '逐行查看属于写入检查，不把多行汇总成一个数。',
     sum: '当前读法是把所有对应格直接相加。',
     secondAdd: '当前只读变换后向量的第二格，再直接相加。',
-    secondSquare: '平方让 (e+p)² 里出现 2ep，内容和位置的配对有机会影响结果。它只是验证读法，不是完整语言模型。',
+    secondSquare: squareNote,
     epProduct: '当前读法专门让第二格内容乘上最后一格位置数，再把两行结果相加。它只适用于把位置单独接在最后的拼接形式。'
   };
 
@@ -246,7 +267,10 @@
         verdict.className = 'xe-verdict ' + (result.same ? 'xe-fail' : 'xe-pass');
         verdict.textContent = result.same ? '这次汇总读法没有区分开。' : '这次汇总读法得到了不同结果。';
       }
-      document.getElementById('xeNote').textContent = NOTES[state.method] + ' ' + READ_NOTES[state.read];
+      var readNote = typeof READ_NOTES[state.read] === 'function'
+        ? READ_NOTES[state.read](state.method)
+        : READ_NOTES[state.read];
+      document.getElementById('xeNote').textContent = NOTES[state.method] + ' ' + readNote;
 
       root.querySelectorAll('[data-method]').forEach(function (btn) {
         var active = btn.dataset.method === state.method;

@@ -77,4 +77,34 @@ assert.deepStrictEqual(collisionFirstAxis.rows[0].at20, [2, 0]);
   assert.strictEqual(result.collisionGroups, groups, `groups for ${p31}/${p201}`);
 });
 
+// P0 回归：自定义位置下逐格求和，加法交换律应成立。
+// 两个位置的第二格各取 0..1、步长 0.1，共 121 组；
+// 浮点累加可能得到 2.8000000000000003 与 2.8，页面必须按容差判为相同。
+let stringFalseMismatch = 0;
+for (let i = 0; i <= 10; i++) {
+  for (let j = 0; j <= 10; j++) {
+    const p31 = i / 10, p201 = j / 10;
+    const opts = {
+      method: 'add', read: 'sum', posMode: 'free',
+      p30: 0, p31, p200: 0, p201
+    };
+    const pair = lab.computePair(opts);
+    assert.ok(pair.same === true,
+      `add/sum P3=[0,${p31}] P20=[0,${p201}] 应判相同：${JSON.stringify(pair.a.value)} vs ${JSON.stringify(pair.b.value)}`);
+    pair.a.value.forEach((x, k) => {
+      assert.ok(Math.abs(x - pair.b.value[k]) < 1e-9, `第 ${k} 格超容差`);
+    });
+    // 旧的字符串完全相等判据在这些组合上确实会误判，证明本回归有效。
+    const sig = v => v.map(String).join(',');
+    if (sig(pair.a.value) !== sig(pair.b.value)) stringFalseMismatch++;
+  }
+}
+assert.ok(stringFalseMismatch > 0, '这组数据本应能复现旧字符串判等的浮点误判');
+
+// 正对照：真正不同的汇总不能被容差误判为相同。
+assert.strictEqual(lab.computePair({ method: 'mul', read: 'sum' }).same, false);
+assert.strictEqual(lab.computePair({ method: 'add', read: 'secondSquare' }).same, false);
+assert.strictEqual(
+  lab.computePair({ method: 'add', read: 'secondSquare', p201: 0 }).same, true);
+
 console.log('chapter03-lab assertions passed');

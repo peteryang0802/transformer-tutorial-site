@@ -81,6 +81,7 @@ for i in np.argsort(-final_scores)[:5]:
       mode:how,
       weight:+weight,
       temperature:+$('temp').value,
+      zeroPos:!!zeroPos,
       chosen,
       stopReason:stopReasonNow(),
       steps:traceSteps.slice()
@@ -99,9 +100,9 @@ for i in np.argsort(-final_scores)[:5]:
     const stepText=traceSteps.map((x,i)=>`第${i+1}步${x.selection==='forced'?'强制选':'最高分'}“${x.chosen}”@${(+x.temperature).toFixed(1)}`).join('；')
     document.dispatchEvent(new CustomEvent('research-evidence',{detail:{
       chapter:'chapter-18',
-      summary:`真实操作：${$('case').value} 句，${how} 模式，温度 ${tempText}，${selectionText}，已生成“${generated||'尚未接词'}”，停止状态：${stopReasonNow()}。`,
-      custom:{case:$('case').value,forced:traceSteps.filter(x=>x.selection==='forced').map(x=>x.chosen).join(' '),generated,selection:stepText,temperatureText:tempText},
-      data:{case:$('case').value,mode:how,weight:+weight,temperature:+$('temp').value,temperatures:temps,chosen,stopReason:stopReasonNow(),last:current.last,sisterScore:current.z[J],best:vocab[current.best],trace:currentTrace()}
+      summary:`真实操作：${$('case').value} 句，${zeroPos?'原句位置清零，':'原句位置正常，'}${how} 模式，温度 ${tempText}，${selectionText}，已生成“${generated||'尚未接词'}”，停止状态：${stopReasonNow()}。`,
+      custom:{case:$('case').value,zeroPos:!!zeroPos,forced:traceSteps.filter(x=>x.selection==='forced').map(x=>x.chosen).join(' '),generated,selection:stepText,temperatureText:tempText},
+      data:{case:$('case').value,zeroPos:!!zeroPos,mode:how,weight:+weight,temperature:+$('temp').value,temperatures:temps,chosen,stopReason:stopReasonNow(),last:current.last,sisterScore:current.z[J],best:vocab[current.best],trace:currentTrace()}
     }}))
   }
   function paint(){
@@ -154,10 +155,20 @@ for i in np.argsort(-final_scores)[:5]:
     if(!trace || !Array.isArray(trace.steps)) return {ok:false,message:'这份记录没有逐步轨迹，不能一键复现。'};
     restoring=true;
     const mismatches=[];
+    const warnings=[];
     let maxProbDiff=0, maxScoreDiff=0;
     try{
       const c=['A','B','C'].includes(trace.case)?trace.case:'A';
       $('case').value=c;
+      // 恢复位置开关。旧记录没有这个字段时不能猜，明确提示无法确认。
+      if(typeof trace.zeroPos==='boolean'){
+        zeroPos=trace.zeroPos;
+      }else{
+        zeroPos=false;
+        warnings.push('这份旧实验记录没有保存“原句位置是否清零”，无法确认当时的位置设置；已先按“不清零”回放。若分数对不上，可手动勾选或取消“原句位置清零”后重新回放。');
+      }
+      const zeroBox=$('zeroSource');
+      if(zeroBox) zeroBox.checked=zeroPos;
       how=['raw','edit','fit'].includes(trace.mode)?trace.mode:'raw';
       weight=Number.isFinite(+trace.weight)?+trace.weight:-.4;
       const t=Number.isFinite(+trace.temperature)?+trace.temperature:1;
@@ -211,18 +222,20 @@ for i in np.argsort(-final_scores)[:5]:
       }
       paint();
       const ok=mismatches.length===0 && maxProbDiff<=tol && maxScoreDiff<=tol;
+      const baseMessage=ok?'已成功复现。所有步骤的概率误差均小于设定容差。':'轨迹已恢复，但数值或选择路径存在差异。';
       return {
         ok,
         tolerance:tol,
         maxProbDiff,
         maxScoreDiff,
         mismatches,
+        warnings,
         actualChosen,
         actualStop,
-        message:ok?'已成功复现。所有步骤的概率误差均小于设定容差。':'轨迹已恢复，但数值或选择路径存在差异。'
+        message:(warnings.length?warnings.join(' ')+' ':'')+baseMessage
       };
     }catch(err){
-      return {ok:false,message:'复现中断：'+err.message,mismatches};
+      return {ok:false,message:(warnings.length?warnings.join(' ')+' ':'')+'复现中断：'+err.message,mismatches,warnings};
     }finally{
       restoring=false;
       emitEvidence();
