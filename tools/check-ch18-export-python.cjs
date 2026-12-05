@@ -133,11 +133,27 @@ const scenarios = [
     expect: { case: "case = 'C'" },
   },
   {
+    label: 'fit_D_keep_seat',
+    how: 'fit', c: 'D',
+    expect: { case: "case = 'D'", positions: '_source_positions = np.delete' },
+  },
+  {
     label: 'fit_forced_meimei',
     how: 'fit',
     seq: PREFIX.concat([17]),
     traceSteps: [{ temperature: 1, selection: 'forced', chosen: '妹妹' }],
-    expect: { chosen: 'chosen = ["妹妹"]', forced: "forced_choices = [\"妹妹\"]" },
+    expect: { forced: "forced_choices = [\"妹妹\"]" },
+    absent: ['chosen = ['],
+  },
+  {
+    label: 'zero_steps_stop_here',
+    how: 'fit', c: 'A',
+    expect: {
+      continueFlag: 'continue_greedy = False',
+      finalTemp: 'softmax(final_scores / float(temperature))',
+    },
+    expectOutput: ['当前句子： 书 借给 了', '停止原因： 进行中'],
+    absentOutput: ['第1步'],
   },
   {
     label: 'raw_temperature_0.4',
@@ -158,6 +174,9 @@ for (const sc of scenarios) {
   for (const [key, needle] of Object.entries(sc.expect || {})) {
     check(`脚本包含 ${key}: ${needle}`, py.includes(needle));
   }
+  for (const needle of (sc.absent || [])) {
+    check(`脚本不应再包含失效入口 ${needle}`, !py.includes(needle));
+  }
   check('不含 JS 小写布尔 true/false 赋值给 zero_source',
     !/zero_source\s*=\s*(true|false)\b/.test(py));
 
@@ -167,6 +186,12 @@ for (const sc of scenarios) {
     !/NameError|Traceback|SyntaxError/.test(r.err + r.out),
     (r.err || r.out).slice(-1200));
   check('输出包含生成句子', r.out.includes('当前句子'), r.out.slice(-400));
+  for (const needle of (sc.expectOutput || [])) {
+    check(`输出包含：${needle}`, r.out.includes(needle), r.out.slice(-400));
+  }
+  for (const needle of (sc.absentOutput || [])) {
+    check(`输出不应包含：${needle}`, !r.out.includes(needle), r.out.slice(-400));
+  }
 
   if (sc.label === 'fit_forced_meimei') {
     check('轨迹记录第1步为强制选择妹妹', r.out.includes('选择=forced') && r.out.includes('词=妹妹'),
@@ -190,6 +215,87 @@ if (tempResult && tempResult.code === 0) {
     check(`低温 top1 概率不低于高温（${pCold}% vs ${pHot}%）`, pCold >= pHot - 1e-9);
   } else {
     check('解析温度概率行', false, tempResult.out.slice(-600));
+  }
+}
+
+// D 入口：删词但保留原座位，fit 三列下妹妹/小明分数必须与复算报告一致。
+{
+  const py = renderPython({ how: 'fit', c: 'D' }) +
+    "\nprint('DVAL', round(float(final_scores[17]), 4), round(float(final_scores[2]), 4))\n";
+  const r = runPython('fit_D_values', py);
+  check('D 数值脚本退出码为 0', r.code === 0, r.err.slice(-800));
+  const m = (r.out || '').match(/DVAL\s+(-?[0-9.]+)\s+(-?[0-9.]+)/);
+  check('D 妹妹≈2.4141、小明≈-0.4150',
+    !!m && Math.abs(+m[1] - 2.4141) < 1e-3 && Math.abs(+m[2] - (-0.415)) < 1e-3,
+    m ? m[0] : r.out.slice(-400));
+}
+
+// 打开 continue_greedy 后，0 步脚本应能自己继续写到句号或满四词。
+{
+  const py = renderPython({ how: 'raw', c: 'A' }).replace('continue_greedy = False', 'continue_greedy = True');
+  const r = runPython('continue_greedy_to_stop', py);
+  check('继续生成脚本退出码为 0', r.code === 0, r.err.slice(-800));
+  check('继续生成产生接词步骤', /继续第1步|第1步：/.test(r.out), r.out.slice(-500));
+  check('继续生成给出停止原因', /停止原因：\s*(遇到句号|已接满四个新词)/.test(r.out), r.out.slice(-300));
+}
+
+// 强选起始符必须报错退出，不能静默成功。
+{
+  const py = renderPython({
+    c: 'A',
+    traceSteps: [{ temperature: 1, selection: 'forced', chosen: '<起>' }],
+  });
+  const r = runPython('forced_start_token_rejected', py);
+  check('强选〈起〉脚本非零退出', r.code !== 0);
+  check('报错信息说明起始符不可选', /起始符/.test(r.err + r.out), (r.err || r.out).slice(-500));
+}
+
+// 回放结构校验：直接从源码抽取纯函数 validateTraceStructure，注入各类异常记录。
+{
+  const vMatch = src.match(/function validateTraceStructure\s*\([\s\S]*?\n {2}\}/);
+  check('能提取 validateTraceStructure', !!vMatch);
+  if (vMatch) {
+    const MODEL_VERSION = 'ch18-fixed-teaching-model-v3-lab5';
+    const sandbox = {
+      MODEL_VERSION,
+      initial: PREFIX,
+      vocab,
+      idx: w => vocab.indexOf(w),
+    };
+    const validate = vm.runInNewContext(`(${vMatch[0]})`, sandbox);
+    const probs = new Array(vocab.length).fill(0); probs[17] = 1;
+    const good = () => ({
+      modelVersion: MODEL_VERSION,
+      prefix: ['书', '借给', '了'],
+      chosen: ['妹妹'],
+      steps: [{ step: 1, chosen: '妹妹', selection: 'forced', temperature: 1,
+        scores: new Array(vocab.length).fill(0), probabilities: probs.slice() }],
+    });
+    check('合法轨迹通过结构校验', validate(good()).length === 0, validate(good()));
+
+    const badVersion = good(); badVersion.modelVersion = 'older';
+    check('版本不一致被拒', /版本/.test(validate(badVersion).join('')));
+
+    const badPrefix = good(); badPrefix.prefix = ['我', '的', '书'];
+    check('错误前缀被拒', /前缀/.test(validate(badPrefix).join('')));
+
+    const startTok = good(); startTok.steps[0].chosen = '<起>'; startTok.chosen = ['<起>'];
+    check('强选起始符被拒', /起始符/.test(validate(startTok).join('')));
+
+    const nonNumeric = good(); nonNumeric.steps[0].scores[0] = 'not-a-number';
+    check('非数值分数被拒', /非数值/.test(validate(nonNumeric).join('')));
+
+    const deletedTail = good(); deletedTail.chosen = ['妹妹', '买'];
+    check('删改尾项(chosen/steps不一致)被拒', /不一致/.test(validate(deletedTail).join('')));
+
+    const badProb = good(); badProb.steps[0].probabilities[17] = 1.6;
+    check('越界概率被拒', /概率/.test(validate(badProb).join('')));
+
+    const tooMany = good();
+    tooMany.steps = Array.from({ length: 5 }, (_, i) => ({
+      step: i + 1, chosen: '妹妹', selection: 'greedy', temperature: 1,
+    }));
+    check('超过四步被拒', /最多/.test(validate(tooMany).join('')));
   }
 }
 
