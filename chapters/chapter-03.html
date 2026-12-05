@@ -416,7 +416,7 @@
 </div>
 <p>对着眼下的要求——同时带着身份和位置、两份都能单独读、尽量不撞——单独留格最干净。它的代价是格子变多：只接一个座位号，两格变三格；接一整组位置向量，可能从两格变四格甚至更长。本来的向量若有很多格，只多一个编号的相对占比会小很多；具体多贵，等有了更大的表和真实计算量再算。</p>
 <p>还有一个隐患先记下：座位号 20、30 比内容的 0、1、2 大不少。等后面做点积，这个大编号可能自己占了上风。到那一步再处理尺度。</p>
-<p>共享格子的加法 <span class="mi">X＝E＋P</span> 没有被淘汰。它不增加宽度，可两份信息混在一起、可能重复，也不能随便还原。保留多少信息取决于后面要用它做什么；我们还没走到邻居汇总和匹配，也没有训练和准确率，现在不能判它一定不行。它作为一条备选实验线留着，等真的需要省格子、或者有了评价标准，再回来比较。</p>
+<p>共享格子的加法 <span class="mi">X<sub>加</sub>＝C＋P</span> 没有被淘汰。它不增加宽度，可两份信息混在一起、可能重复，也不能随便还原。保留多少信息取决于后面要用它做什么；我们还没走到邻居汇总和匹配，也没有训练和准确率，现在不能判它一定不行。它作为一条备选实验线留着，等真的需要省格子、或者有了评价标准，再回来比较。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">生活类比</span>收入为什么分两栏记</summary>
 <div class="collapse-content">
@@ -428,7 +428,7 @@
   <p class="ml-title">现在手里有什么</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>内容表 E</b><span>本句 31 行，每行两格</span></li>
+    <li class="ml-item ml-e"><b>内容表 C</b><span>本句 31 行 ×2；<span class="mi">C＝E[ids]</span>，词表 <span class="mi">E</span> 是 27×2</span></li>
     <li class="ml-item ml-p"><b>座位 p</b><span>真实行号 3、20、28、29、30……先直接用编号</span></li>
     <li class="ml-item ml-x ml-new"><b>资料卡表 X</b><span>31 行 × 3 列：[内容两格, 座位]</span></li>
   </ol>
@@ -482,14 +482,14 @@
 <section class="station" data-station-index="5" id="station-5">
 <h2>6. 座位牌不跟着人走</h2>
 <p>小明换到第 20 位，身份向量跟着人走；座位号和 <span class="mi">P₃</span>、<span class="mi">P₂₀</span> 这些记号留在原地。先把位置固定下来，才看得清是人变了，还是座位变了。</p>
-<p>给每个位置安排的数字记号，叫作<strong>位置编码</strong>。最简单的记号就是真实座位号 <span class="mi">p</span>。当前正式资料卡用它：31 个 Token 各占一行 <span class="mi">[E,p]</span>，排成表 <span class="mi">X</span>。如果一个位置不用一个数、而用一组数表示，这组数就是位置向量 <span class="mi">P</span>，拼在后面写成 <span class="mi">[E,P]</span>；第 2 节的 <span class="mi">[0,1]</span> 就是这种。</p>
-<p>前面的碰撞和平移实验走的是另一条共享格子的备选线：把 <span class="mi">P</span> 直接加进 <span class="mi">E</span>，得到两格的 <span class="mi">X<sub>加</sub>＝E＋P</span>。它的小剧场和折叠探索都保留在下面，但不是当前正式资料卡。</p>
+<p>给每个位置安排的数字记号，叫作<strong>位置编码</strong>。最简单的记号就是真实座位号 <span class="mi">p</span>。当前正式资料卡用它：31 个 Token 各占一行 <span class="mi">[C,p]</span>，排成表 <span class="mi">X</span>（31×3）。如果一个位置不用一个数、而用一组数表示，这组数就是位置向量 <span class="mi">P</span>，拼在后面写成 <span class="mi">[C,P]</span>；第 2 节的 <span class="mi">[0,1]</span> 就是这种。</p>
+<p>前面的碰撞和平移实验走的是另一条共享格子的备选线：把 <span class="mi">P</span> 直接加进 <span class="mi">C</span>，得到两格的 <span class="mi">X<sub>加</sub>＝C＋P</span>。它的小剧场和折叠探索都保留在下面，但不是当前正式资料卡。</p>
 <div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
 <aside class="matrix-ledger" aria-label="排出完整资料卡和备选加法表后的已有表">
   <p class="ml-title">到这一节，正式资料卡排好了</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>内容表 E</b><span>31 行 × 2 列</span></li>
+    <li class="ml-item ml-e"><b>内容表 C</b><span>31 行 × 2 列；<span class="mi">C＝E[ids]</span></span></li>
     <li class="ml-item ml-p"><b>座位 p 与位置向量 P</b><span>真实编号直接进第三格；P 是一组数的一般写法</span></li>
     <li class="ml-item ml-x"><b>资料卡表 X</b><span>31 行 × 3 列，当前正式表示</span></li>
     <li class="ml-item ml-x"><b>备选加法表 X加</b><span>31 行 × 2 列，共享格子的实验线</span></li>
@@ -674,7 +674,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”。乘法、小数平移和第一格分工都能在小样本里错开；可爸爸这个新 Token 说明，共用格子时位置和身份会互相占用。给位置单独一格——拼接，或在初始向量里预留——能把内容和座位完整保存、分别读出，所以当前正式资料卡是 <span class="mi">X＝[a,b,p]</span>。共享维度的 <span class="mi">X＝E＋P</span> 不增加宽度，却会混合、可能重复，作为备选实验保留；什么时候值得为省格子承担混合，要等后面的计算和评价标准。</p><p>写进去不等于后面读得到，座位也不等于要原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p></div>
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”。乘法、小数平移和第一格分工都能在小样本里错开；可爸爸这个新 Token 说明，共用格子时位置和身份会互相占用。给位置单独一格——拼接，或在初始向量里预留——能把内容和座位完整保存、分别读出，所以当前正式资料卡是 <span class="mi">X＝[a,b,p]</span>。共享维度的 <span class="mi">X<sub>加</sub>＝C＋P</span> 不增加宽度，却会混合、可能重复，作为备选实验保留；什么时候值得为省格子承担混合，要等后面的计算和评价标准。</p><p>写进去不等于后面读得到，座位也不等于要原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p></div>
 <nav class="nav-bar">
 <a href="chapter-02.html">← 第 2 篇</a>
 <a href="chapter-04.html">第 4 篇 →</a>

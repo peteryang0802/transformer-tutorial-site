@@ -35,9 +35,9 @@
 <p>把这四个数和那一列系数逐个相乘，再加上偏置，这个候选就得到一个分。</p>
 <p>第 1 篇去重得到 27 种 Token，加上〈起〉，一共 28 项。</p>
 <p>打分矩阵 <span class="mi">W<sub>out</sub></span> 是 4 行、28 列。</p>
-<p>每个候选词还有一个偏置。28 个偏置合起来，记作 <span class="mi">b<sub>out</sub></span>。</p>
+<p>每一项还有一个偏置。28 个偏置合起来，记作 <span class="mi">b<sub>out</sub></span>；〈起〉也占一项，只是它是起始符号，不是要输出的词。</p>
 <p>这次先让程序随机填，填好后固定。</p>
-<p>再用 softmax，把 28 个分数转成 28 个概率，总和为 1。</p>
+<p>再用 softmax，把 28 项分数一起转成 28 个概率，总和为 1；真正贪心选词时排除〈起〉，只在 27 个普通 Token 里选。</p>
 <div class="formula">
 <span class="mi">p</span> = softmax(<span class="mi">yW<sub>out</sub></span> + <span class="mi">b<sub>out</sub></span>)
         </div>
@@ -47,7 +47,7 @@
 <li>再给每个词加上它专属的偏置 <span class="mi">b<sub>out</sub></span>。</li>
 <li>最后用 softmax 转成概率 <span class="mi">p</span>。</li>
 </ul>
-<p class="tip-text">符号先对齐：本篇一个句子有 <span class="mi">n＝31</span> 个位置（句长也常写作 <span class="mi">T</span> 或 <span class="mi">L</span>）；打分表有 <span class="mi">|𝒱|＝28</span> 列，即 27 个去重普通 Token 加〈起〉这个起始符号项，真正生成时不把〈起〉当作输出词，所以可选的是 27 个；这台教学小模型每行 <span class="mi">d＝4</span>。一般地，<span class="mi">W<sub>out</sub></span> 是 <span class="mi">d</span> 行、<span class="mi">|𝒱|</span> 列。</p>
+<p class="tip-text">符号先对齐：本篇一个句子有 <span class="mi">n＝31</span> 个位置（句长也常写作 <span class="mi">T</span> 或 <span class="mi">L</span>）；打分表有 <span class="mi">|𝒱|＝28</span> 列，即 27 个去重普通 Token 加〈起〉这个起始符号项，真正生成时不把〈起〉当作输出词，所以可选的是 27 个；这台教学小模型每行 <span class="mi">d＝4</span>。词表矩阵 <span class="mi">E</span> 是 28×4（27 个普通 Token 加〈起〉）；按本句编号查出的内容 <span class="mi">C＝E[ids]</span> 是 31×4；入口相加的原句位置向量 <span class="mi">P<sub>source</sub></span> 也是 31×4，所以进入编码器的是 <span class="mi">x＝C＋P<sub>source</sub></span>（下面 Python 里直接写成 <code>E[input_ids]＋P_source</code>，那里的 <code>E[input_ids]</code> 就是 <span class="mi">C</span>）。注意力有 2 个头，每头的匹配宽度 <span class="mi">d<sub>k</sub>＝d÷头数＝2</span>，缩放因此是 <span class="mi">√d<sub>k</sub>＝√2</span>，不是 √4。一般地，<span class="mi">W<sub>out</sub></span> 是 <span class="mi">d</span> 行、<span class="mi">|𝒱|</span> 列。</p>
 <p class="tip-text">这里的 out 是它名字的一部分，和第 12 篇的 O 不是同一个矩阵。<span class="mi">W<sub>O</sub></span> 是 4×4，<span class="mi">W<sub>out</sub></span> 是 4×28。</p>
 <p class="tip-text">这里只展开两项讲关键差别，其余候选先折叠；真实计算时 28 项会一起打分、一起 softmax。</p>
 <div class="demo-card" data-chapter="18" data-station="0" id="scoreColumnDemo"></div>
@@ -145,7 +145,7 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">毕业对照一</span> 展开看具体分数和距离</summary>
 <div class="collapse-content">
-<p>用本篇已经校准好的小模型，固定输出参数和回答前缀“书借给了”，只在原句进入编码器的入口处，把加在词向量上的位置向量 <span class="mi">P<sub>source</sub></span> 整体置为 0，也就是把 <span class="mi">x＝E＋P<sub>source</sub></span> 里的 <span class="mi">P<sub>source</sub></span> 去掉，再让两句照常通过各层，不重新校准。它不是在第 12 篇之后的某个四维向量里把位置单独“抠掉”：经过投影和多层计算，位置已经和内容混在一起，要干净地去掉位置，只能回到入口这一笔。第 3 篇的主线是把座位号拼成第三格；这台校准小模型为了和真实架构的相加写法一致，走的是当时保留的 <span class="mi">E＋P</span> 备选线。两条线保存的是同一类位置信息，只是放法不同；谁的参数更省、效果更好，要看位置向量是否可学习、维度和投影矩阵大小等条件，第一册没有做过公平比较，不在这里下结论。</p>
+<p>用本篇已经校准好的小模型，固定输出参数和回答前缀“书借给了”，只在原句进入编码器的入口处，把加在内容上的位置向量 <span class="mi">P<sub>source</sub></span> 整体置为 0，也就是把 <span class="mi">x＝C＋P<sub>source</sub></span> 里的 <span class="mi">P<sub>source</sub></span> 去掉，再让两句照常通过各层，不重新校准。它不是在第 12 篇之后的某个四维向量里把位置单独“抠掉”：经过投影和多层计算，位置已经和内容混在一起，要干净地去掉位置，只能回到入口这一笔。第 3 篇的主线是把座位号拼成第三格；这台校准小模型为了和真实架构的相加写法一致，走的是当时保留的 <span class="mi">C＋P</span> 备选线。两条线保存的是同一类位置信息，只是放法不同；谁的参数更省、效果更好，要看位置向量是否可学习、维度和投影矩阵大小等条件，第一册没有做过公平比较，不在这里下结论。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>原句</th><th>妹妹得分</th><th>小明得分</th><th>选择</th></tr></thead>
@@ -196,7 +196,7 @@
 <tr><td>改变候选数量和零分候选</td><td>第7篇</td><td>最高分不变时，绝对权重和其余候选合计权重怎样变。</td></tr>
 <tr><td>强制 Q、K 共用同一向量</td><td>第8篇</td><td>哪些正反查询会被对称分数绑住。</td></tr>
 <tr><td>固定注意力权重，只改 V</td><td>第9篇</td><td>输出何时会因线性抵消保持不变。</td></tr>
-<tr><td>取消 <span class="mi">√d</span> 缩放</td><td>第11篇</td><td>分数差距和权重集中度怎样随维度变化。</td></tr>
+<tr><td>取消 <span class="mi">√d<sub>k</sub></span> 缩放</td><td>第11篇</td><td>分数差距和权重集中度怎样随维度变化。</td></tr>
 <tr><td>关闭一个注意力头或交换该头的 V</td><td>第12篇</td><td>多头负责的配对信息是否消失；一次只改一个变量。</td></tr>
 <tr><td>把本轮增量置零或令 <span class="mi">Z=-X</span></td><td>第13篇</td><td>残差在什么情况下仍会丢失或抵消原信息。</td></tr>
 <tr><td>去掉 ReLU 或改用直接乘法公式</td><td>第14篇</td><td>固定真值表、通用组合和错误绑定分别能否处理。</td></tr>
@@ -219,10 +219,10 @@
 <table class="card-table compare-table">
 <thead><tr><th>要解决的事</th><th>我们在平行世界的办法</th><th>2017 原版</th><th>后来的其他办法（举例）</th></tr></thead>
 <tbody>
-<tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇主线：两格内容加一个座位号，拼成 <span class="mi">[a,b,p]</span> 再投影；本篇完整实验机走当时保留的同维相加 <span class="mi">E＋P</span>。两条路都能提供位置信息，能不能做好、谁更合适，要分别校准和验证，不能凭这一例直接比优劣。</td><td data-label="🔵 2017 原版">词向量与位置编码同维相加，位置用固定正弦函数或可学习编码</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
+<tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇主线：两格内容加一个座位号，拼成 <span class="mi">[a,b,p]</span> 再投影；本篇完整实验机走当时保留的同维相加 <span class="mi">C＋P</span>（代码写作 <code>E[ids]＋P</code>）。两条路都能提供位置信息，能不能做好、谁更合适，要分别校准和验证，不能凭这一例直接比优劣。</td><td data-label="🔵 2017 原版">词向量与位置编码同维相加，位置用固定正弦函数或可学习编码</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
 <tr><td>去哪找资料</td><td data-label="🟢 我们的平行世界">内容点积加 softmax；也试过只看距离的 <span class="mi">1/(1+|i-j|)</span> 和距离偏置，作为正式竞争路线</td><td data-label="🔵 2017 原版">缩放点积 <span class="mi">Q/K/V</span>，多头并行</td><td data-label="🟣 后来的办法">稀疏注意力、分组查询、线性注意力等，为长句和成本做取舍</td></tr>
 <tr><td>旧信息要不要留</td><td data-label="🟢 我们的平行世界">先把加回当成“不被本轮覆盖”的保留通道；训练上的好处留到第二册</td><td data-label="🔵 2017 原版">残差连接加层归一化</td><td data-label="🟣 后来的办法">Pre-Norm、Post-Norm 等不同摆放，以及别的归一化方式</td></tr>
-<tr><td>尺度怎么稳</td><td data-label="🟢 我们的平行世界">用独立波动相加解释 <span class="mi">√d</span>，配合层归一化；承认这是工程选择、不是唯一解</td><td data-label="🔵 2017 原版">除以 <span class="mi">√d</span>，使用 LayerNorm</td><td data-label="🟣 后来的办法">RMSNorm 等更省的归一化和不同缩放做法</td></tr>
+<tr><td>尺度怎么稳</td><td data-label="🟢 我们的平行世界">用独立波动相加解释 <span class="mi">√d<sub>k</sub></span>，配合层归一化；承认这是工程选择、不是唯一解</td><td data-label="🔵 2017 原版">除以 <span class="mi">√d<sub>k</sub></span>，使用 LayerNorm</td><td data-label="🟣 后来的办法">RMSNorm 等更省的归一化和不同缩放做法</td></tr>
 <tr><td>怎么一个词接一个词</td><td data-label="🟢 我们的平行世界"><span class="mi">W<sub>out</sub></span> 给 28 列打分再 softmax；少量最小二乘校准，只为看清关系</td><td data-label="🔵 2017 原版">在大规模语料上训练全部参数，解码器自回归生成</td><td data-label="🟣 后来的办法">新的训练目标、对齐和微调方法</td></tr>
 <tr><td>参数从哪来</td><td data-label="🟢 我们的平行世界">这一册主要由人指定，少量由题目反解；自动调参看第二册</td><td data-label="🔵 2017 原版">用梯度类优化方法在数据上训练</td><td data-label="🟣 后来的办法">新的优化器、正则化和训练流程</td></tr>
 </tbody>
@@ -262,7 +262,7 @@
 <li>softmax 把分数换成加起来等于 1 的比例。</li>
 <li>按比例把各处的 <span class="mi">V</span> 取回来。</li>
 </ul>
-<p>分差太大容易偏，就除以 <span class="mi">√d</span> 收一收。一条路看不全，就分两个头各查各的，再拼起来。</p>
+<p>分差太大容易偏，就除以 <span class="mi">√d<sub>k</sub></span> 收一收。一条路看不全，就分两个头各查各的，再拼起来。</p>
 <p><span class="ep-group">查回来，再加工、稳住。</span>新线索加回自己身上，是残差；同一行用两层乘加重新组合，是 FFN；每过一轮用层归一化把尺度理整齐。编码器就一层层堆起来。</p>
 <p><span class="ep-group">最后开口回答。</span></p>
 <ul class="bullet-list">

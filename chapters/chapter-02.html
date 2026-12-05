@@ -80,11 +80,11 @@
 <li>“故事”用 [1, 1]。</li>
 </ul>
 <p>词表有 27 个 Token，每个向量两格。整张数字表就是 27 行、2 列，这样的数字表叫<strong>矩阵</strong>。</p>
-<p>完整的起始向量表记作 <span class="mi">E</span>，也叫<strong>嵌入矩阵</strong>。</p>
-<p>电脑要用“妹妹”时，先找它的编号 17，再到表里取出对应那一行 [1, 2]。</p>
+<p>完整的起始向量表记作 <span class="mi">E</span>，也叫<strong>嵌入矩阵</strong>。它是整本词典：27 个 Token，每个一行，所以 <span class="mi">E</span> 是 <span class="mi">27×2</span>。</p>
+<p>电脑要用“妹妹”时，先找它的编号 17，再到表里取出对应那一行 [1, 2]。这一步叫查表（Embedding Lookup）：给一个编号，从 <span class="mi">E</span> 里抄一行。</p>
 <p>我们用 <span class="mi">d</span> 表示每个向量有几格，这里 <span class="mi">d＝2</span>。</p>
 <p>这种把 Token 用向量表示、放进能计算的数字空间的办法，叫<strong>嵌入</strong>（Embedding）。</p>
-<p>这里先把 <span class="mi">E</span> 和当前句子的计算结果分开。第一册只看电脑怎样处理一句话，所以 <span class="mi">E</span> 先固定：不管查多少次，“妹妹”这一行出发时都是 [1, 2]。查表之后再加位置、逐层计算，改变的是当前这句话的向量。下一篇会把按位置排好的句子矩阵记作 <span class="mi">X</span>。</p>
+<p>这里先把 <span class="mi">E</span> 和当前句子的计算结果分开。第一册只看电脑怎样处理一句话，所以 <span class="mi">E</span> 先固定：不管查多少次，“妹妹”这一行出发时都是 [1, 2]。查表得到的句子内容后面记作 <span class="mi">C</span>，再加位置、逐层计算，改变的是 <span class="mi">C</span> 和它合成的句子矩阵，不是词典 <span class="mi">E</span>。</p>
 <aside class="train-card">
 <p class="train-card-label"><span class="mk mk-brain" title="需要通过训练获得的能力，第一册只说明它从哪来">🧠 训练获得</span>先说好，“训练”是怎么回事</p>
 <p>我们暂时知道：机器将来可以根据错误调整这些数字，这个过程叫<strong>训练</strong>。第一册先研究机器怎样计算，这里的数都由人先给定；机器怎样根据错误自己学会计算，留到第二册。</p>
@@ -209,7 +209,10 @@
 <li>再把取出的向量，存到按句子顺序排的矩阵里。</li>
 <li>一个位置对应一行。</li>
 </ul>
-<p>两处“故事”都查编号 11、取到 [1, 1]，分别存在第 13 行、第 30 行。</p>
+<p>查出来、按句子顺序排好的这张内容表，我们另记一个字母 <span class="mi">C</span>。这句有 31 个位置，每个位置抄的是 <span class="mi">E</span> 里的一行，所以 <span class="mi">C</span> 是 <span class="mi">31×2</span>。</p>
+<p>写成一行规矩就是 <span class="mi">C＝E[ids]</span>：<span class="mi">ids</span> 是这句话的 31 个编号，方括号表示按编号取行。比如第 13 个位置的编号是 11，就有 <span class="mi">C₁₃＝E₁₁＝[1, 1]</span>。</p>
+<p>注意 <span class="mi">E</span> 和 <span class="mi">C</span> 行数不一样：<span class="mi">E</span> 是整本词典 27 行，同一个词出现几次，在 <span class="mi">E</span> 里也只有一行；<span class="mi">C</span> 是这一句话 31 行，同一个“故事”在第 13、30 个位置各占一行。后面加位置、做计算，改的都是 <span class="mi">C</span> 这张句子里的表，<span class="mi">E</span> 出发时不动。</p>
+<p>两处“故事”都查编号 11、取到 [1, 1]，分别存在 <span class="mi">C</span> 的第 13 行、第 30 行。</p>
 <p>注意，分开存不会自动让数字不同。此刻两处仍是 [1, 1]，我们只是先分开存好，后面才好各算各的。</p>
 <figure class="tutorial-figure">
 <img alt="词表里的“故事”编号 11、起始向量 [1,1]，分别取出存到第 13 处和第 30 处，此刻两处都是 [1,1]" class="zoomable" height="611" loading="lazy" src="../assets/images/img-06.webp" width="1100"/>
@@ -217,16 +220,16 @@
 </figure>
 <div class="tbl-switch" id="twoTableSwitch">
 <div class="tbl-tabs">
-<button class="tbl-tab active" data-i="0">起始向量表 <span class="mi">E</span></button>
-<button class="tbl-tab" data-i="1">句中各位置的向量</button>
+<button class="tbl-tab active" data-i="0">词表 <span class="mi">E</span>（27×2）</button>
+<button class="tbl-tab" data-i="1">句中内容表 <span class="mi">C</span>（31×2）</button>
 </div>
 <div class="tbl-panel active" data-i="0">
 <p class="tbl-row"><span class="tbl-k">怎么用</span><span class="tbl-v">对应词表一个 Token，出现几次都查这一行</span></p>
-<p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">27 行</span></p>
+<p class="tbl-row"><span class="tbl-k">形状 / 来源</span><span class="tbl-v">27 行×2 列；训练前给定的整本词典</span></p>
 </div>
 <div class="tbl-panel" data-i="1">
-<p class="tbl-row"><span class="tbl-k">怎么用</span><span class="tbl-v">对应句中一个位置，先存起始向量，后面各算各的</span></p>
-<p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">31 行</span></p>
+<p class="tbl-row"><span class="tbl-k">怎么用</span><span class="tbl-v">对应句中一个位置，先存查到的内容，后面各算各的</span></p>
+<p class="tbl-row"><span class="tbl-k">形状 / 来源</span><span class="tbl-v">31 行×2 列；<span class="mi">C＝E[ids]</span>，按本句编号从 <span class="mi">E</span> 取行</span></p>
 </div>
 </div>
 <p>后面用 <span class="mi">n</span> 表示句中有多少个位置。对这句，<span class="mi">n＝31</span>。</p>
