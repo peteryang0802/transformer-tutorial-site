@@ -325,20 +325,23 @@
     compute: function (s) {
       var rawQ = [s.params.x, s.params.y];
       var q = rawQ.slice();
+      var zeroLen = Math.hypot(q[0], q[1]) < 1e-12;
       if (s.abl.normalize) { var len = Math.hypot(q[0], q[1]) || 1; q = [q[0] / len, q[1] / len]; }
       var a = dot(q, [4, 0]), b = dot(q, [0, 4]);
+      var zeroWarn = (s.abl.normalize && zeroLen) ? '<p style="color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px">零向量没有方向：长度为 0，归一化后仍是 [0,0]。两个分数都是 0，表示“没有可取的方向”，不是“选了某个方向”。</p>' : '';
       return {
-        html: '<p>实际参与点积的 Q：<b>' + vec(q, 3) + '</b></p>' + bars([{ label: '妹妹', value: a }, { label: '封面', value: b, color: '#0f766e' }]),
+        html: zeroWarn + '<p>实际参与点积的 Q：<b>' + vec(q, 3) + '</b></p>' + bars([{ label: '妹妹', value: a }, { label: '封面', value: b, color: '#0f766e' }]),
         obs: [{ label: 'Q', value: vec(q, 3) }, { label: '妹妹分数', value: fmt(a, 3) }, { label: '封面分数', value: fmt(b, 3) }]
       };
     },
     code: function (s) {
-      return 'from math import hypot\n\nq = [' + fmt(s.params.x, 2) + ', ' + fmt(s.params.y, 2) + ']\n' +
+      var num = function (v) { v = Math.round(v * 1e9) / 1e9; return String(Object.is(v, -0) ? 0 : v); };
+      return 'from math import hypot\n\nq = [' + num(s.params.x) + ', ' + num(s.params.y) + ']\n' +
         'normalize = ' + (s.abl.normalize ? 'True' : 'False') + '\n' +
-        'if normalize:\n    length = hypot(q[0], q[1]) or 1\n    q = [x / length for x in q]\n' +
+        'if normalize:\n    length = hypot(q[0], q[1])\n    if length == 0:\n        print("Q 是零向量，没有方向；归一化无定义，这里保持 [0, 0]")\n    else:\n        q = [x / length for x in q]\n' +
         'sister, cover = [4, 0], [0, 4]\n' +
         'scores = [q[0]*sister[0] + q[1]*sister[1], q[0]*cover[0] + q[1]*cover[1]]\n' +
-        'print(q, [round(x, 4) for x in scores])';
+        'print(q, [round(x, 10) for x in scores])';
     },
     goal: {
       question: '把 Q 换成“蓝色”的 [0,1]。谁的分数变成 4，谁变成 0？如果把 Q 整体乘 3，排名会变吗？',
