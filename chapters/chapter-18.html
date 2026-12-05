@@ -2,12 +2,14 @@
 
 <html lang="zh-CN">
 <head>
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 18 篇：给词表打分，选出下一个词</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261114r3" rel="stylesheet"/>
-<link href="../css/research-lab.css?v=20261205-lab4" rel="stylesheet"/>
-<link href="../css/ch18-playground.css?v=20261205-lab4" rel="stylesheet"/>
+<link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
+<link href="../css/ch18-playground.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
 <nav class="nav-bar">
@@ -149,6 +151,25 @@
 <div id="researchLabMount"></div>
 <p style="margin:18px 0;">想跳出这篇的固定句子和系数，自己写句子、改维度、拆零件？去 <a href="../free-lab.html">自由研究台</a>，代码可改、可在浏览器直接运行。</p>
 <div id="ch18PlaygroundMount"></div>
+<aside class="math-boundary warm">
+  <h3>边界：训练题全对，只给了一个“可能过拟合”的观察入口</h3>
+  <p>这份固定教学模型只校准了四行输出。离线复算里，训练拟合误差范数约为 <span class="mi">4.4×10<sup>-13</sup></span>，而拟合系数最大绝对值约 <span class="mi">479.66</span>。系数很大、训练误差接近零，可以支持“它可能在很窄的数据上走了陡坡”这个怀疑。</p>
+  <p>A、B 两句交换人名后，回答端首步拿到的向量距离约为 <span class="mi">0.004804</span>。很小的输入变化，经过大系数后也可能把分数推得很远。这同样只是敏感性线索。</p>
+  <p>删掉“蓝色”的 C 句没有参加校准，页面可能接出“小明 小明 小明 妹妹”。这个失败值得记录，但不能单凭这一个样本断定：模型已经理解颜色，或者失败一定来自过拟合。删词同时改变了长度、位置和词袋；训练数据太少、位置编码、分布外输入都可能有关。</p>
+  <p>想把怀疑变成更可靠的结论，得另做对照：增加没练过的句子，分开测换词、删词和长度变化；记录训练内、训练外误差；试更小的系数或正则化；增加数据多样性后再看同一类新题。</p>
+  <div class="proof-grid">
+    <div class="proved"><b>当前能观察到</b><ul><li>四行校准误差很小。</li><li>部分系数绝对值很大。</li><li>C 句是训练外输入，并且可能生成失败。</li></ul></div>
+    <div class="unproved"><b>还不能直接证明</b><ul><li>大系数一定导致泛化失败。</li><li>一个 C 句失败就能证明因果。</li><li>真实训练中的正则化、数据扩充会得到同样结果。</li></ul></div>
+  </div>
+</aside>
+<aside class="transfer-card">
+  <span class="qlabel">迁移题</span>
+  <h3>设计三句对照，拆开删词、换词和词序</h3>
+  <p>C 句删掉了“蓝色”，但这一个变化同时动了词数、位置和语义。请设计至少三句测试：一句只删颜色词，一句保留词数但换成没见过的词，一句打乱词序。你会记录哪些输出和分数，怎样判断失败更像来自哪一种变化？</p>
+  <textarea data-save="ch18-controls" placeholder="写下句子、保持不变的量、要记录的指标，以及什么结果支持你的猜测。"></textarea>
+  <div class="save-note"></div>
+  <details><summary>思考方向</summary><p>尽量一次只动一个变量，并保留原句作为基线。除了生成词，还可以看每一步候选分数、停止位置和训练内外误差；一个失败样本只能提出假设，不能直接定因果。</p></details>
+</aside>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：<span class="mi">W<sub>out</sub></span>、softmax 概率和自回归生成的完整接龙流程。</p><p>下一篇接着看：没有新篇，回到开头自己动手拆。</p></div>
 <section class="closing-words">
 <p>送一句里尔克的话：</p>
@@ -181,10 +202,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/ch18-playground.js?v=20261205-lab4"></script>
-<script src="../js/research-lab.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab4"></script>
+<script src="../js/ch18-playground.js?v=20261205-lab5"></script>
+<script src="../js/research-lab.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
 </body>
 </html>

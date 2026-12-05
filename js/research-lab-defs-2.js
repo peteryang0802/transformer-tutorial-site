@@ -13,14 +13,22 @@
 
   defs['chapter-10'] = {
     title: '第 10 篇实验：给 W_K 加第六道题',
-    intro: '四个系数只在 -1、0、1 之间试，共 81 个矩阵。先过正文五题，再输入你自己的第六题，看唯一答案是否还成立。',
+    intro: '先在 -1、0、1 的 81 个矩阵里找正文答案；也可以把整数搜索范围扩到 [-2,2] 或 [-3,3]，看扩大范围后第六题会不会出现新解。这里只搜索指定整数范围，不代表所有实数矩阵。',
     prediction: { key: 'strict_conflict', question: '如果两道题用同一组 Q、A、B，却要求相反的严格顺序，扩大 W 范围或增加矩阵维度能解决吗？', options: [{value:'impossible',label:'不能，题目本身矛盾'},{value:'range',label:'能，只是范围不够'},{value:'unsure',label:'还不确定'}], after: '在自定义第六题里试一个严格相反的要求。线性打分公式不能同时满足 A>B 和 B>A。' },
     watch: '#candidateFilterDemo',
     params: [
-      { key: 'w00', label: 'W₀₀（第一行第一列）', min: -1, max: 1, step: 1, value: 1, digits: 0 },
-      { key: 'w01', label: 'W₀₁（第一行第二列）', min: -1, max: 1, step: 1, value: 0, digits: 0 },
-      { key: 'w10', label: 'W₁₀（第二行第一列）', min: -1, max: 1, step: 1, value: 0, digits: 0 },
-      { key: 'w11', label: 'W₁₁（第二行第二列）', min: -1, max: 1, step: 1, value: 1, digits: 0 }
+      {
+        key: 'searchRange', label: '整数搜索范围', type: 'select', value: '1',
+        options: [
+          { value: '1', label: '[-1,1]：81 个矩阵' },
+          { value: '2', label: '[-2,2]：625 个矩阵' },
+          { value: '3', label: '[-3,3]：2401 个矩阵' }
+        ]
+      },
+      { key: 'w00', label: 'W₀₀（第一行第一列）', min: -3, max: 3, step: 1, value: 1, digits: 0 },
+      { key: 'w01', label: 'W₀₁（第一行第二列）', min: -3, max: 3, step: 1, value: 0, digits: 0 },
+      { key: 'w10', label: 'W₁₀（第二行第一列）', min: -3, max: 3, step: 1, value: 0, digits: 0 },
+      { key: 'w11', label: 'W₁₁（第二行第二列）', min: -3, max: 3, step: 1, value: 1, digits: 0 }
     ],
     customDefaults: {},
     presets: [
@@ -46,7 +54,8 @@
         if (!r.custom) return { ok: false, text: '第六题还没算出来。' };
         return {
           ok: true,
-          evidence: '原五题候选数 ' + r.custom.count5 + '；加入第六题后候选数 ' + r.custom.count6 +
+          evidence: '搜索范围 [-' + r.custom.searchN + ',' + r.custom.searchN + ']；原五题候选数 ' + r.custom.count5 + '；加入第六题后候选数 ' + r.custom.count6 +
+            (r.custom.solutions && r.custom.solutions.length ? '；六题全过矩阵=' + r.custom.solutions.map(function (m) { return '[' + m.join(',') + ']'; }).join('，') : '') +
             '；当前矩阵 A=' + fmt(r.custom.scoreA, 3) + '，B=' + fmt(r.custom.scoreB, 3) + '。'
         };
       }
@@ -72,10 +81,14 @@
       });
       var pass = checks.filter(function (x) { return x[3]; }).length;
 
+      var searchN = Math.max(1, Math.min(3, parseInt(s.params.searchRange, 10) || 1));
+      var searchTotal = Math.pow(searchN * 2 + 1, 4);
+      var allMatrices = [];
       var candidates = [];
-      for (var w00 = -1; w00 <= 1; w00++) for (var w01 = -1; w01 <= 1; w01++)
-        for (var w10 = -1; w10 <= 1; w10++) for (var w11 = -1; w11 <= 1; w11++) {
+      for (var w00 = -searchN; w00 <= searchN; w00++) for (var w01 = -searchN; w01 <= searchN; w01++)
+        for (var w10 = -searchN; w10 <= searchN; w10++) for (var w11 = -searchN; w11 <= searchN; w11++) {
           var m = [w00, w01, w10, w11];
+          allMatrices.push(m);
           var pass5 = questions.every(function (item) { return qk(item.q, item.a, m) > qk(item.q, item.b, m); });
           if (pass5) candidates.push(m);
         }
@@ -102,15 +115,17 @@
         if (c.pref === 'EQ') return sa === sb;
         return sa > sb;
       }
-      var count6 = 0;
-      candidates.forEach(function (m) {
-        if (sixthOK(qk(q, A, m), qk(q, B, m))) count6++;
+      var sixSolutions = [];
+      allMatrices.forEach(function (m) {
+        var passFive = questions.every(function (item) { return qk(item.q, item.a, m) > qk(item.q, item.b, m); });
+        if (passFive && sixthOK(qk(q, A, m), qk(q, B, m))) sixSolutions.push(m);
       });
+      var count6 = sixSolutions.length;
       var conflicts = [];
       if (count6 === 0 && !directConflict) {
         questions.forEach(function (item, i) {
           var restCount = 0;
-          candidates.forEach(function (m) {
+          allMatrices.forEach(function (m) {
             var otherPass = questions.every(function (q2, j) {
               if (j === i) return true;
               return qk(q2.q, q2.a, m) > qk(q2.q, q2.b, m);
@@ -130,12 +145,14 @@
         if (conflicts.length) sixthMessage += '可以检查：' + conflicts.join('；') + '。若放宽某一题才有解，说明是约束冲突；若所有题本身不矛盾，再考虑系数范围、矩阵维度或模型能力。';
         sixthMessage += '</p>';
       } else if (count6 === 1) {
-        sixthMessage = '<p class="rl-ok">加入第六题后仍只剩一个矩阵。</p>';
+        sixthMessage = '<p class="rl-ok">在当前整数范围内，六题全过的矩阵只有 [' + sixSolutions[0].join(', ') + ']。这个“唯一”只对本次搜索范围和这六道题成立。</p>';
       } else {
-        sixthMessage = '<p class="rl-ok">第六题没有把候选筛到唯一；还需要更多关系。</p>';
+        sixthMessage = '<p class="rl-ok">第六题没有把候选筛到唯一；还需要更多关系。当前有 ' + count6 + ' 个矩阵同时满足六题。</p>';
       }
+      var rangeNote = searchN === 1 ? '81' : String(searchTotal);
       var customHtml = '<div class="rl-custom-result"><p>第六题当前矩阵得分：A=<b>' + fmt(scoreA, 3) + '</b>，B=<b>' + fmt(scoreB, 3) + '</b>；你希望<b>' + prefText + '</b>。</p>' +
-        '<p>81 个矩阵中，原五题全过的有 <b>' + candidates.length + '</b> 个；同时满足第六题的有 <b>' + count6 + '</b> 个。</p>' +
+        '<p>在 [' + (-searchN) + ',' + searchN + '] 的 ' + rangeNote + ' 个整数矩阵里，原五题全过的有 <b>' + candidates.length + '</b> 个；同时满足第六题的有 <b>' + count6 + '</b> 个。</p>' +
+        (count6 > 1 && count6 <= 10 ? '<p>六题都过的矩阵：' + sixSolutions.map(function (m) { return '[' + m.join(', ') + ']'; }).join('；') + '</p>' : '') +
         sixthMessage + '</div>';
 
       return {
@@ -143,8 +160,9 @@
           table(['题目', '希望高的分', '对照分', '结果'], checks.map(function (x) { return [x[0], fmt(x[1]), fmt(x[2]), x[3] ? '过' : '不过']; })) +
           customHtml,
         effective: { w: w, noMatrix: !!s.abl.noMatrix },
-        custom: { scoreA: scoreA, scoreB: scoreB, count5: candidates.length, count6: count6, conflicts: conflicts, directConflict: directConflict },
+        custom: { searchN: searchN, solutions: sixSolutions, scoreA: scoreA, scoreB: scoreB, count5: candidates.length, count6: count6, conflicts: conflicts, directConflict: directConflict },
         obs: [
+          { label: '搜索范围', value: '[' + (-searchN) + ',' + searchN + ']' },
           { label: '前五题通过数', value: pass + '/5' },
           { label: '原五题候选数', value: candidates.length },
           { label: '第六题 A 分', value: fmt(scoreA, 3) },
@@ -163,8 +181,10 @@
         '    ([-1, -1], [1, 0], [0, 1])]\n' +
         'def k(x, w):\n    return [x[0]*w[0] + x[1]*w[2], x[0]*w[1] + x[1]*w[3]]\n' +
         'def qk(q, x, w):\n    kx = k(x, w)\n    return q[0]*kx[0] + q[1]*kx[1]\n' +
+        'search_n = ' + (parseInt(s.params.searchRange, 10) || 1) + '\n' +
+        'search_values = range(-search_n, search_n + 1)\n' +
         'valid = []\n' +
-        'for w in product([-1, 0, 1], repeat=4):\n' +
+        'for w in product(search_values, repeat=4):\n' +
         '    if all(qk(q, a, w) > qk(q, b, w) for q, a, b in questions):\n' +
         '        valid.append(w)\n' +
         'q = [' + s.custom.q0 + ', ' + s.custom.q1 + ']\n' +
@@ -181,7 +201,9 @@
         'print("matrix_enabled =", matrix_enabled)\n' +
         'print("当前实际矩阵：", current)\n' +
         'print("当前矩阵 A/B：", qk(q, A, current), qk(q, B, current))\n' +
-        'print("原五题候选：", len(valid), "加入第六题后：", len(left))';
+        'print("搜索范围：", [-search_n, search_n], "总矩阵数：", (2 * search_n + 1) ** 4)\n' +
+        'print("原五题候选：", len(valid), "加入第六题后：", len(left))\n' +
+        'print("六题全过矩阵：", left)';
     },
     goal: {
       question: '先找到五道全过的矩阵。然后在下面的研究区加入第六道题：换一句新关系，输入 Q、A、B 和你希望的顺序。',
@@ -190,7 +212,7 @@
       apply: function (s) { s.abl.noMatrix = false; Object.assign(s.params, { w00: 1, w01: -1, w10: 0, w11: 1 }); },
       check: function (s) {
         var ok = !s.abl.noMatrix && s.params.w00 === 1 && s.params.w01 === -1 && s.params.w10 === 0 && s.params.w11 === 1;
-        return { ok: ok, text: ok ? '这组在当前 81 个离散候选里五题全过。继续到 L5，把你自己的第六题加进去。' : '可以先用“五题全过”按钮填入，再逐行看分数。' };
+        return { ok: ok, text: ok ? '这组在正文的 [-1,1] 整数范围里五题全过。继续到 L5，把搜索范围扩大，或加入你自己的第六题。' : '可以先用“五题全过”按钮填入，再逐行看分数。' };
       }
     }
   };
@@ -296,6 +318,7 @@
           ['第一头', (p1[0] * 100).toFixed(1) + '%', (p1[1] * 100).toFixed(1) + '%', vec(v1Mother, 0), vec(v1Blue, 0), vec(h1, 3)],
           ['第二头', s.abl.head2Off ? '关闭' : (p2[0] * 100).toFixed(1) + '%', s.abl.head2Off ? '关闭' : (p2[1] * 100).toFixed(1) + '%', s.abl.head2Off ? '—' : vec(v2Mother, 0), s.abl.head2Off ? '—' : vec(v2Blue, 0), vec(h2, 3)]
         ]) + '<p class="rl-result-line">拼接：<b>' + vec(h1.concat(h2), 3) + '</b></p>' + note,
+        visit: { ch12A: canonicalA, ch12B: canonicalB },
         obs: [
           { label: '第一头妈妈权重', value: fmt(p1[0], 4) },
           { label: '第二头妈妈权重', value: s.abl.head2Off ? '0' : fmt(p2[0], 4) },
@@ -328,17 +351,39 @@
         'print("拼接：", [round(x, 6) for x in h1 + h2])';
     },
     goal: {
-      question: '先恢复 A：一头偏向妈妈、一头偏向蓝色。再切到 B，保持拼接结果相近。最后回答：只看输出向量，能不能反推出每头实际关注了谁？',
+      question: '先在 A 组看一次，再切到 B 组看一次。两组都实际运行后，最后停在 B 也可以回答：只看输出向量，能不能反推出每头实际关注了谁？',
       applyLabel: '恢复A组正文设置',
       apply: function (s) {
         s.params.mode = 'attention'; s.params.m1 = 4; s.params.b1 = 0; s.params.m2 = 0; s.params.b2 = 4; s.params.infer = 'unsure'; s.abl.head2Off = false;
       },
-      check: function (s) {
-        var division = s.params.mode === 'attention' &&
-          Math.abs(s.params.m1 - 4) < .05 && Math.abs(s.params.b1) < .05 &&
-          Math.abs(s.params.m2) < .05 && Math.abs(s.params.b2 - 4) < .05 && !s.abl.head2Off;
-        if (!division) return { ok: false, text: '先把 A 组恢复：第一头妈妈 4、蓝色 0；第二头妈妈 0、蓝色 4。' };
-        if (s.params.infer !== 'no') return { ok: false, text: '数字先放着。切到 B 组看一眼，再选择“不能反推”。' };
+      check: function (s, r) {
+        function nums(text) { return (String(text || '').match(/-?\d+(?:\.\d+)?/g) || []).map(Number); }
+        function canonical(kind, p, out) {
+          if (!p || p.head2Off || s.abl.head2Off && p === s.params) return false;
+          var common = Math.abs(p.m1 - 4) < .05 && Math.abs(p.b1) < .05 && out && out.length === 4 &&
+            Math.abs(out[0] - .944) < .02 && Math.abs(out[3] - .944) < .02;
+          if (!common) return false;
+          if (kind === 'A') return p.mode === 'attention' && Math.abs(p.m2) < .05 && Math.abs(p.b2 - 4) < .05;
+          return p.mode === 'value' && Math.abs(p.m2 - 4) < .05 && Math.abs(p.b2) < .05;
+        }
+        function recordOut(rec) {
+          var out = null;
+          (rec.observations || []).forEach(function (o) { if (o.label === '拼接向量') out = nums(o.value); });
+          return out;
+        }
+        var currentOut = null;
+        if (r && r.obs) r.obs.forEach(function (o) { if (o.label === '拼接向量') currentOut = nums(o.value); });
+        var sawA = !!(s.flags && s.flags.ch12A) || canonical('A', s.params, currentOut);
+        var sawB = !!(s.flags && s.flags.ch12B) || canonical('B', s.params, currentOut);
+        (s.records || []).forEach(function (rec) {
+          var p = rec.params || {};
+          p.head2Off = rec.abl && rec.abl.head2Off;
+          if (canonical('A', p, recordOut(rec))) sawA = true;
+          if (canonical('B', p, recordOut(rec))) sawB = true;
+        });
+        if (!sawA) return { ok: false, text: '还没有记录到标准 A 组：注意力模式，第一头偏向妈妈，第二头偏向蓝色，拼接约 [0.944,0.056,0.056,0.944]。' };
+        if (!sawB) return { ok: false, text: 'A 组已经看过。现在切到 B 组：第二头 V 坐标互换，注意力仍偏向妈妈，确认拼接向量相近。最后停在 B 就行。' };
+        if (s.params.infer !== 'no') return { ok: false, text: 'A、B 都跑过了。现在可以选择“不能反推”。' };
         return { ok: true, text: '对。输出只说明取回结果怎样拼，不唯一记录注意力和 V 投影。A、B 可以得到相近向量，内部过程却不同。' };
       }
     },
@@ -758,7 +803,9 @@
             { value: 'C', label: 'C 删掉“蓝色”' }
           ]
         },
-        { key: 'forced', label: '最后一次强制选择（没有则为空）', type: 'text', value: '', readonly: true },
+        { key: 'temperatureText', label: '温度记录（自动同步）', type: 'text', value: '', readonly: true },
+        { key: 'selection', label: '逐步选择方式（自动同步）', type: 'text', value: '', readonly: true },
+        { key: 'forced', label: '强制选择的词（没有则为空）', type: 'text', value: '', readonly: true },
         { key: 'generated', label: '实际接出的词序列（自动同步）', type: 'text', value: '', readonly: true }
       ],
       validate: function (s) {
@@ -768,11 +815,20 @@
         if (!s.external || !generated || generated !== trajectory) {
           return { ok: false, text: '记录和实验台当前轨迹对不上。回到下方实验台实际接词，等三格自动更新后再封存。' };
         }
+        var traceSteps = data.trace && Array.isArray(data.trace.steps) ? data.trace.steps : [];
+        var stepEvidence = traceSteps.map(function (x, i) {
+          return '第' + (i + 1) + '步=' + x.chosen + '(' + (x.selection === 'forced' ? '强制' : '最高分') +
+            ',T=' + (Number(x.temperature) || 1).toFixed(2) + ')';
+        }).join('；');
+        var forcedWords = traceSteps.filter(function (x) { return x.selection === 'forced'; }).map(function (x) { return x.chosen; });
+        var temperatures = traceSteps.map(function (x) { return Number(x.temperature); }).filter(Number.isFinite);
+        var temperatureEvidence = temperatures.length ? temperatures.map(function (x) { return x.toFixed(2); }).join('→') : data.temperature;
         return {
           ok: true,
           evidence: '测试句=' + data.case +
-            '；模式=' + data.mode + '；温度=' + data.temperature +
-            '；强制选择=' + (data.chosen && data.chosen.length ? generated : '无') +
+            '；模式=' + data.mode + '；逐步温度=' + temperatureEvidence +
+            '；' + (stepEvidence || '尚未接词') +
+            '；强制选择=' + (forcedWords.length ? forcedWords.join(' ') : '无') +
             '；生成结果=' + generated +
             '；停止状态=' + data.stopReason +
             '；“妹妹”最后得分=' + (typeof data.sisterScore === 'number' ? data.sisterScore.toFixed(4) : '—') + '。'

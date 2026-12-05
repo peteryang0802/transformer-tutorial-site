@@ -478,14 +478,17 @@
     compute: function (s) {
       if (s.params.mode === 'cancel') {
         var wSum = s.params.ceW1 + s.params.ceW2;
-        var a = wSum > 1e-12 ? s.params.ceW1 / wSum : 0;
-        var b = wSum > 1e-12 ? s.params.ceW2 / wSum : 0;
+        if (wSum <= 1e-12) throw new Error('两个权重都是 0，没法归一化，也没法做加权平均。至少保留一个正权重。');
+        var a = s.params.ceW1 / wSum;
+        var b = s.params.ceW2 / wSum;
+        var fixedWeights = Math.abs(a - 0.8) < 0.01 && Math.abs(b - 0.2) < 0.01;
         var y = a * s.params.ceV1 + b * s.params.ceV2;
         return {
           html: '<p>这一组把注意力权重简化成 <b>' + fmt(a, 2) + '</b> 和 <b>' + fmt(b, 2) + '</b>，专门看线性抵消。</p>' +
+            (!fixedWeights ? '<p class="rl-warn">你已经改了权重。它可以作为一组新实验，但不能直接和起点 <b>0.8/0.2、输出 2</b> 做“只改 V”的因果比较。</p>' : '') +
             table(['内容', '权重', '当前 V'], [['V₁', fmt(a, 3), fmt(s.params.ceV1, 3)], ['V₂', fmt(b, 3), fmt(s.params.ceV2, 3)]]) +
             '<p class="rl-result-line">加权结果：<b>' + fmt(y, 4) + '</b></p>' +
-            '<p>试试把 V₁、V₂ 同时改成 2。两个数都变了，结果仍可能是 2。一般条件是：<b>' + fmt(a, 2) + 'ΔV₁ + ' + fmt(b, 2) + 'ΔV₂ = 0</b>。</p>',
+            '<p>试试把 V₁、V₂ 同时改成 2。两个数都变了，结果仍可能是 2。固定权重时，一般条件是：<b>' + fmt(a, 2) + 'ΔV₁ + ' + fmt(b, 2) + 'ΔV₂ = 0</b>。</p>',
           out: [y, y],
           weights: [a, b],
           scalarY: y,
@@ -521,7 +524,7 @@
     code: function (s) {
       if (s.params.mode === 'cancel') {
         return 'w1_input = ' + codeNum(s.params.ceW1) + '\nw2_input = ' + codeNum(s.params.ceW2) + '\n' +
-          'total_w = w1_input + w2_input\nw1 = w1_input / total_w if total_w > 0 else 0.0\nw2 = w2_input / total_w if total_w > 0 else 0.0\n' +
+          'total_w = w1_input + w2_input\nif total_w <= 1e-12:\n    raise ValueError("两个权重都是 0，无法归一化")\nw1 = w1_input / total_w\nw2 = w2_input / total_w\n' +
           'v1 = ' + codeNum(s.params.ceV1) + '\nv2 = ' + codeNum(s.params.ceV2) + '\n' +
           'y = w1 * v1 + w2 * v2\nprint("权重：", w1, w2)\nprint("V：", v1, v2)\nprint("加权结果：", y)\n' +
           'print("抵消条件：", w1, "* ΔV1 +", w2, "* ΔV2 = 0")';
@@ -538,11 +541,17 @@
       apply: function (s) { s.params.v00 = 0; s.params.v01 = 2; s.params.v10 = -1; s.params.v11 = -1; s.abl.useKAsV = false; },
       check: function (s, r) {
         if (s.params.mode === 'cancel') {
+          var cancelSum = Number(s.params.ceW1) + Number(s.params.ceW2);
+          if (cancelSum <= 1e-12) return { ok: false, text: '两个权重都是 0，没法归一化。至少保留一个正权重。' };
+          var cancelA = s.params.ceW1 / cancelSum, cancelB = s.params.ceW2 / cancelSum;
+          if (Math.abs(cancelA - 0.8) > 0.01 || Math.abs(cancelB - 0.2) > 0.01) {
+            return { ok: false, text: '权重已经从 0.8/0.2 改成 ' + fmt(cancelA, 2) + '/' + fmt(cancelB, 2) + '。这是另一组实验，不能和起点输出 2 直接做“只改 V”的比较。先恢复 0.8/0.2；如果要研究新权重，请重新记录基准 V、基准输出和变化条件。' };
+          }
           var changedPair = Math.abs(s.params.ceV1 - 1) > 0.01 || Math.abs(s.params.ceV2 - 6) > 0.01;
           var sameOutput = r.scalarY !== undefined && Math.abs(r.scalarY - 2) < 0.02;
-          if (!sameOutput) return { ok: false, text: '当前结果是 ' + (r.scalarY === undefined ? '—' : fmt(r.scalarY, 3)) + '。先从 1、6 得到 2，再同时改两个 V，争取让结果仍是 2。' };
+          if (!sameOutput) return { ok: false, text: '当前结果是 ' + (r.scalarY === undefined ? '—' : fmt(r.scalarY, 3)) + '。固定权重 0.8/0.2，从 V=(1,6)、输出 2 出发，再同时改两个 V，争取让结果仍是 2。' };
           if (!changedPair) return { ok: false, text: '结果已经是 2，但还没改 V。把 V₁、V₂ 都改成 2，或找另一组满足抵消条件的数。' };
-          return { ok: true, text: '找到反例了。V 确实变了，但两个变化在加权求和里抵消，所以输出可以不变。结论要带条件：0.8ΔV₁+0.2ΔV₂=0。' };
+          return { ok: true, text: '找到反例了。权重没有变，V 确实变了，但两个变化在加权求和里抵消，所以输出可以不变。结论要带条件：0.8ΔV₁+0.2ΔV₂=0。' };
         }
         var ok = !s.abl.useKAsV && r.out && Math.abs(r.out[1] - 1.642) < 0.02 && Math.abs(r.weights[0] - 0.881) < 0.01;
         return { ok: ok, text: ok ? '对。注意力比例没有变，输出第二格约为 ' + fmt(r.out[1], 3) + '。Q/K 决定看谁，V 决定拿走什么。' : '当前第二格是 ' + (r.out ? fmt(r.out[1], 3) : '—') + '。经典填法是把 V[0,1] 调成 2，并恢复独立 V；也可以切到反例模式。' };
@@ -552,18 +561,25 @@
       intro: '可以走两条路。常规对照：A 第二列 [2,2]、B 第二列 [2,-1]，分别保存。也可以切到反例模式，找一组 V 变了、输出却不变的数，保存抵消条件。',
       validate: function (s, r) {
         if (s.params.mode === 'cancel') {
+          var researchSum = Number(s.params.ceW1) + Number(s.params.ceW2);
+          if (researchSum <= 1e-12) return { ok: false, text: '两个权重都是 0，无法保存这组加权反例。' };
+          var researchA = s.params.ceW1 / researchSum, researchB = s.params.ceW2 / researchSum;
+          if (Math.abs(researchA - 0.8) > 0.01 || Math.abs(researchB - 0.2) > 0.01) {
+            return { ok: false, text: '当前权重不是基准 0.8/0.2。请恢复基准权重；若要研究新权重，需要另存一组基准参数和目标输出。' };
+          }
           var changed = Math.abs(s.params.ceV1 - 1) > 0.01 || Math.abs(s.params.ceV2 - 6) > 0.01;
           var keeps = r.scalarY !== undefined && Math.abs(r.scalarY - 2) < 0.02;
           if (!changed || !keeps) {
-            return { ok: false, text: '反例记录要同时满足：V 相对起点发生变化，且加权结果仍约为 2。当前' + (!changed ? '还没有改 V。' : '输出不是 2。') };
+            return { ok: false, text: '反例记录要同时满足：权重保持 0.8/0.2，V 相对起点 (1,6) 发生变化，且加权结果仍约为 2。当前' + (!changed ? '还没有改 V。' : '输出不是 2。') };
           }
+          var dv1 = s.params.ceV1 - 1, dv2 = s.params.ceV2 - 6;
           return {
             ok: true,
             complete: true,
             text: '反例成立。写清两个 V 的变化量，以及它们为什么在线性求和中抵消。',
-            evidence: 'w1=' + fmt(r.weights[0], 3) + '，w2=' + fmt(r.weights[1], 3) + '；V=(' +
-              fmt(s.params.ceV1, 3) + ',' + fmt(s.params.ceV2, 3) + ')，输出=' + fmt(r.scalarY, 4) +
-              '。抵消条件：' + fmt(r.weights[0], 3) + 'ΔV1+' + fmt(r.weights[1], 3) + 'ΔV2=0。'
+            evidence: '基准 w=(0.800,0.200)，V0=(1.000,6.000)，y0=2.000；当前 V=(' +
+              fmt(s.params.ceV1, 3) + ',' + fmt(s.params.ceV2, 3) + ')，ΔV=(' + fmt(dv1, 3) + ',' + fmt(dv2, 3) +
+              ')，输出=' + fmt(r.scalarY, 4) + '。抵消条件：0.8ΔV1+0.2ΔV2≈' + fmt(0.8 * dv1 + 0.2 * dv2, 4) + '。'
           };
         }
         if (s.abl.useKAsV) return { ok: false, text: '当前使用的是“K 顶替 V”的消融状态。先恢复独立 V，才能验证“只改 V”。' };

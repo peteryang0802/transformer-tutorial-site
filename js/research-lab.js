@@ -9,7 +9,7 @@
   var DONE_PREFIX = 'transformer-research-layers-v3:';
   var LEGACY_STATE_KEY = 'transformer-research-lab-v2';
   var LEGACY_DONE_KEY = 'transformer-research-layers-v2';
-  var SITE_VERSION = '20261205-lab4';
+  var SITE_VERSION = '20261205-lab5';
 
   function chapterStateKey(id) { return STATE_PREFIX + id; }
   function chapterDoneKey(id) { return DONE_PREFIX + id; }
@@ -189,6 +189,7 @@
       baseline: saved.baseline || null,
       records: Array.isArray(saved.records) ? saved.records : [],
       touched: Array.isArray(saved.touched) ? saved.touched : [],
+      flags: saved.flags && typeof saved.flags === 'object' ? saved.flags : {},
       prediction: saved.prediction || null,
       external: saved.external || null,
       goalPassed: !!saved.goalPassed
@@ -212,6 +213,7 @@
         baseline: state.baseline,
         records: state.records,
         touched: state.touched,
+        flags: state.flags,
         prediction: state.prediction,
         external: state.external,
         goalPassed: state.goalPassed,
@@ -603,6 +605,7 @@
               state.params = d.params; state.abl = d.abl; state.custom = d.custom;
               state.baseline = clone(d);
               state.touched = [];
+              state.flags = {};
               state.goalPassed = false;
               state.external = null;
               syncControls(); persist(); renderOutput();
@@ -910,6 +913,14 @@
       updateModeBadge();
       try {
         lastResult = cfg.compute ? cfg.compute(state) : {};
+        if (lastResult.visit) {
+          var nextFlags = Object.assign({}, state.flags);
+          var changedFlag = false;
+          Object.keys(lastResult.visit).forEach(function (key) {
+            if (lastResult.visit[key] && !nextFlags[key]) { nextFlags[key] = true; changedFlag = true; }
+          });
+          if (changedFlag) { state.flags = nextFlags; persist(); }
+        }
         output.innerHTML = lastResult.html || '';
         if (cfg.code) {
           var generatedCode = cfg.code(state, lastResult);
@@ -986,4 +997,22 @@
     mount: mount, h: h, fmt: fmt, table: table, bars: bars,
     softmax: softmax, dot: dot, esc: esc, clone: clone
   };
+
+  if (typeof document !== 'undefined' && document.querySelectorAll) {
+    document.querySelectorAll('.transfer-card textarea[data-save]').forEach(function (ta) {
+      var key = 'transformer-transfer-v1:' + ta.dataset.save;
+      var card = ta.closest ? ta.closest('.transfer-card') : null;
+      var note = card && card.querySelector('.save-note');
+      try { ta.value = localStorage.getItem(key) || ta.value || ''; } catch (e) {}
+      var timer;
+      ta.addEventListener('input', function () {
+        clearTimeout(timer);
+        if (note) note.textContent = '输入中…';
+        timer = setTimeout(function () {
+          try { localStorage.setItem(key, ta.value); if (note) note.textContent = '已自动保存在这台浏览器。'; }
+          catch (e) { if (note) note.textContent = '浏览器存储不可用，这一段只留在当前页面。'; }
+        }, 500);
+      });
+    });
+  }
 })();

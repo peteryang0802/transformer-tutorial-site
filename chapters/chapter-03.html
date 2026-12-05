@@ -2,11 +2,13 @@
 
 <html lang="zh-CN">
 <head>
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 3 篇：让位置也参与计算</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261114r3" rel="stylesheet"/>
-<link href="../css/research-lab.css?v=20261205-lab4" rel="stylesheet"/>
+<link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
 <nav class="nav-bar">
@@ -63,6 +65,15 @@
 <p>31 处都照这三步算一遍，按顺序排好，新矩阵记作 <span class="mi">X</span>，有 <span class="mi">n</span> 行、<span class="mi">d</span> 列。到这里还不能说电脑读懂了“谁把书借给谁”，但至少“这次站在哪儿”这个消息，有办法送进计算了。</p>
 <div id="soft-3"></div>
 </section>
+<aside class="transfer-card">
+  <span class="qlabel">迁移题</span>
+  <h3>如果所有位置都加同一个位置向量</h3>
+  <p>假设把第 1 个词、第 2 个词、第 3 个词的位置编码，全部换成同一个向量。哪些任务会明显受影响？哪些任务只靠“出现过哪些词”还可能完成？</p>
+  <p>可以分两类写：一类必须知道谁在谁前面，另一类只看词和词大概凑在一起的主题。再想一个介于中间的例子。</p>
+  <textarea data-save="ch03-position" placeholder="先写你的判断，再各举一个句子例子。"></textarea>
+  <div class="save-note"></div>
+  <details><summary>卡住了，展开一个思考方向</summary><p>“小明把书借给妹妹”和“妹妹把书借给小明”用的是同一组词。若位置信息完全相同，模型至少少了一条区分语序的线索。但判断一句话在谈“书”还是“颜色”，词本身可能已经够用。</p></details>
+</aside>
 <div id="researchLabMount"></div>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：加入位置后的 <span class="mi">X</span>，同一个 Token 在不同位置会有不同数字。</p><p>下一篇接着看：让周围 Token 的变化也能传过来。</p></div><nav class="nav-bar">
 <a href="chapter-02.html">← 第 2 篇</a>
@@ -89,9 +100,9 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab4"></script>
+<script src="../js/research-lab.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
 </body>
 </html>

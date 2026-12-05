@@ -2,11 +2,13 @@
 
 <html lang="zh-CN">
 <head>
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 7 篇：把分数变成比例（softmax）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261114r3" rel="stylesheet"/>
-<link href="../css/research-lab.css?v=20261205-lab4" rel="stylesheet"/>
+<link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
 <nav class="nav-bar">
@@ -70,6 +72,18 @@
 <div class="formula">
             softmax(<span class="mi">x<sub>i</sub></span>) = <span class="mi">e<sup>x<sub>i</sub></sup></span> ⁄ <span class="mi">Σ<sub>j</sub>e<sup>x<sub>j</sub></sup></span>
 </div>
+<aside class="math-boundary">
+  <h3>边界：指数不是唯一的正值函数</h3>
+  <p>“先变正，再归一化”这一步，不一定非要用指数。比如 <span class="mi">f(x)=x+√(x²+1)</span> 也始终为正，而且严格递增。</p>
+  <p>指数的特别之处在平移。所有分数一起加 <span class="mi">c</span> 时：</p>
+  <div class="formula">e<sup>x<sub>i</sub>+c</sup> ⁄ Σ<sub>j</sub>e<sup>x<sub>j</sub>+c</sup> = e<sup>x<sub>i</sub></sup> ⁄ Σ<sub>j</sub>e<sup>x<sub>j</sub></sup></div>
+  <p>如果再要求连续、正值、严格递增，并满足 <span class="mi">f(x+c)=f(x)f(c)</span>，那在这些条件下，函数会落到指数函数这一类。少了这些前提，不能说“除了指数没有别的办法”。</p>
+  <p>还有一句容易记过头的话：softmax 不一定比直接按比例分更平均。<span class="mi">[4,0]</span> 直接归一化是 100%/0%，softmax 约 98.2%/1.8%，确实柔和；可换成 <span class="mi">[4,2]</span>，直接归一化约 66.7%/33.3%，softmax 约 88.1%/11.9%，反而更集中。</p>
+  <div class="proof-grid">
+    <div class="proved"><b>这里已经摸到</b><ul><li>权重为正、总和为 1。</li><li>分数顺序不变。</li><li>共同平移不改变 softmax。</li><li>一组具体数字怎样算。</li></ul></div>
+    <div class="unproved"><b>这里还没有证明</b><ul><li>指数是所有可能函数里唯一的选择。</li><li>真实模型一定使用这组教学数值。</li><li>softmax 在任何情况下都更平均。</li></ul></div>
+  </div>
+</aside>
 <div class="demo-card" data-chapter="07" data-station="2" id="softmaxChainDemo"></div>
 <p class="tip-text">课堂示例数值：这里的 4 和 0，是为了看清计算链单独设的。</p>
 <p>代进向量：</p>
@@ -112,9 +126,9 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab4"></script>
+<script src="../js/research-lab.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
 </body>
 </html>

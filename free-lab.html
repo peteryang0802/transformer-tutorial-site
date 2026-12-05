@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>自由研究台：锁定条件、A/B对照和可改的小 Transformer</title>
   <link href="favicon.ico" rel="icon" type="image/x-icon"/>
   <style>
-    :root{--ink:#172033;--muted:#5d6b82;--line:#d9e2f1;--blue:#2563eb;--cyan:#0891b2;--teal:#0f766e;--orange:#c2410c;--purple:#7c3aed;--green:#15803d;--pink:#be185d;--bg:#f6f8fd}
+    :root{color-scheme:light only;--ink:#172033;--muted:#5d6b82;--line:#d9e2f1;--blue:#2563eb;--cyan:#0891b2;--teal:#0f766e;--orange:#c2410c;--purple:#7c3aed;--green:#15803d;--pink:#be185d;--bg:#f6f8fd}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
     a{color:var(--blue)} .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 64px}
     .hero{border:1px solid #c7d7fe;border-radius:22px;padding:26px;background:radial-gradient(circle at 100% 0,#dbeafe,transparent 38%),radial-gradient(circle at 0 100%,#ccfbf1,transparent 34%),#fff;box-shadow:0 14px 34px rgba(37,99,235,.09)}
@@ -17,7 +19,7 @@
     .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ab-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.exp-box{border:1px solid #dbeafe;background:#f8fbff;border-radius:14px;padding:12px}.exp-box.b{border-color:#ccfbf1;background:#f7fefc}.exp-box h3{margin:0 0 8px;font-size:15px}.checks{display:grid;gap:8px;margin-top:12px}.check{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;padding:10px;border-radius:11px;border:1px solid #e2e8f0;background:#f8fafc;font-size:14px}.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--purple)}.check b{display:block}.check small{color:var(--muted);line-height:1.55}
     .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.btn{appearance:none;border:1px solid #b9c7dc;background:#fff;color:#1e3a8a;border-radius:11px;padding:9px 14px;font:inherit;font-weight:750;cursor:pointer;min-height:40px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}.btn.ghost{border-style:dashed;background:#f8fafc}.btn.danger{color:#991b1b;border-color:#fecaca}.btn:disabled{opacity:.6;cursor:wait}
     .codewrap{margin-top:14px}.editor{width:100%;min-height:540px;border:1px solid #183247;border-radius:14px;padding:14px;background:#0b1f2a;color:#d9f7e9;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical}.output{margin-top:12px;min-height:88px;border-radius:14px;padding:14px;background:#071a20;color:#baf7d0;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}.output.muted{color:#9fb6c3}
-    .syncbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px}.status{display:inline-flex;gap:7px;align-items:center;border-radius:999px;padding:5px 10px;font-weight:800}.status.green{background:#dcfce7;color:#166534}.status.orange{background:#ffedd5;color:#9a3412}.status.gray{background:#e2e8f0;color:#475569}
+    .syncbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px}.status{display:inline-flex;gap:7px;align-items:center;border-radius:999px;padding:5px 10px;font-weight:800}.status.green{background:#dcfce7;color:#166534}.status.orange{background:#ffedd5;color:#9a3412}.status.red{background:#fee2e2;color:#991b1b}.status.gray{background:#e2e8f0;color:#475569}
     .snap-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:10px}.snap-row select{min-width:0;border:1px solid #c6d2e4;border-radius:10px;padding:8px}
     .compare{margin-top:14px;display:none}.compare.show{display:block}.compare-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{border:1px solid #e2e8f0;border-radius:13px;padding:12px;background:#fff}.metric b{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.metric span{font-size:18px;font-weight:850;color:#312e81}.changed{margin:12px 0 0;padding-left:20px}.changed li{margin:5px 0}
     .map{margin-top:22px}.map table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:16px;overflow:hidden}.map th,.map td{padding:10px 12px;border-bottom:1px solid #e5ebf5;text-align:left;vertical-align:top}.map th{background:#eef4ff;color:#243b6b}.map tr:last-child td{border-bottom:0}.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;color:#fff;background:var(--cyan);white-space:nowrap}
@@ -74,15 +76,14 @@
 
       <div class="checks">
         <label class="check"><input id="lockVocab" type="checkbox" checked/><span><b>锁定词表</b><small>删词不删编号。出现新词时先重建词表；重建会改变初始化抽取顺序。</small></span></label>
-        <label class="check"><input id="sharedModel" type="checkbox" checked/><span><b>A/B 共用同一份模型参数</b><small>同一次运行里先跑 A 再跑 B，不重新初始化。</small></span></label>
-        <label class="check"><input id="lockSeed" type="checkbox" checked/><span><b>锁定生成随机数</b><small>抽样时 A/B 各自使用固定派生种子；贪心模式不受影响。</small></span></label>
+        <label class="check"><input id="sharedModel" type="checkbox" checked/><span><b>A/B 共用同一份初始模型参数</b><small>同一次运行里先跑 A 再跑 B，不重新初始化，也不会在生成时训练。</small></span></label>
+        <div class="field"><label for="sampleMode">选词随机性</label><select id="sampleMode"><option value="greedy" selected>贪心：每步选最高分</option><option value="shared">抽样：A/B 共用随机数流</option><option value="independent">抽样：A/B 使用独立随机数流</option></select><small>随机种子固定，结果可复现。共用随机数流只在两边步数对齐时便于控制抽样噪声；某句提前结束后，后续随机数不再逐拍对齐。</small></div>
         <label class="check"><input id="usePosition" type="checkbox" checked/><span><b>位置编码</b></span></label>
         <label class="check"><input id="useCausal" type="checkbox" checked/><span><b>因果掩码</b></span></label>
         <label class="check"><input id="useCross" type="checkbox"/><span><b>交叉注意力</b><small>默认关闭，方便验证“回答端不回查原句”。</small></span></label>
         <label class="check"><input id="useResidual" type="checkbox" checked/><span><b>残差连接</b></span></label>
         <label class="check"><input id="useNorm" type="checkbox" checked/><span><b>层归一化</b></span></label>
         <label class="check"><input id="useFfn" type="checkbox" checked/><span><b>FFN</b></span></label>
-        <label class="check"><input id="sample" type="checkbox"/><span><b>按概率抽样</b><small>不勾就贪心选最高分。</small></span></label>
       </div>
 
       <div class="field"><label for="vocab">当前锁定词表（| 分隔）</label><textarea id="vocab" style="min-height:88px"></textarea><small id="vocabHint"></small></div>
@@ -283,7 +284,7 @@ def make_vocab(cfg, experiments):
     return ["<bos>"] + sorted(set(words))
 
 
-def generate(model, exp, vocab, cfg, index):
+def generate(model, exp, vocab, cfg, index, sample_rng=None):
     word_id = {w: i for i, w in enumerate(vocab)}
     source_tokens = tokenize(exp["source"])
     prefix_tokens = tokenize(exp["prefix"])
@@ -295,7 +296,11 @@ def generate(model, exp, vocab, cfg, index):
     answer_tokens = prefix_tokens[:]
     answer_ids = np.array([word_id[w] for w in answer_tokens])
     memory = model.encode(source_ids)
-    rng = np.random.default_rng(int(cfg["seed"]) + 10000 + index)
+    sample_mode = cfg.get("sample_mode", "greedy")
+    if cfg.get("sample", False) and sample_mode == "shared" and sample_rng is not None:
+        rng = sample_rng
+    else:
+        rng = np.random.default_rng(int(cfg["seed"]) + 10000 + index)
     first = None
     steps = []
     stop_reason = "还没生成"
@@ -307,7 +312,7 @@ def generate(model, exp, vocab, cfg, index):
         probs = probs / probs.sum()
         if first is None:
             first = {"scores": scores.copy(), "probs": probs.copy()}
-        if cfg["sample"]:
+        if cfg.get("sample", False) and sample_mode != "greedy":
             next_id = int(rng.choice(len(vocab), p=probs))
         else:
             next_id = int(np.argmax(probs))
@@ -363,7 +368,22 @@ def compare_results(results, cfg, vocab):
         changed.append("原句长度相同，但词或词序变了")
     if a["prefix"] != b["prefix"]:
         changed.append("回答前缀变了；严格对照应保持前缀相同")
-    changed.append("词表、种子、维度、层数和开关均相同")
+    changed.append("使用同一份词表（" + str(len(vocab)) + " 个词）；维度、层数和结构开关来自同一组配置。")
+    if cfg.get("shared_model", True):
+        changed.append("A/B 共用同一份初始模型参数，生成过程中不训练；差异来自输入、前缀和生成轨迹。")
+    else:
+        changed.append("A/B 使用不同的模型初始化偏移（A=seed，B=seed+1），模型参数不同；这是两个模型对照，不能把差异只归因于句子。")
+    sample_mode = cfg.get("sample_mode", "greedy")
+    if not cfg.get("sample", False) or sample_mode == "greedy":
+        changed.append("当前为贪心解码，不使用抽样随机数。")
+    elif sample_mode == "shared":
+        changed.append("A/B 抽样共用一条固定随机数流；若某一句提前结束，后续随机抽取不再逐拍对齐。")
+    else:
+        changed.append("A/B 抽样随机数按实验编号独立派生，随机序列不同。")
+    if cfg.get("lock_vocab", True):
+        changed.append("词表已锁定：删词不会改变剩余词的编号。")
+    else:
+        changed.append("词表未锁定：若句子里有新词，运行时会重建词表和编号。")
     if not cfg["use_cross"]:
         changed.append("交叉注意力关闭：原句只能在编码侧存在，回答端没有回查入口")
 
@@ -385,12 +405,17 @@ def main():
     cfg = CONFIG
     if int(cfg["d_model"]) % int(cfg["n_heads"]) != 0:
         raise ValueError("d_model 必须能被 n_heads 整除。")
-    experiments = cfg["experiments"]
+    all_experiments = cfg["experiments"]
+    run_mode = cfg.get("mode", "ab")
+    experiments = all_experiments[:1] if run_mode == "single" else all_experiments[:2]
     vocab = make_vocab(cfg, experiments)
 
     results = []
     shared = bool(cfg.get("shared_model", True))
     shared_model = None
+    sample_rng = None
+    if cfg.get("sample", False) and cfg.get("sample_mode") == "shared":
+        sample_rng = np.random.default_rng(int(cfg["seed"]) + 10000)
     for i, exp in enumerate(experiments):
         if shared:
             if shared_model is None:
@@ -398,7 +423,7 @@ def main():
             model = shared_model
         else:
             model = TinyTransformer(len(vocab), cfg, i)
-        result = generate(model, exp, vocab, cfg, i)
+        result = generate(model, exp, vocab, cfg, i, sample_rng)
         results.append(result)
         print("\n==", result["name"], "==")
         print("原句：", "|".join(result["source"]))
@@ -429,11 +454,18 @@ main()
   var SETTINGS_KEY = 'transformer-free-lab-settings-v2';
   var DRAFT_KEY = 'transformer-free-lab-draft-v2';
   var SNAP_KEY = 'transformer-free-lab-snapshots-v1';
-  var pyodidePromise = null, draftTimer = null;
+  var pyodidePromise = null, draftTimer = null, lastCodeConfig = '';
+
+  function configSignature(cfg) { return JSON.stringify(cfg || readForm()); }
+  function updateModeUI() {
+    var single = $('mode').value === 'single';
+    $('boxB').style.display = single ? 'none' : '';
+    runBtn.textContent = single ? '运行 A' : '运行 A/B';
+  }
 
   function defaultConfig() {
     return {
-      mode: 'ab', lock_vocab: true, shared_model: true, lock_seed: true,
+      mode: 'ab', lock_vocab: true, shared_model: true, lock_seed: true, sample_mode: 'greedy', sample: false,
       vocab: [],
       experiments: [
         { name: 'A 原句', source: '小明|把|蓝色|封面|的|故事|书|借给|了|妹妹', prefix: '书|借给|了' },
@@ -442,12 +474,12 @@ main()
       d_model: 8, n_heads: 2, d_ff: 16, n_layers: 1,
       temperature: 1, max_new_tokens: 4, seed: 7,
       use_position: true, use_causal: true, use_cross: false,
-      use_residual: true, use_norm: true, use_ffn: true, sample: false
+      use_residual: true, use_norm: true, use_ffn: true
     };
   }
 
   var numberMap = [['dModel','d_model'],['heads','n_heads'],['dFf','d_ff'],['layers','n_layers'],['temp','temperature'],['steps','max_new_tokens'],['seed','seed']];
-  var boolMap = [['lockVocab','lock_vocab'],['sharedModel','shared_model'],['lockSeed','lock_seed'],['usePosition','use_position'],['useCausal','use_causal'],['useCross','use_cross'],['useResidual','use_residual'],['useNorm','use_norm'],['useFfn','use_ffn'],['sample','sample']];
+  var boolMap = [['lockVocab','lock_vocab'],['sharedModel','shared_model'],['usePosition','use_position'],['useCausal','use_causal'],['useCross','use_cross'],['useResidual','use_residual'],['useNorm','use_norm'],['useFfn','use_ffn']];
 
   function readForm() {
     var cfg = defaultConfig();
@@ -459,12 +491,19 @@ main()
     cfg.vocab = $('vocab').value.split('|').map(function (x) { return x.trim(); }).filter(Boolean);
     numberMap.forEach(function (p) { cfg[p[1]] = Number($(p[0]).value); });
     boolMap.forEach(function (p) { cfg[p[1]] = $(p[0]).checked; });
+    cfg.sample_mode = $('sampleMode').value;
+    cfg.sample = cfg.sample_mode !== 'greedy';
+    cfg.lock_seed = true;
     return cfg;
   }
 
   function writeForm(cfg) {
     cfg = Object.assign(defaultConfig(), cfg || {});
-    $('mode').value = cfg.mode;
+    if (!['greedy', 'shared', 'independent'].includes(cfg.sample_mode)) {
+      cfg.sample_mode = cfg.sample ? (cfg.lock_seed === false ? 'independent' : 'independent') : 'greedy';
+    }
+    $('mode').value = cfg.mode === 'single' ? 'single' : 'ab';
+    $('sampleMode').value = cfg.sample_mode;
     $('sourceA').value = cfg.experiments[0].source;
     $('prefixA').value = cfg.experiments[0].prefix;
     $('sourceB').value = (cfg.experiments[1] || defaultConfig().experiments[1]).source;
@@ -472,7 +511,7 @@ main()
     $('vocab').value = (cfg.vocab || []).join('|');
     numberMap.forEach(function (p) { $(p[0]).value = cfg[p[1]]; });
     boolMap.forEach(function (p) { $(p[0]).checked = !!cfg[p[1]]; });
-    $('boxB').style.display = cfg.mode === 'ab' ? '' : 'none';
+    updateModeUI();
     $('vocab').readOnly = cfg.lock_vocab;
     $('vocabHint').textContent = cfg.lock_vocab ? '词表已锁定。删词不会改变编号。' : '词表未锁定；运行时会按当前 A/B 句子重建。';
   }
@@ -483,17 +522,24 @@ main()
 
   function setSync(kind, text) {
     var el = $('syncStatus');
-    el.className = 'status ' + (kind === 'green' ? 'green' : kind === 'orange' ? 'orange' : 'gray');
+    el.className = 'status ' + (kind === 'green' ? 'green' : kind === 'orange' ? 'orange' : kind === 'red' ? 'red' : 'gray');
     el.textContent = text;
   }
 
   function syncCode(force) {
+    var cfg = readForm();
+    var signature = configSignature(cfg);
     if (!force && editor.dataset.dirty === '1') {
-      setSync('orange', '🟠 代码已手改；表单不会覆盖它');
+      if (signature !== lastCodeConfig) {
+        setSync('red', '🔴 代码已手改，表单后来也变了；当前代码可能不是表单设置。点“用表单重生成”会覆盖手改。');
+      } else {
+        setSync('orange', '🟠 代码已手改；表单未变，代码仍对应这组设置');
+      }
       return;
     }
-    editor.value = buildCode(readForm());
+    editor.value = buildCode(cfg);
     editor.dataset.dirty = '0';
+    lastCodeConfig = signature;
     setSync('green', '🟢 代码与表单同步');
   }
 
@@ -503,7 +549,7 @@ main()
 
   function saveDraft(show) {
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ code: editor.value, time: new Date().toISOString() }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ code: editor.value, cfg: readForm(), time: new Date().toISOString() }));
       $('draftTime').textContent = '草稿已自动保存 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'});
       if (show) setSync('orange', '🟠 手改代码草稿已保存');
     } catch (e) {}
@@ -515,7 +561,8 @@ main()
       if (d && d.code) {
         editor.value = d.code;
         editor.dataset.dirty = '1';
-        setSync('orange', '🟠 已恢复上次手改代码');
+        lastCodeConfig = d.cfg ? configSignature(Object.assign(defaultConfig(), d.cfg)) : configSignature(readForm());
+        setSync('orange', '🟠 已恢复上次手改代码；若之后改表单，会出现红色过期提示');
         $('draftTime').textContent = '草稿保存于 ' + new Date(d.time).toLocaleString('zh-CN');
         return true;
       }
@@ -557,7 +604,7 @@ main()
     draftTimer = setTimeout(function () { saveDraft(false); }, 700);
   });
 
-  $('mode').addEventListener('change', function () { $('boxB').style.display = $('mode').value === 'ab' ? '' : 'none'; });
+  $('mode').addEventListener('change', updateModeUI);
   $('regenBtn').addEventListener('click', function () { syncCode(true); output.className = 'output muted'; output.textContent = '已按表单重生成。'; });
   $('saveDraftBtn').addEventListener('click', function () { saveDraft(true); });
   $('resetCodeBtn').addEventListener('click', function () {
@@ -594,7 +641,8 @@ main()
     if (!item) return;
     if (item.cfg) writeForm(item.cfg);
     editor.value = item.code; editor.dataset.dirty = '1';
-    setSync('orange', '🟠 已载入命名实验代码');
+    lastCodeConfig = configSignature(readForm());
+    setSync('orange', '🟠 已载入命名实验代码；表单若再变动会提示代码过期');
     saveDraft(false);
   });
 
@@ -610,7 +658,7 @@ main()
   function renderCompare(text) {
     var m = text.match(/@@FREE_LAB_COMPARE@@(\{.*\})/);
     var panel = $('comparePanel');
-    if (!m) { panel.classList.remove('show'); return; }
+    if (!m) { panel.classList.remove('show'); panel.innerHTML = ''; return; }
     var d;
     try { d = JSON.parse(m[1]); } catch (e) { return; }
     panel.classList.add('show');
@@ -638,6 +686,9 @@ main()
 
   runBtn.addEventListener('click', function () {
     var cfg = readForm();
+    var comparePanel = $('comparePanel');
+    comparePanel.classList.remove('show');
+    comparePanel.innerHTML = '';
     if (cfg.d_model % cfg.n_heads !== 0) { output.textContent = '头数得能整除模型维度。'; return; }
     runBtn.disabled = true; runBtn.textContent = 'Python 环境加载中…';
     output.className = 'output muted'; output.textContent = '第一次要下载 NumPy，稍等。';
@@ -660,7 +711,7 @@ main()
       });
     }).catch(function (err) {
       output.className = 'output'; output.textContent = String(err && err.message ? err.message : err);
-    }).finally(function () { runBtn.disabled = false; runBtn.textContent = '重新运行'; });
+    }).finally(function () { runBtn.disabled = false; updateModeUI(); });
   });
 })();
 </script>

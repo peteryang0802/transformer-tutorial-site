@@ -2,11 +2,13 @@
 
 <html lang="zh-CN">
 <head>
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 8 篇：分开“我查”和“被查”（Key）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261114r3" rel="stylesheet"/>
-<link href="../css/research-lab.css?v=20261205-lab4" rel="stylesheet"/>
+<link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
 <nav class="nav-bar">
@@ -102,6 +104,17 @@
 <div class="demo-card" data-chapter="08" data-station="3" id="arrowRotateDemo"></div>
 <div id="soft-4"></div>
 </section>
+<aside class="math-boundary violet">
+  <h3>边界：这个死结成立，靠的是“同一个对称分数”</h3>
+  <p>如果两个词互相查询时都用同一个分数函数，而且 <span class="mi">s(a,b)=s(b,a)</span>，那么严格顺序不能绕成一个环：</p>
+  <div class="formula">a&gt;b，b&gt;c，又要求 c&gt;a，就和严格顺序的传递性冲突。</div>
+  <p>这能说明：旧结构里“正反查同一张分”的做法，在这组题目下走不通。它还不能说明：Q、K 分开是唯一可能的解法，也不能说明真实语言里的所有关系都必须是传递序。</p>
+  <p>等到 Q、K 分开后，<span class="mi">q<sub>a</sub>·k<sub>b</sub></span> 和 <span class="mi">q<sub>b</sub>·k<sub>a</sub></span> 本来就不一定相等。不是点积突然变“不道德”了，是两边放进去的向量不再是同一组。</p>
+  <div class="proof-grid">
+    <div class="proved"><b>这一步能证明</b><ul><li>对称的严格偏好不能同时满足这个三环。</li><li>原题需要让“我查谁”和“谁适合被查”能分开表达。</li></ul></div>
+    <div class="unproved"><b>还不能外推</b><ul><li>Q/K 是所有模型的唯一选择。</li><li>真实句子里的注意力权重等于语言理解本身。</li></ul></div>
+  </div>
+</aside>
 <div id="researchLabMount"></div>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：正反查同分会造成 A&gt;C&gt;B&gt;A 的死结。</p><p>下一篇接着看：分开“我去查”和“别人来查我”。</p></div><nav class="nav-bar">
 <a href="chapter-07.html">← 第 7 篇</a>
@@ -129,9 +142,9 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-defs-2.js?v=20261205-lab4"></script>
-<script src="../js/research-lab-init.js?v=20261205-lab4"></script>
+<script src="../js/research-lab.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-defs-2.js?v=20261205-lab5"></script>
+<script src="../js/research-lab-init.js?v=20261205-lab5"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 枚举研究台参数状态，实跑生成的 Python，并守住 lab4 几个容易讲错的数学口径。 */
+/* 枚举研究台参数状态，实跑生成的 Python，并守住容易讲错的数学口径。 */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -82,7 +82,9 @@ for (const [id, def] of Object.entries(defs)) {
   }
 }
 
+let invariantCount = 0;
 function check(name, cond, extra) {
+  invariantCount++;
   if (!cond) failures.push({ id: 'invariant', name, phase: 'assert', error: extra || 'failed' });
 }
 
@@ -120,7 +122,39 @@ r = compute('chapter-09', { params: { mode: 'cancel', ceW1: 0.8, ceW2: 0.2, ceV1
 check('ch09 cancellation starts at 2', Math.abs(r.result.scalarY - 2) < 1e-9);
 r = compute('chapter-09', { params: { mode: 'cancel', ceW1: 0.8, ceW2: 0.2, ceV1: 2, ceV2: 2 } });
 check('ch09 changed V can keep output 2', Math.abs(r.result.scalarY - 2) < 1e-9);
+let threwZeroWeights = false;
+try { compute('chapter-09', { params: { mode: 'cancel', ceW1: 0, ceW2: 0 } }); }
+catch (e) { threwZeroWeights = true; }
+check('ch09 rejects zero total weight', threwZeroWeights);
+r = compute('chapter-09', { params: { mode: 'cancel', ceW1: 1, ceW2: 1, ceV1: 1, ceV2: 3 } });
+let ch09ChangedWeight = defs['chapter-09'].research.validate(r.state, r.result);
+check('ch09 changed weights are not accepted as same baseline', ch09ChangedWeight.ok === false);
 
-console.log(`states=${states} invariants=8 failures=${failures.length} python=${runPython ? 'on' : 'off'}`);
+r = compute('chapter-10', { params: { searchRange: '3' } });
+check('ch10 finds unique default sixth solution in [-3,3]', r.result.custom.count6 === 1 &&
+  JSON.stringify(r.result.custom.solutions[0]) === '[1,-3,0,-1]', JSON.stringify(r.result.custom));
+check('ch10 exports selected search range', r.code.includes('search_n = 3'));
+{
+  const d10 = defs['chapter-10'];
+  const s10 = defaults(d10);
+  Object.assign(s10.custom, { q0: 1, q1: 0, a0: 4, a1: 0, b0: 0, b1: 4, pref: 'B' });
+  const out10 = d10.compute(s10);
+  check('ch10 detects direct contradictory sixth constraint', !!out10.custom.directConflict && out10.custom.count6 === 0);
+}
+
+{
+  const d12 = defs['chapter-12'];
+  const s12 = defaults(d12);
+  Object.assign(s12.params, { mode: 'attention', m1: 4, b1: 0, m2: 0, b2: 4, infer: 'no' });
+  const a12 = d12.compute(s12);
+  check('ch12 marks canonical A trajectory', a12.visit.ch12A === true);
+  s12.flags = { ch12A: true };
+  Object.assign(s12.params, { mode: 'value', m1: 4, b1: 0, m2: 4, b2: 0, infer: 'no' });
+  const b12 = d12.compute(s12);
+  check('ch12 accepts B final state after persisted A visit', b12.visit.ch12B === true &&
+    d12.goal.check(s12, b12).ok === true);
+}
+
+console.log(`states=${states} invariants=${invariantCount} failures=${failures.length} python=${runPython ? 'on' : 'off'}`);
 for (const f of failures.slice(0, 30)) console.log('\nFAIL', JSON.stringify(f));
 process.exit(failures.length ? 1 : 0);
