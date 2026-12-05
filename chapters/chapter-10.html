@@ -88,6 +88,32 @@
 </ul>
 <p>但这只说明它满足眼前要求。换组输入，还得继续查。</p>
 <div class="demo-card" data-chapter="10" data-station="2" id="candidateFilterDemo"></div>
+<details class="collapse math-card">
+<summary>做完上面再展开：等等，是不是把谁漏在考场外了？</summary>
+<div class="collapse-content">
+<p>先自己想一想：上面这 81 个候选，比的是哪几个候选、哪几道题？第 6 篇原题里的“他”和小明，还在不在？</p>
+<p>把小明 [-4,0] 和“他”的查询 [-1,0] 一起放回来，候选变成小明、妹妹、封面三个，每题要求正确的那个<strong>严格最高</strong>。在原来唯一全过的 <span class="mi">W<sub>K</sub>＝[[1,-1],[0,1]]</span> 下：</p>
+<ul class="bullet-list">
+<li>问“他”：小明 4、妹妹 -4、封面 0，小明严格最高，过。</li>
+<li>问“她”：妹妹 4、小明 -4、封面 0，妹妹严格最高，过。</li>
+<li>问“蓝色”：封面 4、小明也是 4，<strong>平局</strong>，没有唯一最高，这一关不过。</li>
+</ul>
+<p>所以“81 个里唯一五道全过”这句话有个没说出口的范围：它只对缩小后的两道两两比较、两个候选负责。考题一扩大，原来的解就得重考。</p>
+<p>再把第 6 篇三道三选一和第 8 篇三道互查合成 6 道严格关系，扩大系数范围重新逐个搜：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>系数范围</th><th>候选总数</th><th>6 道全过的个数</th></tr></thead>
+<tbody>
+<tr><td>±1</td><td>81</td><td>0</td></tr>
+<tr><td>±2</td><td>625</td><td>0</td></tr>
+<tr><td>±3</td><td>2401</td><td>7</td></tr>
+</tbody>
+</table>
+</div>
+<p><span class="mi">±3</span> 这一档的第一个解是 <span class="mi">W<sub>K</sub>＝[[1,-2],[0,3]]</span>。前两档一个都没搜到，只能说明“在这个范围、这 6 道题下没有”，不能证明更大范围或实数里不存在；这 7 个解也还要继续接受新候选、新句子的检验。</p>
+<p>这一组“第 6 篇三选一＋第 8 篇三题”的合并枚举，和下面研究台里那道自定义第六题（<span class="mi">Q=[1,2]</span>、<span class="mi">A=[3,1]</span>、<span class="mi">B=[2,4]</span>）是<strong>两套不同的要求</strong>：题目、坐标、候选数都不一样，结果分开记录，别把这边的 7 个和那边的 1 个当成同一场考试。</p>
+</div>
+</details>
 <p>筛完之后，先把选中的矩阵代回三行，看它是不是真的算对。</p>
 <figure class="tutorial-figure">
 <img alt="拿第8篇三行输入，按选中的系数算一次，结果全对" class="zoomable" height="619" loading="lazy" src="../assets/images/img-37.webp" width="1100"/>

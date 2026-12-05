@@ -136,9 +136,9 @@
             ball.setAttribute('cx', ballX);
             ball.setAttribute('cy', y);
             if (Math.abs(ballX - L) <= 1) {
-                info.textContent = '封面拉力 0，等于没拉；小球现在贴在妹妹这边。';
+                info.textContent = '封面在这个查询方向上点积为 0、弹簧不发力，小球贴在妹妹这边；这不是说它后面分到的比例为 0。';
             } else {
-                info.textContent = '封面没拉，松手后妹妹这边会把小球拽回去。';
+                info.textContent = '封面这一方向没发力，松手后妹妹这边会把小球拽回去。';
             }
         }
 

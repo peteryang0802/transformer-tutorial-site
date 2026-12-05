@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 8 篇　分开“我查”和“被查”：Key</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前 7 篇我们把长句拆成 31 个 Token，每个 Token 做成“两格内容＋一个座位号”的资料卡 <span class="mi">X＝[C,p]</span>（<span class="mi">C＝E[ids]</span> 是本句内容，<span class="mi">E</span> 是词表）；为了手算，打分时先取内容两格，用 <span class="mi">Q</span> 点积、softmax 换比例、合成资料。这一篇继续用这组二维内容向量，看 <span class="mi">Q</span> 和 <span class="mi">K</span> 为什么要分开。</p>
+<p>前 7 篇我们把长句拆成 31 个 Token，每个 Token 做成“两格内容＋一个座位号”的资料卡 <span class="mi">X＝[C,p]</span>（<span class="mi">C＝E[ids]</span> 是本句内容，<span class="mi">E</span> 是词表）；为了手算，打分时先取内容两格，用 <span class="mi">Q</span> 点积、softmax 换比例、合成资料。这一篇仍用二维向量，不过为了算互查方便，重新取了一组更短的坐标：小明 <span class="mi">[1,0]</span>、借给 <span class="mi">[0,1]</span>、妹妹 <span class="mi">[-1,-1]</span>。它和第 6 篇那组 <span class="mi">[-4,0]</span>、<span class="mi">[4,0]</span>、<span class="mi">[0,4]</span> 不是同一组数，点积的规矩没变。这一篇看 <span class="mi">Q</span> 和 <span class="mi">K</span> 为什么要分开。</p>
 <p>可换几个人来查，这套打分还管用吗？这一篇拿借书这件事出三道题，一起验一验。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用三道互查题，暴露正反查同分时的矛盾。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 10–12 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
@@ -31,6 +31,17 @@
 </ul>
 <p>每次只在另外两个位置里比。希望的那一处分数要更高，打平不算过。</p>
 <p class="tip-text">前面先拿同一个向量讲分数，这一篇专门把“我查”和“被查”拆开。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>词</th><th>本篇内容坐标（暂时也当作 Q）</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td>小明</td><td>[1,0]</td><td>第一格朝正方向</td></tr>
+<tr><td>借给</td><td>[0,1]</td><td>第二格朝正方向</td></tr>
+<tr><td>妹妹</td><td>[-1,-1]</td><td>两格都为负</td></tr>
+</tbody>
+</table>
+</div>
+<p class="tip-text">这是为三道互查题手算安排的教学坐标，和第 6 篇的大尺度数不是同一组；这里看点积的相对大小和正负，不看向量绝对长度。</p>
 <div class="tbl-switch" id="threeQSwitch">
 <div class="tbl-tabs">
 <button class="tbl-tab active" data-i="0">小明</button>
@@ -127,7 +138,7 @@
   <a class="run-btn" href="../why-high-dimensional.html#attention-rank">看秩的推导</a>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：正反查同分会造成 A&gt;C&gt;B&gt;A 的死结。</p><p>下一篇接着看：分开“我去查”和“别人来查我”。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：正反查共用一个对称分数，会绕成 <span class="mi">A&gt;C&gt;B&gt;A</span> 的死结；把“我去查”的 <span class="mi">Q</span> 和“被查”的 <span class="mi">K</span> 分成两套数，分数才有了方向。眼前的 <span class="mi">K=[b,-a]</span> 是按这三道题反推出来的写死规则，换组要求还灵不灵，后面再验。</p><p>还留一个问题：就算“借给”被查到、排到最前，汇总时真正取回来的，是它原来的内容 <span class="mi">[0,1]</span>，还是这张只用来匹配的旋转键 <span class="mi">K=[1,0]</span>？下一篇给“被带走的内容”另起一组数 <span class="mi">V</span>。</p></div><nav class="nav-bar">
 <a href="chapter-07.html">← 第 7 篇</a>
 <a href="chapter-09.html">第 9 篇 →</a>
 </nav>

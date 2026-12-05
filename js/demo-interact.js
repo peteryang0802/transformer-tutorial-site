@@ -754,6 +754,137 @@
         var detail = el('div', 'cf-detail');
         container.appendChild(detail);
 
+        // ---------- 扩大考题：把第 6 篇完整三选一放回来 ----------
+        var extend = el('div', 'cf-extend');
+        extend.hidden = true;
+        container.appendChild(extend);
+        var extendBuilt = false;
+
+        function k2(W, v) {
+            var a = v[0], b = v[1];
+            return [a * W[0][0] + b * W[1][0], a * W[0][1] + b * W[1][1]];
+        }
+        function dot2(q, v) { return q[0] * v[0] + q[1] * v[1]; }
+        var SIX_Q = [
+            { n: '他', q: [-1, 0], win: 0, winName: '小明' },
+            { n: '她', q: [1, 0], win: 1, winName: '妹妹' },
+            { n: '蓝色', q: [0, 1], win: 2, winName: '封面' }
+        ];
+        var SIX_CAND = [
+            { n: '小明', v: [-4, 0] }, { n: '妹妹', v: [4, 0] }, { n: '封面', v: [0, 4] }
+        ];
+        var EIGHT_X = [[1, 0], [0, 1], [-1, -1]];
+
+        function sixRows(W) {
+            var K6 = SIX_CAND.map(function (c) { return k2(W, c.v); });
+            return SIX_Q.map(function (row) {
+                var s = K6.map(function (k) { return dot2(row.q, k); });
+                var wi = row.win;
+                var oth = [0, 1, 2].filter(function (i) { return i !== wi; });
+                var strict = s[wi] > s[oth[0]] && s[wi] > s[oth[1]];
+                var tie = !strict && (s[wi] === s[oth[0]] || s[wi] === s[oth[1]]);
+                return { row: row, scores: s, strict: strict, tie: tie };
+            });
+        }
+        function passFull(W) {
+            if (sixRows(W).some(function (r) { return !r.strict; })) return false;
+            var X = EIGHT_X.map(function (v) { return k2(W, v); });
+            if (!(dot2([1, 0], X[1]) > dot2([1, 0], X[2]))) return false;
+            if (!(dot2([0, 1], X[2]) > dot2([0, 1], X[0]))) return false;
+            if (!(dot2([-1, -1], X[0]) > dot2([-1, -1], X[1]))) return false;
+            return true;
+        }
+
+        function paintBack(out, W) {
+            out.innerHTML = '';
+            var rows = sixRows(W);
+            rows.forEach(function (r) {
+                var line = el('p', 'check-line ' + (r.strict ? 'pass' : 'fail'));
+                line.textContent = r.row.n + ' [' + r.row.q.join(',') + ']：小明 ' +
+                    r.scores[0] + '、妹妹 ' + r.scores[1] + '、封面 ' + r.scores[2] +
+                    '；该 ' + r.row.winName + ' 最高　' +
+                    (r.strict ? '✓ 严格最高' : (r.tie ? '✗ 平局，没有唯一最高' : '✗ 被别人超过'));
+                out.appendChild(line);
+            });
+            var blue = rows[2];
+            var conclusion = el('p', 'combine-result');
+            if (!blue.strict && blue.tie) {
+                conclusion.textContent = '蓝色这一题，封面和小明都是 ' + blue.scores[2] +
+                    ' 分，打成平局。原来的 W_K=[[1,-1],[0,1]] 只在“妹妹、封面”两个候选里比她、蓝色两道；把第 6 篇的小明、“他”和三选一的严格要求完整放回来，它并没有全过。';
+            } else {
+                conclusion.textContent = '三行已按完整三选一重新判定。';
+            }
+            out.appendChild(conclusion);
+        }
+
+        function runRange(m, box) {
+            var total = Math.pow(2 * m + 1, 4);
+            var sols = [];
+            for (var a = -m; a <= m; a++)
+                for (var b = -m; b <= m; b++)
+                    for (var c = -m; c <= m; c++)
+                        for (var d = -m; d <= m; d++) {
+                            var W = [[a, b], [c, d]];
+                            if (passFull(W)) sols.push(W);
+                        }
+            box.innerHTML = '';
+            box.appendChild(el('p', 'combine-result',
+                '范围 [' + (-m) + ',' + m + ']：共 ' + total + ' 个候选；第 6 篇三道三选一＋第 8 篇三道互查合在一起，严格全过的有 ' + sols.length + ' 个。'));
+            if (sols.length) {
+                box.appendChild(el('p', 'lab-hint', sols.map(function (w) {
+                    return '[[' + w[0][0] + ',' + w[0][1] + '],[' + w[1][0] + ',' + w[1][1] + ']]';
+                }).join('　')));
+            }
+            if (m < 3) {
+                box.appendChild(el('p', 'lab-hint', '这一档一个都没有，只说明在当前范围和这 6 道题下没搜到；不能证明更大的系数范围里也没有。'));
+            } else {
+                box.appendChild(el('p', 'lab-hint', '例如第一个解 [[1,-2],[0,3]]。这 7 个解也只是“当前 6 道题、二维整数系数、严格最高”下的结果；再来新候选、新句子，仍要重新考。'));
+            }
+        }
+
+        function revealExtend() {
+            if (extendBuilt) { extend.hidden = false; return; }
+            extendBuilt = true;
+            extend.innerHTML = '';
+            var card = el('div', 'combine-card');
+            card.appendChild(el('p', 'combine-head', '等等，是不是忘了一个人？把小明放回来'));
+            card.appendChild(el('p', 'lab-hint',
+                '刚才的 81 个候选，只在妹妹 [4,0]、封面 [0,4] 两个候选里比“她”和“蓝色”。第 6 篇原题是他、她、蓝色三个查询，每个都在小明、妹妹、封面三个候选里选唯一最高。先点按钮，把选中的 W_K 放回去重算。'));
+            var backRow = el('div', 'btn-group');
+            var backBtn = el('button', 'run-btn', '把小明放回来');
+            backRow.appendChild(backBtn);
+            card.appendChild(backRow);
+            var backOut = el('div', 'cf-back-out');
+            card.appendChild(backOut);
+            backBtn.addEventListener('click', function () {
+                paintBack(backOut, [[1, -1], [0, 1]]);
+                enumBlock.hidden = false;
+            });
+
+            var enumBlock = el('div', 'cf-enum');
+            enumBlock.hidden = true;
+            enumBlock.appendChild(el('p', 'combine-head', '考题扩大后，重新枚举'));
+            enumBlock.appendChild(el('p', 'lab-hint',
+                '把第 6 篇三道三选一和第 8 篇三道互查合成 6 道严格关系，分别在系数范围 ±1、±2、±3 里逐个搜。'));
+            var rangeRow = el('div', 'btn-group');
+            var rangeOut = el('div', 'cf-range-out');
+            [1, 2, 3].forEach(function (m) {
+                var b = el('button', 'run-btn btn-secondary group-btn', '±' + m + '（' + Math.pow(2 * m + 1, 4) + '）');
+                b.addEventListener('click', function () {
+                    rangeRow.querySelectorAll('.group-btn').forEach(function (x) { x.classList.remove('active'); });
+                    b.classList.add('active');
+                    runRange(m, rangeOut);
+                });
+                rangeRow.appendChild(b);
+            });
+            enumBlock.appendChild(rangeRow);
+            enumBlock.appendChild(rangeOut);
+            enumBlock.appendChild(el('p', 'lab-hint',
+                '注意：这一组“第 6 篇三选一＋第 8 篇三题”的合并枚举，和下面研究台里那道自定义第六题（Q=[1,2]、A=[3,1]、B=[2,4]）是两套不同要求，结果分开记录，不能互相顶替。'));
+            card.appendChild(enumBlock);
+            extend.appendChild(card);
+        }
+
         // ---------- 渲染 ----------
         function buildGrid() {
             grid.innerHTML = '';
@@ -872,6 +1003,7 @@
             refreshSummary();
             showDetail(winIndex);
             renderControls();
+            revealExtend();
             markDone(container);
         }
 
@@ -881,6 +1013,7 @@
             cursor = 0;
             cellState = candidates.map(function () { return 'pending'; });
             detail.innerHTML = '';
+            extend.hidden = true;
             refreshGrid();
             refreshSummary();
             renderControls();
@@ -890,6 +1023,7 @@
             buildGrid();
             phase = 'ready';
             cursor = 0;
+            extend.hidden = true;
             refreshGrid();
             refreshSummary();
             renderControls();
