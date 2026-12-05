@@ -284,11 +284,11 @@
 
   defs['chapter-05'] = {
     title: '第 5 篇实验：同一批资料，不同查询拿不同配比',
-    intro: '“妹妹”是 [4,0]，“封面”是 [0,4]。拖动妹妹的占比，封面自动补足。',
+    intro: '这里只保留两个候选：“妹妹” [4,0]、“封面” [0,4]。拖动妹妹的占比，封面自动补足。所谓“平分”是在当前这两个候选中各给一半；若把句中其他人也加回候选，人数和每份比例都要重新分配，不是永远一人一半。',
     watch: '#mixSliderDemo',
     params: [{ key: 'w', label: '妹妹占比', min: 0, max: 1, step: 0.05, value: 0.5 }],
     presets: [{ label: '找妹妹：80%', set: { w: .8 }, abl: { fixedAverage: false } }, { label: '找封面：20%', set: { w: .2 }, abl: { fixedAverage: false } }],
-    ablations: [{ key: 'fixedAverage', label: '拆掉按查询调比例', help: '不管当前在找什么，都退回全句平均。' }],
+    ablations: [{ key: 'fixedAverage', label: '拆掉按查询调比例，在两人中平分', help: '不管当前在找什么，都在妹妹、封面这两个当前候选中各给一半（[2,2]）。这不是全句 31 行的平均；加回更多候选后要重新分配。' }],
     compute: function (s) {
       var w = s.abl.fixedAverage ? 0.5 : s.params.w;
       var out = [4 * w, 4 * (1 - w)];
@@ -307,7 +307,7 @@
       question: '处理“她”时，把妹妹占比调到 70% 以上；再处理“蓝色”，把妹妹占比降到 30% 以下。先完成当前这一次。',
       hint: '“她”要找人物；“蓝色”要找封面。',
       check: function (s) {
-        if (s.abl.fixedAverage) return { ok: false, text: '现在固定成各半，查询不能改变配比。先恢复“按查询调比例”。' };
+        if (s.abl.fixedAverage) return { ok: false, text: '现在固定成妹妹、封面两人各半，查询不能改变配比。先恢复“按查询调比例”。' };
         if (s.params.w >= .7) return { ok: true, text: '这一组达到 70% 及以上，更适合“她”。再把滑块降到 30% 及以下，模拟“蓝色”的查询。' };
         if (s.params.w <= .3) return { ok: true, text: '这一组达到 30% 及以下，更适合“蓝色”。同一个资料柜，查询不同，拿走的比例也不同。' };
         return { ok: false, text: '当前仍在中间区域。“她”试 70% 以上，“蓝色”试 30% 以下。' };
