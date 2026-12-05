@@ -341,14 +341,20 @@
     }).join(',');
   }
 
+  function vectorDistance(a, b) {
+    return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));
+  }
+
   function computeCollisions(p3, p20) {
     var counts = new Map();
+    var points = [];
     var rows = COLLISION_TOKENS.map(function (token) {
       var at3 = addVectors(token.e, p3);
       var at20 = addVectors(token.e, p20);
       [at3, at20].forEach(function (row) {
         var key = collisionKey(row);
         counts.set(key, (counts.get(key) || 0) + 1);
+        points.push(row);
       });
       return { name: token.name, at3: at3, at20: at20 };
     });
@@ -356,10 +362,17 @@
     counts.forEach(function (count) {
       if (count > 1) collisionGroups += 1;
     });
+    var minDistance = Infinity;
+    for (var i = 0; i < points.length; i++) {
+      for (var j = i + 1; j < points.length; j++) {
+        minDistance = Math.min(minDistance, vectorDistance(points[i], points[j]));
+      }
+    }
     return {
       total: COLLISION_TOKENS.length * 2,
       distinct: counts.size,
       collisionGroups: collisionGroups,
+      minDistance: Number.isFinite(minDistance) ? Math.round(minDistance * 100) / 100 : null,
       rows: rows
     };
   }
@@ -375,10 +388,90 @@
     var body = document.getElementById('cRows');
     var note = document.getElementById('cNote');
     var fix = document.getElementById('cFix');
+    var first = document.getElementById('cFirst');
+    var free = document.getElementById('cFree');
     var reset = document.getElementById('cReset');
+    var minDist = document.getElementById('cMinDist');
+    var svg = document.getElementById('cGeo');
+    var grid = document.getElementById('cGeoGrid');
+    var links = document.getElementById('cGeoLinks');
+    var pointsLayer = document.getElementById('cGeoPoints');
+
+    var GEO = { width: 360, height: 280, margin: 38, unit: 42, min: -1, xMax: 5, yMax: 4 };
+    function sx(x) { return GEO.margin + (x - GEO.min) * GEO.unit; }
+    function sy(y) { return GEO.height - GEO.margin - (y - GEO.min) * GEO.unit; }
 
     function readNumber(input) {
       return numberOrZero(input.value);
+    }
+
+    function sameTenth(a, b) {
+      return quantizeTenth(a) === quantizeTenth(b);
+    }
+
+    function renderGrid() {
+      var html = '';
+      for (var x = GEO.min; x <= GEO.xMax; x++) {
+        html += '<line class="geo-grid" x1="' + sx(x) + '" y1="' + sy(GEO.min) +
+          '" x2="' + sx(x) + '" y2="' + sy(GEO.yMax) + '"></line>';
+        html += '<text class="geo-tick" x="' + sx(x) + '" y="' + (GEO.height - 14) +
+          '" text-anchor="middle">' + x + '</text>';
+      }
+      for (var y = GEO.min; y <= GEO.yMax; y++) {
+        html += '<line class="geo-grid" x1="' + sx(GEO.min) + '" y1="' + sy(y) +
+          '" x2="' + sx(GEO.xMax) + '" y2="' + sy(y) + '"></line>';
+        html += '<text class="geo-tick" x="20" y="' + (sy(y) + 3) +
+          '" text-anchor="middle">' + y + '</text>';
+      }
+      html += '<line class="geo-axis" x1="' + sx(0) + '" y1="' + sy(GEO.min) +
+        '" x2="' + sx(0) + '" y2="' + sy(GEO.yMax) + '"></line>';
+      html += '<line class="geo-axis" x1="' + sx(GEO.min) + '" y1="' + sy(0) +
+        '" x2="' + sx(GEO.xMax) + '" y2="' + sy(0) + '"></line>';
+      grid.innerHTML = html;
+    }
+
+    function renderGeometry(result) {
+      if (!svg || !grid || !links || !pointsLayer) return;
+      var counts = new Map();
+      result.rows.forEach(function (row) {
+        [row.at3, row.at20].forEach(function (point) {
+          var key = collisionKey(point);
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+      });
+
+      links.innerHTML = result.rows.map(function (row) {
+        return '<line class="geo-link" x1="' + sx(row.at3[0]) + '" y1="' + sy(row.at3[1]) +
+          '" x2="' + sx(row.at20[0]) + '" y2="' + sy(row.at20[1]) + '"></line>';
+      }).join('');
+
+      var html = '';
+      result.rows.forEach(function (row) {
+        [
+          { point: row.at3, cls: 'geo-point-a' },
+          { point: row.at20, cls: 'geo-point-b' }
+        ].forEach(function (item) {
+          var key = collisionKey(item.point);
+          var cx = sx(item.point[0]);
+          var cy = sy(item.point[1]);
+          if ((counts.get(key) || 0) > 1) {
+            html += '<circle class="geo-hit" cx="' + cx + '" cy="' + cy + '" r="9"></circle>';
+          }
+          html += '<circle class="geo-point ' + item.cls + '" cx="' + cx + '" cy="' + cy + '" r="5.5"></circle>';
+          html += '<text class="geo-label" x="' + (cx + 8) + '" y="' + (cy - 7) + '">' + row.name + '</text>';
+        });
+      });
+      var first = result.rows[0].at20;
+      html += '<circle id="cGeoHandle" class="geo-handle" cx="' + sx(first[0]) +
+        '" cy="' + sy(first[1]) + '" r="18"></circle>';
+      pointsLayer.innerHTML = html;
+      bindDrag();
+    }
+
+    function setPressed(button, active) {
+      if (!button) return;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
 
     function render() {
@@ -393,8 +486,16 @@
           '</td><td>' + formatVector(row.at20) + '</td></tr>';
       }).join('');
       note.textContent = result.collisionGroups
-        ? '同一行数字出现不止一次，说明这组位置向量在当前范围内没有把所有组合错开。可以只改一个位置格试试。'
-        : '六种结果都错开了。这只说明当前三个 Token、两个位置和这组加法编码没有重复结果；不代表任意长度、任意词表都安全。';
+        ? '现在有结果重复。数字不同还不够，还要看两组点是否重合、距离是否太近；可以试试 [0,0.5] 或 [1,0]。'
+        : '当前六组都错开了。这只说明三个 Token、两个位置和这组加法编码在眼前样本里没有重复；不代表任意长度、任意词表都安全。';
+      if (minDist) {
+        minDist.textContent = result.minDistance === 0
+          ? '最近距离：0 格，有重合'
+          : '最近两点距离：' + formatNumber(result.minDistance) + ' 格';
+      }
+      setPressed(fix, sameTenth(p3[0], 0) && sameTenth(p3[1], 0) && sameTenth(p20[0], 0) && sameTenth(p20[1], 0.5));
+      setPressed(first, sameTenth(p3[0], 0) && sameTenth(p3[1], 0) && sameTenth(p20[0], 1) && sameTenth(p20[1], 0));
+      renderGeometry(result);
     }
 
     [p30, p31, p200, p201].forEach(function (input) {
@@ -404,14 +505,78 @@
         render();
       });
     });
-    fix.addEventListener('click', function () {
-      p30.value = 0; p31.value = 0; p200.value = 0; p201.value = 0.5;
+
+    function setP20(x, y) {
+      p30.value = '0.0';
+      p31.value = '0.0';
+      p200.value = Number(x).toFixed(1);
+      p201.value = Number(y).toFixed(1);
       render();
+    }
+
+    if (fix) fix.addEventListener('click', function () { setP20(0, 0.5); });
+    if (first) first.addEventListener('click', function () { setP20(1, 0); });
+    if (free) free.addEventListener('click', function () {
+      p200.focus();
+      p200.select();
     });
-    reset.addEventListener('click', function () {
-      p30.value = 0; p31.value = 0; p200.value = 0; p201.value = 1;
-      render();
-    });
+    if (reset) reset.addEventListener('click', function () { setP20(0, 1); });
+
+    var dragBound = false;
+    function bindDrag() {
+      if (dragBound || !svg) return;
+      var dragging = false;
+      var startX = 0;
+      var startY = 0;
+      var startP20 = [0, 0];
+
+      svg.addEventListener('pointerdown', function (event) {
+        var handle = event.target.closest('#cGeoHandle');
+        if (!handle) return;
+        dragging = true;
+        startX = event.clientX;
+        startY = event.clientY;
+        startP20 = [readNumber(p200), readNumber(p201)];
+        if (svg.setPointerCapture) {
+          try { svg.setPointerCapture(event.pointerId); } catch (err) {}
+        }
+        event.preventDefault();
+      });
+      svg.addEventListener('pointermove', function (event) {
+        if (!dragging) return;
+        var scale = GEO.width / svg.getBoundingClientRect().width;
+        var dx = (event.clientX - startX) * scale / GEO.unit;
+        var dy = -(event.clientY - startY) * scale / GEO.unit;
+        var x = Math.max(GEO.min, Math.min(GEO.xMax - 1, quantizeTenth(startP20[0] + dx)));
+        var y = Math.max(GEO.min, Math.min(GEO.yMax - 1, quantizeTenth(startP20[1] + dy)));
+        p200.value = x.toFixed(1);
+        p201.value = y.toFixed(1);
+        render();
+      });
+      function stopDrag() { dragging = false; }
+      svg.addEventListener('pointerup', stopDrag);
+      svg.addEventListener('pointercancel', stopDrag);
+      dragBound = true;
+    }
+
+    var fatherButton = document.getElementById('fatherReveal');
+    var fatherPanel = document.getElementById('fatherPanel');
+    if (fatherButton && fatherPanel) {
+      fatherButton.addEventListener('click', function () {
+        var hidden = fatherPanel.hasAttribute('hidden');
+        if (hidden) {
+          fatherPanel.removeAttribute('hidden');
+          fatherButton.textContent = '把爸爸收起来';
+          fatherButton.setAttribute('aria-expanded', 'true');
+        } else {
+          fatherPanel.setAttribute('hidden', '');
+          fatherButton.textContent = '加入爸爸，看结果';
+          fatherButton.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    renderGrid();
     render();
   }
 

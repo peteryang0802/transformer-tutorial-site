@@ -59,6 +59,13 @@ assert.strictEqual(collisionBefore.collisionGroups, 2);
 const collisionFixed = lab.computeCollisions([0, 0], [0, 0.5]);
 assert.strictEqual(collisionFixed.distinct, 6);
 assert.strictEqual(collisionFixed.collisionGroups, 0);
+assert.strictEqual(collisionFixed.minDistance, 0.5);
+
+const collisionFirstAxis = lab.computeCollisions([0, 0], [1, 0]);
+assert.strictEqual(collisionFirstAxis.distinct, 6);
+assert.strictEqual(collisionFirstAxis.collisionGroups, 0);
+assert.strictEqual(collisionFirstAxis.minDistance, 1);
+assert.deepStrictEqual(collisionFirstAxis.rows[0].at20, [2, 0]);
 
 [
   { p31: -0.9, p201: 0.1, distinct: 4, groups: 2 },

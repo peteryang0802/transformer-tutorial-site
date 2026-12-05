@@ -49,7 +49,42 @@
 .xe-pass{background:#dcfce7;color:#14532d;border:1px solid #86efac}
 .xe-fail{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5}
 .xe-note{font-size:14px;color:#475569;line-height:1.7}
-@media(max-width:600px){.xe-grid{grid-template-columns:1fr}.xe-lab{padding:13px 11px}.xe-btn{font-size:13px;padding:6px 9px}}
+.matrix-ledger{margin:16px 0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}
+.ml-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.ml-title{font-size:14px;font-weight:900;color:#0f172a}
+.ml-hint{font-size:12px;color:#64748b}
+.ml-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:9px 0 0;padding:0;list-style:none}
+.ml-item{border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff}
+.ml-item b{display:block;font-size:13px;line-height:1.35}
+.ml-item span{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:#64748b}
+.ml-v{border-color:#ddd6fe;background:#f5f3ff}.ml-v b{color:#6d28d9}
+.ml-e{border-color:#bfdbfe;background:#eff6ff}.ml-e b{color:#1d4ed8}
+.ml-p{border-color:#fed7aa;background:#fff7ed}.ml-p b{color:#c2410c}
+.ml-x{border-color:#bbf7d0;background:#f0fdf4}.ml-x b{color:#15803d}
+.ml-new{outline:2px solid rgba(245,158,11,.28);outline-offset:1px}
+.ml-x.ml-new{outline-color:rgba(34,197,94,.28)}
+.ml-foot{margin:9px 0 0;font-size:12px;line-height:1.55;color:#64748b}
+.xe-geo{margin:14px 0 8px;padding:12px;border:1px solid #dbe4ef;border-radius:14px;background:#fff}
+.xe-geo-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.xe-geo h4{margin:0;font-size:15px;color:#9a3412}
+.xe-min-dist{font-size:13px;font-weight:900;color:#7c3aed}
+#cGeo{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
+#cGeo:active{cursor:grabbing}
+.geo-grid{stroke:#e2e8f0;stroke-width:1}
+.geo-axis{stroke:#94a3b8;stroke-width:1.4}
+.geo-tick{font-size:10px;fill:#94a3b8}
+.geo-link{stroke:#cbd5e1;stroke-width:1.2;stroke-dasharray:3 3}
+.geo-point{stroke:#fff;stroke-width:2}
+.geo-point-a{fill:#2563eb}
+.geo-point-b{fill:#f97316}
+.geo-hit{fill:none;stroke:#dc2626;stroke-width:2.4}
+.geo-label{font-size:11px;font-weight:700;fill:#334155;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.geo-handle{fill:transparent;cursor:grab}
+.xe-counter{border-color:#fecaca;background:linear-gradient(180deg,#fff7f7,#fff)}
+.xe-counter h4{color:#991b1b}
+.challenge-card{border-color:#ddd6fe;background:#faf5ff}
+.challenge-card summary .math-tag{background:#7c3aed}
+@media(max-width:600px){.xe-grid{grid-template-columns:1fr}.xe-lab{padding:13px 11px}.xe-btn{font-size:13px;padding:6px 9px}.matrix-ledger{padding:11px}.ml-items{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -63,6 +98,15 @@
 <p>这一篇只看怎样把位置写进当前行。写进去以后，汇总、匹配时读不读得到，是另一个问题。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>先猜、先试：怎样把位置写进当前这一行，又会付出什么代价。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 8–11 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
+
+<aside class="matrix-ledger" aria-label="到目前为止已有的表">
+  <div class="ml-head"><p class="ml-title">到目前为止，手里已有的表</p><span class="ml-hint">后面每出现一张正式表，都在这里续上</span></div>
+  <ol class="ml-items">
+    <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
+    <li class="ml-item ml-e"><b>初始向量表 E</b><span>每个词对应一组数；本句按顺序取 31 行</span></li>
+  </ol>
+  <p class="ml-foot">实验里临时算出的一行结果，不单独算一张新表；后面还要继续使用、排成行列的表才登记。</p>
+</aside>
 
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑明明知道行号，为什么还要记位置？</h2>
@@ -89,13 +133,27 @@
 </tbody>
 </table>
 </div>
-<p>把这个动作写成 <span class="mi">X<sub>t,p</sub>＝f(E<sub>t</sub>,p)</span>。<span class="mi">E<sub>t</sub></span> 是 Token 原来的向量，<span class="mi">p</span> 是位置，<span class="mi">f</span> 是我们选的放法。</p>
-<p>最基本的愿望有两个：同一个 Token 换位置后，<span class="mi">X</span> 最好变；原来的内容也最好还能认出来。先不急着选哪个办法最好，先看它能不能完成这次写入。</p>
 <p>这里 <span class="mi">p＝20</span> 是真实编号，<span class="mi">P<sub>p</sub></span> 是第 <span class="mi">p</span> 个位置对应的向量。</p>
 <p>为什么 20 突然变成 [0,1]？因为眼下只想区分两个座位，不需要知道它们相隔多远。酒店房间可以叫 301、302，也可以叫 A、B。我们先约定 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。</p>
 <p>这组向量不是天上掉下来的。如果第一格不动，只给第二格加 1：</p>
 <div class="formula">[a,b]→[a,b＋1]＝[a,b]＋[0,1]</div>
-<p><span class="mi">[0,1]</span> 就是“第一格加 0、第二格加 1”。下面先看同一个人换座位后，数字有没有变。</p>
+<p><span class="mi">[0,1]</span> 就是“第一格加 0、第二格加 1”。</p>
+<p>现在先拿两个最基本的愿望检查：同一个 Token 换位置后，<span class="mi">X</span> 最好变；原来的内容也最好还能认出来。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">抽象写法</span><span class="mi">X<sub>t,p</sub>＝f(E<sub>t</sub>,p)</span> 是什么意思？</summary>
+<div class="collapse-content">
+<p><span class="mi">E<sub>t</sub></span> 是 Token 原来的向量，<span class="mi">p</span> 是位置，<span class="mi">f</span> 是我们选的放法，<span class="mi">X<sub>t,p</sub></span> 是放完以后的结果。现在先有具体算法，这个式子只是把动作记下来。</p>
+</div>
+</details>
+<aside class="matrix-ledger" aria-label="出现位置记号后的已有表">
+  <p class="ml-title">现在手里有什么</p>
+  <ol class="ml-items">
+    <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
+    <li class="ml-item ml-e"><b>初始向量表 E</b><span>本句 31 行，每行两格</span></li>
+    <li class="ml-item ml-p ml-new"><b>位置记号 P₃、P₂₀</b><span>先定两个座位向量；完整位置表 P 还没排完</span></li>
+  </ol>
+</aside>
+<p>下面先看同一个人换座位后，数字有没有变。</p>
 <div id="soft-2"></div>
 </section>
 
@@ -197,7 +255,7 @@
 
 <div class="xe-lab" id="collisionLab">
 <h3>动手改位置向量：能不能让六组结果都不同？</h3>
-<p>三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]。先看 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>，再只改一个数字，争取让六组结果都不同。</p>
+<p>三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]。先看 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>，再自己改数字，或者点下面的快捷办法。</p>
 <div class="xe-pos">
 <label>P₃＝[
 <input id="cP30" type="number" step="0.1" value="0" aria-label="重复结果实验P3第一格"/>,
@@ -205,23 +263,68 @@
 <label>P₂₀＝[
 <input id="cP200" type="number" step="0.1" value="0" aria-label="重复结果实验P20第一格"/>,
 <input id="cP201" type="number" step="0.1" value="1" aria-label="重复结果实验P20第二格"/>]</label>
-<button class="xe-btn xe-green" id="cFix" type="button">改成 [0,0.5] 试试</button>
-<button class="xe-btn" id="cReset" type="button">恢复第一次尝试</button>
 </div>
-<div class="xe-verdict xe-fail" id="cStats"></div>
+<div class="xe-row">
+<button class="xe-btn xe-green" id="cFix" type="button" aria-pressed="false">试试 [0,0.5]</button>
+<button class="xe-btn xe-warn" id="cFirst" type="button" aria-pressed="false">试试 [1,0]</button>
+<button class="xe-btn" id="cFree" type="button">自己找一种办法</button>
+<button class="xe-btn" id="cReset" type="button">恢复 [0,1]</button>
+</div>
+<div class="xe-verdict xe-fail" id="cStats" aria-live="polite"></div>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Token</th><th>第 3 位</th><th>第 20 位</th></tr></thead>
 <tbody id="cRows"></tbody>
 </table>
 </div>
-<p class="xe-note" id="cNote"></p>
+<div class="xe-geo">
+  <div class="xe-geo-head">
+    <h4>看见平移：拖动任意一个橙色点</h4>
+    <span class="xe-min-dist" id="cMinDist"></span>
+  </div>
+  <svg id="cGeo" viewBox="0 0 360 280" role="img" aria-label="二维向量平移实验：蓝点是第3位，橙点是第20位，重合点用红圈标出">
+    <g id="cGeoGrid"></g>
+    <g id="cGeoLinks"></g>
+    <g id="cGeoPoints"></g>
+  </svg>
+  <p class="xe-note">蓝点是第 3 位的三个 Token，橙点是第 20 位。拖动时，第二组点会整体平移；红圈表示两个结果重合。</p>
+</div>
+<p class="xe-note" id="cNote" aria-live="polite"></p>
 </div>
 
-<p>六张卡全部错开了。可见加法不是必然丢信息，关键要看位置数字怎么选。</p>
-<p>那为什么后面仍用 [0,1]？因为 [0,0.5] 只解决了眼前六张卡。假如再来一个 Token [1,0.5]，它在第 3 位加 [0,0]，仍会和小明在第 20 位加 [0,0.5] 得到同一行。</p>
-<div class="formula">[1,0.5]＋[0,0]＝[1,0]＋[0,0.5]＝[1,0.5]</div>
-<p>后面手算先沿用简单整数 0、1，带着这个已知问题继续走。若重复真的挡住判断，再换位置表、加维度，或者回到拼接。</p>
+<h3>第一格一直空着，能不能把位置写进第一格？</h3>
+<p>这是很自然的举手。我们不必只盯着第二格。令 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[1,0]</span>：</p>
+<div class="formula">[1,0]＋[1,0]＝[2,0]，　[1,1]＋[1,0]＝[2,1]，　[1,2]＋[1,0]＝[2,2]</div>
+<p>没有加维度，也没有用小数。第一格像座位号，第二格仍留着三个 Token 原来的差别。</p>
+<p>画成图，事情更直观：三个点原本排成一列，加上 <span class="mi">[1,0]</span> 后，第二组点整体向右移动一格。向量加法的几何意思，就是平移。</p>
+<p>在眼前这三个 Token、两个位置的小范围里，甚至可以把它看成一种简单分工：</p>
+<div class="formula">X＝[位置，身份]</div>
+<p>第一格负责把两组座位错开，第二格负责保留 Token 之间的差别。维度多一点，安排信息的空间就多一点，不同信息互相挤占的可能也小一点。真实模型不一定让某一格只负责一种意思，信息常常分散在很多格里；这里先建立直觉。</p>
+
+<div class="xe-lab xe-counter" id="fatherLab">
+<h4>再加入一个新 Token：爸爸 [2,0]</h4>
+<p>先猜一猜：位置仍用 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[1,0]</span>，这次还能全部错开吗？</p>
+<button class="xe-btn xe-warn" id="fatherReveal" type="button" aria-expanded="false" aria-controls="fatherPanel">加入爸爸，看结果</button>
+<div id="fatherPanel" hidden>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Token</th><th>第 3 位</th><th>第 20 位</th></tr></thead>
+<tbody>
+<tr><td>小明 [1,0]</td><td>[1,0]</td><td>[2,0]</td></tr>
+<tr><td>故事 [1,1]</td><td>[1,1]</td><td>[2,1]</td></tr>
+<tr><td>妹妹 [1,2]</td><td>[1,2]</td><td>[2,2]</td></tr>
+<tr><td>爸爸 [2,0]</td><td>[2,0]</td><td>[3,0]</td></tr>
+</tbody>
+</table>
+</div>
+<p>小明在第 20 位得到 [2,0]，爸爸在第 3 位也得到 [2,0]。第一格不只是位置了，它也装着爸爸原来的身份信息。</p>
+<div class="formula">[1,0]＋[1,0]＝[2,0]＝[2,0]＋[0,0]</div>
+</div>
+</div>
+
+<p>所以，<span class="mi">[0,0.5]</span> 和 <span class="mi">[1,0]</span> 都只解决了眼前样本。新的 Token 一来，原来留出的格子可能又被身份信息占用。</p>
+<p>这会逼出一个更早的设计：能不能在生成初始向量时，就专门给位置留出一格？这和直接在后面拼接位置向量已经很接近——都是把内容和位置放进不容易互相混合的区域。区别是，一个是在原向量内部预留，一个是在原向量后面新增。</p>
+<p>后面手算仍先沿用最简单的 <span class="mi">[0,1]</span>。下一篇要追的是另一个问题：多行汇总以后，位置还能不能被读出来；当前这组数已经够把邻居平均算清楚。若重复真的挡住判断，再换位置表、加维度，或者回到拼接。</p>
 <p>重复是表示层的信息损失。它会不会影响任务，要看当前任务是否必须区分这两组；第一册还没有训练和准确率，不能提前说这样一定够用。</p>
 
 <details class="collapse math-card">
@@ -294,12 +397,20 @@
 </tbody>
 </table>
 </div>
-<p>这里的“不放大”，特指原来的内容不会被越来越大的位置编号直接乘上去。直接乘真实编号，位置越靠后，原数被放得越大；多拼格子不会放大原来的数，却会增加后面每一步要算的格数。</p>
-<p>乘法还有个边界：内容本身是零向量时，乘什么位置都仍是零。具体尺度和存储账放在后面的折叠区，这里先记住取舍。</p>
-<p>加法保住了两格，位置数也有界；代价是内容和位置混在一起，可能重复。拼接能完整保留两份信息，代价是增加格子。</p>
-<p>为了接下来的手算轻一点，我们先沿加法走：</p>
+<p>如果愿意多增加一格，我会选拼接。</p>
+<p>如果希望继续用两格手算，又不想让原始数字随着位置成倍放大，可以试试加法。</p>
+<p>我们暂时选择第二条路，同时记住它可能发生结果重复：</p>
 <div class="formula" style="font-size:1.25em;font-weight:800;">X＝E＋P</div>
-<p>从信息保留看，拼接更稳；加法只是当前两维手算条件下的轻量选择，不是什么最优答案。将来若重复结果影响判断，或者愿意增加格子，都可以回来改。</p>
+<p>以后如果重复影响了判断，就回来重新选择。</p>
+<aside class="matrix-ledger" aria-label="确定相加规则后的已有表">
+  <p class="ml-title">现在手里有什么</p>
+  <ol class="ml-items">
+    <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
+    <li class="ml-item ml-e"><b>初始向量表 E</b><span>本句 31 行，每行两格</span></li>
+    <li class="ml-item ml-p"><b>位置向量 P</b><span>当前先用 P₃＝[0,0]、P₂₀＝[0,1]</span></li>
+    <li class="ml-item ml-x ml-new"><b>相加后的 X</b><span>规则是逐格相加；完整 31 行稍后排出</span></li>
+  </ol>
+</aside>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">算笔细账</span>尺度、格数、零向量和高维向量</summary>
@@ -351,7 +462,44 @@
 <p>小明换到第 20 位，身份向量跟着人走；<span class="mi">P₃</span>、<span class="mi">P₂₀</span> 这些座位牌留在原地。先固定位置表，才看得清是人变了，还是座位变了。</p>
 <p>给每个位置安排一组数字记号，叫作<strong>位置编码</strong>。31 个位置向量排成表 <span class="mi">P</span>，和起始向量相加，得到 <span class="mi">X</span>。</p>
 <div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
-<p>这些记号现在只区分位置，还没有表达“相隔几格”“谁在谁前面”。如果后面发现非算距离不可，可以再给位置加结构；也可以在两个 Token 建立联系时，才引入相对距离。位置表以后能不能调整、怎样才算好，等有了评价办法再回来谈。</p>
+<aside class="matrix-ledger" aria-label="排出完整位置表和X表后的已有表">
+  <p class="ml-title">到这一节结束，四张表齐了</p>
+  <ol class="ml-items">
+    <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
+    <li class="ml-item ml-e"><b>初始向量表 E</b><span>本句 31 行 × 2 列</span></li>
+    <li class="ml-item ml-p"><b>位置表 P</b><span>31 个位置各有一组记号；当前手算仍很简单</span></li>
+    <li class="ml-item ml-x"><b>相加后的 X 表</b><span>31 行 × 2 列，下一篇从这里取邻居</span></li>
+  </ol>
+</aside>
+<p>这些记号现在只能回答“是不是同一个位置”。谁在谁前面、两者相隔多远，还没有直接编码。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">位置的三层意思</span>身份、顺序、距离不是一回事</summary>
+<div class="collapse-content">
+<p>下面换一套任意位置记号，只用来说明“不同”不等于“有顺序和距离”。比如把第 3、20、21 位记成：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>位置</th><th>位置向量</th></tr></thead>
+<tbody>
+<tr><td>第 3 位</td><td>[0,0]</td></tr>
+<tr><td>第 20 位</td><td>[0,1]</td></tr>
+<tr><td>第 21 位</td><td>[1,0]</td></tr>
+</tbody>
+</table>
+</div>
+<p>这三组数互不相同，但不能直接看出第 20 位和第 21 位只隔一步，也看不出它们离第 3 位有多远。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>层次</th><th>要解决的问题</th><th>当前方案</th></tr></thead>
+<tbody>
+<tr><td>位置身份</td><td>是不是同一个位置？</td><td>记号不同时可以区分</td></tr>
+<tr><td>位置顺序</td><td>谁在谁前面？</td><td>尚未明确编码</td></tr>
+<tr><td>相对距离</td><td>两者相隔多远？</td><td>尚未明确编码</td></tr>
+</tbody>
+</table>
+</div>
+<p>如果后面发现非算距离不可，可以给位置增加更有结构的编码；也可以在两个 Token 建立联系时，再引入相对距离。</p>
+</div>
+</details>
 <p>还有个问题：“小明讲这个故事”和“小明读这个故事”里，第 30 位的“故事”身份相同、位置相同，当前行也相同。它怎样才能听见前面的“讲”或“读”？</p>
 <p>下一篇看身边的邻居。</p>
 <aside class="transfer-card">
@@ -477,7 +625,20 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”：先把位置写进当前行。拼接更利于完整保留两份信息；加法保持两格、尺度有界，却可能重复。我们暂时用 <span class="mi">X＝E＋P</span> 继续手算，遇到绕不过去的问题再回来改。</p><p>写进去不等于后面读得到。下一篇先看身边的邻居，以及前面的词怎样传到当前 Token。</p></div>
+<details class="collapse challenge-card">
+<summary><span class="math-tag">课后挑战</span>三个可以继续推演的问题</summary>
+<div class="collapse-content">
+<ol class="bullet-list">
+<li>如果所有 Token 的起始向量都是整数，位置向量全部采用 0 到 1 之间互不相同的小数，数学上能不能彻底避免结果重复？电脑精度和后续计算又会带来什么限制？</li>
+<li>如果起始向量和位置向量都可以自由设计，能不能让加法达到和拼接一样的信息保留效果？需要满足什么条件？</li>
+<li>如果把所有位置向量都放大 100 倍，重复可能减少；模型就一定更容易理解句子吗？位置太醒目时，原来的内容会怎样？</li>
+</ol>
+<p>先把猜想和反例写下来。第三题先记住“身份和位置谁压过谁”这个疑问，等后面真正计算注意力时再回来验证。</p>
+<textarea data-save="ch03-three-challenges" placeholder="任选一题，写下你的猜想、例子或还卡在哪里。" style="width:100%;min-height:96px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
+</div>
+</details>
+
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”：先把位置写进当前行。拼接更利于完整保留两份信息；加法保持两格、尺度有界，却可能重复。把位置单独放进一格，可以建立简单的信息分工；可新的 Token 也可能占用这一格，所以预留维度和拼接很接近。我们暂时用 <span class="mi">X＝E＋P</span> 继续手算，遇到绕不过去的问题再回来改。</p><p>写进去不等于后面读得到。下一篇先看身边的邻居，以及前面的词怎样传到当前 Token。</p></div>
 <nav class="nav-bar">
 <a href="chapter-02.html">← 第 2 篇</a>
 <a href="chapter-04.html">第 4 篇 →</a>
@@ -489,7 +650,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/step-interact.js?v=20261205-audit1"></script>
-<script src="../js/chapter03-lab.js?v=20261205-ch3write2"></script>
+<script src="../js/chapter03-lab.js?v=20261205-ch3geo1"></script>
 <script>
         (function () {
             var chapterId = '03';
