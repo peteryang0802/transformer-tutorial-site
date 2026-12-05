@@ -144,6 +144,8 @@
         container.classList.add('demo-lab', 'cb-stage');
         container.appendChild(el('p', 'lab-hint',
             '通往后面位置的导线整根剪断，电流到不了。选行看哪些线还通，再送 softmax。'));
+        container.appendChild(el('p', 'lab-hint',
+            '这四行电路的演示分依次是 [1,0,0,0]、[1,2,0,0]、[1,2,1,0]、[1,2,1,2]。以第二行为例，参与归一化的是 1、2，得到约 27%/73%；它和上面研究台用 0、2 算出的约 11.92%/88.08% 是两组不同的输入，数字别混用。被遮住的未来位不进入分母，原始分仍保留在数组里，没有被改写成 0。'));
 
         var labels = ['〈起〉', '书', '借给', '了'];
         var scores = [[1, 0, 0, 0], [1, 2, 0, 0], [1, 2, 1, 0], [1, 2, 1, 2]];
@@ -182,7 +184,8 @@
         var softBtn = el('button', 'run-btn', '送 softmax');
         softBtn.addEventListener('click', function () { soft = true; paint(); markDone(container); });
         var ctr = el('div', 'demo-controls'); ctr.appendChild(softBtn);
-        container.appendChild(rowBox); container.appendChild(ctr);
+        var info = el('p', 'combine-result', '');
+        container.appendChild(rowBox); container.appendChild(ctr); container.appendChild(info);
 
         function paint() {
             var visible = [];
@@ -203,6 +206,14 @@
                 var node = svg.querySelectorAll('.prob-text')[i];
                 node.textContent = soft ? (probs[i] != null ? fmt(probs[i]) : '0') : '';
             });
+            var rawText = '第 ' + (row + 1) + ' 行当前可见的原始分：[' + visible.map(function (v) { return v.s; }).join(', ') + ']';
+            if (soft) {
+                info.textContent = rawText + '；权重 ' + visible.map(function (v) {
+                    return labels[v.c] + ' ' + (probs[v.c] * 100).toFixed(1) + '%';
+                }).join('，') + '。';
+            } else {
+                info.textContent = rawText + '（未来位已在 softmax 前遮住）。点“送 softmax”看比例。';
+            }
         }
         paint();
     }

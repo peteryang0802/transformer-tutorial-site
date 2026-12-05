@@ -671,7 +671,11 @@
       apply: function (s) { s.params.future = 100; s.params.maskMode = 'correct'; s.abl.maskOff = false; s.abl.zeroAsMask = false; },
       check: function (s, r) {
         var mode = s.params.maskMode || 'correct';
-        if (mode === 'off') return { ok: true, text: '完全拆掉掩码后，未来答案权重约为 ' + r.obs[3].value + '。练习时这样偷看后文，真到自己写的时候，可没有答案摆在那儿。' };
+        if (mode === 'off') {
+          var fw = parseFloat(r.obs[3].value);
+          if (s.params.future >= 8 || fw >= 50) return { ok: true, text: '完全拆掉掩码、未来分又足够高时，未来答案权重约为 ' + r.obs[3].value + '，几乎拿走全部份额。练习时这样偷看后文，真到自己写的时候，可没有答案摆在那儿。' };
+          return { ok: false, text: '现在掩码确实拆了，但未来分只有 ' + s.params.future + '，权重约 ' + r.obs[3].value + '，几乎拿不到。这是“分数低”，不是“被挡住”：把未来分调高到 100（至少 8 以上），才能看出不掩码时它会怎样抢走权重。' };
+        }
         if (mode === 'zero') return { ok: false, text: '现在是错误掩码：未来分被填成 0，但 e⁰=1，所以它仍参与归一化，当前约占 ' + r.obs[3].value + '。在合法分是 0、2 这组演示数下，它等于 1/(e²+2)≈10.65%，不是三分之一；只有另外两个分也恰好都是 0 时，三个 e⁰ 相等，才是三分之一。正确做法是 softmax 前填 -∞。' };
         var unchanged = Math.abs(parseFloat(r.obs[1].value) - 11.92) < .05 && Math.abs(parseFloat(r.obs[2].value) - 88.08) < .05 && r.obs[3].value === '0.00%';
         return { ok: unchanged && s.params.future >= 8, text: unchanged ? '正确掩码下，未来格在 softmax 前是 -∞。无论未来分数是 4、8 还是 100，它的指数都是 0；两个合法位置固定为 0、2，权重保持约 11.92% 和 88.08%，不随未来分变化。' : '继续提高未来分数；只要正确掩码开着，前两格不应变化。' };
