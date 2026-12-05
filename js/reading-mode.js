@@ -189,7 +189,7 @@
       detail.classList.add('reading-managed');
       var summary = detail.querySelector('summary');
       var summaryText = summary ? summary.textContent : '';
-      if (/python|代码|可运行/i.test(summaryText) || detail.querySelector('pre code,textarea.rl-python-editor')) {
+      if (/python|代码|可运行/i.test(summaryText) || detail.querySelector('pre code,textarea.rl-python-editor,textarea.xe-py-editor')) {
         detail.classList.add('reading-python');
       }
       var key = ensureKey(detail, i);
@@ -257,7 +257,7 @@
   }
 
   function persistPythonDrafts() {
-    var editors = document.querySelectorAll('.rl-python-editor');
+    var editors = document.querySelectorAll('.rl-python-editor, .xe-py-editor');
     var drafts = {};
     try { drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch (e) {}
 

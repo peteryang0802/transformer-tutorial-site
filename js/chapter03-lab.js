@@ -17,6 +17,7 @@
       method: 'add',
       read: 'rows',
       swapped: false,
+      selectedPerson: null,
       posMode: 'row',
       p30: 0, p31: 0,
       p200: 0, p201: 1
@@ -99,7 +100,11 @@
 
   function sameVector(a, b) {
     return Array.isArray(a) && Array.isArray(b) && a.length === b.length &&
-      a.every(function (x, i) { return x === b[i]; });
+      a.every(function (x, i) { return Math.abs(x - b[i]) < 1e-9; });
+  }
+
+  function quantizeTenth(value) {
+    return Math.round((numberOrZero(value) + Number.EPSILON) * 10) / 10;
   }
 
   function signature(value) {
@@ -150,9 +155,12 @@
     if (!root) return;
 
     var state = defaultOptions();
-    var swapButton = document.getElementById('xeSwap');
     var resetButton = document.getElementById('xeReset');
     var modeSelect = document.getElementById('xeMode');
+    var titleB = document.getElementById('xeTitleB');
+    var readCurrent = document.getElementById('xeReadCurrent');
+    var readDetails = root.querySelector('.xe-read-details');
+    var grid = root.querySelector('.xe-grid');
     var p30 = document.getElementById('xeP30');
     var p31 = document.getElementById('xeP31');
     var p200 = document.getElementById('xeP200');
@@ -183,7 +191,9 @@
     }
 
     function rowText(item) {
-      return item.name + ' ' + formatVector(item.e) + ' → ' + formatVector(item.row);
+      var active = state.selectedPerson === item.name ? ' xe-person-active' : '';
+      return '<div class="xe-person-row' + active + '" data-person="' + item.name + '" title="点一下，高亮两张卡片里的同一个人">' +
+        item.name + ' ' + formatVector(item.e) + ' → ' + formatVector(item.row) + '</div>';
     }
 
     function valueText(value) {
@@ -195,17 +205,24 @@
     }
 
     function renderCard(rowsEl, outEl, card) {
-      rowsEl.innerHTML = card.rows.map(function (item) {
-        return '<div>' + rowText(item) + '</div>';
-      }).join('');
+      rowsEl.innerHTML = card.rows.map(rowText).join('');
       outEl.textContent = valueText(card.value);
     }
 
     function render() {
       var result = computePair(state);
-      document.getElementById('xeTitleA').textContent = state.swapped ? '交换后的句子：妹妹在第3位，小明在第20位' : '原句：小明在第3位，妹妹在第20位';
+      document.getElementById('xeTitleA').textContent = '原句：小明在第3位，妹妹在第20位';
+      if (titleB) titleB.textContent = '交换座位后：妹妹在第3位，小明在第20位';
       renderCard(document.getElementById('xeRows'), document.getElementById('xeReadout'), result.a);
       renderCard(document.getElementById('xeCompareRows'), document.getElementById('xeCompareReadout'), result.b);
+      var readLabels = {
+        rows: '逐行看写入，不做汇总',
+        sum: '逐格求和',
+        secondAdd: '第二格直接相加',
+        secondSquare: '第二格平方后相加',
+        epProduct: '内容格乘位置格后求和'
+      };
+      if (readCurrent) readCurrent.textContent = '当前看法：' + (readLabels[state.read] || '逐行看写入');
 
       var verdict = document.getElementById('xeVerdict');
       if (state.read === 'rows') {
@@ -227,10 +244,14 @@
       document.getElementById('xeNote').textContent = NOTES[state.method] + ' ' + READ_NOTES[state.read];
 
       root.querySelectorAll('[data-method]').forEach(function (btn) {
-        btn.classList.toggle('active', btn.dataset.method === state.method);
+        var active = btn.dataset.method === state.method;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       root.querySelectorAll('[data-read]').forEach(function (btn) {
-        btn.classList.toggle('active', btn.dataset.read === state.read);
+        var active = btn.dataset.read === state.read;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       modeSelect.value = state.posMode;
       syncInputs();
@@ -252,14 +273,27 @@
       });
     });
 
-    swapButton.addEventListener('click', function () {
-      state.swapped = !state.swapped;
-      render();
-    });
+    if (grid) {
+      grid.addEventListener('click', function (event) {
+        var row = event.target.closest('[data-person]');
+        if (!row || !grid.contains(row)) return;
+        var name = row.dataset.person;
+        state.selectedPerson = state.selectedPerson === name ? null : name;
+        render();
+      });
+    }
+
+    if (readDetails) {
+      readDetails.addEventListener('toggle', function () {
+        if (!readDetails.open && state.read !== 'rows') {
+          state.read = 'rows';
+          render();
+        }
+      });
+    }
 
     resetButton.addEventListener('click', function () {
       state = defaultOptions();
-      state.read = 'rows';
       render();
     });
 
@@ -301,13 +335,19 @@
     return [a[0] + b[0], a[1] + b[1]];
   }
 
+  function collisionKey(row) {
+    return row.map(function (x) {
+      return quantizeTenth(x).toFixed(1);
+    }).join(',');
+  }
+
   function computeCollisions(p3, p20) {
     var counts = new Map();
     var rows = COLLISION_TOKENS.map(function (token) {
       var at3 = addVectors(token.e, p3);
       var at20 = addVectors(token.e, p20);
       [at3, at20].forEach(function (row) {
-        var key = row.join(',');
+        var key = collisionKey(row);
         counts.set(key, (counts.get(key) || 0) + 1);
       });
       return { name: token.name, at3: at3, at20: at20 };
@@ -347,18 +387,22 @@
       var result = computeCollisions(p3, p20);
       stats.className = 'xe-verdict ' + (result.collisionGroups ? 'xe-fail' : 'xe-pass');
       stats.textContent = '当前共有 ' + result.total + ' 种组合，不同结果 ' + result.distinct +
-        ' 种，发生碰撞 ' + result.collisionGroups + ' 组。';
+        ' 种，有 ' + result.collisionGroups + ' 组结果重复。';
       body.innerHTML = result.rows.map(function (row) {
         return '<tr><td>' + row.name + '</td><td>' + formatVector(row.at3) +
           '</td><td>' + formatVector(row.at20) + '</td></tr>';
       }).join('');
       note.textContent = result.collisionGroups
-        ? '相同数字出现不止一次，说明这组位置向量在当前范围内没有把所有组合错开。可以只改一个位置格试试。'
-        : '六种结果都错开了。这只说明当前三个 Token、两个位置和这组加法编码没有碰撞；不代表任意长度、任意词表都安全。';
+        ? '同一行数字出现不止一次，说明这组位置向量在当前范围内没有把所有组合错开。可以只改一个位置格试试。'
+        : '六种结果都错开了。这只说明当前三个 Token、两个位置和这组加法编码没有重复结果；不代表任意长度、任意词表都安全。';
     }
 
     [p30, p31, p200, p201].forEach(function (input) {
       input.addEventListener('input', render);
+      input.addEventListener('change', function () {
+        input.value = quantizeTenth(readNumber(input)).toFixed(1);
+        render();
+      });
     });
     fix.addEventListener('click', function () {
       p30.value = 0; p31.value = 0; p200.value = 0; p201.value = 0.5;
@@ -414,7 +458,9 @@
     toolbar.append(run, reset, hint);
 
     var editor = document.createElement('textarea');
-    editor.className = 'xe-py-editor';
+    editor.className = 'xe-py-editor rl-python-editor';
+    editor.id = 'ch03PythonEditor';
+    editor.dataset.editorKey = 'chapter-03-python';
     editor.spellcheck = false;
     editor.value = original;
     var output = document.createElement('pre');
@@ -426,6 +472,7 @@
 
     reset.addEventListener('click', function () {
       editor.value = original;
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
       output.textContent = '已恢复原始代码。';
     });
 

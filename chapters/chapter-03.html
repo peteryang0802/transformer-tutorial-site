@@ -15,6 +15,18 @@
 .xe-lab{border:1px solid #bfdbfe;background:linear-gradient(180deg,#f8fbff,#fff);border-radius:16px;padding:16px;margin:20px 0}
 .xe-lab h3{margin:0 0 8px;font-size:18px;color:#1e3a8a}
 .xe-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.xe-control-label{font-size:14px;font-weight:800;color:#334155;margin-right:2px}
+.xe-seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid #dbe4ef;border-radius:14px;background:#f1f5f9}
+.xe-seg .xe-btn{border-color:transparent;background:transparent;color:#334155;min-height:34px}
+.xe-seg .xe-btn.active{border-color:#2563eb;background:#2563eb;color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.22)}
+.xe-seg .xe-btn.xe-warn.active{border-color:#ea580c;background:#ea580c;box-shadow:0 2px 6px rgba(234,88,12,.2)}
+.xe-seg .xe-btn.xe-green.active{border-color:#16a34a;background:#16a34a;box-shadow:0 2px 6px rgba(22,163,74,.2)}
+.xe-actions{align-items:center}
+.xe-inline-hint{font-size:13px;color:#64748b}
+.xe-read-current{margin:10px 0;padding:9px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:14px;font-weight:700}
+.xe-person-row{border-radius:8px;padding:2px 6px;cursor:pointer;transition:background .15s ease}
+.xe-person-row:hover{background:#eff6ff}
+.xe-person-row.xe-person-active{background:#fef3c7;outline:1px solid #f59e0b}
 .xe-btn{appearance:none;border:1px solid #93c5fd;background:#fff;color:#1e40af;border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer;min-height:38px}
 .xe-btn.active{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:800}
 .xe-btn.xe-warn.active{background:#ea580c;border-color:#ea580c}
@@ -105,6 +117,11 @@
 </tbody>
 </table>
 </div>
+<p>方案 D 里的位置向量也不是天上掉下来的。妹妹的第二格原本是 <span class="mi">b＝2</span>，如果只想在这一格加一个座位数 <span class="mi">p</span>，可以先写成：</p>
+<div class="formula">[a,b]→[a,b＋p]</div>
+<p>第一格没有动，也就是给它加 0：</p>
+<div class="formula">[a＋0,b＋p]＝[a,b]＋[0,p]</div>
+<p>所以 <span class="mi">[0,p]</span> 只是把“第一格不动、第二格加一个数”写成向量加法。第 3 位先用 <span class="mi">p＝0</span>，第 20 位先用 <span class="mi">p＝1</span>，就得到 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。</p>
 <p>下面先考最基本的一张卷：同一个人换座位，他自己的数字变没变。</p>
 <div id="soft-2"></div>
 </section>
@@ -147,16 +164,19 @@
 
 <div class="xe-lab" id="orderExam">
 <h3>动手换一换：先逐行看同一个人</h3>
-<div class="xe-row" role="group" aria-label="选择位置放入方法">
-<button class="xe-btn active" type="button" data-method="add">加位置组</button>
-<button class="xe-btn xe-warn" type="button" data-method="mul">乘编号</button>
-<button class="xe-btn" type="button" data-method="catp">拼编号</button>
-<button class="xe-btn" type="button" data-method="catv">拼位置组</button>
-<button class="xe-btn" type="button" data-method="none">不加位置</button>
-</div>
 <div class="xe-row">
-<button class="xe-btn xe-green" id="xeSwap" type="button">交换两个人</button>
+<span class="xe-control-label" id="xeMethodLabel">写入办法</span>
+<div class="xe-seg" role="group" aria-labelledby="xeMethodLabel">
+<button class="xe-btn active" type="button" data-method="add" aria-pressed="true">加位置组</button>
+<button class="xe-btn xe-warn" type="button" data-method="mul" aria-pressed="false">乘编号</button>
+<button class="xe-btn" type="button" data-method="catp" aria-pressed="false">拼编号</button>
+<button class="xe-btn" type="button" data-method="catv" aria-pressed="false">拼位置组</button>
+<button class="xe-btn" type="button" data-method="none" aria-pressed="false">不加位置</button>
+</div>
+</div>
+<div class="xe-row xe-actions">
 <button class="xe-btn" id="xeReset" type="button">恢复原例</button>
+<span class="xe-inline-hint">左右两张卡片固定对照原句和交换座位后的结果；点人物那一行，两侧会一起高亮。</span>
 </div>
 <div class="xe-pos">
 <label>位置数
@@ -169,12 +189,10 @@
 <span>P₃＝[<input id="xeP30" type="number" step="0.1" value="0" aria-label="P3第一格"/>,<input id="xeP31" type="number" step="0.1" value="0" aria-label="P3第二格"/>]</span>
 <span>P₂₀＝[<input id="xeP200" type="number" step="0.1" value="0" aria-label="P20第一格"/>,<input id="xeP201" type="number" step="0.1" value="1" aria-label="P20第二格"/>]</span>
 </div>
-<div class="xe-row">
-<button class="xe-btn active" type="button" data-read="rows">逐行看写入</button>
-</div>
+<div class="xe-read-current" id="xeReadCurrent">当前看法：逐行看写入，不做汇总。</div>
 <div class="xe-grid">
 <div class="xe-card"><h4 id="xeTitleA">原句</h4><div class="xe-vec" id="xeRows"></div><div class="xe-sum" id="xeReadout"></div></div>
-<div class="xe-card"><h4>对照</h4><div class="xe-vec" id="xeCompareRows"></div><div class="xe-sum" id="xeCompareReadout"></div></div>
+<div class="xe-card"><h4 id="xeTitleB">交换座位后</h4><div class="xe-vec" id="xeCompareRows"></div><div class="xe-sum" id="xeCompareReadout"></div></div>
 </div>
 <div class="xe-verdict xe-pass" id="xeVerdict"></div>
 <p class="xe-note" id="xeNote"></p>
@@ -183,11 +201,15 @@
 <summary><span class="math-tag">提前探索</span>如果把多行汇总，写进去的位置还在吗？</summary>
 <div class="collapse-content">
 <p>这已经是下一个问题：后面的算法怎样读取多行。它不影响前面的写入检查，感兴趣再展开。</p>
-<div class="xe-row" role="group" aria-label="选择后续读法">
-<button class="xe-btn" type="button" data-read="sum">逐格求和</button>
-<button class="xe-btn" type="button" data-read="secondAdd">第二格直接加</button>
-<button class="xe-btn xe-green" type="button" data-read="secondSquare">第二格平方后加</button>
-<button class="xe-btn" type="button" data-read="epProduct">内容格×位置格再求和</button>
+<div class="xe-row">
+<span class="xe-control-label" id="xeReadLabel">换一种读法</span>
+<div class="xe-seg" role="group" aria-labelledby="xeReadLabel">
+<button class="xe-btn active" type="button" data-read="rows" aria-pressed="true">逐行看写入</button>
+<button class="xe-btn" type="button" data-read="sum" aria-pressed="false">逐格求和</button>
+<button class="xe-btn" type="button" data-read="secondAdd" aria-pressed="false">第二格直接加</button>
+<button class="xe-btn xe-green" type="button" data-read="secondSquare" aria-pressed="false">第二格平方后加</button>
+<button class="xe-btn" type="button" data-read="epProduct" aria-pressed="false">内容格×位置格再求和</button>
+</div>
 </div>
 <p class="xe-note">也可以把 P₂₀ 改成 [0, 0]、[0, 2]、[1, 0]，再切换读法。尤其最后一组：位置数字进了第一格，若只读第二格，仍然读不到它。信息放进去了，和后面的计算会读，是两件事。</p>
 </div>
@@ -203,9 +225,10 @@
 <div class="formula">(t₁,p₁)≠(t₂,p₂)</div>
 <p>就争取让写入后的向量也不同：</p>
 <div class="formula">f(E<sub>t₁</sub>,p₁)≠f(E<sub>t₂</sub>,p₂)</div>
-<p>大白话说，第一场看“同一个人挪动后有没有变化”，第二场看“任意两张人物和座位的组合卡能不能分开”。数学上把这种一一对应叫作单射。它是一个值得追求的信息保留目标，但不是说所有位置编码都必须做到；真出现碰撞，还要看碰撞会不会影响当前任务。</p>
+<p>大白话说，第一场看“同一个人挪动后有没有变化”，第二场看“任意两张人物和座位的组合卡能不能分开”。数学上把这种一一对应叫作单射。它是一个值得追求的信息保留目标，但不是说所有位置编码都必须做到；真出现两组算成同一行，还要看这个重复会不会影响当前任务。</p>
+<p>这里说的“重复”，不是两个 Token 在句子里撞在一起，而是两组不同的“人物＋座位”算出了同一个向量。教材里常把这种情况叫作“碰撞”，英文是 collision；后面正文尽量说“结果重复”或“算成同一行”。</p>
 
-<h3>先看乘法和相加的碰撞</h3>
+<h3>先看乘法和相加的重复问题</h3>
 <p>乘法可能把不同内容和位置乘成同一个结果。比如另一个 Token 的起始向量是 [2, 4]：</p>
 <div class="formula">[1,2]×2＝[2,4]</div>
 <div class="formula">[2,4]×1＝[2,4]</div>
@@ -224,21 +247,21 @@
 <tr><td>乘编号</td><td>不保证</td><td>不同内容、位置可能乘出同一组数；数值还可能随位置变大。</td></tr>
 <tr><td>拼编号</td><td>可以，前提是编号唯一</td><td>增加格数；原始编号的尺度要控制。</td></tr>
 <tr><td>拼位置向量</td><td>可以，前提是内容向量和位置向量各自可区分</td><td>增加的格数更多。</td></tr>
-<tr><td>加位置向量</td><td>不保证</td><td>内容和位置混在同一格，位置表选得不好时可能碰撞。</td></tr>
+<tr><td>加位置向量</td><td>不保证</td><td>内容和位置混在同一格，位置表选得不好时，不同组合可能算成同一行。</td></tr>
 </tbody>
 </table>
 </div>
 
 <div class="xe-lab" id="collisionLab">
-<h3>动手改位置向量：碰撞能不能消除？</h3>
+<h3>动手改位置向量：能不能让六组结果都不同？</h3>
 <p>第二章里有三个 Token：小明 [1,0]、故事 [1,1]、妹妹 [1,2]。先让第 3 位加 [0,0]，第 20 位加 [0,1]，看看六个“人物＋座位”组合。</p>
 <div class="xe-pos">
 <label>P₃＝[
-<input id="cP30" type="number" step="0.1" value="0" aria-label="碰撞实验P3第一格"/>,
-<input id="cP31" type="number" step="0.1" value="0" aria-label="碰撞实验P3第二格"/>]</label>
+<input id="cP30" type="number" step="0.1" value="0" aria-label="重复结果实验P3第一格"/>,
+<input id="cP31" type="number" step="0.1" value="0" aria-label="重复结果实验P3第二格"/>]</label>
 <label>P₂₀＝[
-<input id="cP200" type="number" step="0.1" value="0" aria-label="碰撞实验P20第一格"/>,
-<input id="cP201" type="number" step="0.1" value="1" aria-label="碰撞实验P20第二格"/>]</label>
+<input id="cP200" type="number" step="0.1" value="0" aria-label="重复结果实验P20第一格"/>,
+<input id="cP201" type="number" step="0.1" value="1" aria-label="重复结果实验P20第二格"/>]</label>
 <button class="xe-btn xe-green" id="cFix" type="button">改成 [0,0.5] 试试</button>
 <button class="xe-btn" id="cReset" type="button">恢复第一次尝试</button>
 </div>
@@ -252,7 +275,50 @@
 <p class="xe-note" id="cNote"></p>
 </div>
 
-<p>所以，更准确的说法不是“相加必然丢信息”，而是：相加没有天然的无碰撞保证；位置表设计得好，有限范围内的组合可能全部错开。若以后遇到更多 Token、更长句子，或者碰撞开始影响判断，还可以换位置表、加维度，或者回到拼接。</p>
+<p>所以，更准确的说法不是“相加必然丢信息”，而是：相加没有天然保证所有组合都不重复；位置表设计得好，有限范围内的组合可能全部错开。若以后遇到更多 Token、更长句子，或者重复结果开始影响判断，还可以换位置表、加维度，或者回到拼接。</p>
+
+<details class="collapse math-card">
+<summary><span class="math-tag">数学番外</span>为什么 0.5 能错开？哪些位置数会得到同一个结果？</summary>
+<div class="collapse-content">
+<p>先只看第二格。三个 Token 原来的第二格是 <span class="mi">0、1、2</span>。第 3 位加 0，第 20 位加 <span class="mi">p</span>，两组数就是：</p>
+<div class="formula">A＝{0,1,2}，B＝{p,1＋p,2＋p}</div>
+<p>如果两组里有同一个数，比如 <span class="mi">e<sub>i</sub>＝e<sub>j</sub>＋p</span>，整理一下：</p>
+<div class="formula">p＝e<sub>i</sub>−e<sub>j</sub></div>
+<p>这里内容数字的差只能是 <span class="mi">−2、−1、0、1、2</span>。所以在这个小例子里，只有 <span class="mi">p</span> 取这五个整数时才会撞上。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>p</th><th>第 20 位的三个数</th><th>重复组数</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0、1、2</td><td>3</td></tr>
+<tr><td>0.1</td><td>0.1、1.1、2.1</td><td>0</td></tr>
+<tr><td>0.5</td><td>0.5、1.5、2.5</td><td>0</td></tr>
+<tr><td>1</td><td>1、2、3</td><td>2</td></tr>
+<tr><td>1.5</td><td>1.5、2.5、3.5</td><td>0</td></tr>
+<tr><td>2</td><td>2、3、4</td><td>1</td></tr>
+<tr><td>3</td><td>3、4、5</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>推广到两维向量。若两个不同的“内容＋位置”组合撞上，就有：</p>
+<div class="formula">E<sub>a</sub>＋P<sub>i</sub>＝E<sub>b</sub>＋P<sub>j</sub></div>
+<p>移项后得到：</p>
+<div class="formula">E<sub>a</sub>−E<sub>b</sub>＝P<sub>j</sub>−P<sub>i</sub></div>
+<p>也就是说，内容向量的差，恰好等于某两个位置向量的差时，两组不同输入就会得到同一个结果。</p>
+<p>电脑存小数时还可能有 <span class="mi">0.1＋1−1</span> 这类舍入误差。当前输入按一位小数设计，程序比较前会先归整到十分位；如果以后允许更多位小数，比较精度也要一起改。</p>
+</div>
+</details>
+
+<details class="collapse math-card">
+<summary><span class="math-tag">再往深想</span>没有精确撞上，就一定稳吗？</summary>
+<div class="collapse-content">
+<p><strong>1. 如果内容都用整数，位置只用 0 到 1 之间互不相同的小数，能不能彻底避免结果重复？</strong></p>
+<p>在精确数学里，小数部分可以把位置分开。可电脑的小数有精度上限，后面的计算还可能把很小的差别磨掉。数学上能区分，不等于机器里一定稳定。</p>
+<p><strong>2. 位置都限制在有限范围里，句子越来越长会怎样？</strong></p>
+<p>点越多，相邻点之间的空隙通常越小。想保持足够间距，就要增加维度、扩大范围，或者换一种更有结构的位置表示。</p>
+<p><strong>3. 两个向量没有完全相等，只是距离只有 0.000001，算成功保留信息吗？</strong></p>
+<p>这要看后面的计算和误差。精确不相等只过了第一道关；抗舍入、抗噪声、能被后续算法稳定读出来，是另一道更实际的关。</p>
+</div>
+</details>
 <div id="soft-4"></div>
 </section>
 
@@ -296,8 +362,8 @@
 </div>
 <p>如果以后每个 Token 本来就有几千格，多接一个编号的相对代价会小很多；但在现在的两维手算例子里，每多一格，表格、乘法和后续演示都会明显变重。这个问题先记住，等真实维度出现时再重新算。</p>
 <p>拼接的好处很直接：内容和位置分开放，信息完整，也不怕零向量被乘没。如果愿意增加格子，它是很好的办法。</p>
-<p>我们还想同时试另一条路：沿用原来的两格，让位置以一组有界数字加进来，避免真实编号把内容放大几十倍、几百倍。相加满足这些要求。它确实可能碰撞，但前面也看到，调整位置向量后，有限的六个组合可以全部错开。</p>
-<p>所以暂时沿着相加这条路走。它不是唯一正确答案，也没有保证永不碰撞。若以后遇到更多 Token、更长句子，或者碰撞真的挡住判断，我们再回来换位置表、加维度，或者改用拼接。</p>
+<p>我们还想同时试另一条路：沿用原来的两格，让位置以一组有界数字加进来，避免真实编号把内容放大几十倍、几百倍。相加满足这些要求。它确实可能让不同组合算成同一行，但前面也看到，调整位置向量后，有限的六个组合可以全部错开。</p>
+<p>所以暂时沿着相加这条路走。它不是唯一正确答案，也没有保证永不重复。若以后遇到更多 Token、更长句子，或者重复结果真的挡住判断，我们再回来换位置表、加维度，或者改用拼接。</p>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">再往远想</span>三个还没有回答的位置问题</summary>
@@ -449,7 +515,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”：同一个 Token 换位置后，当前行可以带上位置变化。四种办法在指定例子里都能写入；拼接更利于完整保留内容和位置，相加和乘法更省格，但要面对碰撞和尺度。我们暂时用有界的二维位置向量和相加继续手算，遇到绕不过去的碰撞再回来改。</p><p>位置写进每一行以后，下一篇解决“我身边有谁”：把前面邻居的信息取过来，看看邻词变化怎样传到当前 Token。</p></div>
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”：同一个 Token 换位置后，当前行可以带上位置变化。四种办法在指定例子里都能写入；拼接更利于完整保留内容和位置，相加和乘法更省格，但要面对结果重复和数值尺度。我们暂时用有界的二维位置向量和相加继续手算，遇到绕不过去的重复结果再回来改。</p><p>位置写进每一行以后，下一篇解决“我身边有谁”：把前面邻居的信息取过来，看看邻词变化怎样传到当前 Token。</p></div>
 <nav class="nav-bar">
 <a href="chapter-02.html">← 第 2 篇</a>
 <a href="chapter-04.html">第 4 篇 →</a>
@@ -461,111 +527,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/step-interact.js?v=20261205-audit1"></script>
-<script src="../js/chapter03-lab.js?v=20261205-ch3write1"></script>
-<script>
-(function(){ return;
-  var root=document.getElementById('orderExam');
-  if(!root) return;
-  var method='add', read='sum', swapped=false;
-  var p3=[0,0];
-  function nums(id){
-    return [parseFloat(document.getElementById(id+'0').value)||0, parseFloat(document.getElementById(id+'1').value)||0];
-  }
-  function posFor(seat){ return seat===3 ? p3 : nums('xeP'); }
-  function rawRows(){
-    var first={name:'小明',e:[1,0],seat:3};
-    var second={name:'妹妹',e:[1,2],seat:20};
-    return swapped ? [second,first] : [first,second];
-  }
-  function transform(item){
-    var p=posFor(item.seat), scalar=item.seat, e=item.e;
-    if(method==='mul') return e.map(function(x){return x*scalar;});
-    if(method==='catp') return e.concat([scalar]);
-    if(method==='catv') return e.concat(p);
-    if(method==='add') return [e[0]+p[0], e[1]+p[1]];
-    return e.slice();
-  }
-  function sumRows(rows){
-    var len=Math.max.apply(null,rows.map(function(r){return r.length;}));
-    var out=[];
-    for(var i=0;i<len;i++) out.push(rows.reduce(function(a,r){return a+(r[i]||0);},0));
-    return out;
-  }
-  function secondAdd(rows){ return rows.reduce(function(a,r){return a+r[1];},0); }
-  function secondSquare(rows){ return rows.reduce(function(a,r){return a+r[1]*r[1];},0); }
-  function fmt(x){ return Number.isInteger(x)?String(x):(Math.round(x*1000)/1000).toString(); }
-  function vec(a){ return '['+a.map(fmt).join(', ')+']'; }
-  function signature(rows){
-    if(read==='secondAdd') return String(secondAdd(rows));
-    if(read==='secondSquare') return String(secondSquare(rows));
-    return vec(sumRows(rows));
-  }
-  function readout(rows){
-    if(read==='secondAdd') return '第二格之和：'+fmt(secondAdd(rows));
-    if(read==='secondSquare') return '第二格平方和：'+fmt(secondSquare(rows));
-    return '逐格求和：'+vec(sumRows(rows));
-  }
-  function renderCard(elRows,elOut){
-    var data=rawRows();
-    var transformed=data.map(function(item){
-      var r=transform(item);
-      return item.name+' '+vec(item.e)+' → '+vec(r);
-    });
-    elRows.innerHTML=transformed.map(function(t){return '<div>'+t+'</div>';}).join('');
-    elOut.textContent=readout(transformed.map(function(_,i){return transform(data[i]);}));
-    return transformed.map(function(_,i){return transform(data[i]);});
-  }
-  function render(){
-    document.getElementById('xeTitleA').textContent=swapped?'交换后的句子':'原句：小明借给妹妹';
-    var rowsA=renderCard(document.getElementById('xeRows'),document.getElementById('xeReadout'));
-    var old=swapped; swapped=!old;
-    var rowsB=renderCard(document.getElementById('xeCompareRows'),document.getElementById('xeCompareReadout'));
-    swapped=old;
-    var same=signature(rowsA)===signature(rowsB);
-    var verdict=document.getElementById('xeVerdict');
-    verdict.className='xe-verdict '+(same?'xe-fail':'xe-pass');
-    verdict.textContent=same?'这次读法没有区分开。':'这次读法得到了不同结果。';
-    var notes={
-      none:'没有位置时，交换两个人不会改变逐格求和；第二格的平方和也相同。',
-      mul:'乘法让每个内容数乘上自己的位置，产生了 e×p 这一项。它通过当前考卷，但还要检查数值尺度和别的反例。',
-      catp:'单独看每一行，编号还在。可逐格求和时，位置列仍是 3＋20；如果后续算法不读新增的第三格，信息就没有参与判断。',
-      catv:'多个位置格被保留下来了。但逐格求和仍会把两个位置向量加在一起；能不能用上，取决于后面是否读取这些格。',
-      add:'相加保持两格，却把内容和位置混在一起。若后面只做线性求和，交换带来的变化会被加法交换律抵消。'
-    };
-    var readNotes={
-      sum:'当前读法是把所有对应格直接相加。',
-      secondAdd:'当前只读变换后向量的第二格，再直接相加。',
-      secondSquare:'平方让 (e+p)² 里出现 2ep，内容和位置的配对有机会影响结果。它只是验证读法，不是完整语言模型。'
-    };
-    document.getElementById('xeNote').textContent=notes[method]+' '+readNotes[read];
-  }
-  root.querySelectorAll('[data-method]').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      method=btn.dataset.method;
-      root.querySelectorAll('[data-method]').forEach(function(b){b.classList.toggle('active',b===btn);});
-      render();
-    });
-  });
-  root.querySelectorAll('[data-read]').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      read=btn.dataset.read;
-      root.querySelectorAll('[data-read]').forEach(function(b){b.classList.toggle('active',b===btn);});
-      render();
-    });
-  });
-  document.getElementById('xeSwap').addEventListener('click',function(){swapped=!swapped;render();});
-  document.getElementById('xeReset').addEventListener('click',function(){
-    swapped=false; method='add'; read='sum';
-    document.getElementById('xeP0').value=0;
-    document.getElementById('xeP1').value=1;
-    root.querySelectorAll('[data-method]').forEach(function(b){b.classList.toggle('active',b.dataset.method==='add');});
-    root.querySelectorAll('[data-read]').forEach(function(b){b.classList.toggle('active',b.dataset.read==='sum');});
-    render();
-  });
-  ['xeP0','xeP1'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});
-  render();
-})();
-</script>
+<script src="../js/chapter03-lab.js?v=20261205-ch3write2"></script>
 <script>
         (function () {
             var chapterId = '03';
@@ -584,6 +546,6 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/reading-mode.js?v=20261205-read3"></script>
+<script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

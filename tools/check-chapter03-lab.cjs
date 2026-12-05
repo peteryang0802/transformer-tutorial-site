@@ -60,4 +60,14 @@ const collisionFixed = lab.computeCollisions([0, 0], [0, 0.5]);
 assert.strictEqual(collisionFixed.distinct, 6);
 assert.strictEqual(collisionFixed.collisionGroups, 0);
 
+[
+  { p31: -0.9, p201: 0.1, distinct: 4, groups: 2 },
+  { p31: -0.8, p201: 0.2, distinct: 4, groups: 2 },
+  { p31: 0, p201: 0, distinct: 3, groups: 3 }
+].forEach(({ p31, p201, distinct, groups }) => {
+  const result = lab.computeCollisions([0, p31], [0, p201]);
+  assert.strictEqual(result.distinct, distinct, `distinct for ${p31}/${p201}`);
+  assert.strictEqual(result.collisionGroups, groups, `groups for ${p31}/${p201}`);
+});
+
 console.log('chapter03-lab assertions passed');

@@ -45,8 +45,8 @@ for (let n = 1; n <= 18; n += 1) {
   if (/<details\b[^>]*\bopen\b/i.test(html)) failures.push(`${n}: a details block is open on first load`);
 
   if (n === 3) {
-    if (!text.includes('同一个人换座位') || !text.includes('碰撞能不能消除')) {
-      failures.push('3: write checks and collision lab must stay on main path');
+    if (!text.includes('同一个人换座位') || !text.includes('能不能让六组结果都不同')) {
+      failures.push('3: write checks and duplicate-result lab must stay on main path');
     }
     if (text.includes('平方以后，交叉项出来了')) {
       failures.push('3: sum/square deep dive should be collapsed after the write-mainline');
