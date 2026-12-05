@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 2 篇：给每个 Token 配一组数</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r6" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r7" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -28,6 +28,7 @@
 <li>也不表示她更重要。</li>
 </ul>
 <p>编号就像身份证号，拿它们相减，算不出两个人的年龄差。</p>
+<p>但编号不是没用。它不直接当成向量里的数，而是负责找到对应那一行。这个区别，等下查到“妹妹”时就能看到。</p>
 <p>再看两处“故事”。同一个 Token，编号都是 11，可一处在“故事｜书”里，另一处在“讲｜这个｜故事”里。编号能告诉电脑“两处都是故事”，但这两个位置、周围文字带来的区别，它说明不了。</p>
 <p>我们既想让这两个“故事”共用一个起点，又想让它们各自遇到的区别也能参与计算。怎么办？</p>
 <div id="soft-1"></div>
@@ -41,7 +42,7 @@
 </ul>
 <p>照这个思路，编号负责查找，再准备一组数字，让同一个 Token 不同方面的联系可以拿来算。</p>
 <p>先从两个数试起，比如“妹妹”暂用 [1, 2]。</p>
-<p>为什么是 1 和 2？我们只是先试试，用好算的数把存取和计算的办法弄清楚。</p>
+<p>为什么是 1 和 2？真实模型通常从很多个小的随机数起步。这里只有两格，还得能手算，就直接挑了 1 和 2。</p>
 <p>换一组也行。合不合用，得放进后面的计算看结果才知道。</p>
 <p>这样按顺序排好的一组数，数学上叫<strong>向量</strong>。</p>
 <ul class="bullet-list">
@@ -83,6 +84,24 @@
 <p>电脑要用“妹妹”时，先找它的编号 17，再到表里取出对应那一行 [1, 2]。</p>
 <p>我们用 <span class="mi">d</span> 表示每个向量有几格，这里 <span class="mi">d＝2</span>。</p>
 <p>这种把 Token 用向量表示、放进能计算的数字空间的办法，叫<strong>嵌入</strong>（Embedding）。</p>
+<p>这里先把 <span class="mi">E</span> 和当前句子的计算结果分开。第一册只看电脑怎样处理一句话，所以 <span class="mi">E</span> 先固定：不管查多少次，“妹妹”这一行出发时都是 [1, 2]。查表之后再加位置、逐层计算，改变的是当前这句话的向量。下一篇会把按位置排好的句子矩阵记作 <span class="mi">X</span>。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">训练时再看</span><span class="mi">E</span> 里的数永远不变吗？</summary>
+<div class="collapse-content">
+<p>正常回答问题时，模型不会因为读了一句“苹果手机”，就回头把词表里“苹果”的起始向量永久改掉。它只是在当前这句话的计算中，得到新的上下文向量。</p>
+<p>真正训练模型时，标准做法通常会让嵌入矩阵 <span class="mi">E</span> 和后面的权重一起接受反向传播调整。训练结束、开始回答问题后，这些参数一般就固定下来。</p>
+<table>
+<thead><tr><th>对象</th><th>正常回答一句话</th><th>训练时</th></tr></thead>
+<tbody>
+<tr><td>Token 编号和词表映射</td><td>固定</td><td>通常也固定</td></tr>
+<tr><td>起始向量矩阵 <span class="mi">E</span></td><td>固定，只负责被查</td><td>通常会更新</td></tr>
+<tr><td>当前句子的向量 <span class="mi">X</span></td><td>随输入和计算层数变化</td><td>同样是每句话的临时计算结果</td></tr>
+</tbody>
+</table>
+<p>也可以从训练开始就把 <span class="mi">E</span> 冻结，只训练后面的网络。只要每个 Token 的初始向量仍能把彼此区分开，后面的层就有机会学习它们之间的关系。代价是后面的网络要承担更多工作，训练效果和效率可能受影响。</p>
+<p>第一册先不展开训练。这里的 <span class="mi">E</span> 是人为挑好的教学数字；第二册讲到模型怎样从数据里学习时，再看它具体怎么更新。</p>
+</div>
+</details>
 <div class="demo-card" data-chapter="02" data-station="2" id="lookupTableDemo"></div>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>什么是矩阵？</summary>
@@ -102,6 +121,66 @@
 <div class="math-eg">
 <p>27 行、2 列的意思：一共 27 个向量，每个向量两格。</p>
 <p>后面会反复看到“<span class="mi">n</span> 行 <span class="mi">d</span> 列”，就是 <span class="mi">n</span> 个位置、每个位置的向量有 <span class="mi">d</span> 格。</p>
+</div>
+</div>
+</details>
+<details class="collapse math-card" open>
+<summary><span class="math-tag">动手交互</span>One-Hot 乘一下，为什么正好等于查表？</summary>
+<div class="collapse-content">
+<p>把词表先缩成 3 个 Token，编号临时从 0 开始。真实词表有 27 行，小明、故事、妹妹的编号是 2、11、17；这里只是把矩阵变短，方便看乘法。</p>
+<div class="oh-lab" id="oneHotLab">
+  <div class="oh-token-row" role="group" aria-label="选择一个 Token">
+    <button class="oh-token-btn active" type="button" data-token="0">小明 · 0</button>
+    <button class="oh-token-btn" type="button" data-token="1">故事 · 1</button>
+    <button class="oh-token-btn" type="button" data-token="2">妹妹 · 2</button>
+  </div>
+  <div class="oh-main">
+    <div class="oh-block">
+      <p class="oh-caption">编号先变成 One-Hot</p>
+      <div class="oh-vector" aria-label="One-Hot 向量">
+        <span class="oh-bracket">[</span>
+        <span class="oh-cell one" data-input-cell="0">1</span>
+        <span class="oh-cell" data-input-cell="1">0</span>
+        <span class="oh-cell" data-input-cell="2">0</span>
+        <span class="oh-bracket">]</span>
+      </div>
+    </div>
+    <span class="oh-op" aria-hidden="true">×</span>
+    <div class="oh-block">
+      <p class="oh-caption">嵌入矩阵 E</p>
+      <div class="oh-matrix">
+        <span class="oh-bracket" aria-hidden="true">[</span>
+        <div class="oh-matrix-inner">
+          <div class="oh-matrix-row active" data-row="0">
+            <span class="oh-cell">1</span><span class="oh-cell">0</span>
+          </div>
+          <div class="oh-matrix-row" data-row="1">
+            <span class="oh-cell">1</span><span class="oh-cell">1</span>
+          </div>
+          <div class="oh-matrix-row" data-row="2">
+            <span class="oh-cell">1</span><span class="oh-cell">2</span>
+          </div>
+        </div>
+        <span class="oh-bracket" aria-hidden="true">]</span>
+      </div>
+    </div>
+    <span class="oh-op" aria-hidden="true">=</span>
+    <div class="oh-block oh-output">
+      <p class="oh-caption">取到的向量</p>
+      <div class="oh-vector" aria-label="输出向量">
+        <span class="oh-bracket">[</span>
+        <span class="oh-cell" data-output-cell="0">1</span>
+        <span class="oh-cell" data-output-cell="1">0</span>
+        <span class="oh-bracket">]</span>
+      </div>
+    </div>
+  </div>
+  <div class="oh-formulas">
+    <div class="oh-formula" id="ohFormula0">1×1 + 0×1 + 0×1 = 1</div>
+    <div class="oh-formula" id="ohFormula1">1×0 + 0×1 + 0×2 = 0</div>
+  </div>
+  <p class="oh-note" id="ohExplain"><strong>1 落在第 0 格。</strong>前面的 0 把另外两行乘没，最后只剩小明这一行。</p>
+  <p class="oh-note">所以 <strong>One-Hot 向量 × E = E 中对应编号的那一行</strong>。电脑实际运行时直接按编号取行，不会真的拿一长串 0 去做乘法；两种写法得到的结果一样。编号也不是被当成 17 这样的数值塞进向量，它只决定那个 1 放在哪一格。</p>
 </div>
 </div>
 </details>
@@ -162,6 +241,47 @@
             DemoInteract.renderEmbeddingMap(document.getElementById('embeddingMapDemo'));
             StepInteract.renderLookupTable(document.getElementById('lookupTableDemo'));
             bindTabSwitch(document.getElementById('twoTableSwitch'));
+            initOneHotLab();
+
+            function initOneHotLab() {
+                const lab = document.getElementById('oneHotLab');
+                if (!lab) return;
+                const E = [[1, 0], [1, 1], [1, 2]];
+                const names = ['小明', '故事', '妹妹'];
+                const explanations = [
+                    '<strong>1 落在第 0 格。</strong>前面的 0 把另外两行乘没，最后只剩小明这一行。',
+                    '<strong>1 落在第 1 格。</strong>另外两行都被 0 乘掉，最后取出故事这一行 [1, 1]。',
+                    '<strong>1 落在第 2 格。</strong>另外两行都被 0 乘掉，最后取出妹妹这一行 [1, 2]。'
+                ];
+                const buttons = Array.from(lab.querySelectorAll('.oh-token-btn'));
+                const inputCells = Array.from(lab.querySelectorAll('[data-input-cell]'));
+                const matrixRows = Array.from(lab.querySelectorAll('.oh-matrix-row'));
+                const outputCells = Array.from(lab.querySelectorAll('[data-output-cell]'));
+                const formulas = [document.getElementById('ohFormula0'), document.getElementById('ohFormula1')];
+                const explain = document.getElementById('ohExplain');
+
+                function select(tokenIndex) {
+                    buttons.forEach((btn, i) => {
+                        const active = i === tokenIndex;
+                        btn.classList.toggle('active', active);
+                        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    });
+                    inputCells.forEach((cell, i) => {
+                        cell.textContent = i === tokenIndex ? '1' : '0';
+                        cell.classList.toggle('one', i === tokenIndex);
+                    });
+                    matrixRows.forEach((row, i) => row.classList.toggle('active', i === tokenIndex));
+                    outputCells.forEach((cell, j) => { cell.textContent = E[tokenIndex][j]; });
+                    formulas.forEach((formula, j) => {
+                        const terms = E.map((row, r) => `${r === tokenIndex ? 1 : 0}×${row[j]}`).join(' + ');
+                        formula.textContent = `${terms} = ${E[tokenIndex][j]}`;
+                    });
+                    explain.innerHTML = explanations[tokenIndex];
+                }
+
+                buttons.forEach(btn => btn.addEventListener('click', () => select(Number(btn.dataset.token))));
+                select(0);
+            }
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);
                 if (m) makeSoftMark(m, chapterId, i - 1);
