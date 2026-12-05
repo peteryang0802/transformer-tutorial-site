@@ -115,6 +115,12 @@
     <div class="unproved"><b>还不能外推</b><ul><li>Q/K 是所有模型的唯一选择。</li><li>真实句子里的注意力权重等于语言理解本身。</li></ul></div>
   </div>
 </aside>
+<aside class="transfer-card">
+  <span class="qlabel">额外阅读</span>
+  <h3>为什么注意力需要足够的维度？</h3>
+  <p>如果 Q、K 只有一维，Softmax 前的分数矩阵是一次外积，秩最多为 1。数学番外里用单位矩阵的例子，说明了维度对分数矩阵表达能力的限制，也标清了 Softmax 和多头的边界。</p>
+  <a class="run-btn" href="../why-high-dimensional.html#attention-rank">看秩的推导</a>
+</aside>
 <div id="researchLabMount"></div>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：正反查同分会造成 A&gt;C&gt;B&gt;A 的死结。</p><p>下一篇接着看：分开“我去查”和“别人来查我”。</p></div><nav class="nav-bar">
 <a href="chapter-07.html">← 第 7 篇</a>

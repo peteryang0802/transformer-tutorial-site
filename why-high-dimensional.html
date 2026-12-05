@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>数学番外：为什么要把编号变成高维向量？</title>
+<link href="favicon.ico" rel="icon" type="image/x-icon"/>
+<link href="css/style.css?v=20261205-r7" rel="stylesheet"/>
+<style>
+  .extra-hero { border: 1px solid #c7d2fe; background: linear-gradient(135deg,#eef2ff,#f0f9ff); border-radius: 18px; padding: 20px; margin: 18px 0; }
+  .extra-hero .kicker { display:inline-block; font-size:13px; font-weight:800; color:#4338ca; background:#e0e7ff; border-radius:999px; padding:4px 12px; margin-bottom:10px; }
+  .extra-toc { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:14px 0 22px; }
+  .extra-toc a { display:block; padding:9px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; color:#334155; text-decoration:none; font-size:14px; }
+  .read-map td:first-child { white-space:nowrap; font-weight:700; color:#4338ca; }
+  .table-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:12px 0; }
+  .math-pre { overflow-x:auto; padding:12px 14px; border-radius:12px; background:#0f172a; color:#e2e8f0; font-size:14px; line-height:1.7; margin:12px 0; }
+  .note-blue { border-left:4px solid #0284c7; background:#f0f9ff; padding:12px 14px; border-radius:0 12px 12px 0; margin:14px 0; }
+  .note-amber { border-left:4px solid #d97706; background:#fffbeb; padding:12px 14px; border-radius:0 12px 12px 0; margin:14px 0; }
+  .note-violet { border-left:4px solid #7c3aed; background:#f5f3ff; padding:12px 14px; border-radius:0 12px 12px 0; margin:14px 0; }
+  .extra-nav { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0; }
+  .extra-nav a { text-decoration:none; font-weight:800; color:#075985; background:#e0f2fe; padding:9px 14px; border-radius:999px; }
+  @media (max-width:600px) {
+    .extra-hero { padding:16px 14px; }
+    .extra-toc { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<nav class="nav-bar">
+<a href="index.html">← 返回目录</a>
+<a href="chapters/chapter-02.html">回到第 2 篇</a>
+</nav>
+
+<div class="extra-hero">
+  <span class="kicker">第一册 · 数学番外</span>
+  <h1 class="chapter-title" style="margin:4px 0 10px;">为什么要把编号变成高维向量？</h1>
+  <p>这是一篇额外阅读，不是主线必经之路。第 2 篇只要先记住：编号负责查行，起始向量负责参与计算。这里把“为什么不直接拿编号算”“高维到底多了什么自由”“一维是不是绝对不行”一次算清楚。</p>
+</div>
+
+<div class="note-blue">
+<strong>什么时候读哪一段：</strong>
+<ul class="bullet-list">
+<li>刚读完第 2 篇：看第 1、2、5 节的结论即可，方程看不懂可以先跳。</li>
+<li>读完第 8 篇：回来看第 6 节，注意力分数矩阵为什么会受维度限制。</li>
+<li>读完第 10 篇：第 4 节的矩阵合并会更顺。</li>
+<li>读完第 11 篇：看第 7 节，随机方向为什么会靠近垂直。</li>
+<li>读完第 14 篇：看第 5 节，ReLU 怎样给一维表示加折点。</li>
+</ul>
+</div>
+
+<div class="table-scroll">
+<table class="read-map">
+<thead><tr><th>问题</th><th>先记住的结论</th></tr></thead>
+<tbody>
+<tr><td>只区分 Token 身份</td><td>不同整数、One-Hot、互异随机向量都能做到。</td></tr>
+<tr><td>高维向量的价值</td><td>多出可以独立调节的方向，很多关系更容易用线性计算提取。</td></tr>
+<tr><td>一维是否绝对不行</td><td>不是。非线性网络、多个阈值和多项式插值都可能解决；代价和学习难度不同。</td></tr>
+<tr><td>训练时的 Embedding</td><td>标准全参数训练通常会更新它；冻结也可以，但后面的网络要承担更多工作。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="extra-toc">
+<a href="#question">1. 先把问题问准</a>
+<a href="#linear-1d">2. 三个点，一条直线</a>
+<a href="#linear-2d">3. 加一维后发生了什么</a>
+<a href="#multiple-tasks">4. 同一组向量，多种判断</a>
+<a href="#nonlinear">5. 一维不是绝对无解</a>
+<a href="#attention-rank">6. 注意力分数矩阵的秩</a>
+<a href="#random-directions">7. 高维随机方向</a>
+<a href="#trainable">8. 为什么还允许训练 E</a>
+<a href="#comparison">9. 几种方案放在一起</a>
+</div>
+
+<section class="station">
+<h2 id="question">1. 先把问题问准</h2>
+<p>“把低维离散信息映射到高维连续空间”这句话里，有两个地方容易混。</p>
+<p>第一，One-Hot 向量的维度等于词表大小，它也可以是高维的，但仍然是离散、稀疏的：只有一个位置是 1，其他都是 0。</p>
+<p>第二，Embedding 的关键不只是“维度变高”，而是把每个 Token 对应到一组稠密的、通常可学习的连续数字。</p>
+<p>如果任务只是区分不同 Token，一维整数就够了。十万个 Token，给十万个不同编号即可。把随机向量永久冻结，只要这些向量两两不同，从身份识别的角度看，它仍然是编号的另一种写法。</p>
+<p>高维表示真正多出来的东西，是<strong>可以独立操作的方向</strong>。后面的点积、矩阵变换和注意力，可以在这些方向上组合不同关系。</p>
+</section>
+
+<section class="station">
+<h2 id="linear-1d">2. 三个点，一条直线</h2>
+<p>先造一个只有三个词的小世界。这里的编号是为了计算方便临时排的，不是原句词表里的真实编号。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Token</th><th>编号 x</th><th>是不是人</th></tr></thead>
+<tbody>
+<tr><td>爸爸</td><td>1</td><td>1</td></tr>
+<tr><td>汽车</td><td>2</td><td>0</td></tr>
+<tr><td>妈妈</td><td>3</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<p>假设只用最基本的一次线性计算：</p>
+<div class="formula">y = wx + b</div>
+<p>希望三个点同时满足：</p>
+<div class="math-pre">w + b = 1
+2w + b = 0
+3w + b = 1</div>
+<p>先用前两个方程：</p>
+<div class="formula">w = −1，b = 2</div>
+<p>代入第三个点：</p>
+<div class="formula">3 × (−1) + 2 = −1</div>
+<p>但目标是 1。矛盾。</p>
+<p>从图上看，目标点是两端高、中间低。一条直线没法同时精确经过这三个点。如果只要求分类、不要求输出正好等于 0 和 1，一个一维阈值通常也只能选出左边一段或右边一段，没法把位于两端的“爸爸、妈妈”同时选中，又把中间的“汽车”排除。</p>
+<div class="note-amber">
+<strong>限定条件：</strong>这里说的是“编号固定、只有一个输入、只做一次仿射打分”。如果词表把人和物排在一起，阈值可能就够用；允许两个阈值或非线性函数，结论也会变。
+</div>
+</section>
+
+<section class="station">
+<h2 id="linear-2d">3. 加一维后发生了什么</h2>
+<p>现在给三个词各配一组二维数。它们不是训练出来的语义坐标，只是为了手算选的简单整数；在这个思想实验里先冻结。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Token</th><th>x₁</th><th>x₂</th></tr></thead>
+<tbody>
+<tr><td>爸爸</td><td>1</td><td>2</td></tr>
+<tr><td>汽车</td><td>3</td><td>1</td></tr>
+<tr><td>妈妈</td><td>2</td><td>3</td></tr>
+</tbody>
+</table>
+</div>
+<p>计算变成：</p>
+<div class="formula">y = w₁x₁ + w₂x₂ + b</div>
+<p>三个方程是：</p>
+<div class="math-pre"> w₁ + 2w₂ + b = 1
+3w₁ +  w₂ + b = 0
+2w₁ + 3w₂ + b = 1</div>
+<p>可以解出：</p>
+<div class="formula">w₁ = −1/3，w₂ = 1/3，b = 2/3</div>
+<p>所以：</p>
+<div class="formula">y = (−x₁ + x₂ + 2) / 3</div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Token</th><th>代入</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>爸爸</td><td>(−1 + 2 + 2) / 3</td><td>1</td></tr>
+<tr><td>汽车</td><td>(−3 + 1 + 2) / 3</td><td>0</td></tr>
+<tr><td>妈妈</td><td>(−2 + 3 + 2) / 3</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<p>起始向量没有被修改，只调整了后面的计算参数，就把“是不是人”这个目标算出来了。</p>
+<p>为什么多一维会有帮助？因为可调的独立参数变多了。一维输入有 w 和 b 两个旋钮；二维输入有 w₁、w₂、b 三个旋钮。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>输入维度</th><th>计算</th><th>参数数量</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>w₁x₁ + b</td><td>2</td></tr>
+<tr><td>2</td><td>w₁x₁ + w₂x₂ + b</td><td>3</td></tr>
+<tr><td>100</td><td>Σwᵢxᵢ + b</td><td>101</td></tr>
+<tr><td>4096</td><td>Σwᵢxᵢ + b</td><td>4097</td></tr>
+</tbody>
+</table>
+</div>
+<p>更一般地说，如果 d 维输入点满足仿射独立条件，一个仿射变换最多可以精确拟合 d + 1 个任意指定的标量目标。</p>
+<p>但维度增加只提供可能性，不保证任意数据都能线性分开。如果三个二维点恰好落在同一条直线上，而目标仍要求两端高、中间低，问题还会回来。</p>
+</section>
+
+<section class="station">
+<h2 id="multiple-tasks">4. 同一组向量，多种判断</h2>
+<p>还是这组冻结向量：</p>
+<div class="math-pre">爸爸 [1, 2]
+汽车 [3, 1]
+妈妈 [2, 3]</div>
+<p>可以为不同任务训练不同的线性方向。下面三组公式分别判断“是人”“是爸爸”“是妈妈”：</p>
+<div class="math-pre">f₁(x) = (−x₁ + x₂ + 2) / 3
+f₂(x) = (7 − 2x₁ − x₂) / 3
+f₃(x) = (x₁ + 2x₂ − 5) / 3</div>
+<p>验证结果：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Token</th><th>是人吗</th><th>是爸爸吗</th><th>是妈妈吗</th></tr></thead>
+<tbody>
+<tr><td>爸爸</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>汽车</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>妈妈</td><td>1</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<p>把三个输出作为三列，系数矩阵和偏置可以写成：</p>
+<div class="math-pre">W = [ −1/3  −2/3   1/3 ]
+    [  1/3  −1/3   2/3 ]
+
+b = [ 2/3, 7/3, −5/3 ]
+
+E = [ 1  2 ]
+    [ 3  1 ]
+    [ 2  3 ]
+
+EW + b = [ 1  1  0 ]
+         [ 0  0  0 ]
+         [ 1  0  1 ]</div>
+<p>这些初始数字本身没有写着“爸爸”“人类”或“亲属”。语义判断来自向量和后续矩阵的配合。同一个输入矩阵，可以乘出多个任务方向。</p>
+</section>
+
+<section class="station">
+<h2 id="nonlinear">5. 一维不是绝对无解</h2>
+<p>如果允许非线性，前面的结论可以被推翻。比如：</p>
+<div class="formula">y = (x − 2)²</div>
+<p>代入 1、2、3，分别得到 1、0、1。</p>
+<p>用第 14 篇的 ReLU 也能写出类似形状：</p>
+<div class="formula">y = ReLU(2 − x) + ReLU(x − 2)</div>
+<p>它在 x = 2 处为 0，在两端为 1。</p>
+<p>对于有限个不同编号，甚至可以用多项式插值给每个编号指定任意输出。因此，高维向量不是数学上的绝对必要条件。</p>
+<p>真正的权衡是：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>方案</th><th>表示本身</th><th>后续计算可能承担的工作</th></tr></thead>
+<tbody>
+<tr><td>一维编号</td><td>简单、直接</td><td>可能需要复杂的非线性和分段判断。</td></tr>
+<tr><td>高维冻结随机向量</td><td>有更多方向可用</td><td>很多关系有机会通过线性变换提取。</td></tr>
+<tr><td>高维可训练向量</td><td>可以主动调整几何结构</td><td>表示和后续参数一起学习，进一步降低任务难度。</td></tr>
+</tbody>
+</table>
+</div>
+<p>所以更准确的说法是：用存储和维度成本，换更方便的表示、学习和泛化结构。不是“一维算不出来，所以必须高维”。</p>
+</section>
+
+<section class="station">
+<h2 id="attention-rank">6. 注意力分数矩阵的秩</h2>
+<p>这一段建议读完第 8 篇，知道 Q、K 和 QKᵀ 后再看。</p>
+<p>假设有三个位置，希望 Softmax 前的匹配分数正好是单位矩阵：</p>
+<div class="math-pre">S = [ 1  0  0 ]
+    [ 0  1  0 ]
+    [ 0  0  1 ]</div>
+<p>如果每个 Query、Key 只有一维，那么 Q 和 K 都是一列。分数矩阵是一次外积：</p>
+<div class="formula">S = QKᵀ</div>
+<p>它的秩最多是 1。单位矩阵的秩是 3，所以无论怎么调这一维参数，都不可能精确得到这个目标矩阵。</p>
+<p>如果 Q、K 都是三维，令 Q = K = I₃，就能得到：</p>
+<div class="formula">QKᵀ = I₃</div>
+<p>一般地，对单个注意力头有：</p>
+<div class="formula">rank(QKᵀ) ≤ d<sub>k</sub></div>
+<p>这里的 d<sub>k</sub> 是这个头里 Query、Key 的维度。维度会限制 Softmax 前分数矩阵能达到的秩。</p>
+<div class="note-violet">
+<strong>边界：</strong>“每个词给自己最高分”比“精确得到单位矩阵”弱，二维或其他低秩结构也可能做到。Softmax 之后的矩阵秩也不能直接套用这个结论。多头把多个 d<sub>k</sub> 拼起来，相当于提供多个子空间。
+</div>
+</section>
+
+<section class="station">
+<h2 id="random-directions">7. 高维随机方向为什么容易错开</h2>
+<p>这一段可以配合第 11 篇的缩放一起读。</p>
+<p>如果两个独立随机方向各向同性，并且都归一化为单位长度，它们点积的标准差约为：</p>
+<div class="formula">1 / √d</div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>维度 d</th><th>随机单位向量点积的标准差</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0.7071</td></tr>
+<tr><td>10</td><td>0.3162</td></tr>
+<tr><td>100</td><td>0.1000</td></tr>
+<tr><td>1,000</td><td>0.0316</td></tr>
+<tr><td>4,096</td><td>0.0156</td></tr>
+<tr><td>10,000</td><td>0.0100</td></tr>
+</tbody>
+</table>
+</div>
+<p>维度越高，随机方向的点积越集中在 0 附近。大量 Token 因此有机会先占据相互干扰较小的方向，后续训练再调整它们之间的关系。</p>
+<p>这不是说任意两个高维向量一定接近垂直，也不是说随机向量已经有语义。它只说明随机初始化在高维空间里更容易得到分散的起点。</p>
+</section>
+
+<section class="station">
+<h2 id="trainable">8. 为什么还允许训练 E</h2>
+<p>前面的二维坐标一直冻结。真实的标准 Transformer 在训练时，通常会让 Embedding 矩阵和后面的权重一起更新；推理回答问题时，训练好的 E 一般固定。参考原论文 <a href="https://arxiv.org/pdf/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>。</p>
+<p>如果允许更新 E，模型不只是学习“怎样解释已有坐标”，还可以重新安排词的位置。比如一个假想的训练结果是：</p>
+<div class="math-pre">爸爸 [1, 1]
+妈妈 [1, −1]
+汽车 [0, 0]</div>
+<p>这时第一格可以帮助区分人和物，第二格可以帮助区分爸爸和妈妈。真实模型不会这么整齐，某个固定坐标也不一定对应某个语义属性。</p>
+<p>从模型诞生起就冻结 E、只训练后面的网络，原则上也可能学会任务。只要初始向量仍能区分 Token，后面的层就可以学习如何解释它们。代价是表示空间不能主动调整，后面的网络可能要承担更多工作。</p>
+<p>训练具体怎样更新参数，是第二册的内容。第一册把 E 当作人为设定、推理时固定的教学数字，先把一句话内部的计算走通。</p>
+</section>
+
+<section class="station">
+<h2 id="comparison">9. 几种方案放在一起</h2>
+<div class="table-scroll">
+<table>
+<thead><tr><th>特征</th><th>Token 编号</th><th>随机冻结向量</th><th>可训练 Embedding</th></tr></thead>
+<tbody>
+<tr><td>唯一标识 Token</td><td>可以</td><td>向量互异时可以</td><td>可以做到</td></tr>
+<tr><td>初始就有语义</td><td>没有</td><td>没有</td><td>初始化时通常也没有</td></tr>
+<tr><td>线性操作空间</td><td>很有限</td><td>方向更多</td><td>方向更多，且可调整</td></tr>
+<tr><td>后续网络可以学习关系</td><td>可以，但可能更绕</td><td>可以</td><td>可以，且能和表示协同学习</td></tr>
+<tr><td>自身能调整空间结构</td><td>通常不能</td><td>不能</td><td>训练时可以</td></tr>
+<tr><td>存储和计算成本</td><td>低</td><td>较高</td><td>较高，训练时还要更新参数</td></tr>
+</tbody>
+</table>
+</div>
+<p>最后记住一句就够：</p>
+<div class="note-violet"><strong>一维数字可以解决身份识别；高维向量给复杂关系提供更多可操作的方向；训练负责找到适合任务的空间结构。</strong></div>
+</section>
+
+<div class="extra-nav">
+<a href="chapters/chapter-02.html#station-3">回到第 2 篇</a>
+<a href="chapters/chapter-08.html">第 8 篇：Key 与匹配</a>
+<a href="chapters/chapter-11.html">第 11 篇：缩放</a>
+<a href="chapters/chapter-14.html">第 14 篇：FFN 与 ReLU</a>
+</div>
+
+<nav class="nav-bar">
+<a href="index.html">← 返回目录</a>
+<a href="free-lab.html">去自由研究台试一试</a>
+</nav>
+</body>
+</html>
