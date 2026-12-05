@@ -1465,13 +1465,12 @@
     function renderResidualAdd(container) {
         container.classList.add('demo-lab', 'sp-lab');
         container.appendChild(el('p', 'lab-hint',
-            '两回输入只差第二格，改动量都是 [0,0,1,1]。看顶替和加回，哪个保住了原来的差别。'));
+            '这是正文的第二组对照，只看第二格：第 1 回输入是 1，第 2 回是 0。假设这一轮第二格算出的增量都是 1。切换两回，看直接顶替和加回自己，哪个保住原来的差别。'));
 
         var rounds = [
-            { label: '第 1 回', input: [1, 1, 0, 0] },
-            { label: '第 2 回', input: [1, 0, 0, 0] }
+            { label: '第 1 回', before: 1, inc: 1 },
+            { label: '第 2 回', before: 0, inc: 1 }
         ];
-        var delta = [0, 0, 1, 1];
         var pickerWrap = el('div', 'sp-picker-wrap');
         container.appendChild(pickerWrap);
         var body = el('div', 'ra-body');
@@ -1487,15 +1486,14 @@
         }
         function paint(i) {
             var r = rounds[i];
-            var replace = delta;
-            var add = r.input.map(function (v, k) { return v + delta[k]; });
             body.innerHTML = '';
-            body.appendChild(numLine('输入', r.input, 'in'));
-            body.appendChild(numLine('改动量', delta, 'delta'));
-            body.appendChild(numLine('顶替（错）', replace, 'bad'));
-            body.appendChild(numLine('加回（对）', add, 'good'));
+            body.appendChild(numLine('输入第二格', [r.before], 'in'));
+            body.appendChild(numLine('本轮增量', [r.inc], 'delta'));
+            body.appendChild(numLine('顶替后第二格（错）', [r.inc], 'bad'));
+            body.appendChild(numLine('加回后第二格（对）', [r.before + r.inc], 'good'));
             body.appendChild(el('p', 'ra-flag',
-                '顶替两回第二格都交 1，原来的差别没了；加回第 1 回 2、第 2 回 1，差异保住了。'));
+                '直接顶替，这一格交出去的是本轮增量 ' + r.inc + '，原来的输入 ' + r.before + ' 被盖掉，两回都变成 1，1 和 0 的差别没了；加回自己则是 ' +
+                r.before + '＋' + r.inc + '＝' + (r.before + r.inc) + '。'));
             markDone(container);
         }
         makePicker(pickerWrap, rounds.map(function (x) { return x.label; }), 0, paint);

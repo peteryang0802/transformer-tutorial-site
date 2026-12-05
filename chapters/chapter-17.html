@@ -87,7 +87,7 @@
 <li>发问的 <span class="mi">Q</span> 来自回答。</li>
 <li>供比对的 <span class="mi">K</span> 和供取用的 <span class="mi">V</span> 来自原句。</li>
 </ul>
-<p>这种从一份文字发问、到另一份文字里找线索的办法，叫<strong>交叉注意力</strong>。这里“发问的 Q”来自回答端，“被查的 K、V”来自原句端。先后顺序要分清：同一层里，回答端先做掩码自注意力、残差加回和层归一化，用整理好的表示算这次交叉注意力的 <span class="mi">Q</span>；它<strong>还没经过本层后面的 FFN</strong>，FFN 排在交叉注意力之后。原句端的 <span class="mi">K、V</span> 来自编码器对应层。这组教学数为四格，独立于第 3 篇的原始三格。</p>
+<p>这种从一份文字发问、到另一份文字里找线索的办法，叫<strong>交叉注意力</strong>。这里“发问的 Q”来自回答端，“被查的 K、V”来自原句端。先后顺序要分清：同一层里，回答端先做掩码自注意力、残差加回和层归一化，用整理好的表示算这次交叉注意力的 <span class="mi">Q</span>；它<strong>还没经过本层后面的 FFN</strong>，FFN 排在交叉注意力之后。原句端的 <span class="mi">K、V</span> 来自编码器的最终输出。注意不是“第 1 解码层只接第 1 编码层、第 2 解码层只接第 2 编码层”这种按层号一一接线：每个解码层的交叉注意力都读同一份编码器最终结果（常记作 memory），再用这一层自己的投影矩阵，从 memory 算出本层的 <span class="mi">K、V</span>。这组教学数为四格，独立于第 3 篇的原始三格。</p>
 <p>别和第 12 篇的多头搞混：</p>
 <ul class="bullet-list">
 <li>多头：同一份资料分几路看。</li>
@@ -140,8 +140,8 @@
 <li><span class="mi">Q</span> 来自回答。</li>
 <li><span class="mi">K</span> 和 <span class="mi">V</span> 来自原句。</li>
 </ul>
-<p>两回都用同一个 <span class="mi">Q</span>。</p>
-<p>“了”取回的第二格：</p>
+<p>在这个简化对照里，我们人为让两回的“了”使用同一个 <span class="mi">Q</span>，只换原句里的人名和座位，好把“座位变化怎样影响取回的数”单独拎出来看。这是本简例限定的控制条件：真实模型中，原句一变，编码结果会变，回答端走到不同词、不同层时的 <span class="mi">Q</span> 也可能跟着变，不能默认两回的 <span class="mi">Q</span> 永远相同。</p>
+<p>在这个固定 <span class="mi">Q</span> 的简例里，“了”取回的第二格：</p>
 <ul class="bullet-list">
 <li>换人前，约是 0.28。</li>
 <li>换人后，约是 0.72。</li>
