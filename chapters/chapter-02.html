@@ -210,7 +210,7 @@
 <li>一个位置对应一行。</li>
 </ul>
 <p>查出来、按句子顺序排好的这张内容表，我们另记一个字母 <span class="mi">C</span>。这句有 31 个位置，每个位置抄的是 <span class="mi">E</span> 里的一行，所以 <span class="mi">C</span> 是 <span class="mi">31×2</span>。</p>
-<p>写成一行规矩就是 <span class="mi">C＝E[ids]</span>：<span class="mi">ids</span> 是这句话的 31 个编号，方括号表示按编号取行。比如第 13 个位置的编号是 11，就有 <span class="mi">C₁₃＝E₁₁＝[1, 1]</span>。</p>
+<p>写成一行规矩就是 <span class="mi">C＝E[ids]</span>：<span class="mi">ids</span> 是这句话的 31 个编号，方括号表示按编号取行。比如第 13 个位置的编号是 11，就有 <span class="mi">C₁₃＝E₁₁＝[1, 1]</span>。换成从 0 开始的代码下标，两处“故事”写成 <span class="mi">C[12,:]＝C[29,:]＝E[11,:]＝[1,1]</span>。注意数学里说“第 13、30 行”从 1 数，Token 编号和代码方括号从 0 数。</p>
 <p>注意 <span class="mi">E</span> 和 <span class="mi">C</span> 行数不一样：<span class="mi">E</span> 是整本词典 27 行，同一个词出现几次，在 <span class="mi">E</span> 里也只有一行；<span class="mi">C</span> 是这一句话 31 行，同一个“故事”在第 13、30 个位置各占一行。后面加位置、做计算，改的都是 <span class="mi">C</span> 这张句子里的表，<span class="mi">E</span> 出发时不动。</p>
 <p>两处“故事”都查编号 11、取到 [1, 1]，分别存在 <span class="mi">C</span> 的第 13 行、第 30 行。</p>
 <p>注意，分开存不会自动让数字不同。此刻两处仍是 [1, 1]，我们只是先分开存好，后面才好各算各的。</p>
