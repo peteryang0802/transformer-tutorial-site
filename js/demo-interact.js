@@ -639,17 +639,19 @@
      * ============================================================ */
     function renderQKV(container) {
         container.classList.add('demo-lab');
-        container.appendChild(el('p', 'lab-hint', '点 Q、K、V 切，看“了”这同一行数字，在三件事里各管什么。'));
+        container.appendChild(el('p', 'lab-hint', '点 Q、K、V 切，看“了”这同一行内容 [1,2]，在三件事里各管什么。这里先讲分工，三个角色暂时用同一组示意数。'));
         var modeBox = el('div', 'btn-group');
         var view = el('div', 'combine-view');
         container.appendChild(modeBox);
         container.appendChild(view);
 
-        // 同一行数字，只是用途换了；正文说这一章 Q、V 用原输入、K 才转，所以先拿同一组示意
+        // 这里刻意让 Q/K/V 显示同一组内容向量，先讲“同一行的三种用途”。
+        // 第 8 篇手算的 K=[b,-a] 是另一套写死的旋转约定，必须在 K 卡片就地说明，
+        // 否则读者会拿 [2,-1] 来对这里的 [1,2]。第 10 篇起统一为可学习投影。
         var BASE_VEC = [1, 2];
         var ROLES = [
             { name: 'Q', vec: BASE_VEC, use: '拿这一行去问别人：我该找谁。' },
-            { name: 'K', vec: BASE_VEC, use: '别人拿这一行来对：我是不是你要找的。' },
+            { name: 'K', vec: BASE_VEC, use: '别人拿这一行来对：我是不是你要找的。口径提醒：第 8 篇手算里 K 是把内容顺时针转 90° 得到的，[1,2] 对应 [2,-1]；本卡片为了突出“同一行的三种用途”，暂时显示原数 [1,2]。两套都是教学简化，第 10 篇起统一成可学习的投影矩阵。' },
             { name: 'V', vec: BASE_VEC, use: '真对上了，最后交出去的内容是这一行。' }
         ];
         ROLES.forEach(function (r, i) {

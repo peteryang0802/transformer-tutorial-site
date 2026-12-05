@@ -2,9 +2,13 @@
 // v2 起把“读过(read)”和“做对(passed)”分开：
 //   read   —— 读者真正滚动到某站，或主动操作过（旧 stations=true 迁移到这里）
 //   passed —— 先猜测对、研究台目标达成等“做对”的考核项；只能由判对回调写入
+// r16（2026-12）：判题和实验有修改，旧键 transformer-tutorial-progress-v1（结构 v2）
+// 里的自动点亮、读过和做对记录不再自动迁移，整体清空重来；因此启用新键
+// transformer-tutorial-progress-v3。旧键不主动删除，仍留在浏览器里，需要时可回滚。
+// 读者手动“导入进度”不受此限制：显式导入的旧 JSON 仍会归一化并保留。
 // 数据结构（旧字段 stations 保留为数字站 read 的镜像，兼容旧页面/导出）：
 // {
-//   version: 2,
+//   version: 3,
 //   lastRead: { chapterId, station },
 //   chapters: {
 //     "17": {
@@ -15,7 +19,9 @@
 //     }
 //   }
 // }
-const STORAGE_KEY = 'transformer-tutorial-progress-v1';
+const STORAGE_KEY = 'transformer-tutorial-progress-v3';
+// r16 之前的旧键：只用于说明/可能的手动备份，代码不再读取它做自动迁移。
+const LEGACY_STORAGE_KEY = 'transformer-tutorial-progress-v1';
 
 // 章节号统一成两位字符串：4 -> "04"，避免 "4" 和 "04" 存成两份。
 function normalizeChapterId(chapterId) {
@@ -33,7 +39,7 @@ function loadProgress() {
         data = JSON.parse(localStorage.getItem(STORAGE_KEY));
     } catch (e) { /* 损坏的存档直接重置 */ }
     if (!data || typeof data !== 'object' || !data.chapters) {
-        return { version: 2, lastRead: null, chapters: {} };
+        return { version: 3, lastRead: null, chapters: {} };
     }
 
     let migrated = false;
@@ -76,7 +82,7 @@ function loadProgress() {
         }
     });
 
-    data.version = 2;
+    data.version = 3;
     data.chapters = normalizedChapters;
     if (data.lastRead && data.lastRead.chapterId) {
         const normLast = normalizeChapterId(data.lastRead.chapterId);
@@ -89,7 +95,7 @@ function loadProgress() {
 }
 
 function saveProgress(data) {
-    data.version = 2;
+    data.version = 3;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
