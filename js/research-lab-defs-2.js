@@ -572,11 +572,12 @@
         ? '<p class="rl-note">这一行四格相同。无论 c 取 0、1、2 还是 100，减均值后都是 0，γ·0 还是 0，最终都等于 β=' + fmt(beta, 2) + '；所以“全 0”和“全 1”在同一组 γ、β 下的最终结果差值是 0。γ、β 能调幅度和高低，却不能把一个常数行的共同均值单独还原回来。</p>'
         : '';
       return {
-        html: '<p>均值 ' + fmt(mu, 4) + '，方差 ' + fmt(variance, 6) + '，原始标准差 ' + fmt(rawStd, 4) + '；加 ε 后的分母 ' + fmt(std, 6) + '</p>' +
+        html: '<p class="rl-result-line">① 相加后的输入行 <b>x</b>（原行沿捷径到加号，与本轮增量相加的结果）：<b>' + vec(x, 3) + '</b></p>' +
           (s.abl.noNorm
-            ? '<p class="rl-result-line">已拆掉整理，原始行：<b>' + vec(x, 3) + '</b></p>'
-            : '<p class="rl-result-line">归一化行：<b>' + vec(normed, 3) + '</b></p>' +
-              '<p class="rl-result-line">再乘 γ=' + fmt(gamma, 2) + '、加 β=' + fmt(beta, 2) + '：<b>' + vec(finalY, 3) + '</b></p>') +
+            ? '<p class="rl-result-line">已拆掉②标准化和③乘加整理，这一行直接往后传。</p>'
+            : '<p>② 标准化用的统计量：均值 ' + fmt(mu, 4) + '，方差 ' + fmt(variance, 6) + '（先在方差上加 ε=' + '1e-5' + '），再开根得到分母 ' + fmt(std, 6) + '（未加 ε 的标准差为 ' + fmt(rawStd, 4) + '）。</p>' +
+              '<p class="rl-result-line">② 减均值、除分母后的标准化行：<b>' + vec(normed, 3) + '</b></p>' +
+              '<p class="rl-result-line">③ 再乘 γ=' + fmt(gamma, 2) + '、加 β=' + fmt(beta, 2) + '：<b>' + vec(finalY, 3) + '</b></p>') +
           constantNote,
         obs: [
           { label: '均值', value: fmt(mu, 4) },

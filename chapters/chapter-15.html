@@ -55,7 +55,7 @@
 <p>这里有个有点反直觉的结果，正好接上第 13 篇那个 <span class="mi">[1,1,1,1]</span>：辛苦用残差保住的一行，怎么一整理又像被抹平了？</p>
 <p>如果一行四格完全相同，不管是 <span class="mi">[1,1,1,1]</span>、<span class="mi">[2,2,2,2]</span> 还是 <span class="mi">[100,100,100,100]</span>，平均数就是这个数本身，每格减均值都是 0，方差也是 0。<span class="mi">ε</span> 只保证分母不为 0，0 除以它仍然是 0：</p>
 <div class="formula">归一化([c,c,c,c]) ＝ [0,0,0,0]</div>
-<p>再乘 <span class="mi">γ</span>、加 <span class="mi">β</span>，得到 <span class="mi">γ·0＋β＝β</span>。三个原本差很多的常数行，整理后都落到同一个 <span class="mi">β</span>（初始 <span class="mi">β＝0</span> 时就是全 0）。要看清：减均值抹掉的是这一行的<strong>绝对大小和共同平移</strong>，它保留的是格子之间的高低起伏；当一行本来就没有起伏时，LN 不会替你记住那个共同的 <span class="mi">c</span>。这不是说残差白做了——残差保证的是到加号那一步不被增量覆盖，LN 做的是另一件事，两者管的不是同一份信息。</p>
+<p>再乘 <span class="mi">γ</span>、加 <span class="mi">β</span>，得到 <span class="mi">γ·0＋β＝β</span>。三个原本差很多的常数行，整理后都落到同一个 <span class="mi">β</span>（初始 <span class="mi">β＝0</span> 时就是全 0）。要看清：减均值抹掉的是这一行的<strong>绝对大小和共同平移</strong>，它保留的是格子之间的高低起伏；当一行本来就没有起伏时，LN 不会替你记住那个共同的 <span class="mi">c</span>。这不是说残差白做了——残差做的事，是让原来的 <span class="mi">x</span> 沿一条捷径直接到达加号，再和这一轮算出的增量 <span class="mi">z</span> 相加（<span class="mi">x＋z</span>），而不是用 <span class="mi">z</span> 把 <span class="mi">x</span> 顶替掉；LN 做的是另一件事，两者管的不是同一份信息。</p>
 <p>作为对照，把最后一格改成 0：<span class="mi">[1,1,1,0]</span> 的均值是 0.75，减完得到 <span class="mi">[0.25,0.25,0.25,-0.75]</span>，行内有了起伏，就不会塌成全 0。下面的实验可以分别切“全 1、全 2、全 100、1110”，再拖动 <span class="mi">γ、β</span> 看最后一步。</p>
 <p>要是平均数、标准差这两个词已经有点陌生，别急，下面这个小实验能动手复习，点一点就明白了。</p>
 <details class="collapse math-card">

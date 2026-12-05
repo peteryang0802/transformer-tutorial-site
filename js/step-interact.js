@@ -1168,7 +1168,7 @@
     function renderThreeRow(container) {
         container.classList.add('demo-lab', 'sp-lab');
         container.appendChild(el('p', 'lab-hint',
-            'A 和 C 的平均数、标准差相同；B 是 A 整体乘 2 再加 10，平均数为 12、标准差为 2。切换看标准化后，A、B 对齐，C 因高低摆放不同仍分得开。'));
+            '三排初始数先亮在这儿：A=[0,0,2,2]，B=[10,10,14,14]（A 整体乘 2 再加 10），C=[0,2,0,2]。A 和 C 的平均数、标准差相同，都是 1、1，只是高低摆放的位置不同；B 的平均数为 12、标准差为 2。切换看标准化后，A、B 对齐，C 因高低摆放不同仍分得开。'));
 
         var rows = [
             { label: 'A', before: [0, 0, 2, 2], mean: 1, std: 1, after: [-1, -1, 1, 1], cls: 'a' },
