@@ -18,7 +18,7 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇我们把例句拆成 31 个 Token，去重后词表有 27 个，也各自有了编号。现在电脑能按编号找到它们，可这些编号说明不了 Token 之间的其他联系。这一篇，我们试着给每个 Token 配一组数字，电脑以后可以拿这些数字来算。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给每个 Token 配一组能计算的起始向量，并按原句位置存好。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 7–9 分钟</p></div>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给每个 Token 配一组能计算的起始向量，并按原句位置存好。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 9–11 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 按编号认出 Token，这还不够</h2>
@@ -184,11 +184,21 @@
 </div>
 </div>
 </details>
-<p>注意，两处“故事”到现在共用一个起始向量 [1, 1]。想想同一张红桃 7：跟 5、6、8、9 放一起能组成顺子，换成 3、10、Q、A 就凑不成。牌还是那张，能不能成顺子，得看跟谁搭。两处“故事”也一样：出发时共用一个起点，含义相同，但接下来左邻右舍变化了，含义也就大相径庭了。</p>
-<figure class="tutorial-figure">
-<img alt="同一张红桃7，跟 5、6、8、9 能补成顺子，跟 3、10、Q、A 就凑不成，作用要看眼前组合" class="zoomable" height="428" loading="lazy" src="../assets/images/img-05.webp" width="1100"/>
-<figcaption>起始资料可以共用，这次怎么用，还得看周围的牌。</figcaption>
-</figure>
+<details class="collapse math-card">
+<summary><span class="math-tag">读者追问</span>为什么不直接把编号当成一个数算？</summary>
+<div class="collapse-content">
+<p>编号当然可以当数字输入，电脑也能算出结果。问题是，编号的大小和间隔通常来自词表怎么排，不来自词语本身的远近。</p>
+<p>拿这一篇的三个编号试。假设任务是判断“指人还是指物”：小明是 2，指人；故事是 11，指物；妹妹是 17，指人。</p>
+<p>如果只允许一个输入 <span class="mi">x</span>、一次线性打分 <span class="mi">s＝wx＋b</span>，再按正负分类，一维里的正分区域只能是左边一段或右边一段。它没法同时把 2、17 放在“人”这一侧，又把中间的 11 单独留在另一侧。</p>
+<p>这话不能说满。如果词表把“小明”和“妹妹”排在一起，一个阈值可能就分开了；如果允许两个阈值，或者让后面的网络拐弯，也能处理两端同类、中间异类的排列。</p>
+<p>所以真正的问题不是“一维绝对算不出来”，而是不能让词表排列和编号间距，偷偷决定词语之间的关系。换一种切词方法或重排词表，语言没变，直接拿编号做乘加的结果却可能大变。</p>
+<p>多维向量的办法，是给每个 Token 一行可以调整的坐标。真实训练中，这些坐标可以逐渐把相关的词放到方便计算的位置。比如把小明和妹妹放得近一些，把故事放到另一边，一条直线就有机会把两类分开。维度多一些，也能同时放下多组不同关系。</p>
+<p>但不是维度一多，语义就自动出现。教材现在这组 [1, 0]、[1, 1]、[1, 2] 只是好算的起点，并没有已经按“人”和“物”分好。</p>
+<p>非线性也不是不行。第 14 篇会看到 ReLU 怎样让计算出现折点，处理一条直线不好表达的组合条件；代价是后面的网络要承担更多学习任务。这里先选择多维嵌入，是想用更多存储和计算，换更方便表示、也更方便学习的坐标。</p>
+<p>等后面学完点积和打分，再回来看“编号直接相乘”和“按行取向量”的差别，会更具体。</p>
+</div>
+</details>
+<p>查表只是第一步。取出的数还要按原句顺序，放到各自的位置上。</p>
 <p>具体做法是：</p>
 <ul class="bullet-list">
 <li>先按编号查表。</li>
@@ -219,6 +229,22 @@
 <div class="demo-card" data-chapter="02" data-station="2" id="embeddingMapDemo"></div>
 <div id="soft-3"></div>
 </section>
+<section class="station" data-station-index="3" id="station-3">
+<h2>4. 位置分开存了，可数字还没带上位置</h2>
+<p>现在查表、按原句顺序存行，都做完了。但还有个问题。</p>
+<p>两处“故事”都从 [1, 1] 出发。一个挨着“书”，一个在“讲这个故事”里，后面要处理的关系并不一样。</p>
+<p>这就像同一张红桃 7，跟 5、6、8、9 放在一起能补成顺子，换到另一手牌里，作用可能完全不同。牌面没有变，它旁边的牌和先后组合变了。</p>
+<figure class="tutorial-figure">
+<img alt="同一张红桃7，跟 5、6、8、9 能补成顺子，跟 3、10、Q、A 就凑不成，作用要看眼前组合" class="zoomable" height="428" loading="lazy" src="../assets/images/img-05.webp" width="1100"/>
+<figcaption>牌面没有变，它在这一局里的位置和邻居变了。</figcaption>
+</figure>
+<p>前面已经把两处“故事”存在第 13 行、第 30 行。电脑当然知道它们放在哪一行，可两行向量本身仍然都是 [1, 1]。如果计算时只看这些数字，位置号还没有变成能参与运算的信息。</p>
+<p>把一句话的顺序整体打乱，只要还是同一组词、各自仍查同一行，出发时拿到的数字集合就差不多。谁在前、谁在后，谁是借出的人、谁是收书的人，还不容易从这些起点数字里看出来。</p>
+<p><strong>怎么办呢？</strong></p>
+<p>一个直接想法是：给每个位置也准备一组数，再把它和 Token 的起始向量合起来。这样同一个词站在第 13 位和第 30 位，出发数字就可能不一样。</p>
+<p>具体是接起来，还是直接相加？合起来以后还能不能拆开？下一篇就动手试。</p>
+<div id="soft-4"></div>
+</section>
 <div id="researchLabMount"></div>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：每个 Token 的起始向量，以及按 31 个位置存好的矩阵。</p><p>下一篇接着看：把位置信息加进数字。</p></div><nav class="nav-bar">
 <a href="chapter-01.html">← 第 1 篇</a>
@@ -235,7 +261,7 @@
 <script>
         (function () {
             var chapterId = '02';
-            var totalStations = 3;
+            var totalStations = 4;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
             DemoInteract.renderVectorArrow(document.getElementById('vectorArrowDemo'));
             DemoInteract.renderEmbeddingMap(document.getElementById('embeddingMapDemo'));
