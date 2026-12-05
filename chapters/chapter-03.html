@@ -6,7 +6,7 @@
 <meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>第 3 篇：让位置参与后面的计算</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
+<title>第 3 篇：把位置写进当前这一行</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 <style>
@@ -44,12 +44,13 @@
 <nav class="nav-bar">
 <a href="../index.html">← 返回目录</a><a href="../book2/index.html">第二册</a>
 </nav>
-<h1 class="chapter-title">第 3 篇　让“站在哪儿”被后面的计算读到</h1>
+<h1 class="chapter-title">第 3 篇　把位置写进当前这一行</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>前两篇把长句拆成 31 个 Token，去重后词表有 27 个，也给每个 Token 配了起始向量。电脑按原句位置把这些行存好，于是有了一个 31 行的矩阵。</p>
-<p>可“存放在第几行”和“把位置写进这一行的数字里”，还不是一回事。这一篇先把这两件事分开，再让读者自己试：位置写进去以后，后面的算法到底能不能读出来。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>先分清行号和向量内容，再找一种办法，让内容和位置的配对能被计算利用。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 10–13 分钟</p></div>
+<p>可“存放在第几行”和“把位置写进这一行的数字里”，还不是一回事。这一篇只解决第一件事：怎样让同一个 Token 换个座位后，当前这一行也带上位置变化，同时尽量别把原来的内容弄丢。</p>
+<p>写进去以后，后面的汇总、匹配能不能用上，是另一个问题。等后面真的需要汇总多个 Token 时再考。</p>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>比较四种写入办法：位置有没有变、原来的词还能不能辨认、数字尺度和存储代价多大。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 10–13 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
 
 <section class="station" data-station-index="0" id="station-0">
@@ -76,11 +77,11 @@
 <tr><td>电脑能按行号读取 Token 吗？</td><td>能。</td></tr>
 <tr><td>同一个 Token 站在不同位置，起始向量一样吗？</td><td>一样。</td></tr>
 <tr><td>只把单行数字拿出来，还能知道它原来在哪吗？</td><td>通常不能。</td></tr>
-<tr><td>后面的求和、平均会自动保留顺序吗？</td><td>不一定，要看计算方法。</td></tr>
+<tr><td>把多行合到一起以后，顺序还在吗？</td><td>这是后面的读法问题，本篇先不考。</td></tr>
 </tbody>
 </table>
 </div>
-<p>所以这一篇不是从零证明“电脑完全不知道位置”。行号已经在那里。真正的问题是：如果后面的计算会取出单行、混合多行，或者不再直接使用原来的行号，位置怎样跟着数字一起走？</p>
+<p>所以这一篇不是从零证明“电脑完全不知道位置”。行号已经在那里。现在要做的是另一手准备：把卡片单独抽出来时，位置也能跟着这一行走。</p>
 <p>还有一个后门先留着：如果后面的算法始终直接使用行号，位置也可以不写进向量。下一篇取前面两个 Token 时，走的就是这条近路。</p>
 <div id="soft-1"></div>
 </section>
@@ -89,74 +90,63 @@
 <h2>2. 如果让你来放“20”这个数</h2>
 <p>妹妹的起始向量是 [1, 2]，她现在坐在第 20 个位置。只允许使用加减乘除，或者在原来的数字后面多写几格，你会怎样把 20 放进这张卡？</p>
 <textarea data-save="ch03-position-idea" placeholder="先写你自己的办法。比如：能不能乘上去？能不能接在后面？写完再往下看。" style="width:100%;min-height:96px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
+<p>把这件事写成一个简单式子。<span class="mi">E<sub>t</sub></span> 是某个 Token 的起始向量，<span class="mi">p</span> 是位置，<span class="mi">f</span> 是我们准备发明的放法，放完以后得到 <span class="mi">X<sub>t,p</sub></span>：</p>
+<div class="formula">X<sub>t,p</sub>＝f(E<sub>t</sub>, p)</div>
+<p>最基本的愿望是：同一个 Token 站在不同位置，新向量最好不一样。也就是 <span class="mi">p₁≠p₂</span> 时，争取让 <span class="mi">f(E<sub>t</sub>,p₁)≠f(E<sub>t</sub>,p₂)</span>。同时，原来的内容最好还能认出来。</p>
 <p>常见想法大概有四类。先不急着判断哪一个最好。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>办法</th><th>写法</th><th>第一眼看去</th></tr></thead>
 <tbody>
-<tr><td>A. 直接乘位置编号</td><td><span class="mi">pE</span></td><td>原来的非零分量会乘上位置编号，绝对值可能被放大。</td></tr>
-<tr><td>B. 在后面拼一个编号</td><td><span class="mi">[E, p]</span></td><td>前两格保存内容，第三格保存位置，位置没有被混进原来的格。</td></tr>
+<tr><td>A. 直接乘位置编号</td><td><span class="mi">pE</span></td><td>不增加格数，但原来的数会和位置乘在一起，绝对值也可能被放大。</td></tr>
+<tr><td>B. 在后面拼一个编号</td><td><span class="mi">[E, p]</span></td><td>前两格保存内容，第三格保存位置，两部分没有混在一起。</td></tr>
 <tr><td>C. 在后面拼一组位置数字</td><td><span class="mi">[E, P]</span></td><td>位置可以用多个数表示，但每行的格数变多。</td></tr>
 <tr><td>D. 再加一组位置数字</td><td><span class="mi">E＋P</span></td><td>仍然是两格，可原来的数和位置会混在同一格里。</td></tr>
 </tbody>
 </table>
 </div>
-<p>下面用同一道交换题考试。先让数字自己说话。</p>
+<p>下面先考最基本的一张卷：同一个人换座位，他自己的数字变没变。</p>
 <div id="soft-2"></div>
 </section>
 
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 四种办法，放在同一张考卷上</h2>
-<p>第 3 位是小明，第 20 位是妹妹。交换以后，位置不动，两个人换到对方的座位。</p>
-<p>这里乘法直接使用真实行号 3 和 20。相加先用两个简单的座位记号：第 3 位是 [0, 0]，第 20 位是 [0, 1]。</p>
+<h2>3. 第一场考试：换个座位，当前行变了吗</h2>
+<p>第 3 位是小明，第 20 位是妹妹。先不让两行相加，只看同一个人坐在不同位置时，他自己这一行有没有变化。</p>
+<p>乘法和拼编号使用真实行号 3、20。相加和拼位置组先用简单座位记号：第 3 位是 [0, 0]，第 20 位是 [0, 1]。</p>
+
+<h3>先看小明：起始向量 [1, 0]</h3>
 <div class="table-scroll">
 <table>
-<thead><tr><th>做法</th><th>原句两行</th><th>交换后两行</th><th>逐格求和</th><th>这次能区分吗</th></tr></thead>
+<thead><tr><th>办法</th><th>小明在第 3 位</th><th>小明在第 20 位</th><th>结果</th></tr></thead>
 <tbody>
-<tr>
-<td>不加位置</td>
-<td>[1, 0]、[1, 2]</td>
-<td>[1, 2]、[1, 0]</td>
-<td>两边都是 [2, 2]</td>
-<td>不能</td>
-</tr>
-<tr>
-<td>乘编号</td>
-<td>[3, 0]、[20, 40]</td>
-<td>[3, 6]、[20, 0]</td>
-<td>原句 [23, 40]；交换后 [23, 6]</td>
-<td><strong>能</strong></td>
-</tr>
-<tr>
-<td>拼一个编号</td>
-<td>[1, 0, 3]、[1, 2, 20]</td>
-<td>[1, 2, 3]、[1, 0, 20]</td>
-<td>两边都是 [2, 2, 23]</td>
-<td>这种求和不能</td>
-</tr>
-<tr>
-<td>拼位置组</td>
-<td>[1, 0, 0, 0]、[1, 2, 0, 1]</td>
-<td>[1, 2, 0, 0]、[1, 0, 0, 1]</td>
-<td>两边都是 [2, 2, 0, 1]</td>
-<td>这种求和不能</td>
-</tr>
-<tr>
-<td>加位置组</td>
-<td>[1, 0]、[1, 3]</td>
-<td>[1, 2]、[1, 1]</td>
-<td>两边都是 [2, 3]</td>
-<td>不能</td>
-</tr>
+<tr><td>不加位置</td><td>[1, 0]</td><td>[1, 0]</td><td>没变</td></tr>
+<tr><td>A. 乘编号</td><td>[3, 0]</td><td>[20, 0]</td><td><strong>变了</strong></td></tr>
+<tr><td>B. 拼编号</td><td>[1, 0, 3]</td><td>[1, 0, 20]</td><td><strong>变了</strong></td></tr>
+<tr><td>C. 拼位置组</td><td>[1, 0, 0, 0]</td><td>[1, 0, 0, 1]</td><td><strong>变了</strong></td></tr>
+<tr><td>D. 加位置组</td><td>[1, 0]</td><td>[1, 1]</td><td><strong>变了</strong></td></tr>
 </tbody>
 </table>
 </div>
-<p>注意“这种求和不能”这几个字。拼接并没有把位置弄丢。看单独一行时，[1, 2, 20] 里的 20 还在。可一旦把两行对应格直接加起来，位置编号的总和仍然是 3＋20，交换不会改变这个总和。</p>
-<p>第一轮实验同时用了两套位置数：乘法和拼编号用真实行号 3、20，位置向量用简化记号 0、1。这样方便对照正文，却没有完全控制变量。下面的实验台可以切到“统一用 1、2”，让所有方法使用同一组位置数字。</p>
-<p>乘法在这张考卷上暂时赢了。原因也不神秘：它让每个词自己的数乘上自己的位置。小明的 0 乘 3 还是 0，妹妹的 2 乘 20 变成 40；交换以后，2 去乘 3，0 去乘 20，配对变了，结果就变了。</p>
+
+<h3>再看妹妹：起始向量 [1, 2]</h3>
+<div class="table-scroll">
+<table>
+<thead><tr><th>办法</th><th>妹妹在第 3 位</th><th>妹妹在第 20 位</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>不加位置</td><td>[1, 2]</td><td>[1, 2]</td><td>没变</td></tr>
+<tr><td>A. 乘编号</td><td>[3, 6]</td><td>[20, 40]</td><td><strong>变了</strong></td></tr>
+<tr><td>B. 拼编号</td><td>[1, 2, 3]</td><td>[1, 2, 20]</td><td><strong>变了</strong></td></tr>
+<tr><td>C. 拼位置组</td><td>[1, 2, 0, 0]</td><td>[1, 2, 0, 1]</td><td><strong>变了</strong></td></tr>
+<tr><td>D. 加位置组</td><td>[1, 2]</td><td>[1, 3]</td><td><strong>变了</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>在当前这组数字里，A、B、C、D 都通过了最基本的写入检查：同一个人换座位后，当前行不再完全一样。这里不需要先求和。</p>
+<p>不过，“数字变了”还不够。假设把向量直接设计成 <span class="mi">[p,p]</span>，位置确实写进去了，可小明和妹妹在同一个位置都会得到同一组数，“我是谁”被弄丢了。所以还要再考一件事：原来的内容能不能保住。</p>
 
 <div class="xe-lab" id="orderExam">
-<h3>动手换一换：同一道题，换几种读法</h3>
+<h3>动手换一换：先逐行看同一个人</h3>
 <div class="xe-row" role="group" aria-label="选择位置放入方法">
 <button class="xe-btn active" type="button" data-method="add">加位置组</button>
 <button class="xe-btn xe-warn" type="button" data-method="mul">乘编号</button>
@@ -179,49 +169,179 @@
 <span>P₃＝[<input id="xeP30" type="number" step="0.1" value="0" aria-label="P3第一格"/>,<input id="xeP31" type="number" step="0.1" value="0" aria-label="P3第二格"/>]</span>
 <span>P₂₀＝[<input id="xeP200" type="number" step="0.1" value="0" aria-label="P20第一格"/>,<input id="xeP201" type="number" step="0.1" value="1" aria-label="P20第二格"/>]</span>
 </div>
-<div class="xe-row" role="group" aria-label="选择后续读法">
-<button class="xe-btn active" type="button" data-read="sum">逐格求和</button>
-<button class="xe-btn" type="button" data-read="secondAdd">第二格直接加</button>
-<button class="xe-btn xe-green" type="button" data-read="secondSquare">第二格平方后加</button>
-<button class="xe-btn" type="button" data-read="epProduct">内容格×位置格再求和</button>
+<div class="xe-row">
+<button class="xe-btn active" type="button" data-read="rows">逐行看写入</button>
 </div>
 <div class="xe-grid">
 <div class="xe-card"><h4 id="xeTitleA">原句</h4><div class="xe-vec" id="xeRows"></div><div class="xe-sum" id="xeReadout"></div></div>
 <div class="xe-card"><h4>对照</h4><div class="xe-vec" id="xeCompareRows"></div><div class="xe-sum" id="xeCompareReadout"></div></div>
 </div>
-<div class="xe-verdict xe-fail" id="xeVerdict"></div>
+<div class="xe-verdict xe-pass" id="xeVerdict"></div>
 <p class="xe-note" id="xeNote"></p>
-</div>
 
-<p>可以先在这里多试几次：把 P₂₀ 改成 [0, 0]、[0, 2]、[1, 0]，再切换读法。尤其最后一组：位置数字进了第一格，可你若只把第二格平方，仍然读不到它。信息放进去了，和后面的计算会读，是两件事。</p>
+<details class="collapse math-card xe-read-details">
+<summary><span class="math-tag">提前探索</span>如果把多行汇总，写进去的位置还在吗？</summary>
+<div class="collapse-content">
+<p>这已经是下一个问题：后面的算法怎样读取多行。它不影响前面的写入检查，感兴趣再展开。</p>
+<div class="xe-row" role="group" aria-label="选择后续读法">
+<button class="xe-btn" type="button" data-read="sum">逐格求和</button>
+<button class="xe-btn" type="button" data-read="secondAdd">第二格直接加</button>
+<button class="xe-btn xe-green" type="button" data-read="secondSquare">第二格平方后加</button>
+<button class="xe-btn" type="button" data-read="epProduct">内容格×位置格再求和</button>
+</div>
+<p class="xe-note">也可以把 P₂₀ 改成 [0, 0]、[0, 2]、[1, 0]，再切换读法。尤其最后一组：位置数字进了第一格，若只读第二格，仍然读不到它。信息放进去了，和后面的计算会读，是两件事。</p>
+</div>
+</details>
+</div>
 <div id="soft-3"></div>
 </section>
 
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 乘法先过关，相加为什么还是失败</h2>
-<p>先别急着把乘法定为最终答案。它通过的只是“两个位置交换后直接求和”这一张考卷。</p>
-<p>假如妹妹的起点是 [1, 2]，在第 20 位乘出来是 [20, 40]。位置越靠后，数可能越大；到第 10000 位，还会变成 [10000, 20000]。后面的计算容易被大数牵着走。把位置编号缩小，或者给它乘一个较小的固定数，可以压住尺度，但这又会带来新的选择：缩到多小才合适？</p>
-<p>但这不是说乘法在所有情况下都可靠。若交换的是两个完全相同的词，或者两个位置用了同一个标记，差异本来就是 0；若后面的计算不读取被乘过的格，这个变化也可能被忽略。还可以构造不同的词向量和位置编号，让两行在单独看时撞上同一组数，比如 [1, 2]×2 和 [2, 4]×1 都得到 [2, 4]。所以这里的结论要收窄：在这两个不同向量、两个不同位置和当前这种求和读法下，乘法通过了考试。</p>
-<p>那为什么还可以试相加？因为我们只有两格，手算方便。先从一个位置数字开始。假设词向量是 <span class="mi">[a, b]</span>，这一轮只想在第二格留下位置记号 <span class="mi">p</span>：</p>
-<div class="formula">[a, b] → [a, b＋p]</div>
-<p>它可以改写成：</p>
-<div class="formula">[a, b＋p] ＝ [a＋0, b＋p] ＝ [a, b]＋[0, p]</div>
-<p>所以二维位置向量不神秘。第一个 0 没有携带第二份位置信息，只是为了和原来的两格对齐，方便逐格相加。第 3 位记 0、第 20 位记 1，就得到：</p>
-<div class="formula">P₃＝[0, 0]，P₂₀＝[0, 1]</div>
-<p>可是把它们加进去以后，再参加开头的求和考试，问题还在。设两个人的向量是 <span class="mi">A、B</span>，位置向量是 <span class="mi">P₃、P₂₀</span>。</p>
-<div class="formula">原句总和＝(A＋P₃)＋(B＋P₂₀)</div>
-<div class="formula">交换后总和＝(B＋P₃)＋(A＋P₂₀)</div>
-<p>只要把每一行不加区别地直接相加，根据加法交换律和结合律，两边都是：</p>
-<div class="formula">A＋B＋P₃＋P₂₀</div>
-<p>这不是 [0, 1] 选得不好。无论位置向量有多少维、怎样生成，只要后面只做这种线性求和，交换两个人都不会改变总和。</p>
-<p>相加还可能让不同的词和位置撞到同一行。比如故事在第 3 位，起始向量 [1, 1]，加上 [0, 0] 得 [1, 1]；小明在第 20 位，起始向量 [1, 0]，加上 [0, 1] 也得 [1, 1]。单行数字一旦相同，后面只看这一行，就更难拆回原来的词和位置。</p>
-<p>拼接仍然是一条可行的路。它把内容和位置分开放，先把信息留住；代价是每行的格数变多，原来每行处理两个数，现在要处理三个或四个数。以后若想把多出的格再压回两格，也得有新的计算办法，不能凭空说“接一次计算就行”。</p>
-<p>所以这里没有唯一正确的历史答案。我们只是为了继续用两格手算，先保留相加这个试验品；同时必须记住：它没有通过“总和能否分辨交换”的考试。</p>
+<h2>4. 第二场考试：任意“人物＋座位”都能分开吗</h2>
+<p>第一场考试只问：同一个人换了座位，数字会不会变。它还没有保证另一件事：不同的人坐在不同座位上，会不会恰好撞成同一行。</p>
+<p>第二场考试更严格。把 Token 记作 <span class="mi">t</span>，位置记作 <span class="mi">p</span>。只要人物和座位的组合不同，也就是：</p>
+<div class="formula">(t₁,p₁)≠(t₂,p₂)</div>
+<p>就争取让写入后的向量也不同：</p>
+<div class="formula">f(E<sub>t₁</sub>,p₁)≠f(E<sub>t₂</sub>,p₂)</div>
+<p>大白话说，第一场看“同一个人挪动后有没有变化”，第二场看“任意两张人物和座位的组合卡能不能分开”。数学上把这种一一对应叫作单射。它是一个值得追求的信息保留目标，但不是说所有位置编码都必须做到；真出现碰撞，还要看碰撞会不会影响当前任务。</p>
+
+<h3>先看乘法和相加的碰撞</h3>
+<p>乘法可能把不同内容和位置乘成同一个结果。比如另一个 Token 的起始向量是 [2, 4]：</p>
+<div class="formula">[1,2]×2＝[2,4]</div>
+<div class="formula">[2,4]×1＝[2,4]</div>
+<p>第一行是 [1,2] 坐在第 2 位，第二行是 [2,4] 坐在第 1 位。位置和内容的组合不同，乘完却撞上了。</p>
+<p>相加也可能撞。沿用故事和小明：</p>
+<div class="formula">故事在第 3 位：[1,1]＋[0,0]＝[1,1]</div>
+<div class="formula">小明在第 20 位：[1,0]＋[0,1]＝[1,1]</div>
+<p>这不是说乘法和相加一无是处。在前面的指定数据里，它们能让位置影响当前行；只是它们没有天然保证所有组合都不撞。</p>
+
+<h3>拼接在信息保留上更稳</h3>
+<p>拼编号把内容放在前两格、位置放在最后一格；拼位置向量则把两份数分成两段。只要原来的 Token 向量彼此能区分，位置编号或位置向量也彼此不同，拼接后的两段信息都能直接读出来。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>写入办法</th><th>内容和位置能否尽量独立保留</th><th>已知风险</th></tr></thead>
+<tbody>
+<tr><td>乘编号</td><td>不保证</td><td>不同内容、位置可能乘出同一组数；数值还可能随位置变大。</td></tr>
+<tr><td>拼编号</td><td>可以，前提是编号唯一</td><td>增加格数；原始编号的尺度要控制。</td></tr>
+<tr><td>拼位置向量</td><td>可以，前提是内容向量和位置向量各自可区分</td><td>增加的格数更多。</td></tr>
+<tr><td>加位置向量</td><td>不保证</td><td>内容和位置混在同一格，位置表选得不好时可能碰撞。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="xe-lab" id="collisionLab">
+<h3>动手改位置向量：碰撞能不能消除？</h3>
+<p>第二章里有三个 Token：小明 [1,0]、故事 [1,1]、妹妹 [1,2]。先让第 3 位加 [0,0]，第 20 位加 [0,1]，看看六个“人物＋座位”组合。</p>
+<div class="xe-pos">
+<label>P₃＝[
+<input id="cP30" type="number" step="0.1" value="0" aria-label="碰撞实验P3第一格"/>,
+<input id="cP31" type="number" step="0.1" value="0" aria-label="碰撞实验P3第二格"/>]</label>
+<label>P₂₀＝[
+<input id="cP200" type="number" step="0.1" value="0" aria-label="碰撞实验P20第一格"/>,
+<input id="cP201" type="number" step="0.1" value="1" aria-label="碰撞实验P20第二格"/>]</label>
+<button class="xe-btn xe-green" id="cFix" type="button">改成 [0,0.5] 试试</button>
+<button class="xe-btn" id="cReset" type="button">恢复第一次尝试</button>
+</div>
+<div class="xe-verdict xe-fail" id="cStats"></div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Token</th><th>第 3 位</th><th>第 20 位</th></tr></thead>
+<tbody id="cRows"></tbody>
+</table>
+</div>
+<p class="xe-note" id="cNote"></p>
+</div>
+
+<p>所以，更准确的说法不是“相加必然丢信息”，而是：相加没有天然的无碰撞保证；位置表设计得好，有限范围内的组合可能全部错开。若以后遇到更多 Token、更长句子，或者碰撞开始影响判断，还可以换位置表、加维度，或者回到拼接。</p>
 <div id="soft-4"></div>
 </section>
 
 <section class="station" data-station-index="4" id="station-4">
-<h2>5. 换个读法：平方以后，交叉项出来了</h2>
+<h2>5. 格数、尺度和暂时的选择</h2>
+<p>四种办法没有一个在所有约束上都压倒别人。先把当下真正在意的要求摆出来：位置要写得进去；原来的两格结构最好还能继续用；位置数不要随句子变长而无限放大；零向量也不该让位置完全失效；内容和位置最好还能还原。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>设计要求</th><th>乘法</th><th>拼编号</th><th>拼位置向量</th><th>相加</th></tr></thead>
+<tbody>
+<tr><td>能让位置影响当前行</td><td>可以</td><td>可以</td><td>可以</td><td>可以</td></tr>
+<tr><td>保持原来的两格结构</td><td>是</td><td>否，变三格</td><td>否，变四格或更多</td><td>是</td></tr>
+<tr><td>使用有界位置标记时容易控制尺度</td><td>要看内容数和标记怎样乘</td><td>编号本身需要缩放</td><td>可以把每格限制在固定范围</td><td>可以把位置向量限制在固定范围</td></tr>
+<tr><td>起始向量为零时仍能携带位置</td><td>不能，0 乘任何数仍是 0</td><td>能</td><td>能</td><td>能</td></tr>
+<tr><td>保证内容和位置独立还原</td><td>不保证</td><td>可以，前提是编号唯一</td><td>可以，前提是两段编码可区分</td><td>不保证</td></tr>
+</tbody>
+</table>
+</div>
+<p>乘法还有尺度问题。妹妹的起始向量是 [1,2]，如果直接乘真实位置编号：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>位置</th><th>乘编号以后</th><th>拼编号以后</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>[1,2]</td><td>[1,2,1]</td></tr>
+<tr><td>100</td><td>[100,200]</td><td>[1,2,100]</td></tr>
+<tr><td>10000</td><td>[10000,20000]</td><td>[1,2,10000]</td></tr>
+</tbody>
+</table>
+</div>
+<p>拼编号不会放大原来的内容格，但编号本身仍可能越变越大；乘法还会把内容一起放大。把编号除以句子长度、乘一个很小的固定数，或者改用一组有界数字，都能压住尺度。这不是死路，只是要额外决定缩放规则。</p>
+<p>增加格子也有代价。仍按 31 个 Token、每个起始向量两格计算，只比较合并后的句子矩阵，暂不计算位置表自身：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>办法</th><th>每个 Token 的格数</th><th>31 个 Token 合计</th><th>增加幅度</th></tr></thead>
+<tbody>
+<tr><td>原始向量、乘法、相加</td><td>2</td><td>62</td><td>0%</td></tr>
+<tr><td>拼一个编号</td><td>3</td><td>93</td><td>50%</td></tr>
+<tr><td>拼一组两维位置向量</td><td>4</td><td>124</td><td>100%</td></tr>
+</tbody>
+</table>
+</div>
+<p>如果以后每个 Token 本来就有几千格，多接一个编号的相对代价会小很多；但在现在的两维手算例子里，每多一格，表格、乘法和后续演示都会明显变重。这个问题先记住，等真实维度出现时再重新算。</p>
+<p>拼接的好处很直接：内容和位置分开放，信息完整，也不怕零向量被乘没。如果愿意增加格子，它是很好的办法。</p>
+<p>我们还想同时试另一条路：沿用原来的两格，让位置以一组有界数字加进来，避免真实编号把内容放大几十倍、几百倍。相加满足这些要求。它确实可能碰撞，但前面也看到，调整位置向量后，有限的六个组合可以全部错开。</p>
+<p>所以暂时沿着相加这条路走。它不是唯一正确答案，也没有保证永不碰撞。若以后遇到更多 Token、更长句子，或者碰撞真的挡住判断，我们再回来换位置表、加维度，或者改用拼接。</p>
+
+<details class="collapse math-card">
+<summary><span class="math-tag">再往远想</span>三个还没有回答的位置问题</summary>
+<div class="collapse-content">
+<p><strong>1. 把位置编号除以句子长度，不就得到 0 到 1 之间的数吗？为什么还需要更复杂的位置表示？</strong></p>
+<p>同一个绝对位置在不同长度的句子里会得到不同比例；而且生成句子时，最终长度可能一开始并不知道。这个办法能用，但不是没有新问题。</p>
+<p><strong>2. 如果原始向量有几千维，多拼一个位置编号只增加很小的比例，还需要为了省格子选择相加吗？</strong></p>
+<p>这时存储和手算负担都会变化。工程选择要看真实维度、读取方式和任务效果，不能把两维玩具里的成本比例直接搬到大向量上。</p>
+<p><strong>3. 如果两个 Token 真正发生关系时，可以直接计算它们相隔多远，还需要提前把位置写进每一行吗？</strong></p>
+<p>这是另一条值得保留的路线：位置不一定要在查表时写死进当前向量，也可以在两个 Token 建立联系时再引入相对距离。平行世界里的读者可以继续沿这条问题走下去。</p>
+</div>
+</details>
+<div id="soft-5"></div>
+</section>
+
+<section class="station" data-station-index="5" id="station-5">
+<h2>6. 座位牌留在原地，下一个麻烦是身边的人</h2>
+<p>位置数字像座位牌。第 3 位的牌子写 [0, 0]，第 20 位的牌子写 [0, 1]。小明和妹妹可以换座位，牌子不跟着人走。</p>
+<ul class="bullet-list">
+<li>交换两个人时，位置向量不跟着 Token 交换。</li>
+<li>同一次对照实验里，位置表先固定，这样才看得清是人变了还是座位变了。</li>
+<li>这些数字以后能不能重新设计、能不能根据任务调整，等我们找到评价好坏的办法，再回来研究。</li>
+</ul>
+<p>给每个位置配一组数、让它有机会参与后面的计算，这个办法先叫作<strong>位置编码</strong>。31 个位置向量按行排成表，记作 <span class="mi">P</span>；它和原矩阵逐格相加后，仍得到 31 行、每行两格的新矩阵 <span class="mi">X</span>。</p>
+<div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
+<p>这里的 [0, 0]、[0, 1] 只是人为指定的座位记号。它能区分两个位置，也方便后面的手算保持一致，但还没有专门表达“相隔几格”“谁在谁前面”。如果以后发现一个位置数不够用，再根据新的麻烦增加更复杂的数学结构。</p>
+<p>到这里，第二章回答了“我是谁”，这一篇回答了“我在哪里”。可第 30 位的“故事”，前面可能是“讲这个”，也可能是“读这个”。它自己的起始向量没变，座位牌也没变，仍然听不见身边的词。</p>
+<p>下一篇就解决“我身边有谁”：利用已经存在的行号，把前面两个 Token 取过来，看看邻居的变化能不能传到“故事”这一行。</p>
+<aside class="transfer-card">
+  <span class="qlabel">迁移题</span>
+  <h3>如果所有位置都加同一个向量</h3>
+  <p>假设第 1、2、3 个位置加的是同一组数字。哪些任务只看“出现过哪些词”还可能完成？哪些任务必须知道谁在谁前面？</p>
+  <textarea data-save="ch03-position" placeholder="先写你的判断，再各举一个句子例子。"></textarea>
+  <div class="save-note"></div>
+  <details><summary>卡住了，展开一个思考方向</summary><p>“小明把书借给妹妹”和“妹妹把书借给小明”用的是同一组词。若位置信息完全相同，而且后面的算法又不使用行号，电脑就少了一条区分语序的线索。判断一句话在谈“书”还是“颜色”，词本身可能已经够用。</p></details>
+</aside>
+<div id="soft-6"></div>
+</section>
+
+<details class="collapse math-card reading-advanced-sum">
+<summary><span class="math-tag">提前探索</span>位置明明已经写进去了，为什么计算以后又消失了？</summary>
+<div class="collapse-content">
+<p>这部分不是“位置有没有写进当前行”的必要考试。它提前研究另一个问题：如果以后把多行汇总到一起，写进去的配对会不会被加法交换律抹掉。第 4 篇真正计算邻居平均时，还会回到这个问题。</p>
+<h3>直接求和、乘法和平方</h3>
 <p>相加以后的第二格是这样的：</p>
 <div class="table-scroll">
 <table>
@@ -324,34 +444,12 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <p>还可以把 P₂₀ 分别改成 [0, 0]、[0, 2]、[1, 0]，看哪一次是位置没变，哪一次是数字进了第一格、第二格的算法却没读到。</p>
 </div>
 </details>
-<div id="soft-5"></div>
-</section>
 
-<section class="station" data-station-index="5" id="station-5">
-<h2>6. 座位牌留在原地，下一个麻烦是身边的人</h2>
-<p>位置数字像座位牌。第 3 位的牌子写 [0, 0]，第 20 位的牌子写 [0, 1]。小明和妹妹可以换座位，牌子不跟着人走。</p>
-<ul class="bullet-list">
-<li>交换两个人时，位置向量不跟着 Token 交换。</li>
-<li>同一次对照实验里，位置表先固定，这样才看得清是人变了还是座位变了。</li>
-<li>这些数字以后能不能重新设计、能不能根据任务调整，等我们找到评价好坏的办法，再回来研究。</li>
-</ul>
-<p>给每个位置配一组数、让它有机会参与后面的计算，这个办法先叫作<strong>位置编码</strong>。31 个位置向量按行排成表，记作 <span class="mi">P</span>；它和原矩阵逐格相加后，仍得到 31 行、每行两格的新矩阵 <span class="mi">X</span>。</p>
-<div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
-<p>这里的 [0, 0]、[0, 1] 只是人为指定的座位记号。它能区分两个位置，也方便后面的手算保持一致，但还没有专门表达“相隔几格”“谁在谁前面”。如果以后发现一个位置数不够用，再根据新的麻烦增加更复杂的数学结构。</p>
-<p>现在还有一个更近的问题。第 30 位的“故事”，前面可能是“讲这个”，也可能是“读这个”。它自己的起始向量没变，座位牌也没变，仍然听不见身边的词。</p>
-<p>下一篇就利用已经存在的行号，把前面两个 Token 取过来，看看邻居的变化能不能传到“故事”这一行。</p>
-<aside class="transfer-card">
-  <span class="qlabel">迁移题</span>
-  <h3>如果所有位置都加同一个向量</h3>
-  <p>假设第 1、2、3 个位置加的是同一组数字。哪些任务只看“出现过哪些词”还可能完成？哪些任务必须知道谁在谁前面？</p>
-  <textarea data-save="ch03-position" placeholder="先写你的判断，再各举一个句子例子。"></textarea>
-  <div class="save-note"></div>
-  <details><summary>卡住了，展开一个思考方向</summary><p>“小明把书借给妹妹”和“妹妹把书借给小明”用的是同一组词。若位置信息完全相同，而且后面的算法又不使用行号，电脑就少了一条区分语序的线索。判断一句话在谈“书”还是“颜色”，词本身可能已经够用。</p></details>
-</aside>
-<div id="soft-6"></div>
-</section>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到一个教训：位置存在行号里，不等于位置能被单行计算带走；把位置加进向量，也不等于求和时还能保住语序。乘法和平方实验都说明，内容与位置需要被某种读法配对使用。当前的 <span class="mi">P</span> 只是固定座位记号，下一篇先直接用行号取前面的邻居。</p></div>
+</div>
+</details>
+
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”：同一个 Token 换位置后，当前行可以带上位置变化。四种办法在指定例子里都能写入；拼接更利于完整保留内容和位置，相加和乘法更省格，但要面对碰撞和尺度。我们暂时用有界的二维位置向量和相加继续手算，遇到绕不过去的碰撞再回来改。</p><p>位置写进每一行以后，下一篇解决“我身边有谁”：把前面邻居的信息取过来，看看邻词变化怎样传到当前 Token。</p></div>
 <nav class="nav-bar">
 <a href="chapter-02.html">← 第 2 篇</a>
 <a href="chapter-04.html">第 4 篇 →</a>
@@ -363,7 +461,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/step-interact.js?v=20261205-audit1"></script>
-<script src="../js/chapter03-lab.js?v=20261205-ch3fix1"></script>
+<script src="../js/chapter03-lab.js?v=20261205-ch3write1"></script>
 <script>
 (function(){ return;
   var root=document.getElementById('orderExam');

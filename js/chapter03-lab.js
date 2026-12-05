@@ -15,7 +15,7 @@
   function defaultOptions() {
     return {
       method: 'add',
-      read: 'sum',
+      read: 'rows',
       swapped: false,
       posMode: 'row',
       p30: 0, p31: 0,
@@ -90,10 +90,16 @@
   }
 
   function readRows(rows, read) {
+    if (read === 'rows') return rows.map(function (item) { return item.row.slice(); });
     if (read === 'secondAdd') return secondAdd(rows);
     if (read === 'secondSquare') return secondSquare(rows);
     if (read === 'epProduct') return contentPositionProduct(rows);
     return vectorSum(rows);
+  }
+
+  function sameVector(a, b) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length &&
+      a.every(function (x, i) { return x === b[i]; });
   }
 
   function signature(value) {
@@ -123,7 +129,8 @@
   }
 
   var NOTES = {
-    none: '没有位置时，交换两个人不会改变当前读法的结果。',
+    rows: '现在只逐行检查同一个人换座位后，当前向量有没有变化；不做求和或其他汇总。',
+    none: '没有位置时，同一个 Token 换到另一个座位，当前行仍然不变。',
     mul: '乘法让每个内容数乘上自己的位置数，e×p 这一项把内容和位置配在一起。它通过当前考卷，但还要检查数值尺度和别的反例。',
     catp: '单独看每一行，编号还在。若后续读法只做逐格求和，位置列的总和仍是 p₃+p₂₀；若用内容格乘位置格，配对关系就能被读出来。',
     catv: '多个位置格被保留下来。逐格求和会把两个位置向量加在一起；读取新增的位置格，或让内容格与位置格相乘，才能使用这份配对。',
@@ -131,6 +138,7 @@
   };
 
   var READ_NOTES = {
+    rows: '逐行查看属于写入检查，不把多行汇总成一个数。',
     sum: '当前读法是把所有对应格直接相加。',
     secondAdd: '当前只读变换后向量的第二格，再直接相加。',
     secondSquare: '平方让 (e+p)² 里出现 2ep，内容和位置的配对有机会影响结果。它只是验证读法，不是完整语言模型。',
@@ -179,6 +187,7 @@
     }
 
     function valueText(value) {
+      if (state.read === 'rows') return '逐行查看，不做汇总';
       if (state.read === 'sum') return '逐格求和：' + formatVector(value);
       if (state.read === 'secondAdd') return '第二格之和：' + formatNumber(value);
       if (state.read === 'secondSquare') return '第二格平方和：' + formatNumber(value);
@@ -199,8 +208,22 @@
       renderCard(document.getElementById('xeCompareRows'), document.getElementById('xeCompareReadout'), result.b);
 
       var verdict = document.getElementById('xeVerdict');
-      verdict.className = 'xe-verdict ' + (result.same ? 'xe-fail' : 'xe-pass');
-      verdict.textContent = result.same ? '这次读法没有区分开。' : '这次读法得到了不同结果。';
+      if (state.read === 'rows') {
+        var originalByName = {};
+        var swappedByName = {};
+        result.a.rows.forEach(function (item) { originalByName[item.name] = item.row; });
+        result.b.rows.forEach(function (item) { swappedByName[item.name] = item.row; });
+        var changedPeople = PEOPLE.filter(function (person) {
+          return !sameVector(originalByName[person.name], swappedByName[person.name]);
+        }).length;
+        verdict.className = 'xe-verdict ' + (changedPeople === PEOPLE.length ? 'xe-pass' : 'xe-fail');
+        verdict.textContent = changedPeople === PEOPLE.length
+          ? '同一个人换到另一个座位后，当前行变了。'
+          : '有 Token 换位置后当前行仍没变，先检查位置数或乘法里的零向量。';
+      } else {
+        verdict.className = 'xe-verdict ' + (result.same ? 'xe-fail' : 'xe-pass');
+        verdict.textContent = result.same ? '这次汇总读法没有区分开。' : '这次汇总读法得到了不同结果。';
+      }
       document.getElementById('xeNote').textContent = NOTES[state.method] + ' ' + READ_NOTES[state.read];
 
       root.querySelectorAll('[data-method]').forEach(function (btn) {
@@ -236,6 +259,7 @@
 
     resetButton.addEventListener('click', function () {
       state = defaultOptions();
+      state.read = 'rows';
       render();
     });
 
@@ -264,6 +288,86 @@
       });
     });
 
+    render();
+  }
+
+  var COLLISION_TOKENS = [
+    { name: '小明', e: [1, 0] },
+    { name: '故事', e: [1, 1] },
+    { name: '妹妹', e: [1, 2] }
+  ];
+
+  function addVectors(a, b) {
+    return [a[0] + b[0], a[1] + b[1]];
+  }
+
+  function computeCollisions(p3, p20) {
+    var counts = new Map();
+    var rows = COLLISION_TOKENS.map(function (token) {
+      var at3 = addVectors(token.e, p3);
+      var at20 = addVectors(token.e, p20);
+      [at3, at20].forEach(function (row) {
+        var key = row.join(',');
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      return { name: token.name, at3: at3, at20: at20 };
+    });
+    var collisionGroups = 0;
+    counts.forEach(function (count) {
+      if (count > 1) collisionGroups += 1;
+    });
+    return {
+      total: COLLISION_TOKENS.length * 2,
+      distinct: counts.size,
+      collisionGroups: collisionGroups,
+      rows: rows
+    };
+  }
+
+  function initCollisionLab() {
+    var root = document.getElementById('collisionLab');
+    if (!root) return;
+    var p30 = document.getElementById('cP30');
+    var p31 = document.getElementById('cP31');
+    var p200 = document.getElementById('cP200');
+    var p201 = document.getElementById('cP201');
+    var stats = document.getElementById('cStats');
+    var body = document.getElementById('cRows');
+    var note = document.getElementById('cNote');
+    var fix = document.getElementById('cFix');
+    var reset = document.getElementById('cReset');
+
+    function readNumber(input) {
+      return numberOrZero(input.value);
+    }
+
+    function render() {
+      var p3 = [readNumber(p30), readNumber(p31)];
+      var p20 = [readNumber(p200), readNumber(p201)];
+      var result = computeCollisions(p3, p20);
+      stats.className = 'xe-verdict ' + (result.collisionGroups ? 'xe-fail' : 'xe-pass');
+      stats.textContent = '当前共有 ' + result.total + ' 种组合，不同结果 ' + result.distinct +
+        ' 种，发生碰撞 ' + result.collisionGroups + ' 组。';
+      body.innerHTML = result.rows.map(function (row) {
+        return '<tr><td>' + row.name + '</td><td>' + formatVector(row.at3) +
+          '</td><td>' + formatVector(row.at20) + '</td></tr>';
+      }).join('');
+      note.textContent = result.collisionGroups
+        ? '相同数字出现不止一次，说明这组位置向量在当前范围内没有把所有组合错开。可以只改一个位置格试试。'
+        : '六种结果都错开了。这只说明当前三个 Token、两个位置和这组加法编码没有碰撞；不代表任意长度、任意词表都安全。';
+    }
+
+    [p30, p31, p200, p201].forEach(function (input) {
+      input.addEventListener('input', render);
+    });
+    fix.addEventListener('click', function () {
+      p30.value = 0; p31.value = 0; p200.value = 0; p201.value = 0.5;
+      render();
+    });
+    reset.addEventListener('click', function () {
+      p30.value = 0; p31.value = 0; p200.value = 0; p201.value = 1;
+      render();
+    });
     render();
   }
 
@@ -347,6 +451,7 @@
 
   function init() {
     initOrderLab();
+    initCollisionLab();
     initPythonRunner();
   }
 
@@ -355,5 +460,10 @@
     else init();
   }
 
-  return { defaultOptions: defaultOptions, computePair: computePair, formatVector: formatVector };
+  return {
+    defaultOptions: defaultOptions,
+    computePair: computePair,
+    computeCollisions: computeCollisions,
+    formatVector: formatVector
+  };
 });

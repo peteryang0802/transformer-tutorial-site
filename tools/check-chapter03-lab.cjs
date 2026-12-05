@@ -45,4 +45,19 @@ assert.strictEqual(swappedValue({ ...unit, method: 'catv', read: 'epProduct' }),
 const pair = lab.computePair({ swapped: true });
 assert.deepStrictEqual(pair.b.rows.map(r => [r.name, r.seat]), [['妹妹', 3], ['小明', 20]]);
 
+// 写入视图不做汇总；默认方法下两个人换位置后都应改变。
+const writeA = lab.computePair({ read: 'rows' });
+assert.strictEqual(writeA.a.rows[0].name, '小明');
+assert.deepStrictEqual(writeA.a.rows[0].row, [1, 0]);
+assert.deepStrictEqual(writeA.a.rows[1].row, [1, 3]);
+
+// 碰撞实验：[0,1] 有两组重复；改成 0.5 后六种组合全部错开。
+const collisionBefore = lab.computeCollisions([0, 0], [0, 1]);
+assert.strictEqual(collisionBefore.total, 6);
+assert.strictEqual(collisionBefore.distinct, 4);
+assert.strictEqual(collisionBefore.collisionGroups, 2);
+const collisionFixed = lab.computeCollisions([0, 0], [0, 0.5]);
+assert.strictEqual(collisionFixed.distinct, 6);
+assert.strictEqual(collisionFixed.collisionGroups, 0);
+
 console.log('chapter03-lab assertions passed');

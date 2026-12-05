@@ -44,6 +44,14 @@ for (let n = 1; n <= 18; n += 1) {
   if (!html.includes('css/style.css?v=20261205-r10')) failures.push(`${n}: missing current style version`);
   if (/<details\b[^>]*\bopen\b/i.test(html)) failures.push(`${n}: a details block is open on first load`);
 
+  if (n === 3) {
+    if (!text.includes('同一个人换座位') || !text.includes('碰撞能不能消除')) {
+      failures.push('3: write checks and collision lab must stay on main path');
+    }
+    if (text.includes('平方以后，交叉项出来了')) {
+      failures.push('3: sum/square deep dive should be collapsed after the write-mainline');
+    }
+  }
   if (n === 4 && !/href="chapter-05\.html"[^>]*>[^<]*第\s*5\s*篇/.test(outside)) {
     failures.push('4: chapter 5 continuation must stay outside collapsed experiment');
   }
