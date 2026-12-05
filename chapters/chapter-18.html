@@ -211,6 +211,28 @@
 <p>完整模型的 Python 可在本篇实验台下载。做对照时，每次只改一个条件，并同时记录输入、位置分配、参数模式、回答前缀和最终分数；局部小实验的结论不要直接说成整机性能。</p>
 </div>
 </details>
+
+<details class="collapse math-card">
+<summary><span class="math-tag">先猜后跑</span>把“书借给了”也拿走，只留起始符，它还会接出相反的人名吗？</summary>
+<div class="collapse-content">
+<p>前面四个入口都给了同一段回答前缀“书借给了”。这几个字不只是格式：它已经把句式、动词和要填的宾语位置摆好，模型要做的更像“在空格处选妹妹还是小明”。先猜，如果前缀只剩 <span class="mi">〈起〉</span>，让它从头连续写四个词，原句 A、人物对调 B、删词前移 C 还会不会给出相反的人名？</p>
+<p>用本篇同一份校准参数（<span class="mi">mode='fit'</span>）、贪心选词、最多四步，离线实跑结果是：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>入口</th><th>只剩〈起〉后贪心写出的前四个词</th><th>第一步“小明”的原始分</th></tr></thead>
+<tbody>
+<tr><td>A 原句</td><td>小明、小明、小明、小明</td><td>≈422.64</td></tr>
+<tr><td>B 人物对调</td><td>小明、小明、小明、小明</td><td>≈422.66</td></tr>
+<tr><td>C 删“蓝色”前移</td><td>小明、小明、小明、小明</td><td>≈424.23</td></tr>
+</tbody>
+</table>
+</div>
+<p>三句都倒向同一个高频人名，原来“妹妹 / 小明”的相反对照没有在这个陌生起点上继续出现。可以这样理解：前缀给的帮助被拿走后，这台只在少量位置校准过的小模型，退回到训练数据里最稳的接词；这不能说明它读懂了人物对调，也不能说明它“会从头写句子”。能接着给定的两步，和能从起始符自己起头，是两种不同的能力。</p>
+<p style="color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px">这些几百的大分数是线性输出表在“没校准过的回答位置”上的外推：校准时只固定了“书借给了”之后那一行的三列，短前缀的末行不在其中。数值绝对值和近乎一边倒的概率，不能当成真实训练模型的置信度；要看概率，请用实验台当前温度重新换算。</p>
+<p>想自己复现：下载本篇 Python，把起始序列改成只有 <span class="mi">〈起〉</span> 的编号，再让它在没有强制词时继续按贪心生成（每步取 <span class="mi">logits[-1][:-1].argmax()</span>，把选中的编号接回序列），分别用 <span class="mi">source_ids</span>、对调后的 <span class="mi">swap</span> 和删词后的序列跑一遍。记得把“题目给的前缀”和“模型自己完成的部分”分开记录。</p>
+</div>
+</details>
+
 <div class="route-card">
 <span class="route-label">设计思想对照 · 不是性能排名</span>
 <h3>我们的办法、2017 原版、后来的其他办法</h3>
