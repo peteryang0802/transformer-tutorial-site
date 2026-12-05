@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 16 篇：只准看已经写出来的（掩码）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -21,14 +21,15 @@
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给回答加因果掩码，保证生成时只能看前面的内容。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 10–13 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 用接龙训练写人话</h2>
+<h2>1. 用接龙练习写人话</h2>
 <p>父母教孩子说话，常说前半句，让孩子接后面的词。电脑也照这个办法续写。</p>
+<p class="tip-text">先分清一件事：这里是我们拿现成句子出题、让机器按已经搭好的算法算结果。出题、对答案，还不是让机器根据错误自己改数字；自动训练是第二册的事。现实里这些接龙题常被当作训练材料，第 18 篇再去对照。</p>
 <p>真接着写时，后面的词还没出来，自然用不上。</p>
 <p>拿完整句子练习，也得守同一条规矩：每个位置只能用当前位置和前面已经给出的文字。</p>
 <p>练习时偷看后文，真写时却没有这条线索。练的就不是续写本事。</p>
 <p>先写一句短话：书｜借给｜了｜妹妹。给一段开头，让它预测紧跟的下一个 Token，这段开头叫<strong>前缀</strong>。</p>
 <figure class="tutorial-figure">
-<img alt="像父母带孩子接龙，说出前面部分让孩子补后面，训练写人话" class="zoomable" height="733" loading="lazy" src="../assets/images/img-77.webp" width="1100"/>
+<img alt="像父母带孩子接龙，说出前面部分让孩子补后面，练习写人话" class="zoomable" height="733" loading="lazy" src="../assets/images/img-77.webp" width="1100"/>
 <figcaption>接龙，练说话。</figcaption>
 </figure>
 <div id="soft-1"></div>
@@ -92,7 +93,7 @@
 <li>用 0 当掩码：<span class="mi">e⁰=1</span>，未来候选仍约占三分之一。</li>
 <li>不掩码：100 分远高于其他分，未来答案几乎拿走全部权重。</li>
 </ul>
-<p>这组对照改的是同一个未来输入，差别只在有没有在 softmax 前挡住它。它验证的是“当前行不能读取后面”，不是说模型已经学会了因果推理。</p>
+<p>这组对照改的是同一个未来输入，差别只在有没有在 softmax 前挡住它。它验证的是“当前行不能读取后面”，不是说机器就此懂得了因果推理。</p>
 </div>
 </details>
 <div class="demo-card" data-chapter="16" data-station="3" id="maskDemo"></div>

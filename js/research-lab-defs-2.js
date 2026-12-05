@@ -619,7 +619,7 @@
       apply: function (s) { s.params.future = 100; s.params.maskMode = 'correct'; s.abl.maskOff = false; s.abl.zeroAsMask = false; },
       check: function (s, r) {
         var mode = s.params.maskMode || 'correct';
-        if (mode === 'off') return { ok: true, text: '完全拆掉掩码后，未来答案权重约为 ' + r.obs[3].value + '。这正是训练时偷看答案的风险。' };
+        if (mode === 'off') return { ok: true, text: '完全拆掉掩码后，未来答案权重约为 ' + r.obs[3].value + '。练习时这样偷看后文，真到自己写的时候，可没有答案摆在那儿。' };
         if (mode === 'zero') return { ok: false, text: '现在是错误掩码：未来分被填成 0，但 e⁰=1，所以它仍参与归一化。正确做法是 softmax 前填 -∞。' };
         var unchanged = Math.abs(parseFloat(r.obs[1].value) - 50) < .01 && Math.abs(parseFloat(r.obs[2].value) - 50) < .01 && r.obs[3].value === '0.00%';
         return { ok: unchanged && s.params.future >= 8, text: unchanged ? '正确掩码下，未来格在 softmax 前是 -∞。无论未来分数是 4、8 还是 100，它的指数都是 0，前两个位置保持各 50%。' : '继续提高未来分数；只要正确掩码开着，前两格不应变化。' };

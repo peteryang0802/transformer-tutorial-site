@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 13 篇：线索要加回自己（残差）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -86,21 +86,21 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 残差连接，还给反馈留了近路</h2>
-<p>前面求邻居平均、把取回的资料加回 <span class="mi">X</span>，已经用过加法。这一篇要固定下来的是整条结构：输入表 <span class="mi">X</span> 和本轮算出的 <span class="mi">Z</span> 在同一位置、同一格对齐相加，<span class="mi">Y＝X+Z</span>。</p>
-<p>让原数走一条直通线到加号，另一条送来本轮新算的数。这种接法叫<strong>残差连接</strong>。它不是说“以前从没加过”，而是把原输入保留成一条不经过本轮计算的路。</p>
-<p>这样模型只需学本轮要调整多少：</p>
+<p>前面求邻居平均、把取回的资料加回 <span class="mi">X</span>，已经用过加法。这里先把两种“加回去”分清楚。</p>
+<p>第 4 篇加回去的，是从邻居那儿取来的一份<strong>新资料</strong>：原来的自己，加上别人的内容。这一篇的加法不太一样：输入表 <span class="mi">X</span> 走一条不经过本轮计算的直通线，本轮算出的结果 <span class="mi">Z</span> 走另一条，两份在同一位置、同一格对齐相加，<span class="mi">Y＝X+Z</span>。</p>
+<p>这种让原数绕开本层计算、直接走到加号的接法，叫<strong>残差连接</strong>。它不是说“以前从没加过”，而是专门给原信息留一条近路：哪怕这一轮什么新资料都没取到、<span class="mi">Z</span> 是 0，原来那格也能原样走到下一层。</p>
+<p>这里的 <span class="mi">Z</span>，可以看成在原数之上改动的那一份：</p>
 <ul class="bullet-list">
-<li>想调高，就配正向改动。</li>
-<li>想调低，就配反向改动。</li>
-<li>不用改的地方，改动量是 0。</li>
+<li>这一份是正的，就把原来的数往上抬。</li>
+<li>是负的，就往下压。</li>
+<li>是 0，这一格就保持不变。</li>
 </ul>
-<p>等以后有了评价好坏、根据误差调整系数的办法，调整信息通常要从后往前传。</p>
-<p>就像公司里用户说“找不到结账按钮”。层层转述到产品那里，可能只剩“体验有提升空间”，到底改哪儿听不清。</p>
-<p>残差也可能给这种调整信息留一条近路，让它沿原数那条路往回走，绕过这一轮计算。现在还没有讲自动调参，先把它理解成“保留原信息的通道”即可。</p>
+<p>为什么非要留这条近路？因为新一轮计算本身会改数，取回来的东西可能把旧信息盖住，甚至正好抵消。有了直通线，旧信息至少还有一条不经过本轮计算的路可走。</p>
+<p>至于机器以后怎样根据错误自动调整这些系数、这条近路为什么可能让“要改哪里”的信息更好传，是第二册的话题。现在还没有自动调参，我们不用“好不好训练”来证明它，先把它看成一条保留原信息的通道。打个比方，一句话层层转述容易走样；留一条直达的路，原话更不容易在半路被磨掉。</p>
 <p>下面这张图，看这条近路怎么留出来。</p>
 <figure class="tutorial-figure">
-<img alt="训练时用来调整参数的信号要从后往前传，每层都加回自己的输入" class="zoomable" height="733" loading="lazy" src="../assets/images/img-58.webp" width="1100"/>
-<figcaption>加回输入，信号才传得回去。</figcaption>
+<img alt="图分上下两半。上半“向前算”：原来的四格进入注意力计算，另有一条旁路把原数直接送到加号；下半“训练时往回传”是第二册内容：调整信号沿旁路绕过本轮注意力。" class="zoomable" height="733" loading="lazy" src="../assets/images/img-58.webp" width="1100"/>
+<figcaption>上半是现在要懂的前向直通：原数绕开计算，直接到加号。下半“往回传”等第二册再看。</figcaption>
 </figure>
 <p>图先看清近路。下面这个电路板，可以自己点一点，看原数怎么绕回来。</p>
 <div class="demo-card" data-chapter="13" data-station="2" id="residualDemo"></div>
@@ -110,7 +110,7 @@
 <p>不是。残差给原信息留了路，但加号仍允许本轮增量正好把它抵消。</p>
 <p>最简单的一格：若 <span class="mi">x=2</span>，而本轮算出的增量 <span class="mi">z=-2</span>，那么</p>
 <div class="formula">y=x+z=2+(-2)=0</div>
-<p>原数在输出这一格里还是变成了 0。残差连接能降低“信息经过很多层后无路可走”的风险，却不能保证任何系数组合下都不丢信息，也不能保证模型一定学到恒等映射。</p>
+<p>原数在输出这一格里还是变成了 0。残差连接能降低“信息经过很多层后无路可走”的风险，却不能保证任何系数组合下都不丢信息，也不能保证这套结构在任意系数下都等于什么都没改的恒等映射。</p>
 </div>
 </details>
 <p>主线到这儿就够了。要是还想顺着宝宝照片再看一遍，再打开下面的折叠区。</p>

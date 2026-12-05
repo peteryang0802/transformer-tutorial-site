@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 12 篇：分两路查，再拼起来</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -209,10 +209,10 @@
 <aside class="math-boundary violet">
   <h3>边界：输出相近，不等于内部过程相同</h3>
   <p>A、B 两组在固定教学设置下可以得到相近的拼接向量，但一组的差别在注意力权重，另一组的差别在第二头的 V 投影。这个结论只覆盖当前输入、头数、矩阵和观察到的输出坐标。</p>
-  <p>它不是一个普遍定理，说“任何模型都无法从输出反推内部”。如果允许查看每头注意力矩阵、Q/K/V、梯度或多次受控输入，可区分的信息会变多。</p>
+  <p>它不是一个普遍定理，说“任何模型都无法从输出反推内部”。如果允许查看每头注意力矩阵、Q/K/V，或者给多次受控输入，可区分的信息会变多。</p>
   <div class="proof-grid">
     <div class="proved"><b>这组实验说明</b><ul><li>同一个输出位置可以由不同内部组合得到。</li><li>只看最终拼接向量，不能唯一反推注意力看向谁。</li></ul></div>
-    <div class="unproved"><b>不能顺手推广</b><ul><li>所有输出等价的模型在任何检查手段下都不可区分。</li><li>第二头 V 交换就是真实训练中会出现的唯一替代机制。</li></ul></div>
+    <div class="unproved"><b>不能顺手推广</b><ul><li>所有输出等价的模型在任何检查手段下都不可区分。</li><li>将来自动调整参数时，也可能出现别的等价写法，不能说 V 交换是唯一的一种。</li></ul></div>
   </div>
 </aside>
 <aside class="transfer-card">

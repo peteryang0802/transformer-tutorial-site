@@ -1,13 +1,18 @@
 /* 第3篇：同卷比较实验。人物可以交换，座位号和位置表固定。 */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.Chapter03Lab = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./foundation-data.js'));
+  } else {
+    root.Chapter03Lab = factory(root.FoundationData);
+  }
+})(typeof self !== 'undefined' ? self : this, function (DATA) {
   'use strict';
 
+  var E_XIAOMING = (DATA && DATA.rows.xiaoMing.e) || [1, 0];
+  var E_MEIMEI = (DATA && DATA.rows.meiMei.e) || [1, 2];
   var PEOPLE = [
-    { name: '小明', e: [1, 0] },
-    { name: '妹妹', e: [1, 2] }
+    { name: '小明', e: E_XIAOMING.slice() },
+    { name: '妹妹', e: E_MEIMEI.slice() }
   ];
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }

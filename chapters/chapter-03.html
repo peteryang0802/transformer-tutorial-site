@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 3 篇：把位置写进当前这一行</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 <style>
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
@@ -95,7 +95,7 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>前两篇把句子拆成 31 个 Token，也给每个 Token 配了起始向量。电脑按原句位置存好这些行，但“存在第几行”和“位置就在这一行的数字里”还不是一回事。</p>
-<p>这一篇只看怎样把位置写进当前行。写进去以后，汇总、匹配时读不读得到，是另一个问题。</p>
+<p>这一篇先试乘法、拼接和相加，看位置怎样写进去、哪些写法会撞；最后给位置单独留一格。写进去以后，汇总、匹配时读不读得到，是另一个问题。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>先猜、先试：怎样把位置写进当前这一行，又会付出什么代价。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 8–11 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
 
@@ -322,10 +322,9 @@
 </div>
 </div>
 
-<p>所以，<span class="mi">[0,0.5]</span> 和 <span class="mi">[1,0]</span> 都只解决了眼前样本。新的 Token 一来，原来留出的格子可能又被身份信息占用。</p>
-<p>这会逼出一个更早的设计：能不能在生成初始向量时，就专门给位置留出一格？这和直接在后面拼接位置向量已经很接近——都是把内容和位置放进不容易互相混合的区域。区别是，一个是在原向量内部预留，一个是在原向量后面新增。</p>
-<p>后面手算仍先沿用最简单的 <span class="mi">[0,1]</span>。下一篇要追的是另一个问题：多行汇总以后，位置还能不能被读出来；当前这组数已经够把邻居平均算清楚。若重复真的挡住判断，再换位置表、加维度，或者回到拼接。</p>
-<p>重复是表示层的信息损失。它会不会影响任务，要看当前任务是否必须区分这两组；第一册还没有训练和准确率，不能提前说这样一定够用。</p>
+<p>所以，<span class="mi">[0,0.5]</span> 和 <span class="mi">[1,0]</span> 都只解决了眼前样本。新的 Token 一来，原来留出的格子又被身份信息占了进去。</p>
+<p>问题出在“共用”两个字。这一格本来装着内容，又把位置加进去，谁都能用，也就可能互相盖住。要让一格真正只装位置，得在生成起始向量时就把它划出来，或者在原来的向量后面另接一段。</p>
+<p>这两种做法是不是一回事、要多付多少格子，下一节算清楚，再做选择。</p>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">数学说法</span>两场考试和“单射”是什么关系？</summary>
@@ -384,31 +383,54 @@
 </section>
 
 <section class="station" data-station-index="4" id="station-4">
-<h2>5. 既然拼接这么好，为什么还要考虑加法？</h2>
-<p>如果只考虑完整保存信息，我也会选拼接。但现在给自己加两个限制：每个 Token 仍只用两格；别让原来的数随位置编号成倍变大。</p>
+<h2>5. 给位置单独留一格</h2>
+<p>爸爸这一行把话说破了：在原来两格里，没有哪一格真的只属于位置。第一格能被位置的 <span class="mi">[1,0]</span> 推动，也装着爸爸自己的 2。</p>
+<p>那就别共用。给位置单独一段：前两格原样放内容，第三格放座位号。</p>
 <div class="table-scroll">
 <table>
-<thead><tr><th>办法</th><th>保持两格</th><th>不放大原来的数</th><th>内容和位置分开保存</th></tr></thead>
+<thead><tr><th>Token</th><th>内容 E</th><th>座位 p</th><th>完整资料卡 X</th></tr></thead>
 <tbody>
-<tr><td>直接乘编号</td><td>是</td><td>否</td><td>否</td></tr>
-<tr><td>拼编号</td><td>否</td><td>是</td><td>是</td></tr>
-<tr><td>拼位置向量</td><td>否</td><td>是</td><td>是</td></tr>
-<tr><td>加有界位置向量</td><td>是</td><td>是</td><td>否</td></tr>
+<tr><td>小明</td><td>[1,0]</td><td>3</td><td>[1,0,3]</td></tr>
+<tr><td>妹妹</td><td>[1,2]</td><td>20</td><td>[1,2,20]</td></tr>
+<tr><td>讲</td><td>[2,0]</td><td>28</td><td>[2,0,28]</td></tr>
+<tr><td>读</td><td>[0,2]</td><td>28</td><td>[0,2,28]</td></tr>
+<tr><td>这个</td><td>[4,0]</td><td>29</td><td>[4,0,29]</td></tr>
+<tr><td>故事</td><td>[1,1]</td><td>30</td><td>[1,1,30]</td></tr>
 </tbody>
 </table>
 </div>
-<p>如果愿意多增加一格，我会选拼接。</p>
-<p>如果希望继续用两格手算，又不想让原始数字随着位置成倍放大，可以试试加法。</p>
-<p>我们暂时选择第二条路，同时记住它可能发生结果重复：</p>
-<div class="formula" style="font-size:1.25em;font-weight:800;">X＝E＋P</div>
-<p>以后如果重复影响了判断，就回来重新选择。</p>
-<aside class="matrix-ledger" aria-label="确定相加规则后的已有表">
+<p>“讲”和“读”是同一个位置上的两个对照句子，不会同时出现。前两格一个数都没动，第三格只放座位；内容能直接读，座位也能直接读。只要起始向量和座位号各自不重复，不同的“人＋座位”就不会在这张表里撞成同一行。</p>
+<p>也可以在生成起始向量时就预留第三格，先写成 <span class="mi">[a,b,0]</span>，再让位置只往这一格写。这和在后面新接一个数结果相同：一个是在屋里提前隔出位置角，一个是在屋外接一间，最后都是内容、位置各有各的地方。</p>
+<div class="formula" style="font-size:1.3em;font-weight:800;">X＝[a,b,p]</div>
+<p>把眼前几种写法放在一起比：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>办法</th><th>增加格子</th><th>不放大原来的数</th><th>内容和位置分开保存</th></tr></thead>
+<tbody>
+<tr><td>直接乘编号</td><td>否</td><td>否</td><td>否</td></tr>
+<tr><td>拼编号（当前选择）</td><td>是，多一格</td><td>是</td><td>是</td></tr>
+<tr><td>拼一整组位置向量</td><td>是，可能多很多格</td><td>是</td><td>是</td></tr>
+<tr><td>加有界位置向量（共享备选）</td><td>否</td><td>是</td><td>否</td></tr>
+</tbody>
+</table>
+</div>
+<p>对着眼下的要求——同时带着身份和位置、两份都能单独读、尽量不撞——单独留格最干净。它的代价是格子变多：只接一个座位号，两格变三格；接一整组位置向量，可能从两格变四格甚至更长。本来的向量若有很多格，只多一个编号的相对占比会小很多；具体多贵，等有了更大的表和真实计算量再算。</p>
+<p>还有一个隐患先记下：座位号 20、30 比内容的 0、1、2 大不少。等后面做点积，这个大编号可能自己占了上风。到那一步再处理尺度。</p>
+<p>共享格子的加法 <span class="mi">X＝E＋P</span> 没有被淘汰。它不增加宽度，可两份信息混在一起、可能重复，也不能随便还原。保留多少信息取决于后面要用它做什么；我们还没走到邻居汇总和匹配，也没有训练和准确率，现在不能判它一定不行。它作为一条备选实验线留着，等真的需要省格子、或者有了评价标准，再回来比较。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">生活类比</span>收入为什么分两栏记</summary>
+<div class="collapse-content">
+<p>一个家庭记账，可以把工资和投资分两栏写，也可以只写一个总收入。只看这个月付不付得起房租，一个总数也许够；要判断有人失业后能撑多久，就得知道钱分别从哪来。</p>
+<p>内容和位置是分开存，还是合成一个总数，取决于后面的计算要取哪一份。眼下我们明确要把两份都留住，所以先分栏。</p>
+</div>
+</details>
+<aside class="matrix-ledger" aria-label="确定三格资料卡后的已有表">
   <p class="ml-title">现在手里有什么</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>初始向量表 E</b><span>本句 31 行，每行两格</span></li>
-    <li class="ml-item ml-p"><b>位置向量 P</b><span>当前先用 P₃＝[0,0]、P₂₀＝[0,1]</span></li>
-    <li class="ml-item ml-x ml-new"><b>相加后的 X</b><span>规则是逐格相加；完整 31 行稍后排出</span></li>
+    <li class="ml-item ml-e"><b>内容表 E</b><span>本句 31 行，每行两格</span></li>
+    <li class="ml-item ml-p"><b>座位 p</b><span>真实行号 3、20、28、29、30……先直接用编号</span></li>
+    <li class="ml-item ml-x ml-new"><b>资料卡表 X</b><span>31 行 × 3 列：[内容两格, 座位]</span></li>
   </ol>
 </aside>
 
@@ -459,18 +481,21 @@
 
 <section class="station" data-station-index="5" id="station-5">
 <h2>6. 座位牌不跟着人走</h2>
-<p>小明换到第 20 位，身份向量跟着人走；<span class="mi">P₃</span>、<span class="mi">P₂₀</span> 这些座位牌留在原地。先固定位置表，才看得清是人变了，还是座位变了。</p>
-<p>给每个位置安排一组数字记号，叫作<strong>位置编码</strong>。31 个位置向量排成表 <span class="mi">P</span>，和起始向量相加，得到 <span class="mi">X</span>。</p>
+<p>小明换到第 20 位，身份向量跟着人走；座位号和 <span class="mi">P₃</span>、<span class="mi">P₂₀</span> 这些记号留在原地。先把位置固定下来，才看得清是人变了，还是座位变了。</p>
+<p>给每个位置安排的数字记号，叫作<strong>位置编码</strong>。最简单的记号就是真实座位号 <span class="mi">p</span>。当前正式资料卡用它：31 个 Token 各占一行 <span class="mi">[E,p]</span>，排成表 <span class="mi">X</span>。如果一个位置不用一个数、而用一组数表示，这组数就是位置向量 <span class="mi">P</span>，拼在后面写成 <span class="mi">[E,P]</span>；第 2 节的 <span class="mi">[0,1]</span> 就是这种。</p>
+<p>前面的碰撞和平移实验走的是另一条共享格子的备选线：把 <span class="mi">P</span> 直接加进 <span class="mi">E</span>，得到两格的 <span class="mi">X<sub>加</sub>＝E＋P</span>。它的小剧场和折叠探索都保留在下面，但不是当前正式资料卡。</p>
 <div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
-<aside class="matrix-ledger" aria-label="排出完整位置表和X表后的已有表">
-  <p class="ml-title">到这一节结束，四张表齐了</p>
+<aside class="matrix-ledger" aria-label="排出完整资料卡和备选加法表后的已有表">
+  <p class="ml-title">到这一节，正式资料卡排好了</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>初始向量表 E</b><span>本句 31 行 × 2 列</span></li>
-    <li class="ml-item ml-p"><b>位置表 P</b><span>31 个位置各有一组记号；当前手算仍很简单</span></li>
-    <li class="ml-item ml-x"><b>相加后的 X 表</b><span>31 行 × 2 列，下一篇从这里取邻居</span></li>
+    <li class="ml-item ml-e"><b>内容表 E</b><span>31 行 × 2 列</span></li>
+    <li class="ml-item ml-p"><b>座位 p 与位置向量 P</b><span>真实编号直接进第三格；P 是一组数的一般写法</span></li>
+    <li class="ml-item ml-x"><b>资料卡表 X</b><span>31 行 × 3 列，当前正式表示</span></li>
+    <li class="ml-item ml-x"><b>备选加法表 X加</b><span>31 行 × 2 列，共享格子的实验线</span></li>
   </ol>
 </aside>
+<p>正式的 <span class="mi">X</span> 把内容和座位分开放；加法那条线仍在旁边，等需要省格子或要比较汇总效果时再回来。</p>
 <p>这些记号现在只能回答“是不是同一个位置”。谁在谁前面、两者相隔多远，还没有直接编码。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">位置的三层意思</span>身份、顺序、距离不是一回事</summary>
@@ -500,8 +525,8 @@
 <p>如果后面发现非算距离不可，可以给位置增加更有结构的编码；也可以在两个 Token 建立联系时，再引入相对距离。</p>
 </div>
 </details>
-<p>还有个问题：“小明讲这个故事”和“小明读这个故事”里，第 30 位的“故事”身份相同、位置相同，当前行也相同。它怎样才能听见前面的“讲”或“读”？</p>
-<p>下一篇看身边的邻居。</p>
+<p>还有个问题：“小明讲这个故事”和“小明读这个故事”里，第 30 位的“故事”身份相同、座位相同，资料卡也相同。它怎样才能听见前面的“讲”或“读”？</p>
+<p>下一篇看身边的邻居。还有一件事会先冒出来：邻居把数传过来时，他们的座位格要不要一起平均？真把第 28、29 位平均进来，故事的第三格会变成什么？</p>
 <aside class="transfer-card">
   <span class="qlabel">迁移题</span>
   <h3>如果所有位置都加同一个向量</h3>
@@ -576,11 +601,19 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">可以直接运行</span>这段 Python 只使用本章知识</summary>
 <div class="collapse-content">
-<pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code id="ch03PythonCode"># 两个人的起始向量
+<pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code id="ch03PythonCode"># 两个人的内容起始向量（还不含位置）
 xiaoming = [1, 0]
 meimei = [1, 2]
 
-# 两个位置的记号
+# 真实座位号与正式资料卡 [内容1, 内容2, 座位]
+def card(e, p):
+    return e + [p]
+
+print(card(xiaoming, 3))    # [1, 0, 3]
+print(card(meimei, 20))    # [1, 2, 20]
+
+# 下面是另一条“共享格子”的加法备选线：
+# 用位置向量 [0, 1]，把位置加进原来的第二格。
 P3 = [0, 0]
 P20 = [0, 1]
 
@@ -609,7 +642,9 @@ def experiment(first, second, title):
 experiment(xiaoming, meimei, "小明借给妹妹")
 experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <p>运行结果：</p>
-<pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid #dbe4ef;padding:12px;border-radius:10px;font-size:13px;line-height:1.7;"><code>小明借给妹妹
+<pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid #dbe4ef;padding:12px;border-radius:10px;font-size:13px;line-height:1.7;"><code>[1, 0, 3]
+[1, 2, 20]
+小明借给妹妹
 两个位置的向量 [[1, 0], [1, 3]]
 直接求和 3
 平方求和 9
@@ -638,7 +673,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”：先把位置写进当前行。拼接更利于完整保留两份信息；加法保持两格、尺度有界，却可能重复。把位置单独放进一格，可以建立简单的信息分工；可新的 Token 也可能占用这一格，所以预留维度和拼接很接近。我们暂时用 <span class="mi">X＝E＋P</span> 继续手算，遇到绕不过去的问题再回来改。</p><p>写进去不等于后面读得到。下一篇先看身边的邻居，以及前面的词怎样传到当前 Token。</p></div>
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”。乘法、小数平移和第一格分工都能在小样本里错开；可爸爸这个新 Token 说明，共用格子时位置和身份会互相占用。给位置单独一格——拼接，或在初始向量里预留——能把内容和座位完整保存、分别读出，所以当前正式资料卡是 <span class="mi">X＝[a,b,p]</span>。共享维度的 <span class="mi">X＝E＋P</span> 不增加宽度，却会混合、可能重复，作为备选实验保留；什么时候值得为省格子承担混合，要等后面的计算和评价标准。</p><p>写进去不等于后面读得到，座位也不等于要原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p></div>
 <nav class="nav-bar">
 <a href="chapter-02.html">← 第 2 篇</a>
 <a href="chapter-04.html">第 4 篇 →</a>
@@ -650,7 +685,8 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261205-audit1"></script>
 <script src="../js/step-interact.js?v=20261205-audit1"></script>
-<script src="../js/chapter03-lab.js?v=20261205-ch3geo1"></script>
+<script src="../js/foundation-data.js?v=20261205-dim3"></script>
+<script src="../js/chapter03-lab.js?v=20261205-dim3"></script>
 <script>
         (function () {
             var chapterId = '03';

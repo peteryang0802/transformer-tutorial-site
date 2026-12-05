@@ -193,6 +193,27 @@ sup { vertical-align: 0.6em; }
     margin-top: 8px;
 }
 
+/* ===== 训练边界卡：第一次提到“训练”时的统一说明（D3） ===== */
+.train-card {
+    margin: 16px 0;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 8px;
+    background: #fffbeb;
+    padding: 12px 16px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #451a03;
+}
+.train-card .train-card-label {
+    margin: 0 0 6px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #b45309;
+    letter-spacing: .02em;
+}
+.train-card p:last-child { margin-bottom: 0; }
+
 /* 标准矩阵示意：括号只括数字，行号列号在外面，手机上对齐 */
 .mtx-block {
     display: grid;
@@ -458,6 +479,8 @@ sup { vertical-align: 0.6em; }
     .math-card summary { color: #c7d2fe; }
     .formula { background: #1f2937; border-left-color: #3b82f6; color: #e5e7eb; }
     .math-card .math-eg { background: #111827; }
+    .train-card { border-color: #b45309; background: #271a05; color: #fde68a; }
+    .train-card .train-card-label { color: #fbbf24; }
     .mtx::before, .mtx::after { border-color: #818cf8; }
     .mtx-name { color: #a5b4fc; }
     .mtx-cl, .mtx-rl { color: #9ca3af; }

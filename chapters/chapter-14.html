@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 14 篇：同一行里重新组合（FFN）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -110,7 +110,7 @@
 <p>“至少满足一条”也有直接公式：</p>
 <div class="formula">g(a,b)=a+b-ab</div>
 <p>这两个公式在 0/1 输入下都正确。ReLU 不是用来证明“乘法不行”的；恰恰相反，第3篇和第6篇已经用过乘法制造配对关系。</p>
-<p>真正的新要求是：以后可能有成千上万个特征，我们不想每遇到一种新组合，就由人专门写一条 <span class="mi">ab</span>、<span class="mi">a+b-ab</span>。前面已经有统一的矩阵乘加，若再配一个逐格执行的简单弯折，很多组合就能由同一套结构去试，系数根据预测误差调整。这里只能说明它是一条通用候选路线，不能证明它对所有问题都比专门公式好。</p>
+<p>真正的新要求是：以后可能有成千上万个特征，我们不想每遇到一种新组合，就由人专门写一条 <span class="mi">ab</span>、<span class="mi">a+b-ab</span>。前面已经有统一的矩阵乘加，若再配一个逐格执行的简单弯折，很多组合就能由同一套结构去试，系数将来还可以根据错误自己调整，那是第二册要做的事。这里只能说明它是一条通用候选路线，不能证明它对所有问题都比专门公式好。</p>
 </div>
 </details>
 <p>动手点完，再看静态图：不够的部分都会被压到 0。</p>

@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 9 篇：比例该乘在哪组数上（Value）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r10" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -81,7 +81,7 @@
 <p>取回结果，再逐格加回本轮输入 <span class="mi">X</span>。</p>
 <p class="tip-text">这里先记住一个代价：每个位置都要和所有位置算一次，所以注意力很灵活，但句子越长，计算和显存压力越大。</p>
 <p>各处用自己的输入，就能算出 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，不用等别人先算完，可以同时开工、同时查找，这叫<strong>并行计算</strong>。</p>
-<p>能让电脑一起算，大规模训练就更容易。这也是 Transformer 被广泛用来做大语言模型的一个重要原因。</p>
+<p>位置越多，这种“不用排队”的好处越明显：不用等前一个位置算完，整句的 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 和分数可以一起铺开算完。</p>
 <div class="demo-card" data-chapter="09" data-station="2" id="attentionStepsDemo"></div>
 <div class="formula">
             Attention(<span class="mi">Q,K,V</span>) = softmax(<span class="mi">QK<sup>T</sup></span>/<span class="mi">√d</span>)<span class="mi">V</span>
