@@ -152,6 +152,9 @@ for i in np.argsort(-final_scores)[:5]:
       mode:how,
       weight:+weight,
       temperature:+$('temp').value,
+      // viewTemperature 是保存瞬间滑块上的“查看温度”，只决定终点概率怎么展示；
+      // 每一步真正生成时的历史温度存在 steps[i].temperature，两者可能不同。
+      viewTemperature:+$('temp').value,
       zeroPos:!!zeroPos,
       chosen,
       stopReason:stopReasonNow(),
@@ -282,6 +285,7 @@ for i in np.argsort(-final_scores)[:5]:
     const mismatches=[];
     const warnings=[];
     let maxProbDiff=0, maxScoreDiff=0;
+    let viewT=1;
     try{
       const c=['A','B','C','D'].includes(trace.case)?trace.case:'A';
       $('case').value=c;
@@ -296,8 +300,11 @@ for i in np.argsort(-final_scores)[:5]:
       if(zeroBox) zeroBox.checked=zeroPos;
       how=['raw','edit','fit'].includes(trace.mode)?trace.mode:'raw';
       weight=Number.isFinite(+trace.weight)?+trace.weight:-.4;
-      const t=Number.isFinite(+trace.temperature)?+trace.temperature:1;
-      $('temp').value=String(t);
+      // 旧记录没有 viewTemperature 时，顶层 temperature 就是保存时的滑块值，用它兜底。
+      viewT=Number.isFinite(+trace.viewTemperature)?+trace.viewTemperature
+        :(Number.isFinite(+trace.temperature)?+trace.temperature:1);
+      const t=viewT;
+      $('temp').value=String(viewT);
       $('w').value=how==='edit'?String(weight):(how==='fit'?$('w').value:String(P.W[3][J]));
       operated=true;
       seq=initial.slice(); traceSteps=[]; paint();
@@ -349,9 +356,17 @@ for i in np.argsort(-final_scores)[:5]:
       if(trace.stopReason && trace.stopReason!==actualStop && !(trace.stopReason==='已接满四个新词'&&actualStop==='已接满四个新词')){
         mismatches.push('停止原因不一致：记录为“'+trace.stopReason+'”，当前为“'+actualStop+'”。');
       }
+      // 逐步核对时滑块会停在最后一步的“生成温度”。核对完把滑块恢复到保存时的
+      // “查看温度”，并用它重算终点概率；每步已核对的概率和选词都不会因此改变。
+      const stepTemps=trace.steps.map(x=>Number.isFinite(+x.temperature)?+x.temperature:viewT);
+      const usedStepTemp=stepTemps.some(x=>Math.abs(x-viewT)>1e-9);
+      $('temp').value=String(viewT);
       paint();
       const ok=mismatches.length===0 && maxProbDiff<=tol && maxScoreDiff<=tol;
       const baseMessage=ok?'已成功复现。所有步骤的概率误差均小于设定容差。':'轨迹已恢复，但数值或选择路径存在差异。';
+      const tempNote=usedStepTemp
+        ? '回放时按各步当时的生成温度（'+stepTemps.map(x=>x.toFixed(1)).join('→')+'）逐步核对；终点概率已恢复为保存时的查看温度 '+viewT.toFixed(1)+'。查看温度只改变概率展示，不改变已经发生的贪心选词。'
+        : '';
       return {
         ok,
         tolerance:tol,
@@ -359,11 +374,13 @@ for i in np.argsort(-final_scores)[:5]:
         maxScoreDiff,
         mismatches,
         warnings,
+        viewTemperature:viewT,
         actualChosen,
         actualStop,
-        message:(warnings.length?warnings.join(' ')+' ':'')+baseMessage
+        message:(warnings.length?warnings.join(' ')+' ':'')+baseMessage+(tempNote?(' '+tempNote):'')
       };
     }catch(err){
+      try{$('temp').value=String(viewT);}catch(_){}
       return {ok:false,message:(warnings.length?warnings.join(' ')+' ':'')+'复现中断：'+err.message,mismatches,warnings};
     }finally{
       restoring=false;
