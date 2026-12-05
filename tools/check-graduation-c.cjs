@@ -153,6 +153,26 @@ console.log('[集合任务：计数器 + C 二分类头 + 换序不变]');
     P.presence.pred.every((v, i) => approx(v, labels[i], 1e-4)));
 }
 
+console.log('[集合泛化反例：锁定参数下的已知失败，禁止换种子/加样本消灭]');
+{
+  // “X 把书借给了 Y”；孩子 id=23，不在四个校准句的人物里。
+  const role = (x, y) => [x, 3, 12, 13, 14, y];
+  const score = (x, y) => core.presenceScore(role(x, y)).score;
+  // 这些是真实前向结果。正确答案：含妹妹(17)为有，否则无。
+  ok('妈妈→妹妹 +0.450（有，正确）', approx(score(4, 17), 0.449567, 5e-3));
+  ok('妹妹→孩子 +5.051（有，正确）', approx(score(17, 23), 5.05099, 5e-3));
+  ok('小明→孩子 +3.732（实际误判为有）', approx(score(2, 23), 3.731888, 5e-3) && score(2, 23) > 0);
+  ok('妈妈→孩子 +3.085（实际误判为有）', approx(score(4, 23), 3.084952, 5e-3) && score(4, 23) > 0);
+  // 交换人物（多重集不变）分数完全相同：稳定地对，也稳定地错。
+  const a = score(2, 23), b = score(23, 2);
+  ok('小明/孩子 交换后分数相同', approx(a, b, 1e-6), `${a}/${b}`);
+  // 简单计数器对全部新组合都正确，包括机器翻车的孩子句。
+  const cases = [[2, 17, 1], [17, 2, 1], [2, 4, 0], [4, 2, 0], [4, 17, 1],
+    [2, 23, 0], [4, 23, 0], [17, 23, 1]];
+  ok('计数器对 8 个组合全部正确', cases.every(([x, y, want]) =>
+    core.countToken(role(x, y), SIS) === want));
+}
+
 console.log('[原始座位尺度]');
 {
   const raw = core.entryRowNorms('A', true);

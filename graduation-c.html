@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
+<title>毕业实验：如果我们当初走了另一条路？</title>
+<link href="favicon.ico" rel="icon" type="image/x-icon"/>
+<link href="css/style.css?v=20261205-r14" rel="stylesheet"/>
+<link href="css/graduation-c.css?v=20261205-r14" rel="stylesheet"/>
+</head>
+<body>
+<nav class="nav-bar">
+  <a href="index.html">← 返回目录</a>
+  <a href="chapters/chapter-18.html">第 18 篇</a>
+  <a href="book2/index.html">第二册</a>
+</nav>
+
+<div class="gc-page">
+  <header class="gc-hero">
+    <p class="kicker">第一册毕业实验室 · 不是第 19 篇</p>
+    <h1>如果我们当初走了另一条路？</h1>
+    <p>第 3 篇给位置留格子的时候，我们留了一个岔路口：可以拼一格，可以加进去，也可以先不给位置。</p>
+    <p>现在编码器、解码器、交叉注意力、输出层和最小二乘都在你手上了。这一站不添新知识，你自己动手拆，看哪条路走得通，哪条路是从结构上就走不通。</p>
+    <p class="gc-muted">页面上的句子是摘要，底层跑的还是第 18 篇那句完整的 31 个 Token。所有分数都由浏览器加载参数后实时算，不是提前写好的答案。</p>
+  </header>
+
+  <div class="gc-note warn">
+    这一站还会分清三种失败。机器答不好，先别急着加数据、加算力。
+    <div class="gc-fails" style="margin-bottom:0">
+      <div class="gc-fail f1"><h4>参数没调好</h4><p>机器有这个能力，只是这组参数不合适。方向是调参、校准、训练。</p></div>
+      <div class="gc-fail f2"><h4>结构表达不了</h4><p>需要的信息在计算里已经丢了，再调也补不回来。方向是改结构、改入口、加信息。</p></div>
+      <div class="gc-fail f3"><h4>实验评价错了</h4><p>题太少，或者指标根本认不出真实能力。方向是重新出题、换指标。</p></div>
+    </div>
+  </div>
+
+  <!-- ============ 第一幕 ============ -->
+  <section class="gc-act" id="act1">
+    <div class="gc-act-head"><span class="gc-act-no">第一幕</span><h2>回到当年的岔路口</h2>
+      <p class="gc-goal">先站队，先猜。猜完不用马上知道对错，答案由你后面亲手算。</p></div>
+
+    <p>第 3 篇的主线是给每个 Token 单独留一格 <span class="mi">[a,b,p]</span>，相加的 <span class="mi">E+P</span> 作为共享备选。第 10 篇算过：</p>
+    <div class="formula"><span class="mi">[E,p]</span>[<span class="mi">W<sub>E</sub></span>; <span class="mi">w<sub>p</sub></span>] = <span class="mi">EW<sub>E</sub></span> + <span class="mi">p w<sub>p</sub></span></div>
+    <p>今天把三条入口都摆出来。行向量，句长 31，模型宽 4，词表 28。</p>
+
+    <div class="gc-entries">
+      <div class="gc-entry a">
+        <h4>A · 拼接</h4>
+        <div class="gc-mono">X<sub>A</sub> = [E, p̃] W<sub>in</sub><sup>A</sup></div>
+        <p class="shape"><span class="mi">[E,p̃]</span> 是 31×5，W 是 5×4。多一个固定随机投影，无偏置，种子 11。p̃ 是归一化座位号。</p>
+      </div>
+      <div class="gc-entry b">
+        <h4>B · 相加（现网）</h4>
+        <div class="gc-mono">X<sub>B</sub> = E + λP<sub>source</sub></div>
+        <p class="shape">E 和 P 都是 31×4。λ 是你手里的强度，不是学出来的参数。λ=1 就是第 18 篇。</p>
+      </div>
+      <div class="gc-entry c">
+        <h4>C · 无位置</h4>
+        <div class="gc-mono">X<sub>C</sub> = E</div>
+        <p class="shape">31×4。只看词的内容，不给任何显式位置。</p>
+      </div>
+    </div>
+
+    <div class="gc-quiz" id="predQuiz">
+      <fieldset>
+        <legend>1. 你当时更支持哪条路？</legend>
+        <label class="gc-opt"><input type="radio" name="q1" value="A">A 拼接，位置单独一格最清楚</label>
+        <label class="gc-opt"><input type="radio" name="q1" value="B">B 相加，不增加维度</label>
+        <label class="gc-opt"><input type="radio" name="q1" value="C">C 不给位置，先看内容够不够</label>
+        <label class="gc-opt"><input type="radio" name="q1" value="?">还不确定</label>
+      </fieldset>
+      <fieldset>
+        <legend>2. 把两句话的人物对调，哪台的回答可能跟着对调？（可多选）</legend>
+        <label class="gc-opt"><input type="checkbox" name="q2" value="A">A 拼接</label>
+        <label class="gc-opt"><input type="checkbox" name="q2" value="B">B 相加</label>
+        <label class="gc-opt"><input type="checkbox" name="q2" value="C">C 无位置</label>
+      </fieldset>
+      <fieldset>
+        <legend>3. 位置加得越大，会不会答得越准？</legend>
+        <label class="gc-opt"><input type="radio" name="q3" value="yes">会</label>
+        <label class="gc-opt"><input type="radio" name="q3" value="no">不会</label>
+        <label class="gc-opt"><input type="radio" name="q3" value="maybe">不一定</label>
+      </fieldset>
+      <button class="gc-btn primary" id="predSubmit" type="button">记下我的预测</button>
+    </div>
+    <div class="gc-pred-saved" id="predSaved" hidden>记下了。先不判对错，等你拖完 λ、看完交换，再回来看。</div>
+  </section>
+
+  <!-- ============ 第二幕 ============ -->
+  <section class="gc-act" id="act2">
+    <div class="gc-act-head"><span class="gc-act-no">第二幕</span><h2>位置越多越好吗</h2>
+      <p class="gc-goal">这是固定参数实验：输出表在 λ=1 下校准，这一幕只改输入强度，不重新校准。</p></div>
+
+    <div class="gc-note warn">🔒 输出三列是在原始位置 λ=1 时用最小二乘反解的。这里拖动 λ，只改进入口的 P<sub>source</sub>。它回答“现有这组参数对尺度敏不敏感”，不回答“最优 λ 是多少”。每个 λ 重新校准是另一组实验，这一版不做。</div>
+
+    <div class="gc-slider-row">
+      <span>0</span>
+      <input id="lambdaRange" type="range" min="0" max="2" step="0.05" value="1" aria-label="位置强度 λ">
+      <span class="gc-lambda-val" id="lambdaVal">1.00</span>
+    </div>
+    <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="gc-btn" id="btnZero" type="button">直接清零 λ=0</button>
+      <button class="gc-btn" id="btnOne" type="button">回到校准点 λ=1</button>
+    </div>
+
+    <div class="gc-twocol">
+      <div class="gc-sent orig">
+        <h5>原句</h5>
+        <div class="txt">小明把书借给了妹妹。</div>
+        <div class="gc-scores">
+          <div class="gc-score sis">妹妹<b id="o-sis">–</b></div>
+          <div class="gc-score xm">小明<b id="o-xm">–</b></div>
+        </div>
+        <span class="gc-pick" id="o-pick">–</span>
+      </div>
+      <div class="gc-sent swap">
+        <h5>交换句（只交换小明和妹妹的位置）</h5>
+        <div class="txt">妹妹把书借给了小明。</div>
+        <div class="gc-scores">
+          <div class="gc-score sis">妹妹<b id="s-sis">–</b></div>
+          <div class="gc-score xm">小明<b id="s-xm">–</b></div>
+        </div>
+        <span class="gc-pick" id="s-pick">–</span>
+      </div>
+    </div>
+    <p class="gc-dist" id="lambdaDist"></p>
+    <p id="lambdaDyn" class="gc-note cal" hidden></p>
+
+    <h3>开放探索：找一个尽可能宽的正确区间</h3>
+    <p>慢慢拖。找一段 λ，让原句答妹妹、交换句答小明，两句都对。记下你找到的下限和上限，再离开这段区间看看机器怎么犯错。</p>
+    <div class="gc-composer">
+      <label>下限 <input id="exploreLo" type="number" step="0.05" min="0" max="2" style="width:84px" placeholder="?.??"></label>
+      <label>上限 <input id="exploreHi" type="number" step="0.05" min="0" max="2" style="width:84px" placeholder="?.??"></label>
+      <button class="gc-btn teal" id="exploreSave" type="button">记录我的区间</button>
+      <span id="exploreMsg" class="gc-muted"></span>
+    </div>
+
+    <details id="curveDetails">
+      <summary class="gc-btn ghost" style="display:inline-block;cursor:pointer">我找完了，展开完整曲线核对</summary>
+      <div class="gc-chart-box">
+        <svg id="lambdaChart" class="gc-chart" viewBox="0 0 640 320" role="img" aria-label="妹妹减小明得分差随 λ 变化的两条曲线"></svg>
+        <div class="gc-legend">
+          <span><i style="background:#0284c7"></i>原句 Δ=妹妹−小明</span>
+          <span><i style="background:#be185d"></i>交换句 Δ</span>
+          <span><i style="background:#94a3b8"></i>零分线</span>
+        </div>
+        <p class="gc-muted">曲线上的正负只看妹妹和小明两列。真正选词还要和其余 26 项比；如果最高分被别的词拿走，页面会另外提示。这张图是固定 λ=1 校准表下的结果，不是重新训练。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 第三幕 ============ -->
+  <section class="gc-act" id="act3">
+    <div class="gc-act-head"><span class="gc-act-no">第三幕</span><h2>答对一次，不等于能区分</h2>
+      <p class="gc-goal">把正确率、翻转正确率、区分度拆开。这一幕三机都用第 18 篇的原始输出表，选词只用于看“两句算不算得不同”，不代表各入口的真实能力。</p></div>
+
+    <div class="table-scroll">
+      <div class="gc-table-wrap">
+        <table class="gc-table">
+          <thead><tr><th>入口</th><th>原句首步（妹/明）</th><th>交换句首步（妹/明）</th><th>首步距离</th><th>能否区分</th><th>当前选词</th></tr></thead>
+          <tbody id="swapTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>三个指标不是一回事</h3>
+    <ul class="bullet-list">
+      <li><b>单句正确率</b>：这一句答对没有。</li>
+      <li><b>翻转正确率</b>：人物交换后，答案有没有跟着正确对调。这比蒙对一句严格。</li>
+      <li><b>区分度</b>：两句话的输出差多少，是连续值，跟对错无关。</li>
+    </ul>
+
+    <div class="gc-quiz">
+      <label class="gc-opt"><input type="checkbox" id="baselineToggle"> 模拟“永远只答妹妹”的平凡基线</label>
+      <div id="baselineBox" hidden>
+        <p>原句它答对，交换句它答错，两句正确率 50%。可它对“人物有没有交换”的区分度是 <b>0</b>。</p>
+        <p class="gc-muted">答对一次，可能只是答案本来就偏向那个词。能不能随输入正确改变，才是另一项本事。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第四幕 ============ -->
+  <section class="gc-act" id="act4">
+    <div class="gc-act-head"><span class="gc-act-no">第四幕</span><h2>有没有永远做不到的事</h2>
+      <p class="gc-goal">先有交换现象，再给证明。证明分三级，能停在哪一级都行。</p></div>
+
+    <div class="gc-steps">
+      <div class="gc-step">
+        <span class="lvl">第一级 · 一个求和直觉</span>
+        <h4>2、5、8，交换之后还是 15</h4>
+        <p><span class="mi">2+5+8=15</span>，换成 <span class="mi">8+5+2</span> 还是 15。电脑最后只拿到 15，就没法判断原来排第一的是 2 还是 8——需要的位置信息没留下来。</p>
+        <p class="gc-muted">这只是类比。注意力的权重会随内容变，第二级解释为什么加权求和也救不回来。</p>
+      </div>
+      <div class="gc-step">
+        <span class="lvl">第二级 · 用学过的注意力</span>
+        <h4>权重和内容配对，交换只改变相加顺序</h4>
+        <div class="table-scroll">
+          <table class="gc-table gc-table-sm">
+            <thead><tr><th>人物</th><th>权重</th><th>取回内容</th></tr></thead>
+            <tbody>
+              <tr><td data-label="人物">小明</td><td class="num" data-label="权重">0.2</td><td class="num" data-label="内容">10</td></tr>
+              <tr><td data-label="人物">妹妹</td><td class="num" data-label="权重">0.7</td><td class="num" data-label="内容">20</td></tr>
+              <tr><td data-label="人物">妈妈</td><td class="num" data-label="权重">0.1</td><td class="num" data-label="内容">30</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="formula">0.2×10 + 0.7×20 + 0.1×30 = 19</div>
+        <p>把人物连同各自的键和值一起换位：</p>
+        <div class="formula">0.7×20 + 0.2×10 + 0.1×30 = 19</div>
+      </div>
+      <div class="gc-step">
+        <span class="lvl">第三级 · 严格一点</span>
+        <h4>置换矩阵 Π 与等变、不变</h4>
+        <p>设源序列为 X，只交换位置得到 <span class="mi">X′=ΠX</span>。在下面的条件里，编码器逐行计算：</p>
+        <div class="formula">Encoder(ΠX) = Π Encoder(X)</div>
+        <p>交叉注意力拿着固定的查询，对全部源行的键值求和。键和值跟着行一起置换：</p>
+        <div class="formula">Attention(Q, ΠK, ΠV) = Attention(Q, K, V)</div>
+        <p>固定前缀的查询不变，逐层归纳，第一步回答相同；贪心选词相同，下一步前缀仍相同，整段生成都相同。于是：</p>
+        <div class="formula"><span class="boxed">F(ΠX) = F(X)</span></div>
+        <details>
+          <summary>展开严格前提与边界</summary>
+          <p>前提：源端没有位置编码、相对位置偏置、按绝对行号取值（如固定第 0 行）等顺序特征；编码器双向、无因果掩码，FFN、残差、LayerNorm 都逐行；回答前缀和问题固定，解码器掩码只作用在前缀内部；交叉注意力的 K、V 来自全部源行且同步置换；两句 Token 多重集相同，不增删词；没有按位置固定的 dropout、padding 泄漏。</p>
+          <p>边界：不能由此说“所有没有显式位置的语言模型都不懂顺序”。因果掩码、相对位置、按行读出都可能提供顺序线索。这个结论只针对当前规定的结构：双向编码器、固定前缀交叉注意、无源位置、无其他泄漏。删词改变了多重集，不适用本证明。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第五幕 ============ -->
+  <section class="gc-act" id="act5">
+    <div class="gc-act-head"><span class="gc-act-no">第五幕</span><h2>重新校准，能挽救吗</h2>
+      <p class="gc-goal">把“固定参数改输入”和“换入口重新校准”分成两件事。再看一个怎么优化都消不掉的误差。</p></div>
+
+    <div class="gc-twocol">
+      <div class="gc-note warn" style="margin:0">固定参数、改位置输入：回答“现有参数依赖什么”。第二、三幕做的是这件事。</div>
+      <div class="gc-note cal" style="margin:0">换入口、分别校准输出三列：回答“这组指定题能不能被这个输出层满足”。本幕做这件事。</div>
+    </div>
+
+    <h3>同一套四道校准题</h3>
+    <p>四行样本：原句加前缀、原句接妹妹、交换句加前缀、交换句接小明。目标矩阵三列分别是妹妹、小明、句号：</p>
+    <div class="formula">T = [[2,0,0],[0,0,2],[0,2,0],[0,0,2]]</div>
+    <p class="gc-muted">注意行序：第 1 行是原句加前缀，第 3 行是交换句加前缀。C 没有位置，这两行的输入表示完全相同。</p>
+
+    <div class="table-scroll">
+      <div class="gc-table-wrap">
+        <table class="gc-table">
+          <thead><tr><th>入口</th><th>秩</th><th>残差范数</th><th>最大权重/偏置</th><th>原句首步</th><th>交换句首步</th></tr></thead>
+          <tbody id="calibTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="gc-muted">C 的妹妹列和小明列都被拟合成 1.000，浮点差在 10⁻¹⁵ 量级，按容差判为并列。页面生成时确定性地取较小的 Token id（小明=2），这只是实现规则，不代表它学会了小明。</p>
+
+    <h3>残差为什么恰好是 2</h3>
+    <p>C 在第一步拿到同一个回答向量 x。妹妹这一列同时被要求输出 2（原句）和 0（交换句）。设它最终输出 z：</p>
+    <div class="formula">L(z) = (z−2)² + (z−0)² = 2(z−1)² + 2</div>
+    <p>不用微积分也能看出来，z=1 时误差最小，这一列最低平方和是 2。小明列同理也是 2。另外两行（接对人名后的句号）可以精确满足，所以总平方和是 4，残差范数：</p>
+    <div class="formula"><span class="boxed">√4 = 2</span></div>
+
+    <div class="gc-zgrid">
+      <div>
+        <div class="gc-slider-row">
+          <span>0</span>
+          <input id="zRange" type="range" min="0" max="2" step="0.1" value="1" aria-label="折中输出 z">
+          <span class="gc-lambda-val" id="zVal">1.0</span>
+        </div>
+        <p class="gc-muted">拖一拖 z，看两道互相矛盾的题的误差怎么变。</p>
+      </div>
+      <div class="table-scroll">
+        <table class="gc-table gc-table-sm" id="zTable">
+          <thead><tr><th>z</th><th>(z−2)²</th><th>z²</th><th>合计</th></tr></thead>
+          <tbody id="zTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="gc-note bad">同一个 x、同一列 w，不可能既等于 2 又等于 0。增加训练次数、换优化器，都不能让一个被结构判为相同的输入给出两个确定答案——除非偷偷引入了顺序线索，或者改结构。这里也给第二册的损失、优化和梯度下降留了个口子。</div>
+
+    <h3>新题探针：校准过了，换一道呢</h3>
+    <div class="gc-composer">
+      <select id="probeSelect" aria-label="选择探针">
+        <option value="delete">删去“蓝色”（改变词的多重集）</option>
+        <option value="replace">把妹妹换成妈妈（未参与校准的人）</option>
+        <option value="swap">交换人物（回到主线）</option>
+      </select>
+      <button class="gc-btn primary" id="probeRun" type="button">在 C 校准表上运行</button>
+    </div>
+    <div id="probeOut" class="gc-note" hidden></div>
+
+    <details>
+      <summary class="gc-btn ghost" style="display:inline-block;cursor:pointer">高级对照：A0、原始座位号、拼接公平性</summary>
+      <div style="margin-top:12px">
+        <p>A 同时改了两件事：内容过了投影 W<sub>E</sub><sup>A</sup>，位置以 p̃w<sub>p</sub><sup>A</sup> 加入；B 的内容是裸 E。所以不能把 A、B 的差别全算到“拼接对相加”头上。</p>
+        <p>把 A 的位置项拿掉，只留内容投影：</p>
+        <div class="formula">X<sub>A0</sub> = E W<sub>E</sub><sup>A</sup></div>
+        <p>A0 仍然逐行作用、仍然没有位置。实跑它的秩是 3、残差是 2、交换句首步距离在 10⁻¹⁶ 量级，和 C 一样无法区分。A 的区分力来自位置项，而不是内容投影。真正受控的“拼接 vs 相加”需要让两边内容预处理一致，留到以后。</p>
+        <p>原始座位号 1..31 直接拼进去，入口行范数均值约 <b id="rawMean">–</b>、最大 <b id="rawMax">–</b>；归一化后约 <b id="normMean">–</b>、<b id="normMax">–</b>，和 E 的尺度接近。归一化只是工程处理，不改变“给的是绝对座位”这件事。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ 第六幕 ============ -->
+  <section class="gc-act" id="act6">
+    <div class="gc-act-head"><span class="gc-act-no">第六幕</span><h2>换一道题，谁才是好算法</h2>
+      <p class="gc-goal">同一台无位置机器，只换问题和读出。缺点在另一类任务上可能是优点；简单算法能严格解决时，不必请出复杂模型。</p></div>
+
+    <h3>任务一：谁把书借给了谁？</h3>
+    <p>“小明把书借给了妹妹”和“妹妹把书借给了小明”，词差不多，施受关系反了。这依赖顺序，C 对交换句有根本障碍。</p>
+
+    <h3 style="margin-top:22px">任务二：这句话里有没有“妹妹”？</h3>
+
+    <div class="gc-stage">
+      <span class="stage-tag">阶段 1 · 机器成功了</span>
+      <p>用四个极简句校准 C 的一个独立二分类读出（前缀只有〈起〉，末行接一个 4+1 的线性头；有=+1，无=−1）。</p>
+      <div class="table-scroll">
+        <table class="gc-table">
+          <thead><tr><th>句子</th><th>正确答案</th><th>机器得分</th><th>判断</th></tr></thead>
+          <tbody id="presCalibBody"></tbody>
+        </table>
+      </div>
+      <div class="gc-quiz" id="presPredictQuiz">
+        <legend style="font-weight:750">四道题全对了。你觉得它学会“有没有妹妹”这个判断了吗？</legend>
+        <label class="gc-opt"><input type="radio" name="presPred" value="yes">学会了，换类似句子应该也行</label>
+        <label class="gc-opt"><input type="radio" name="presPred" value="no">不一定，题太少</label>
+        <button class="gc-btn primary" id="presPredSubmit" type="button">提交判断，进入下一步</button>
+      </div>
+    </div>
+
+    <div class="gc-stage" id="presStage2" hidden>
+      <span class="stage-tag">阶段 2 · 你来出题</span>
+      <p>人物可以换。选两个角色组成“X 把书借给了 Y”，运行看看。先别急着找规律，多试几组，包括你觉得稳妥的组合。</p>
+      <div class="gc-composer">
+        <select id="xSel" aria-label="主语 X"></select>
+        <span>把书借给了</span>
+        <select id="ySel" aria-label="宾语 Y"></select>
+        <button class="gc-btn primary" id="presRun" type="button">运行实验</button>
+        <button class="gc-btn ghost" id="presSwapBtn" type="button">交换词序</button>
+      </div>
+      <div class="gc-wordblocks" id="presBlocks"></div>
+      <div id="presComposerOut"></div>
+      <p class="gc-tried" id="presTried"></p>
+      <div class="gc-note" id="presStableNote" hidden></div>
+    </div>
+
+    <div class="gc-stage" id="presStage3" hidden>
+      <span class="stage-tag">阶段 3 · 十行代码的挑战</span>
+      <p>现在请出一个人为指定的计数器。它不训练、不做矩阵运算，只认妹妹这个 Token（id=17）：</p>
+      <div class="gc-counter">e(t) = 1 当 t=妹妹，否则 0<br>S = Σᵢ e(tᵢ)，S&gt;0 就判“有”</div>
+      <p>当前你出的句子，计数器结果：<b id="counterNow">–</b>。</p>
+      <div class="table-scroll">
+        <table class="gc-table">
+          <thead><tr><th>比较项</th><th>无位置神经网络（当前参数）</th><th>简单计数器</th></tr></thead>
+          <tbody>
+            <tr><td data-label="比较项">四道校准题</td><td class="gc-tag-yes" data-label="神经网络">全部正确</td><td class="gc-tag-yes" data-label="计数器">全部正确</td></tr>
+            <tr><td data-label="比较项">是否需要校准</td><td data-label="神经网络">需要（单独的二分类头）</td><td class="gc-tag-no" data-label="计数器">不需要</td></tr>
+            <tr><td data-label="比较项">是否需要矩阵运算</td><td data-label="神经网络">需要，跑完整编码器和解码器</td><td class="gc-tag-yes" data-label="计数器">不需要</td></tr>
+            <tr><td data-label="比较项">没见过的新人物组合</td><td class="gc-tag-no" data-label="神经网络">出现误判（见阶段 2）</td><td class="gc-tag-yes" data-label="计数器">只要规则不变就正确</td></tr>
+            <tr><td data-label="比较项">能否严格证明对指定 Token 存在性正确</td><td data-label="神经网络">当前这台不能，只能靠测试估计</td><td class="gc-tag-yes" data-label="计数器">可以</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="gc-note set">如果真正要做的只是判断句子里有没有“妹妹”这个确定 Token，你会选哪个？很多时候答案是计数器。学习复杂算法，也包括敢于拒绝不必要的复杂算法。若任务变成理解省略、指代、语义近似（“她”“那个女孩”），计数器才不够用——那是另一道题。</div>
+      <p>也别忘了：这台机器在新句子的交换版本上得分一模一样。<b>不变性保证某种变化不影响输出，但不保证输出本身正确。</b>机器可以稳定地答对，也可以稳定地答错。结构、参数、任务正确性、泛化，是四件不同的事。</p>
+      <p class="gc-muted">这组误判是当前固定种子和四道校准样本下的真实结果。我们不换种子、不偷偷加样本把它消灭。你也可以设想：如果让你主动加校准句，你会加哪几句？加完以后，旧错误消失了，会不会冒出新错误？这是通往第二册训练与泛化的一扇门。</p>
+    </div>
+
+    <h3 style="margin-top:26px">只改问题，不改机器</h3>
+    <p>同一台 C、同一套表示，换任务和读出。“没有结构障碍”不等于“当前这组随机参数一定做得好”；精确计数还可能受 LayerNorm、句长和信息压缩限制。</p>
+    <div class="table-scroll">
+      <table class="gc-table">
+        <thead><tr><th>任务</th><th>依赖顺序</th><th>无位置结构有没有根本障碍</th></tr></thead>
+        <tbody>
+          <tr><td data-label="任务">有没有妹妹</td><td data-label="依赖顺序">否</td><td class="gc-tag-yes" data-label="障碍">没有</td></tr>
+          <tr><td data-label="任务">妹妹出现几次</td><td data-label="依赖顺序">否</td><td data-label="障碍">置换不变本身不构成障碍；精确计数还受归一化、句长、信息压缩和读出方式限制</td></tr>
+          <tr><td data-label="任务">谁把书借给谁</td><td data-label="依赖顺序">是</td><td class="gc-tag-no" data-label="障碍">对仅交换人物的两句存在</td></tr>
+          <tr><td data-label="任务">谁先出现</td><td data-label="依赖顺序">是</td><td class="gc-tag-no" data-label="障碍">存在</td></tr>
+          <tr><td data-label="任务">句中有哪些人物</td><td data-label="依赖顺序">否</td><td class="gc-tag-yes" data-label="障碍">没有（集合/多重集判断）</td></tr>
+          <tr><td data-label="任务">两个词相距多远</td><td data-label="依赖顺序">是</td><td class="gc-tag-no" data-label="障碍">存在（距离是位置关系）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>回到第 3 篇那个问题</h3>
+    <p>当初为什么要把位置写进当前 Token 的向量？现在答案完整了一层：因为有些任务依赖顺序，而这套双向、无显式位置的计算，在结构上无法区分某些只改变排列的输入。所以得用某种方式把顺序引进来。至于用拼接、相加，还是相对位置，是下一层的设计选择，要靠对照、校准和泛化检验。</p>
+  </section>
+
+  <!-- ============ 结尾 ============ -->
+  <section class="gc-act">
+    <div class="gc-act-head"><span class="gc-act-no">带走</span><h2>三个开放问题，没有唯一标准答案</h2></div>
+    <div id="predReview" class="gc-note cal" hidden></div>
+    <div class="gc-questions">
+      <div class="gc-q"><b>1. 答对所有考试题，是学会了知识，还是记住了出题规律？</b><span>难点是我们永远只能检查有限的题目。</span></div>
+      <div class="gc-q"><b>2. 对顺序不敏感，什么时候是致命缺陷，什么时候恰好是理想设计？</b><span>难点是算法的优劣取决于任务。</span></div>
+      <div class="gc-q"><b>3. 十行代码就能严格解决的问题，凭什么用数百万参数的模型？</b><span>难点是分清“当前任务的最优解”和“未来扩展的价值”。</span></div>
+    </div>
+
+    <div class="gc-quote">学会设计算法的第一步，是知道自己希望机器保留什么信息。<br>第二步，是知道哪些信息一旦丢掉，机器再聪明也找不回来。</div>
+
+    <p>想继续摸完整长句、下载同源 Python，回<a href="chapters/chapter-18.html">第 18 篇生成台</a>。自定义公式和算法沙箱（批 E）还在后面；这一站你设计的更简单算法，以后可以拿去那里验证。</p>
+  </section>
+</div>
+
+<script src="js/graduation-params.js?v=20261205-r14"></script>
+<script src="js/graduation-c-core.js?v=20261205-r14"></script>
+<script src="js/graduation-c.js?v=20261205-r14"></script>
+</body>
+</html>

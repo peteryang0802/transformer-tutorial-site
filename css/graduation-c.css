@@ -1,0 +1,171 @@
+/* 方案 C 毕业实验页。只放本页组件；基础排版、.mi、.formula、mk-* 复用 style.css。 */
+:root{
+  --gc-a:#0284c7; --gc-a-bg:#f0f9ff; --gc-a-line:#bae6fd;
+  --gc-b:#059669; --gc-b-bg:#ecfdf5; --gc-b-line:#a7f3d0;
+  --gc-c:#7c3aed; --gc-c-bg:#f5f3ff; --gc-c-line:#ddd6fe;
+  --gc-warn:#b45309; --gc-warn-bg:#fffbeb; --gc-warn-line:#fde68a;
+  --gc-cal:#0e7490; --gc-cal-bg:#ecfeff; --gc-cal-line:#a5f3fc;
+  --gc-proof:#1d4ed8; --gc-proof-bg:#eff6ff; --gc-proof-line:#bfdbfe;
+  --gc-bad:#b91c1c; --gc-bad-bg:#fef2f2; --gc-bad-line:#fecaca;
+  --gc-set:#be185d; --gc-set-bg:#fdf2f8; --gc-set-line:#fbcfe8;
+  --gc-ink:#172033; --gc-muted:#5d6b82; --gc-line:#e2e8f0;
+}
+.gc-page{max-width:980px;margin:0 auto;padding:0 16px 72px}
+.gc-hero{border:1px solid #c7d7fe;border-radius:22px;padding:24px 22px;margin:18px 0 8px;
+  background:radial-gradient(circle at 100% 0,#e0ecff,transparent 42%),radial-gradient(circle at 0 100%,#dcfce7,transparent 38%),#fff;
+  box-shadow:0 14px 34px rgba(37,99,235,.08)}
+.gc-hero .kicker{font-size:13px;font-weight:800;letter-spacing:.08em;color:#0f766e;margin:0 0 8px}
+.gc-hero h1{font-size:clamp(23px,4vw,34px);line-height:1.28;margin:0 0 10px}
+.gc-hero p{color:var(--gc-muted);margin:8px 0}
+.gc-back{display:inline-block;margin:14px 0 4px;font-weight:700;text-decoration:none}
+
+.gc-act{background:#fff;border:1px solid var(--gc-line);border-radius:20px;padding:22px 20px;margin:20px 0;
+  box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.gc-act-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid #f1f5f9;padding-bottom:12px;margin-bottom:14px}
+.gc-act-no{flex:none;font-size:13px;font-weight:800;color:#fff;background:#334155;border-radius:999px;padding:3px 11px}
+.gc-act h2{font-size:clamp(19px,2.6vw,23px);margin:0}
+.gc-goal{font-size:14px;color:var(--gc-muted);margin:2px 0 0;width:100%}
+.gc-act h3{font-size:17px;margin:20px 0 8px}
+.gc-act p{line-height:1.8}
+.gc-muted{color:var(--gc-muted);font-size:14px}
+
+.gc-note{border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14.5px;line-height:1.75;border:1px solid}
+.gc-note.warn{background:var(--gc-warn-bg);border-color:var(--gc-warn-line);color:#78350f}
+.gc-note.cal{background:var(--gc-cal-bg);border-color:var(--gc-cal-line);color:#164e63}
+.gc-note.proof{background:var(--gc-proof-bg);border-color:var(--gc-proof-line);color:#1e3a8a}
+.gc-note.bad{background:var(--gc-bad-bg);border-color:var(--gc-bad-line);color:#7f1d1d}
+.gc-note.set{background:var(--gc-set-bg);border-color:var(--gc-set-line);color:#831843}
+.gc-note.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+
+/* 入口卡 */
+.gc-entries{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.gc-entry{border:1.5px solid;border-radius:15px;padding:14px}
+.gc-entry.a{background:var(--gc-a-bg);border-color:var(--gc-a-line)}
+.gc-entry.b{background:var(--gc-b-bg);border-color:var(--gc-b-line)}
+.gc-entry.c{background:var(--gc-c-bg);border-color:var(--gc-c-line)}
+.gc-entry h4{margin:0 0 6px;font-size:16px}
+.gc-entry.a h4{color:var(--gc-a)} .gc-entry.b h4{color:var(--gc-b)} .gc-entry.c h4{color:var(--gc-c)}
+.gc-entry code,.gc-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;
+  background:rgba(15,23,42,.06);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+.gc-entry .shape{font-size:12.5px;color:var(--gc-muted);margin-top:8px}
+
+/* 预测 */
+.gc-quiz{border:1px dashed #94a3b8;border-radius:14px;padding:14px 16px;margin:14px 0;background:#f8fafc}
+.gc-quiz fieldset{border:0;padding:0;margin:0 0 10px}
+.gc-quiz legend{font-weight:750;margin-bottom:8px}
+.gc-opt{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border:1px solid var(--gc-line);
+  border-radius:11px;margin:8px 0;cursor:pointer;background:#fff;font-size:15px}
+.gc-opt:hover{border-color:#93c5fd;background:#f8fbff}
+.gc-opt input{margin-top:4px;width:18px;height:18px;accent-color:var(--gc-a)}
+.gc-btn{appearance:none;border:1px solid #b9c7dc;background:#fff;color:#1e3a8a;border-radius:11px;
+  padding:9px 16px;font:inherit;font-weight:750;cursor:pointer;min-height:42px}
+.gc-btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.gc-btn.teal{background:#0f766e;border-color:#0f766e;color:#fff}
+.gc-btn.ghost{background:#f8fafc;border-style:dashed}
+.gc-btn:disabled{opacity:.55;cursor:not-allowed}
+.gc-pred-saved{font-size:14px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px}
+
+/* 滑杆与分数 */
+.gc-slider-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin:14px 0}
+.gc-slider-row input[type=range]{width:100%;min-height:32px;accent-color:var(--gc-b)}
+.gc-lambda-val{font-variant-numeric:tabular-nums;font-weight:800;min-width:44px;text-align:right;color:var(--gc-b)}
+.gc-twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.gc-sent{border:1px solid var(--gc-line);border-radius:15px;padding:14px;background:#fff}
+.gc-sent.orig{border-top:4px solid var(--gc-a)}
+.gc-sent.swap{border-top:4px solid var(--gc-set)}
+.gc-sent h5{margin:0 0 4px;font-size:14px;color:var(--gc-muted)}
+.gc-sent .txt{font-size:15px;line-height:1.7;min-height:48px}
+.gc-scores{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-variant-numeric:tabular-nums}
+.gc-score{font-size:14px}
+.gc-score b{display:block;font-size:20px}
+.gc-score.sis b{color:var(--gc-a)} .gc-score.xm b{color:var(--gc-set)}
+.gc-pick{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;background:#e2e8f0;color:#334155}
+.gc-pick.sis{background:#e0f2fe;color:#075985} .gc-pick.xm{background:#fce7f3;color:#9d174d}
+.gc-dist{font-size:14px;color:var(--gc-muted);margin-top:6px}
+
+/* 表格 */
+.gc-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--gc-line);border-radius:14px}
+table.gc-table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;min-width:560px}
+.gc-table th,.gc-table td{padding:10px 12px;border-bottom:1px solid #edf2f7;text-align:left;vertical-align:top}
+.gc-table th{background:#f1f5f9;color:#243b6b;font-weight:800;white-space:nowrap}
+.gc-table tr:last-child td{border-bottom:0}
+.gc-table .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gc-tag-yes{color:#166534;font-weight:800;white-space:nowrap}
+.gc-tag-no{color:#b91c1c;font-weight:800;white-space:nowrap}
+.gc-tag-tie{color:#6d28d9;font-weight:800;white-space:nowrap}
+
+/* 折线图 */
+.gc-chart-box{margin:14px 0}
+.gc-chart{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--gc-line);border-radius:14px}
+.gc-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--gc-muted);margin-top:6px}
+.gc-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* 证明台阶 */
+.gc-steps{display:grid;gap:12px;margin:14px 0}
+.gc-step{border:1px solid var(--gc-proof-line);background:var(--gc-proof-bg);border-radius:14px;padding:14px 16px}
+.gc-step .lvl{font-size:12.5px;font-weight:800;color:var(--gc-proof);letter-spacing:.05em}
+.gc-step h4{margin:4px 0 8px;font-size:16px}
+.gc-step details{margin-top:10px}
+.gc-step summary{cursor:pointer;font-weight:750;color:var(--gc-proof);font-size:14px}
+
+/* z 滑杆 */
+.gc-zgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+table.gc-table tr.active td{background:#fef3c7}
+.gc-page .actions{margin:12px 0}
+.boxed{display:inline-block;border:2px solid #1d4ed8;background:#eff6ff;color:#1e3a8a;border-radius:10px;padding:3px 14px}
+
+/* 集合任务 */
+.gc-stage{border:1.5px solid var(--gc-set-line);border-radius:16px;padding:16px;margin:16px 0;background:#fff}
+.gc-stage .stage-tag{display:inline-block;background:var(--gc-set);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 11px;margin-bottom:8px}
+.gc-composer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;margin:12px 0}
+.gc-composer select{border:1px solid #c6d2e4;border-radius:10px;padding:9px 10px;font:inherit;background:#fff;min-height:42px}
+.gc-wordblocks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.gc-wb{border:1.5px solid var(--gc-set-line);background:var(--gc-set-bg);color:#831843;border-radius:12px;
+  padding:8px 13px;font-weight:800;font-size:15px;cursor:pointer;user-select:none}
+.gc-wb:active{transform:translateY(1px)}
+.gc-pres-result{font-size:15px;border-radius:12px;padding:12px 14px;margin-top:10px}
+.gc-pres-result.right{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+.gc-pres-result.wrong{background:var(--gc-bad-bg);border:1px solid var(--gc-bad-line);color:#7f1d1d}
+.gc-tried{font-size:13.5px;color:var(--gc-muted);margin-top:8px}
+.gc-counter{font-family:ui-monospace,Menlo,monospace;background:#0f172a;color:#bae6fd;border-radius:12px;padding:13px 15px;font-size:14px;overflow-x:auto}
+
+/* 三种失败 */
+.gc-fails{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.gc-fail{border-radius:14px;padding:14px;border:1px solid}
+.gc-fail.f1{background:#fffbeb;border-color:#fde68a}
+.gc-fail.f2{background:#fef2f2;border-color:#fecaca}
+.gc-fail.f3{background:#eff6ff;border-color:#bfdbfe}
+.gc-fail h4{margin:0 0 6px;font-size:15px}
+.gc-fail p{margin:6px 0 0;font-size:13.5px;color:var(--gc-muted);line-height:1.7}
+
+.gc-quote{font-size:clamp(17px,2.4vw,21px);line-height:1.8;font-weight:750;color:#1e293b;text-align:center;
+  border-top:2px solid #f1f5f9;border-bottom:2px solid #f1f5f9;padding:22px 16px;margin:26px 0}
+.gc-questions{display:grid;gap:12px;margin:16px 0}
+.gc-q{border-left:4px solid var(--gc-a);background:#f8fbff;border-radius:0 12px 12px 0;padding:12px 15px}
+.gc-q b{display:block;margin-bottom:4px}
+.gc-q span{color:var(--gc-muted);font-size:14.5px}
+
+.gc-matrix-card{border:1px solid var(--gc-line);border-radius:13px;padding:12px 14px;background:#f8fafc;font-size:14px;margin:10px 0}
+
+/* grid/flex 子项允许收缩，避免宽表格或长公式把整页撑出横向滚动 */
+.gc-entries>*,.gc-fails>*,.gc-twocol>*,.gc-zgrid>*,.gc-steps>*,.gc-composer>*{min-width:0}
+.gc-step p,.gc-note,.gc-stage p{overflow-wrap:anywhere}
+table.gc-table.gc-table-sm{min-width:360px}
+
+@media(max-width:760px){
+  .gc-entries,.gc-fails{grid-template-columns:1fr}
+  .gc-twocol,.gc-zgrid{grid-template-columns:1fr}
+  .gc-act{padding:18px 14px}
+  .gc-slider-row{grid-template-columns:1fr;gap:4px}
+  .gc-lambda-val{text-align:left}
+  table.gc-table.gc-table-sm{min-width:0}
+  .gc-formula,.formula{font-size:15.5px;padding:12px}
+  /* 表格卡片化（沿用 r13.1 思路） */
+  .gc-table-wrap{overflow:visible;border:0}
+  table.gc-table{min-width:0}
+  .gc-table thead{display:none}
+  .gc-table tr{display:block;border:1px solid var(--gc-line);border-radius:14px;padding:8px 12px;margin-bottom:12px;background:#fff}
+  .gc-table td{display:block;border-bottom:0;padding:7px 2px;text-align:left;overflow-wrap:anywhere}
+  .gc-table td::before{content:attr(data-label);display:block;font-size:12px;font-weight:800;color:var(--gc-muted);margin-bottom:2px}
+  .gc-table td.num{white-space:normal}
+}
