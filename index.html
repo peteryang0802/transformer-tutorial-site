@@ -8,6 +8,17 @@
 <title>从一句话到小 LLM：两册交互式教程</title>
 <link href="favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="css/style.css?v=20261205-r9" rel="stylesheet"/>
+<style>
+  .chapter-list li { flex-wrap: wrap; row-gap: 4px; }
+  .status-badge .ps { font-weight: 800; margin-left: 7px; padding-left: 7px; border-left: 1px solid currentColor; white-space: nowrap; }
+  .status-badge .ps.pass-inprogress { color: #047857; }
+  .status-badge .ps.pass-done { color: #065f46; }
+  .status-badge .rd { white-space: nowrap; }
+  @media (max-width: 480px) { .status-badge { font-size: 11px; padding: 2px 7px; } }
+  .progress-legend { font-size: 13px; color: #475569; margin: 6px 0 0; }
+  .progress-legend .lg-read { color: #1d4ed8; font-weight: 700; }
+  .progress-legend .lg-pass { color: #059669; font-weight: 700; }
+</style>
 </head>
 <body>
 <h1>从一句话到小 LLM</h1>
@@ -105,6 +116,7 @@
 </div>
 
 <h2>第一册目录</h2>
+<p class="progress-legend"><span class="lg-read">读 x/y</span> 是你真正滚到或动手操作过的站；<span class="lg-pass">✓做对 n</span> 只记录一次猜对测验、或在实验台达成目标。只是打开、滚过，不算做对。以前点亮的站会自动保留为“读过”，不会丢。</p>
 <ul class="chapter-list">
 <li><a href="chapters/preface.html">写在前面：我想从一句话开始，把 Transformer 重新搭一遍</a></li>
 </ul>
@@ -153,15 +165,27 @@
         function makeBadge(status, cid, stations) {
             const badge = document.createElement('span');
             badge.className = 'status-badge';
+            const read = (typeof readCount === 'function') ? readCount(cid) : litCount(cid);
+            const passed = (typeof passedCount === 'function') ? passedCount(cid) : 0;
+            const readSpan = document.createElement('span');
+            readSpan.className = 'rd';
             if (status === 'done') {
                 badge.classList.add('badge-done');
-                badge.textContent = '已点亮';
+                readSpan.textContent = `已读完 ${read}/${stations}`;
             } else if (status === 'in-progress') {
                 badge.classList.add('badge-progress');
-                badge.textContent = `进行中 ${litCount(cid)}/${stations}`;
+                readSpan.textContent = `读 ${read}/${stations}`;
             } else {
                 badge.classList.add('badge-notstarted');
-                badge.textContent = '未开始';
+                readSpan.textContent = '未开始';
+            }
+            badge.appendChild(readSpan);
+            // “做对”只来自猜对测验或达成研究台目标；滚过、点开不算做对。
+            if (passed > 0) {
+                const passSpan = document.createElement('span');
+                passSpan.className = 'ps ' + (status === 'done' ? 'pass-done' : 'pass-inprogress');
+                passSpan.textContent = `✓做对${passed}`;
+                badge.appendChild(passSpan);
             }
             return badge;
         }

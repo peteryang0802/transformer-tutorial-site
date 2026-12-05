@@ -563,7 +563,13 @@
             goalFeedback.textContent = res.text;
             state.goalPassed = res.ok === true;
             persist();
-            if (res.ok === true) markLayer(id, 3);
+            if (res.ok === true) {
+              markLayer(id, 3);
+              // 首页“做对”只认真正通过当前判据的目标；旧版本遗留的 goalPassed 不自动迁移。
+              if (typeof markPassed === 'function') {
+                markPassed(String(id).replace('chapter-', ''), 'lab-goal');
+              }
+            }
           }
         }, goal.button || '检查我是否达到目标'),
         goalFeedback,

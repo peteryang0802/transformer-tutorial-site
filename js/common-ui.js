@@ -6,11 +6,15 @@ function renderStationProgress(container, chapterId, totalStations) {
     function paint() {
         container.innerHTML = '';
         for (let i = 0; i < totalStations; i++) {
+            const passed = (typeof isPassed === 'function') &&
+                (isPassed(chapterId, 'guess-' + i) || isPassed(chapterId, String(i)));
+            const read = isLit(chapterId, i);
             const dot = document.createElement('button');
-            dot.className = 'station-dot' + (isLit(chapterId, i) ? ' lit' : '');
+            dot.className = 'station-dot' + (read ? ' lit' : '') + (passed ? ' passed' : '');
             dot.dataset.station = i;
-            dot.title = `第 ${i + 1} 站`;
-            dot.setAttribute('aria-label', `跳到第 ${i + 1} 站，共 ${totalStations} 站`);
+            dot.title = passed ? `第 ${i + 1} 站：已做对` : (read ? `第 ${i + 1} 站：已读过` : `第 ${i + 1} 站`);
+            if (passed) dot.style.background = '#059669';
+            dot.setAttribute('aria-label', `跳到第 ${i + 1} 站，共 ${totalStations} 站` + (passed ? '，已做对' : ''));
             dot.addEventListener('click', () => {
                 const target = document.getElementById(`station-${i}`);
                 if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -73,12 +77,15 @@ function makeGuess(container, opts) {
                </div>`;
 
         if (correct) {
-            lightUp(chapterId, stationIndex);
+            // 一次猜对：既读过，也算做对。
+            if (typeof markPassed === 'function') markPassed(chapterId, 'guess-' + stationIndex);
+            else lightUp(chapterId, stationIndex);
             refreshProgress(chapterId);
         } else {
             resultEl.querySelector('.guess-retry').addEventListener('click', resetGuess);
             resultEl.querySelector('.guess-confirm').addEventListener('click', () => {
-                lightUp(chapterId, stationIndex);
+                // 猜错后看懂了：只记读过，不记做对（重新猜对才写 passed）。
+                markRead(chapterId, stationIndex);
                 refreshProgress(chapterId);
                 resultEl.querySelector('.guess-confirm').disabled = true;
                 const retryBtn = resultEl.querySelector('.guess-retry');
@@ -106,13 +113,34 @@ function observeStations(chapterId) {
             const idx = Number(visible[0].target.dataset.stationIndex);
             setLastStation(chapterId, idx);
         }
+        // 站点真正滚到屏幕里（约一半）才算读过；离屏初始化的交互不会提前点亮。
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const ratio = entry.intersectionRatio || 0;
+            const height = entry.target.getBoundingClientRect ? entry.target.getBoundingClientRect().height : 0;
+            // 普通站露出一半；超长站（一屏装不下）只要真实露出约 240px 也算读到。
+            if (ratio >= 0.5 || ratio * height >= 240) {
+                const idx = Number(entry.target.dataset.stationIndex);
+                if (!isLit(chapterId, idx)) markRead(chapterId, idx);
+            }
+        });
     }, { root: null, threshold: [0.25, 0.5, 0.75] });
     stations.forEach(s => observer.observe(s));
 }
 
-// 手动点亮某站（用于演示型交互完成后），并同步进度条。
+// 手动标记某站读过（用于演示型交互被操作后），并同步进度条。
 function markStationDone(chapterId, stationIndex) {
-    lightUp(chapterId, stationIndex);
+    markRead(chapterId, stationIndex);
+    refreshProgress(chapterId);
+}
+
+// 标记某站/某个考核项做对（判题、目标达成），并同步进度条。
+function markStationPassed(chapterId, key, stationIndex) {
+    if (typeof markPassed === 'function') {
+        markPassed(chapterId, key == null ? stationIndex : key);
+    } else {
+        lightUp(chapterId, stationIndex);
+    }
     refreshProgress(chapterId);
 }
 
