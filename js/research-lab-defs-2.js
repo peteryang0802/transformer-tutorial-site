@@ -6,6 +6,10 @@
   var defs = window.ResearchLabDefs;
 
   function vec(xs, d) { return '[' + xs.map(function (x) { return fmt(x, d === undefined ? 3 : d); }).join(', ') + ']'; }
+  function codeNum(x) {
+    if (typeof x === 'number' && Number.isFinite(x)) return String(x);
+    return JSON.stringify(x);
+  }
 
   defs['chapter-10'] = {
     title: '第 10 篇实验：给 W_K 加第六道题',
@@ -230,34 +234,71 @@
   };
 
   defs['chapter-12'] = {
-    title: '第 12 篇实验：关掉一个头，丢失哪条线索',
-    intro: '两头分别处理妈妈和蓝色。第一头的 V 把线索放进前两格；第二头用另一组坐标保存结果，所以两格顺序可以不同。',
+    title: '第 12 篇实验：同样的输出，背后可能是不同的关注',
+    intro: '先做 A：两头注意力分开，V 相同，复刻正文。再做 B：两头都看妈妈，但第二头把 V 的两个坐标互换。两组最后能得到同一个拼接向量。别只看输出，就反推每头刚才看了谁。',
     watch: '#twoHeadsDemo',
     params: [
-      { key: 's1', label: '第一头：妈妈分数', min: 0, max: 8, step: 0.1, value: 4 },
-      { key: 's2', label: '第二头：妈妈分数', min: 0, max: 8, step: 0.1, value: 4 }
+      {
+        key: 'mode', label: '实验组', type: 'select', value: 'attention',
+        options: [
+          { value: 'attention', label: 'A：注意力不同，V 相同' },
+          { value: 'value', label: 'B：注意力相同，V 坐标不同' }
+        ]
+      },
+      { key: 'm1', label: '第一头：妈妈原始分', min: 0, max: 8, step: 0.1, value: 4 },
+      { key: 'b1', label: '第一头：蓝色原始分', min: 0, max: 8, step: 0.1, value: 0 },
+      { key: 'm2', label: '第二头：妈妈原始分', min: 0, max: 8, step: 0.1, value: 0 },
+      { key: 'b2', label: '第二头：蓝色原始分', min: 0, max: 8, step: 0.1, value: 4 },
+      {
+        key: 'infer', label: '只看最终拼接向量，能不能确定每头关注了谁？', type: 'select', value: 'unsure',
+        options: [
+          { value: 'unsure', label: '先选你的判断' },
+          { value: 'yes', label: '能，输出相同就说明关注相同' },
+          { value: 'no', label: '不能，V 不同也可能拼出相同结果' }
+        ]
+      }
     ],
-    presets: [{ label: '恢复两头', set: { s1: 4, s2: 4 }, abl: { head2Off: false } }, { label: '第一头拉满并关第二头', set: { s1: 8, s2: 4 }, abl: { head2Off: true } }],
+    presets: [
+      { label: 'A：一头妈妈、一头蓝色', set: { mode: 'attention', m1: 4, b1: 0, m2: 0, b2: 4, infer: 'unsure' }, abl: { head2Off: false } },
+      { label: 'B：都看妈妈，换第二头V', set: { mode: 'value', m1: 4, b1: 0, m2: 4, b2: 0, infer: 'unsure' }, abl: { head2Off: false } },
+      { label: '关掉第二头', set: { mode: 'attention', m1: 8, b1: 0, m2: 0, b2: 4 }, abl: { head2Off: true } }
+    ],
     ablations: [{ key: 'head2Off', label: '关掉第二头', help: '第二路输出被置零，拼接后的后两格不再携带这一路结果。' }],
     compute: function (s) {
-      var p1 = softmax([s.params.s1 / Math.sqrt(2), 0]);
-      var p2 = s.abl.head2Off ? [0, 0] : softmax([s.params.s2 / Math.sqrt(2), 0]);
+      var scale = Math.sqrt(2);
+      var p1 = softmax([s.params.m1 / scale, s.params.b1 / scale]);
+      var p2 = s.abl.head2Off ? [0, 0] : softmax([s.params.m2 / scale, s.params.b2 / scale]);
+      var sameV = s.params.mode !== 'value';
       var v1Mother = [1, 0], v1Blue = [0, 1];
-      var v2Mother = [0, 1], v2Blue = [1, 0];
-      var h1 = [
-        p1[0] * v1Mother[0] + p1[1] * v1Blue[0],
-        p1[0] * v1Mother[1] + p1[1] * v1Blue[1]
-      ];
-      var h2 = s.abl.head2Off ? [0, 0] : [
-        p2[0] * v2Mother[0] + p2[1] * v2Blue[0],
-        p2[0] * v2Mother[1] + p2[1] * v2Blue[1]
-      ];
+      var v2Mother = sameV ? [1, 0] : [0, 1];
+      var v2Blue = sameV ? [0, 1] : [1, 0];
+      function mix(w, vm, vb) {
+        return [w[0] * vm[0] + w[1] * vb[0], w[0] * vm[1] + w[1] * vb[1]];
+      }
+      var h1 = mix(p1, v1Mother, v1Blue);
+      var h2 = s.abl.head2Off ? [0, 0] : mix(p2, v2Mother, v2Blue);
+      var canonicalA = Math.abs(s.params.m1 - 4) < .01 && Math.abs(s.params.b1) < .01 &&
+        Math.abs(s.params.m2) < .01 && Math.abs(s.params.b2 - 4) < .01 && sameV && !s.abl.head2Off;
+      var canonicalB = Math.abs(s.params.m1 - 4) < .01 && Math.abs(s.params.b1) < .01 &&
+        Math.abs(s.params.m2 - 4) < .01 && Math.abs(s.params.b2) < .01 && !sameV && !s.abl.head2Off;
+      var note = '';
+      if (canonicalA) {
+        note = '<p class="rl-ok">这是正文的分工：第一头约 94.4% 看妈妈，第二头约 94.4% 看蓝色。两头共用同一组 V 坐标。</p>';
+      }
+      if (canonicalB) {
+        note = '<p class="rl-warn">注意：这一组两头的注意力都约为 94.4% 给妈妈。第二头得到 [0.056,0.944]，是因为它的 V 把妈妈和蓝色放进了另一组坐标，不是因为它转头看了蓝色。</p>';
+      }
+      if (!sameV && !canonicalB) {
+        note = '<p>当前是 B 类机制：注意力按上面的权重走，第二头 V 的两个坐标和第一头互换。</p>';
+      }
       return {
         html: table(['头', '妈妈权重', '蓝色权重', '妈妈 V', '蓝色 V', '取回两格'], [
           ['第一头', (p1[0] * 100).toFixed(1) + '%', (p1[1] * 100).toFixed(1) + '%', vec(v1Mother, 0), vec(v1Blue, 0), vec(h1, 3)],
           ['第二头', s.abl.head2Off ? '关闭' : (p2[0] * 100).toFixed(1) + '%', s.abl.head2Off ? '关闭' : (p2[1] * 100).toFixed(1) + '%', s.abl.head2Off ? '—' : vec(v2Mother, 0), s.abl.head2Off ? '—' : vec(v2Blue, 0), vec(h2, 3)]
-        ]) + '<p class="rl-result-line">拼接：<b>' + vec(h1.concat(h2), 3) + '</b></p>',
+        ]) + '<p class="rl-result-line">拼接：<b>' + vec(h1.concat(h2), 3) + '</b></p>' + note,
         obs: [
+          { label: '第一头妈妈权重', value: fmt(p1[0], 4) },
+          { label: '第二头妈妈权重', value: s.abl.head2Off ? '0' : fmt(p2[0], 4) },
           { label: '第一头输出', value: vec(h1, 3) },
           { label: '第二头输出', value: vec(h2, 3) },
           { label: '拼接向量', value: vec(h1.concat(h2), 3) }
@@ -265,21 +306,78 @@
       };
     },
     code: function (s) {
-      return 'from math import exp, sqrt\n\nhead1_score = ' + fmt(s.params.s1 / Math.sqrt(2), 3) + '\nhead2_enabled = ' + (s.abl.head2Off ? 'False' : 'True') + '\n' +
-        'def weights(score):\n    ex = [exp(score), exp(0)]\n    return [x / sum(ex) for x in ex]\n' +
-        'w1 = weights(head1_score)\n' +
-        'h1 = [w1[0]*1 + w1[1]*0, w1[0]*0 + w1[1]*1]\n' +
-        'if head2_enabled:\n' +
-        '    w2 = weights(' + fmt(s.params.s2 / Math.sqrt(2), 3) + ')\n' +
-        '    h2 = [w2[0]*0 + w2[1]*1, w2[0]*1 + w2[1]*0]\n' +
-        'else:\n    w2, h2 = [0, 0], [0, 0]\n' +
-        'print("第一头：", [round(x, 6) for x in h1])\nprint("第二头：", [round(x, 6) for x in h2])\nprint("拼接：", [round(x, 6) for x in h1 + h2])';
+      return 'from math import exp, sqrt\n\nmode = ' + JSON.stringify(s.params.mode) + '\nhead2_enabled = ' + (s.abl.head2Off ? 'False' : 'True') + '\n' +
+        'm1, b1, m2, b2 = ' + [s.params.m1, s.params.b1, s.params.m2, s.params.b2].map(codeNum).join(', ') + '\n\n' +
+        'def weights(mother_score, blue_score):\n' +
+        '    ex = [exp(mother_score / sqrt(2)), exp(blue_score / sqrt(2))]\n' +
+        '    return [x / sum(ex) for x in ex]\n\n' +
+        'w1 = weights(m1, b1)\n' +
+        'w2 = weights(m2, b2) if head2_enabled else [0.0, 0.0]\n' +
+        'v1_mother, v1_blue = [1, 0], [0, 1]\n' +
+        'if mode == "attention":\n' +
+        '    v2_mother, v2_blue = [1, 0], [0, 1]\n' +
+        'else:\n' +
+        '    v2_mother, v2_blue = [0, 1], [1, 0]\n\n' +
+        'def mix(w, mother, blue):\n' +
+        '    return [w[0]*mother[i] + w[1]*blue[i] for i in range(2)]\n\n' +
+        'h1 = mix(w1, v1_mother, v1_blue)\n' +
+        'h2 = mix(w2, v2_mother, v2_blue) if head2_enabled else [0, 0]\n' +
+        'print("模式：", mode)\n' +
+        'print("第一头权重：", [round(x, 6) for x in w1], "输出：", [round(x, 6) for x in h1])\n' +
+        'print("第二头权重：", [round(x, 6) for x in w2], "输出：", [round(x, 6) for x in h2])\n' +
+        'print("拼接：", [round(x, 6) for x in h1 + h2])';
     },
     goal: {
-      question: '让第一头高度偏向妈妈，然后关掉第二头。拼接向量里还能保留另一套坐标里的独立结果吗？',
-      applyLabel: '第一头拉满并关第二头',
-      apply: function (s) { s.params.s1 = 8; s.abl.head2Off = true; },
-      check: function (s) { return { ok: !!s.abl.head2Off, text: '第二头关闭后，后两格被置零。第一头即使取到妈妈，也不能替代另一套 Q/K/V 和输出坐标。' }; }
+      question: '先恢复 A：一头偏向妈妈、一头偏向蓝色。再切到 B，保持拼接结果相近。最后回答：只看输出向量，能不能反推出每头实际关注了谁？',
+      applyLabel: '恢复A组正文设置',
+      apply: function (s) {
+        s.params.mode = 'attention'; s.params.m1 = 4; s.params.b1 = 0; s.params.m2 = 0; s.params.b2 = 4; s.params.infer = 'unsure'; s.abl.head2Off = false;
+      },
+      check: function (s) {
+        var division = s.params.mode === 'attention' &&
+          Math.abs(s.params.m1 - 4) < .05 && Math.abs(s.params.b1) < .05 &&
+          Math.abs(s.params.m2) < .05 && Math.abs(s.params.b2 - 4) < .05 && !s.abl.head2Off;
+        if (!division) return { ok: false, text: '先把 A 组恢复：第一头妈妈 4、蓝色 0；第二头妈妈 0、蓝色 4。' };
+        if (s.params.infer !== 'no') return { ok: false, text: '数字先放着。切到 B 组看一眼，再选择“不能反推”。' };
+        return { ok: true, text: '对。输出只说明取回结果怎样拼，不唯一记录注意力和 V 投影。A、B 可以得到相近向量，内部过程却不同。' };
+      }
+    },
+    research: {
+      intro: '把 A、B 两组分别操作、保存。两份记录的拼接向量都应约为 [0.944, 0.056, 0.056, 0.944]，但注意力权重和 V 坐标不同。',
+      validate: function (s, r) {
+        function nums(text) { return (String(text || '').match(/-?\d+(?:\.\d+)?/g) || []).map(Number); }
+        function isA(p, out) {
+          return p.mode === 'attention' && Math.abs(p.m1 - 4) < .05 && Math.abs(p.b1) < .05 &&
+            Math.abs(p.m2) < .05 && Math.abs(p.b2 - 4) < .05 &&
+            out && out.length === 4 && Math.abs(out[0] - .944) < .02 && Math.abs(out[3] - .944) < .02;
+        }
+        function isB(p, out) {
+          return p.mode === 'value' && Math.abs(p.m1 - 4) < .05 && Math.abs(p.b1) < .05 &&
+            Math.abs(p.m2 - 4) < .05 && Math.abs(p.b2) < .05 &&
+            out && out.length === 4 && Math.abs(out[0] - .944) < .02 && Math.abs(out[3] - .944) < .02;
+        }
+        function outFrom(p, result) {
+          if (result && result.obs) {
+            for (var i = 0; i < result.obs.length; i++) if (result.obs[i].label === '拼接向量') return nums(result.obs[i].value);
+          }
+          return null;
+        }
+        var currentOut = outFrom(s.params, r);
+        var hasA = isA(s.params, currentOut), hasB = isB(s.params, currentOut);
+        (s.records || []).forEach(function (rec) {
+          var out = null;
+          (rec.observations || []).forEach(function (o) { if (o.label === '拼接向量') out = nums(o.value); });
+          if (isA(rec.params, out)) hasA = true;
+          if (isB(rec.params, out)) hasB = true;
+        });
+        if (!hasA || !hasB) {
+          if (isA(s.params, currentOut) || isB(s.params, currentOut)) {
+            return { ok: true, complete: false, text: '这一组先封存。再切到另一组，确认拼接向量相近后保存。', evidence: '当前拼接：' + vec(currentOut || [], 4) };
+          }
+          return { ok: false, text: 'A/B 还没齐。A 是注意力分工、V 相同；B 是注意力相同、第二头 V 坐标互换。' };
+        }
+        return { ok: true, complete: true, text: 'A/B 已齐。结论要写清：为什么相同输出不能唯一反推内部关注。', evidence: 'A：两头权重分别偏向妈妈、蓝色，V 相同；B：两头都偏向妈妈，第二头 V 互换。两组拼接均约 [0.944,0.056,0.056,0.944]。' };
+      }
     }
   };
 
@@ -425,17 +523,29 @@
     intro: '看第二行“书”预测“借给”时，未来位置的分数会不会影响当前权重。',
     prediction: { key: 'future_zero_vs_mask', question: '先猜：把未来位置的分数填成 0，而不是 -∞，当前词还会给未来分配权重吗？', options: [{value:'yes',label:'会，0 经过 softmax 仍为正'},{value:'no',label:'不会，权重是 0'},{value:'unsure',label:'还不确定'}], after: '分别试“-∞遮住”和“错误地填 0”。0 不是没有权重，只是一个普通分数。' },
     watch: '#maskDemo',
-    params: [{ key: 'future', label: '未来词“借给”的分数', min: -4, max: 100, step: 1, value: 4, digits: 0 }],
-    presets: [{ label: '未来=4，有掩码', set: { future: 4 }, abl: { maskOff: false } }, { label: '未来=100，有掩码', set: { future: 100 }, abl: { maskOff: false } }, { label: '未来=4，拆掩码', set: { future: 4 }, abl: { maskOff: true } }],
-    ablations: [
-      { key: 'maskOff', label: '拆掉因果掩码', help: '未来位置也进入 softmax，训练时可能直接看到答案。' },
-      { key: 'zeroAsMask', label: '把未来分数改成 0，代替负无穷', help: 'e^0=1，所以 0 分仍会分到概率；真正遮住要在 softmax 前写成 -∞。' }
+    params: [
+      { key: 'future', label: '未来词“借给”的分数', min: -4, max: 100, step: 1, value: 4, digits: 0 },
+      {
+        key: 'maskMode', label: '未来位置怎么处理？三选一', type: 'select', value: 'correct',
+        options: [
+          { value: 'correct', label: '正确掩码：softmax 前填 -∞' },
+          { value: 'zero', label: '错误掩码：把未来分数填成 0' },
+          { value: 'off', label: '完全拆掉掩码：保留真实未来分' }
+        ]
+      }
     ],
+    presets: [
+      { label: '未来=4，正确掩码', set: { future: 4, maskMode: 'correct' }, abl: { maskOff: false, zeroAsMask: false } },
+      { label: '未来=100，正确掩码', set: { future: 100, maskMode: 'correct' }, abl: { maskOff: false, zeroAsMask: false } },
+      { label: '未来=100，错误填0', set: { future: 100, maskMode: 'zero' }, abl: { maskOff: false, zeroAsMask: false } },
+      { label: '未来=100，拆掉掩码', set: { future: 100, maskMode: 'off' }, abl: { maskOff: false, zeroAsMask: false } }
+    ],
+    ablations: [],
     compute: function (s) {
-      var maskedScore = s.abl.zeroAsMask ? 0 : -Infinity;
-      var scores = s.abl.maskOff ? [0, 0, s.params.future] : [0, 0, maskedScore];
+      var mode = s.params.maskMode || (s.abl.maskOff ? 'off' : (s.abl.zeroAsMask ? 'zero' : 'correct'));
+      var scores = mode === 'off' ? [0, 0, s.params.future] : [0, 0, mode === 'zero' ? 0 : -Infinity];
       var p = softmax(scores);
-      var maskLabel = s.abl.maskOff ? '错误地允许' : (s.abl.zeroAsMask ? '填成 0（仍参与）' : '遮住为 -∞');
+      var maskLabel = mode === 'off' ? '完全允许（不遮）' : (mode === 'zero' ? '错误填 0（e⁰=1，仍参与）' : '正确遮住为 -∞');
       return {
         html: table(['位置', '是否允许“书”看', '权重'], [
           ['〈起〉', '允许', (p[0] * 100).toFixed(1) + '%'],
@@ -451,20 +561,23 @@
       };
     },
     code: function (s) {
-      return 'from math import exp, isfinite\n\nfuture_score = ' + s.params.future + '\nmask_enabled = ' + (s.abl.maskOff ? 'False' : 'True') + '\nuse_zero_as_mask = ' + (!s.abl.maskOff && s.abl.zeroAsMask ? 'True' : 'False') + '\nscores = [0, 0, future_score]\n' +
-        'if mask_enabled:\n    scores[2] = 0 if use_zero_as_mask else float("-inf")\n' +
+      var mode = s.params.maskMode || (s.abl.maskOff ? 'off' : (s.abl.zeroAsMask ? 'zero' : 'correct'));
+      return 'from math import exp, isfinite\n\nfuture_score = ' + codeNum(s.params.future) + '\nmask_mode = ' + JSON.stringify(mode) + '\nscores = [0, 0, future_score]\n' +
+        'if mask_mode == "correct":\n    scores[2] = float("-inf")\nelif mask_mode == "zero":\n    scores[2] = 0\n' +
         'ex = [0.0 if not isfinite(x) and x < 0 else exp(x) for x in scores]\n' +
         'total = sum(ex)\nweights = [x / total for x in ex]\n' +
         'print("原始分：", scores)\nprint("三个位置的注意力比例：", [round(x, 6) for x in weights])';
     },
     goal: {
-      question: '保持掩码开启，把未来分数连续调到 8、100。前两个位置的权重变不变？再关掉掩码做对照。',
-      applyLabel: '未来=100，保持掩码',
-      apply: function (s) { s.params.future = 100; s.abl.maskOff = false; },
+      question: '先用正确掩码，把未来分数连续调到 8、100。前两个位置的权重变不变？再分别试“错误填 0”和“完全拆掉”。',
+      applyLabel: '未来=100，正确掩码',
+      apply: function (s) { s.params.future = 100; s.params.maskMode = 'correct'; s.abl.maskOff = false; s.abl.zeroAsMask = false; },
       check: function (s, r) {
-        if (s.abl.maskOff) return { ok: true, text: '关掉掩码后，未来答案权重约为 ' + r.obs[3].value + '。这正是训练时偷看答案的风险。' };
+        var mode = s.params.maskMode || 'correct';
+        if (mode === 'off') return { ok: true, text: '完全拆掉掩码后，未来答案权重约为 ' + r.obs[3].value + '。这正是训练时偷看答案的风险。' };
+        if (mode === 'zero') return { ok: false, text: '现在是错误掩码：未来分被填成 0，但 e⁰=1，所以它仍参与归一化。正确做法是 softmax 前填 -∞。' };
         var unchanged = Math.abs(parseFloat(r.obs[1].value) - 50) < .01 && Math.abs(parseFloat(r.obs[2].value) - 50) < .01 && r.obs[3].value === '0.00%';
-        return { ok: unchanged && s.params.future >= 8, text: unchanged ? '掩码开启时，未来格在 softmax 前是 -∞。无论未来分数是 4、8 还是 100，它的指数都是 0，前两个位置保持各 50%。' : '继续提高未来分数；只要掩码开着，前两格不应变化。' };
+        return { ok: unchanged && s.params.future >= 8, text: unchanged ? '正确掩码下，未来格在 softmax 前是 -∞。无论未来分数是 4、8 还是 100，它的指数都是 0，前两个位置保持各 50%。' : '继续提高未来分数；只要正确掩码开着，前两格不应变化。' };
       }
     },
     research: {
@@ -554,12 +667,19 @@
       applyLabel: '关掉位置做对照',
       apply: function (s) { s.abl.positionOff = true; s.abl.noCross = false; s.params.p = 0; },
       check: function (s, r) {
-        if (s.abl.noCross) {
-          var sameAnswer = Math.abs(r.answerA[0] - r.answerB[0]) < 1e-9 && Math.abs(r.answerA[1] - r.answerB[1]) < 1e-9;
-          return { ok: sameAnswer, text: sameAnswer ? 'C 和 D 都是 ' + vec(r.answerA, 4) + '。断开交叉注意力后，固定回答前缀收不到原句交换的信息。位置编码解决“词和座位”的表示问题，交叉注意力解决“回答时从哪里取原句信息”的传递问题。' : '回答侧仍随原句变化，说明交叉注意力没有真正断开。' };
+        var sameAnswer = r.answerA && r.answerB &&
+          Math.abs(r.answerA[0] - r.answerB[0]) < 1e-9 &&
+          Math.abs(r.answerA[1] - r.answerB[1]) < 1e-9;
+        if (!sameAnswer) {
+          return { ok: false, text: '两种词序的回答向量还不同。可以关掉位置，让这组简化算例的原句表示对齐；也可以断开交叉注意力，直接切断传递路径。' };
         }
-        var same = Math.abs(parseFloat(r.obs[1].value) - parseFloat(r.obs[2].value)) < .001;
-        return { ok: s.abl.positionOff && same, text: same ? '位置关掉后，原句和交换句的第二格都约为 ' + r.obs[1].value + '。再断开交叉注意力，看信息传递被切断的效果。' : '先关掉位置，或把位置强度设为 0。' };
+        if (s.abl.noCross) {
+          return { ok: true, text: '路径一：C 和 D 都是 ' + vec(r.answerA, 4) + '。交叉注意力断开后，固定回答前缀收不到原句交换的信息。' };
+        }
+        if (s.abl.positionOff || Math.abs(s.params.p) < 1e-9) {
+          return { ok: true, text: '路径二：位置提示为 0 时，交换前后送到交叉注意力的第二格都约为 ' + r.obs[1].value + '，所以回答向量也相同。它和“断开交叉注意力”得到同一个数学结果，但原因不同：一个是输入表示对齐，一个是传递路径被切断。' };
+        }
+        return { ok: false, text: '回答向量现在恰好相同，但位置仍开着、交叉注意力也通着。先确认是哪一步让它相同，别把数值巧合当成机制结论。' };
       }
     },
     research: {

@@ -6,6 +6,10 @@
   var defs = {};
 
   function vec(xs, d) { return '[' + xs.map(function (x) { return fmt(x, d === undefined ? 3 : d); }).join(', ') + ']'; }
+  function codeNum(x) {
+    if (typeof x === 'number' && Number.isFinite(x)) return String(x);
+    return JSON.stringify(x);
+  }
 
   defs.preface = {
     title: '前言实验：三个权重能不能凑出 [0,0]',
@@ -51,7 +55,7 @@
       };
     },
     code: function (s) {
-      return 'weights_input = [' + [s.params.ming, s.params.jie, s.params.mei].map(function (x) { return fmt(x, 4); }).join(', ') + ']\n' +
+      return 'weights_input = [' + [s.params.ming, s.params.jie, s.params.mei].map(codeNum).join(', ') + ']\n' +
         'remove_meimei = ' + (s.abl.removeMei ? 'True' : 'False') + '\n' +
         'vectors = [[1, 0], [0, 1], [-1, -1]]\n' +
         'names = ["小明", "借给", "妹妹"]\n' +
@@ -370,7 +374,7 @@
       };
     },
     code: function (s) {
-      return 'from math import exp\n\ntemperature = ' + fmt(s.params.t, 2) + '\nscores = [' + fmt(s.params.a, 2) + ', ' + fmt(s.params.b, 2) + ']\n' +
+      return 'from math import exp\n\ntemperature = ' + codeNum(s.params.t) + '\nscores = [' + codeNum(s.params.a) + ', ' + codeNum(s.params.b) + ']\n' +
         'ex = [exp(x / temperature) for x in scores]\nprob = [x / sum(ex) for x in ex]\nprint("softmax：", [round(x, 6) for x in prob])\n' +
         'total = sum(scores)\nif total:\n    print("直接除以总分：", [round(x / total, 6) for x in scores])\nelse:\n    print("总分为 0，直接除法没有合法的比例解释。")';
     },
@@ -448,14 +452,52 @@
     prediction: { key: 'v_only_effect', question: '先猜：只改 V、不动 Q/K，注意力权重和取回结果会怎样？', options: [{value:'weights_same_output_change',label:'权重不变，输出变'},{value:'both_change',label:'权重和输出都变'},{value:'both_same',label:'都不变'}], after: '猜完再改 V。Q/K 决定看谁，V 决定取走什么。' },
     watch: '#qkvDemo',
     params: [
-      { key: 'v00', label: '借给 V 第一格', min: -2, max: 2, step: 0.1, value: 0 },
-      { key: 'v01', label: '借给 V 第二格', min: -2, max: 2, step: 0.1, value: 1 },
-      { key: 'v10', label: '妹妹 V 第一格', min: -2, max: 2, step: 0.1, value: -1 },
-      { key: 'v11', label: '妹妹 V 第二格', min: -2, max: 2, step: 0.1, value: -1 }
+      {
+        key: 'mode', label: '实验模式', type: 'select', value: 'classic',
+        options: [
+          { value: 'classic', label: '正文算例：注意力约 0.881/0.119' },
+          { value: 'cancel', label: '反例模式：找一组变了 V 却不变的输出' }
+        ]
+      },
+      { key: 'v00', label: '借给 V 第一格', min: -2, max: 2, step: 0.1, value: 0, show: { key: 'mode', equals: 'classic' } },
+      { key: 'v01', label: '借给 V 第二格', min: -2, max: 2, step: 0.1, value: 1, show: { key: 'mode', equals: 'classic' } },
+      { key: 'v10', label: '妹妹 V 第一格', min: -2, max: 2, step: 0.1, value: -1, show: { key: 'mode', equals: 'classic' } },
+      { key: 'v11', label: '妹妹 V 第二格', min: -2, max: 2, step: 0.1, value: -1, show: { key: 'mode', equals: 'classic' } },
+      { key: 'ceW1', label: '反例权重 w₁（会归一化）', min: 0, max: 1, step: 0.01, value: 0.8, show: { key: 'mode', equals: 'cancel' } },
+      { key: 'ceW2', label: '反例权重 w₂（会归一化）', min: 0, max: 1, step: 0.01, value: 0.2, show: { key: 'mode', equals: 'cancel' } },
+      { key: 'ceV1', label: '第一组内容 V₁', min: -10, max: 10, step: 0.1, value: 1, show: { key: 'mode', equals: 'cancel' } },
+      { key: 'ceV2', label: '第二组内容 V₂', min: -10, max: 10, step: 0.1, value: 6, show: { key: 'mode', equals: 'cancel' } }
     ],
-    presets: [{ label: '原题 V', set: { v00: 0, v01: 1, v10: -1, v11: -1 }, abl: { useKAsV: false } }, { label: 'B：第二列 [2,-1]', set: { v00: 0, v01: 2, v10: -1, v11: -1 }, abl: { useKAsV: false } }, { label: 'A：第二列 [2,2]', set: { v00: 0, v01: 2, v10: -1, v11: 2 }, abl: { useKAsV: false } }],
+    presets: [
+      { label: '原题 V', set: { mode: 'classic', v00: 0, v01: 1, v10: -1, v11: -1 }, abl: { useKAsV: false } },
+      { label: 'B：第二列 [2,-1]', set: { mode: 'classic', v00: 0, v01: 2, v10: -1, v11: -1 }, abl: { useKAsV: false } },
+      { label: 'A：第二列 [2,2]', set: { mode: 'classic', v00: 0, v01: 2, v10: -1, v11: 2 }, abl: { useKAsV: false } },
+      { label: '反例起点：1 和 6 得到 2', set: { mode: 'cancel', ceW1: 0.8, ceW2: 0.2, ceV1: 1, ceV2: 6 }, abl: { useKAsV: false } }
+    ],
     ablations: [{ key: 'useKAsV', label: '拆掉独立的 V，直接用 K 取回', help: '这会把“用来匹配的线索”和“真正取走的内容”混在一起。' }],
     compute: function (s) {
+      if (s.params.mode === 'cancel') {
+        var wSum = s.params.ceW1 + s.params.ceW2;
+        var a = wSum > 1e-12 ? s.params.ceW1 / wSum : 0;
+        var b = wSum > 1e-12 ? s.params.ceW2 / wSum : 0;
+        var y = a * s.params.ceV1 + b * s.params.ceV2;
+        return {
+          html: '<p>这一组把注意力权重简化成 <b>' + fmt(a, 2) + '</b> 和 <b>' + fmt(b, 2) + '</b>，专门看线性抵消。</p>' +
+            table(['内容', '权重', '当前 V'], [['V₁', fmt(a, 3), fmt(s.params.ceV1, 3)], ['V₂', fmt(b, 3), fmt(s.params.ceV2, 3)]]) +
+            '<p class="rl-result-line">加权结果：<b>' + fmt(y, 4) + '</b></p>' +
+            '<p>试试把 V₁、V₂ 同时改成 2。两个数都变了，结果仍可能是 2。一般条件是：<b>' + fmt(a, 2) + 'ΔV₁ + ' + fmt(b, 2) + 'ΔV₂ = 0</b>。</p>',
+          out: [y, y],
+          weights: [a, b],
+          scalarY: y,
+          obs: [
+            { label: '权重一', value: fmt(a, 4) },
+            { label: '权重二', value: fmt(b, 4) },
+            { label: 'V₁', value: fmt(s.params.ceV1, 3) },
+            { label: 'V₂', value: fmt(s.params.ceV2, 3) },
+            { label: '输出第二格', value: fmt(y, 4) }
+          ]
+        };
+      }
       var w = softmax([1, -1]);
       var V = s.abl.useKAsV ? [[1, 0], [-1, 1]] : [[s.params.v00, s.params.v01], [s.params.v10, s.params.v11]];
       var out = [0, 0];
@@ -477,6 +519,13 @@
       };
     },
     code: function (s) {
+      if (s.params.mode === 'cancel') {
+        return 'w1_input = ' + codeNum(s.params.ceW1) + '\nw2_input = ' + codeNum(s.params.ceW2) + '\n' +
+          'total_w = w1_input + w2_input\nw1 = w1_input / total_w if total_w > 0 else 0.0\nw2 = w2_input / total_w if total_w > 0 else 0.0\n' +
+          'v1 = ' + codeNum(s.params.ceV1) + '\nv2 = ' + codeNum(s.params.ceV2) + '\n' +
+          'y = w1 * v1 + w2 * v2\nprint("权重：", w1, w2)\nprint("V：", v1, v2)\nprint("加权结果：", y)\n' +
+          'print("抵消条件：", w1, "* ΔV1 +", w2, "* ΔV2 = 0")';
+      }
       return 'from math import exp\n\nscores = [1, -1]\nex = [exp(x) for x in scores]\nw = [x / sum(ex) for x in ex]\n' +
         'V = [[' + (s.abl.useKAsV ? '1, 0' : fmt(s.params.v00, 2) + ', ' + fmt(s.params.v01, 2)) + '], [' +
         (s.abl.useKAsV ? '-1, 1' : fmt(s.params.v10, 2) + ', ' + fmt(s.params.v11, 2)) + ']]\n' +
@@ -488,13 +537,35 @@
       applyLabel: '填入经典操作 V[0,1]=2',
       apply: function (s) { s.params.v00 = 0; s.params.v01 = 2; s.params.v10 = -1; s.params.v11 = -1; s.abl.useKAsV = false; },
       check: function (s, r) {
+        if (s.params.mode === 'cancel') {
+          var changedPair = Math.abs(s.params.ceV1 - 1) > 0.01 || Math.abs(s.params.ceV2 - 6) > 0.01;
+          var sameOutput = r.scalarY !== undefined && Math.abs(r.scalarY - 2) < 0.02;
+          if (!sameOutput) return { ok: false, text: '当前结果是 ' + (r.scalarY === undefined ? '—' : fmt(r.scalarY, 3)) + '。先从 1、6 得到 2，再同时改两个 V，争取让结果仍是 2。' };
+          if (!changedPair) return { ok: false, text: '结果已经是 2，但还没改 V。把 V₁、V₂ 都改成 2，或找另一组满足抵消条件的数。' };
+          return { ok: true, text: '找到反例了。V 确实变了，但两个变化在加权求和里抵消，所以输出可以不变。结论要带条件：0.8ΔV₁+0.2ΔV₂=0。' };
+        }
         var ok = !s.abl.useKAsV && r.out && Math.abs(r.out[1] - 1.642) < 0.02 && Math.abs(r.weights[0] - 0.881) < 0.01;
-        return { ok: ok, text: ok ? '对。注意力比例没有变，输出第二格约为 ' + fmt(r.out[1], 3) + '。Q/K 决定看谁，V 决定拿走什么。' : '当前第二格是 ' + (r.out ? fmt(r.out[1], 3) : '—') + '。经典填法是把 V[0,1] 调成 2，并恢复独立 V。' };
+        return { ok: ok, text: ok ? '对。注意力比例没有变，输出第二格约为 ' + fmt(r.out[1], 3) + '。Q/K 决定看谁，V 决定拿走什么。' : '当前第二格是 ' + (r.out ? fmt(r.out[1], 3) : '—') + '。经典填法是把 V[0,1] 调成 2，并恢复独立 V；也可以切到反例模式。' };
       }
     },
     research: {
-      intro: '这一题要留下 A/B 两份能重跑的记录。先选 A：第二列 [2,2]，保存；再选 B：第二列 [2,-1]，写清结论并保存。系统会同时核对两组参数和输出。',
+      intro: '可以走两条路。常规对照：A 第二列 [2,2]、B 第二列 [2,-1]，分别保存。也可以切到反例模式，找一组 V 变了、输出却不变的数，保存抵消条件。',
       validate: function (s, r) {
+        if (s.params.mode === 'cancel') {
+          var changed = Math.abs(s.params.ceV1 - 1) > 0.01 || Math.abs(s.params.ceV2 - 6) > 0.01;
+          var keeps = r.scalarY !== undefined && Math.abs(r.scalarY - 2) < 0.02;
+          if (!changed || !keeps) {
+            return { ok: false, text: '反例记录要同时满足：V 相对起点发生变化，且加权结果仍约为 2。当前' + (!changed ? '还没有改 V。' : '输出不是 2。') };
+          }
+          return {
+            ok: true,
+            complete: true,
+            text: '反例成立。写清两个 V 的变化量，以及它们为什么在线性求和中抵消。',
+            evidence: 'w1=' + fmt(r.weights[0], 3) + '，w2=' + fmt(r.weights[1], 3) + '；V=(' +
+              fmt(s.params.ceV1, 3) + ',' + fmt(s.params.ceV2, 3) + ')，输出=' + fmt(r.scalarY, 4) +
+              '。抵消条件：' + fmt(r.weights[0], 3) + 'ΔV1+' + fmt(r.weights[1], 3) + 'ΔV2=0。'
+          };
+        }
         if (s.abl.useKAsV) return { ok: false, text: '当前使用的是“K 顶替 V”的消融状态。先恢复独立 V，才能验证“只改 V”。' };
         function isA(p, out) {
           return p && Math.abs(p.v01 - 2) < 1e-9 && Math.abs(p.v11 - 2) < 1e-9 && Math.abs(out - 2) < 0.01;

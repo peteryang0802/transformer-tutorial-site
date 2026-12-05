@@ -9,7 +9,7 @@
   var DONE_PREFIX = 'transformer-research-layers-v3:';
   var LEGACY_STATE_KEY = 'transformer-research-lab-v2';
   var LEGACY_DONE_KEY = 'transformer-research-layers-v2';
-  var SITE_VERSION = '20261205-lab3';
+  var SITE_VERSION = '20261205-lab4';
 
   function chapterStateKey(id) { return STATE_PREFIX + id; }
   function chapterDoneKey(id) { return DONE_PREFIX + id; }
@@ -291,9 +291,27 @@
     var output = h('div', { class: 'rl-output', 'aria-live': 'polite' });
     var codePre = h('pre', { class: 'rl-code-pre' });
     var codeEditor = h('textarea', { class: 'rl-python-editor', spellcheck: 'false', 'aria-label': '可修改的 Python 代码' });
+    var codeStatus = h('span', { class: 'rl-code-status green', 'aria-live': 'polite' }, '🟢 当前代码与网页同步');
     var pyOutput = h('pre', { class: 'rl-python-output', hidden: 'hidden' });
     var runPythonButton = h('button', { class: 'rl-btn primary', type: 'button' }, '在浏览器里运行这段 Python');
-    codeEditor.addEventListener('input', function () { codeEditor.dataset.edited = '1'; });
+    function updateCodeStatus() {
+      if (!cfg.code) return;
+      var generated = codePre.textContent || '';
+      if (codeEditor.dataset.edited !== '1' || codeEditor.value === generated) {
+        codeStatus.className = 'rl-code-status green';
+        codeStatus.textContent = '🟢 当前代码与网页同步';
+      } else if (codeEditor.dataset.baseGenerated !== generated) {
+        codeStatus.className = 'rl-code-status red';
+        codeStatus.textContent = '🔴 网页参数已变化，当前代码还是旧参数或手改版';
+      } else {
+        codeStatus.className = 'rl-code-status orange';
+        codeStatus.textContent = '🟠 当前代码已独立修改；网页参数没有变';
+      }
+    }
+    codeEditor.addEventListener('input', function () {
+      codeEditor.dataset.edited = '1';
+      updateCodeStatus();
+    });
     var goalFeedback = h('div', { class: 'rl-feedback', 'aria-live': 'polite' });
     var researchFeedback = h('div', { class: 'rl-feedback', 'aria-live': 'polite' });
     var compareBody = h('tbody');
@@ -334,6 +352,12 @@
     var titleBox = head23.querySelector('div');
     titleBox.insertBefore(h('span', { class: 'rl-level l3', 'data-rl-level': 3, 'data-rl-chapter': id }, 'L3'), titleBox.querySelector('strong'));
     l23.appendChild(head23);
+    var modeBadge = h('span', { class: 'rl-mode-badge demo' }, '演示初始值');
+    var modeBar = h('div', { class: 'rl-mode-bar' }, [
+      modeBadge,
+      h('span', {}, '没动手前，这里展示教材预设。改一个参数、开关或自定义题后，会记成你的独立实验状态。')
+    ]);
+    l23.appendChild(modeBar);
 
     var controls = h('div', { class: 'rl-controls' });
     var controlRefs = {};
@@ -358,7 +382,7 @@
           return h('option', { value: val, selected: String(val) === String(state.params[p.key]) ? 'selected' : null }, label);
         }));
         row.appendChild(select);
-        controlRefs[p.key] = { output: out, select: select };
+        controlRefs[p.key] = { output: out, select: select, row: row };
       } else {
         var range = h('input', {
           type: 'range', min: p.min, max: p.max, step: p.step || 0.01, value: state.params[p.key],
@@ -386,7 +410,7 @@
           }
         });
         row.appendChild(h('div', { class: 'rl-range-row' }, [range, num]));
-        controlRefs[p.key] = { output: out, range: range, number: num };
+        controlRefs[p.key] = { output: out, range: range, number: num, row: row };
       }
       controls.appendChild(row);
     });
@@ -472,6 +496,7 @@
         h('summary', {}, '看这组操作对应的 Python（可复制、可修改、可直接运行）'),
         codePre,
         h('div', { class: 'rl-python-actions' }, [
+          codeStatus,
           h('button', {
             class: 'rl-btn secondary',
             type: 'button',
@@ -487,7 +512,13 @@
           h('button', {
             class: 'rl-btn ghost',
             type: 'button',
-            onclick: function () { codeEditor.value = codePre.textContent; pyOutput.hidden = true; }
+            onclick: function () {
+              codeEditor.value = codePre.textContent;
+              codeEditor.dataset.edited = '';
+              codeEditor.dataset.baseGenerated = codePre.textContent;
+              pyOutput.hidden = true;
+              updateCodeStatus();
+            }
           }, '恢复成当前网页参数')
         ]),
         codeEditor,
@@ -722,7 +753,14 @@
 
     var lastResult = {};
 
+    function updateModeBadge() {
+      if (!modeBadge) return;
+      var touched = Array.isArray(state.touched) && state.touched.length > 0;
+      modeBadge.className = 'rl-mode-badge ' + (touched ? 'practice' : 'demo');
+      modeBadge.textContent = touched ? '独立实验状态' : '演示初始值';
+    }
     function syncControls() {
+      updateModeBadge();
       (cfg.params || []).forEach(function (p) {
         var ref = controlRefs[p.key];
         if (!ref) return;
@@ -730,6 +768,7 @@
         if (ref.number) ref.number.value = state.params[p.key];
         if (ref.select) ref.select.value = state.params[p.key];
         if (ref.output) ref.output.textContent = fmt(state.params[p.key], p.digits);
+        if (p.show && ref.row) ref.row.hidden = String(state.params[p.show.key]) !== String(p.show.equals);
       });
       (cfg.ablations || []).forEach(function (a) {
         var ref = controlRefs[a.key];
@@ -820,12 +859,15 @@
       }).join('');
     }
 
-    recordList.addEventListener('click', function (event) {
+    recordList.addEventListener('click', async function (event) {
       var btn = event.target.closest ? event.target.closest('[data-replay]') : null;
       if (!btn) return;
       var key = btn.getAttribute('data-replay');
       var record = state.records.find(function (r, i) { return String(r.id || i) === key; });
       if (!record) return;
+      var oldLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '正在恢复并复算…';
       var current = record.current || { params: record.params, abl: record.abl, custom: record.custom };
       state.params = clone(current.params || {});
       state.abl = clone(current.abl || {});
@@ -833,23 +875,50 @@
       state.baseline = record.baseline ? clone(record.baseline) : defaultControlState();
       state.external = record.external ? clone(record.external) : null;
       state.goalPassed = false;
-      if (codeEditor) delete codeEditor.dataset.edited;
+      if (codeEditor) {
+        delete codeEditor.dataset.edited;
+        delete codeEditor.dataset.baseGenerated;
+      }
       syncControls();
       persist();
       renderOutput();
-      researchFeedback.className = 'rl-feedback ok';
-      researchFeedback.textContent = '已恢复这份记录保存时的参数、自定义题和外部实验轨迹。可以继续改，也可以重新保存。';
+      researchFeedback.className = 'rl-feedback';
+      researchFeedback.textContent = '正在恢复这份记录保存时的参数、自定义题和外部实验轨迹。';
       root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        if (id === 'chapter-18' && window.ch18PlaygroundAPI && state.external && state.external.data && state.external.data.trace) {
+          var result = await window.ch18PlaygroundAPI.replay(state.external.data.trace, { tolerance: 1e-6 });
+          researchFeedback.className = 'rl-feedback ' + (result.ok ? 'ok' : 'warn');
+          researchFeedback.textContent = result.message +
+            (result.maxProbDiff != null ? ' 最大概率误差 ' + result.maxProbDiff.toExponential(3) + '。' : '') +
+            ((result.mismatches || []).length ? ' ' + result.mismatches.join(' ') : '');
+        } else if (id === 'chapter-18') {
+          researchFeedback.className = 'rl-feedback warn';
+          researchFeedback.textContent = '研究表单已恢复，但这份旧记录没有逐步生成轨迹。请在真实生成台重新操作并保存新记录。';
+        } else {
+          researchFeedback.className = 'rl-feedback ok';
+          researchFeedback.textContent = '已恢复这份记录保存时的参数、自定义题和外部实验轨迹。可以继续改，也可以重新保存。';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
     });
 
     function renderOutput() {
+      updateModeBadge();
       try {
         lastResult = cfg.compute ? cfg.compute(state) : {};
         output.innerHTML = lastResult.html || '';
         if (cfg.code) {
           var generatedCode = cfg.code(state, lastResult);
           codePre.textContent = generatedCode;
-          if (document.activeElement !== codeEditor && !codeEditor.dataset.edited) codeEditor.value = generatedCode;
+          if (document.activeElement !== codeEditor && codeEditor.dataset.edited !== '1') {
+            codeEditor.value = generatedCode;
+            codeEditor.dataset.baseGenerated = generatedCode;
+          }
+          updateCodeStatus();
         }
       } catch (err) {
         lastResult = {};

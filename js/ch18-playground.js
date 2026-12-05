@@ -22,21 +22,40 @@ window.mountCh18Playground = function(root){
   if(mode=='fit'){let u=mul(last.concat(1),P.fit);P.cols.forEach((n,j)=>z[n]=u[j]);col=P.fit.slice(0,4).map(r=>r[0]);bias=P.fit[4][0]}
   let order=vocab.map((_,i)=>i).sort((a,b)=>z[b]-z[a]),best=order.find(i=>i!=27)
   return {last,z,col,bias,order,best}}
-  let how='raw',seq=initial.slice(),current,weight=-.4,operated=false,lastForced=''
+  let how='raw',seq=initial.slice(),current,weight=-.4,operated=false,lastForced='',lastProbs=null,lastScores=null,traceSteps=[],restoring=false
+  const MODEL_VERSION='ch18-fixed-teaching-model-v2-lab4'
+  function stopReasonNow(){return seq.at(-1)==idx('。')?'遇到句号':(seq.length>=8?'已接满四个新词':'还在生成')}
+  function currentTrace(){
+    const chosen=seq.slice(4).map(i=>vocab[i])
+    return {
+      modelVersion:MODEL_VERSION,
+      case:$('case').value,
+      source:$('src').textContent,
+      prefix:initial.slice(1).map(i=>vocab[i]),
+      mode:how,
+      weight:+weight,
+      temperature:+$('temp').value,
+      chosen,
+      stopReason:stopReasonNow(),
+      steps:traceSteps.slice()
+    }
+  }
   function emitEvidence(){
-    if(!operated || !current) return
+    if(restoring || !operated || !current) return
     const chosen=seq.slice(4).map(i=>vocab[i])
     const generated=chosen.join(' ')
-    const stopReason=seq.at(-1)==idx('。')?'遇到句号':(seq.length>=8?'已接满四个新词':'还在生成')
+    const greedyCount=traceSteps.filter(x=>x.selection==='greedy').length
+    const forcedCount=traceSteps.filter(x=>x.selection==='forced').length
+    const selectionText=forcedCount ? `其中 ${greedyCount} 步接最高分、${forcedCount} 步强制选词` : '每一步都接最高分'
     document.dispatchEvent(new CustomEvent('research-evidence',{detail:{
       chapter:'chapter-18',
-      summary:`真实操作：${$('case').value} 句，${how} 模式，温度 ${(+$('temp').value).toFixed(1)}，已生成“${generated||'尚未接词'}”，停止状态：${stopReason}。`,
+      summary:`真实操作：${$('case').value} 句，${how} 模式，温度 ${(+$('temp').value).toFixed(1)}，${selectionText}，已生成“${generated||'尚未接词'}”，停止状态：${stopReasonNow()}。`,
       custom:{case:$('case').value,forced:lastForced,generated},
-      data:{case:$('case').value,mode:how,weight:+weight,temperature:+$('temp').value,chosen,stopReason,last:current.last,sisterScore:current.z[J],best:vocab[current.best]}
+      data:{case:$('case').value,mode:how,weight:+weight,temperature:+$('temp').value,chosen,stopReason:stopReasonNow(),last:current.last,sisterScore:current.z[J],best:vocab[current.best],trace:currentTrace()}
     }}))
   }
   function paint(){
-  let c=$('case').value,t=+$('temp').value,r=calc(c,seq,how,weight);current=r;let probs=soft(r.z.map(x=>x/t)),over=seq.length>=8||seq.at(-1)==idx('。')
+  let c=$('case').value,t=+$('temp').value,r=calc(c,seq,how,weight);current=r;let probs=soft(r.z.map(x=>x/t));lastProbs=probs.slice();lastScores=r.z.slice();let over=seq.length>=8||seq.at(-1)==idx('。')
   $('src').textContent=source(c).map(i=>vocab[i]).join('');$('mode').textContent={raw:'随机表 · 恢复原始参数',edit:'手改表 · 只动一个系数',fit:'校准表 · 最小二乘拟合三列。拖滑块会回到手改表。'}[how];$('wv').textContent=r.col[3].toFixed(5);$('w').disabled=how=='fit';$('mode').textContent=how=='fit'?'校准表 · 三列一起拟合，系数超出滑块范围。点“只改第四个系数”返回。':$('mode').textContent
   $('w').style.display=how=='fit'?'none':'';$('tv').textContent=t.toFixed(1);$('prefix').textContent=seq.slice(1).map(i=>vocab[i]).join(' ');$('take').disabled=over;$('undo').disabled=seq.length==4
   $('readout').textContent='“'+vocab[seq.at(-1)]+'”交出的四格　'+fmt(r.last)
@@ -47,10 +66,114 @@ window.mountCh18Playground = function(root){
   $('py2').textContent=loop.replace("mode = 'raw'","mode = '"+how+"'").replace('weight = -0.4','weight = '+weight).replace("case = 'A'","case = '"+c+"'").replace('chosen = []','chosen = '+JSON.stringify(seq.slice(4).map(n=>vocab[n]))).replace('temperature = 1.0','temperature = '+t)
   emitEvidence()
   }
-  function reset(){seq=initial.slice();lastForced='';paint()}
-  $('case').onchange=()=>{operated=true;reset()};$('raw').onclick=()=>{operated=true;how='raw';$('w').value=P.W[3][J];reset()};$('edit').onclick=()=>{operated=true;how='edit';weight=-.4;$('w').value=weight;reset()};$('fit').onclick=()=>{operated=true;how='fit';reset()};$('w').oninput=()=>{operated=true;how='edit';weight=+$('w').value;reset()};$('temp').oninput=()=>{operated=true;paint()};$('all').onchange=paint;$('undo').onclick=()=>{operated=true;seq.pop();paint()};$('reset').onclick=reset;$('take').onclick=()=>{operated=true;lastForced='';seq.push(current.best);paint()};$('rows').onclick=e=>{if(e.target.dataset.id){operated=true;lastForced=vocab[+e.target.dataset.id];seq.push(+e.target.dataset.id);paint()}}
+  function reset(){seq=initial.slice();lastForced='';traceSteps=[];paint()}
+  function recordChoice(id,selection){
+    if(seq.length>=8||seq.at(-1)==idx('。')) return false
+    traceSteps.push({
+      step:seq.length-initial.length+1,
+      chosen:vocab[id],
+      chosenId:id,
+      selection:selection,
+      best:vocab[current.best],
+      scores:lastScores?lastScores.slice():[],
+      probabilities:lastProbs?lastProbs.slice():[],
+      temperature:+$('temp').value,
+      mode:how,
+      weight:+weight,
+      case:$('case').value
+    })
+    lastForced=selection==='forced'?vocab[id]:''
+    seq.push(id)
+    paint()
+    return true
+  }
+  function chooseBest(){operated=true;recordChoice(current.best,'greedy')}
+  function chooseForced(id){operated=true;recordChoice(id,'forced')}
+  $('case').onchange=()=>{operated=true;reset()};$('raw').onclick=()=>{operated=true;how='raw';$('w').value=P.W[3][J];reset()};$('edit').onclick=()=>{operated=true;how='edit';weight=-.4;$('w').value=weight;reset()};$('fit').onclick=()=>{operated=true;how='fit';reset()};$('w').oninput=()=>{operated=true;how='edit';weight=+$('w').value;reset()};$('temp').oninput=()=>{operated=true;paint()};$('all').onchange=paint;$('undo').onclick=()=>{operated=true;if(seq.length>initial.length){seq.pop();traceSteps.pop()}paint()};$('reset').onclick=reset;$('take').onclick=chooseBest;$('rows').onclick=e=>{if(e.target.dataset.id)chooseForced(+e.target.dataset.id)}
   const downloadButton=$('downloadPy');
   if(downloadButton) downloadButton.onclick=()=>savepy('py2','transformer_18_current.py');
+
+  async function replayTrace(trace, options){
+    options=options||{};
+    const tol=Number(options.tolerance==null?1e-6:options.tolerance);
+    if(!trace || !Array.isArray(trace.steps)) return {ok:false,message:'这份记录没有逐步轨迹，不能一键复现。'};
+    restoring=true;
+    const mismatches=[];
+    let maxProbDiff=0, maxScoreDiff=0;
+    try{
+      const c=['A','B','C'].includes(trace.case)?trace.case:'A';
+      $('case').value=c;
+      how=['raw','edit','fit'].includes(trace.mode)?trace.mode:'raw';
+      weight=Number.isFinite(+trace.weight)?+trace.weight:-.4;
+      const t=Number.isFinite(+trace.temperature)?+trace.temperature:1;
+      $('temp').value=String(t);
+      $('w').value=how==='edit'?String(weight):(how==='fit'?$('w').value:String(P.W[3][J]));
+      operated=true;
+      seq=initial.slice(); traceSteps=[]; paint();
+
+      for(let i=0;i<trace.steps.length;i++){
+        const expected=trace.steps[i];
+        if(!current || !lastProbs) throw new Error('第 '+(i+1)+' 步没有算出概率。');
+        if(Array.isArray(expected.probabilities)){
+          const n=Math.min(expected.probabilities.length,lastProbs.length);
+          for(let k=0;k<n;k++){
+            const dp=Math.abs(+expected.probabilities[k]-lastProbs[k]);
+            if(Number.isFinite(dp)) maxProbDiff=Math.max(maxProbDiff,dp);
+          }
+        }
+        if(Array.isArray(expected.scores)){
+          const n=Math.min(expected.scores.length,lastScores.length);
+          for(let k=0;k<n;k++){
+            const ds=Math.abs(+expected.scores[k]-lastScores[k]);
+            if(Number.isFinite(ds)) maxScoreDiff=Math.max(maxScoreDiff,ds);
+          }
+        }
+        const expectedId=idx(expected.chosen);
+        if(expectedId<0) throw new Error('第 '+(i+1)+' 步的词不在当前词表：'+expected.chosen);
+        if(expected.selection==='greedy' && current.best!==expectedId){
+          mismatches.push('第 '+(i+1)+' 步记录为接最高分“'+expected.chosen+'”，当前最高分为“'+vocab[current.best]+'”。');
+        }
+        if(seq.length>=8||seq.at(-1)==idx('。')){
+          mismatches.push('记录还有后续词，但当前轨迹已停止。');
+          break;
+        }
+        recordChoice(expectedId,expected.selection==='forced'?'forced':'greedy');
+      }
+      const actualChosen=seq.slice(4).map(i=>vocab[i]);
+      const expectedChosen=Array.isArray(trace.chosen)?trace.chosen:trace.steps.map(x=>x.chosen);
+      if(actualChosen.join('|')!==expectedChosen.join('|')){
+        mismatches.push('生成词不一致：记录为“'+expectedChosen.join(' ')+'”，复现为“'+actualChosen.join(' ')+'”。');
+      }
+      const actualStop=stopReasonNow();
+      if(trace.stopReason && trace.stopReason!==actualStop && !(trace.stopReason==='已接满四个新词'&&actualStop==='已接满四个新词')){
+        mismatches.push('停止原因不一致：记录为“'+trace.stopReason+'”，当前为“'+actualStop+'”。');
+      }
+      paint();
+      const ok=mismatches.length===0 && maxProbDiff<=tol && maxScoreDiff<=tol;
+      return {
+        ok,
+        tolerance:tol,
+        maxProbDiff,
+        maxScoreDiff,
+        mismatches,
+        actualChosen,
+        actualStop,
+        message:ok?'已成功复现。所有步骤的概率误差均小于设定容差。':'轨迹已恢复，但数值或选择路径存在差异。'
+      };
+    }catch(err){
+      return {ok:false,message:'复现中断：'+err.message,mismatches};
+    }finally{
+      restoring=false;
+      emitEvidence();
+    }
+  }
+
+  window.ch18PlaygroundAPI={
+    getTrace:currentTrace,
+    replay:replayTrace,
+    reset:function(){restoring=true;reset();restoring=false;},
+    modelVersion:MODEL_VERSION
+  };
   paint();
 };
 })();

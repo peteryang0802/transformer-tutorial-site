@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>独立研究路线 R01–R10｜Transformer 第一册</title>
+  <link href="favicon.ico" rel="icon" type="image/x-icon"/>
+  <style>
+    :root{--ink:#172033;--muted:#5d6b82;--line:#dce5f2;--bg:#f7f9fe;--blue:#2563eb;--teal:#0f766e;--purple:#7c3aed;--orange:#c2410c;--pink:#be185d;--green:#15803d}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 70px} a{color:var(--blue);text-decoration:none;font-weight:700} a:hover{text-decoration:underline}
+    .hero{background:radial-gradient(circle at 100% 0,#dbeafe,transparent 36%),radial-gradient(circle at 0 100%,#fce7f3,transparent 34%),#fff;border:1px solid #cdddfc;border-radius:24px;padding:28px;box-shadow:0 14px 34px rgba(37,99,235,.09)}
+    .kicker{margin:0 0 8px;color:var(--teal);font-size:13px;font-weight:900;letter-spacing:.08em}.hero h1{margin:0 0 12px;font-size:clamp(26px,4vw,38px);line-height:1.25}.hero p{color:var(--muted);margin:8px 0}.back{display:inline-block;margin-bottom:14px}
+    .progress{position:sticky;top:8px;z-index:2;margin:18px 0;padding:12px 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 20px rgba(15,23,42,.06)}
+    .bar{height:10px;background:#e8eef8;border-radius:999px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal),var(--purple));border-radius:999px;transition:width .25s}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}.card{background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:18px;padding:18px;box-shadow:0 8px 22px rgba(15,23,42,.05)}.card h2{font-size:19px;line-height:1.45;margin:4px 0 10px}.rid{display:inline-block;border-radius:999px;padding:2px 10px;color:#fff;background:var(--accent);font-size:12px;font-weight:900;letter-spacing:.06em}
+    .where{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;color:#334155}
+    details{margin:10px 0;border-left:3px solid var(--accent);background:#f8fafc;padding:9px 12px;border-radius:0 10px 10px 0} summary{cursor:pointer;font-weight:850}.hint{color:var(--muted);font-size:14px;margin:8px 0 2px}
+    label{display:grid;gap:5px;margin-top:10px;font-size:13px;font-weight:850;color:#334155} textarea{width:100%;border:1px solid #c8d4e6;border-radius:11px;padding:9px 10px;font:inherit;min-height:64px;resize:vertical;background:#fff} textarea:focus{outline:3px solid color-mix(in srgb,var(--accent) 18%,white);border-color:var(--accent)}
+    .done{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;font-weight:850;cursor:pointer}.done input{width:18px;height:18px;accent-color:var(--accent)}
+    .saved{font-size:12px;color:var(--muted);margin-top:6px;min-height:16px}.card.done{background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--accent) 6%,white))}
+    .note{margin-top:20px;border-radius:18px;padding:18px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12}.note h2{margin-top:0}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:18px 13px 50px}.hero{padding:21px}.card{padding:16px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← 回第一册目录</a>
+  <header class="hero">
+    <p class="kicker">第二条路线 · 先做研究，再回正文对答案</p>
+    <h1>独立研究路线 R01–R10</h1>
+    <p>这条路线不按章节顺序走。每题先自己提假设，再去实验台或自由研究台动手，最后保存证据。</p>
+    <p>做不出来也正常。卡住时展开提示，或者回对应篇目补工具。记录只存在这台设备的浏览器里。</p>
+  </header>
+
+  <div class="progress">
+    <b id="progressText">已完成 0 / 10</b>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+
+  <main class="grid" id="cards"></main>
+
+  <section class="note">
+    <h2>研究时守一条规矩</h2>
+    <p>一次尽量只改一个变量。换句子时，如果词表、随机种子和模型参数也跟着变了，就不能把结果差异全算到句子头上。自由研究台的 A/B 对照已经把词表和参数锁住。</p>
+    <p>如果找到反例，别急着否定公式。写下满足条件的范围：公式在什么前提下成立，越过哪个边界会失效。</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var STORAGE='transformer-research-road-v1';
+  var colors=['#2563eb','#0f766e','#7c3aed','#c2410c','#be185d','#15803d','#0891b2','#9333ea','#dc2626','#475569'];
+  var chapters={1:'chapter-01.html',2:'chapter-02.html',3:'chapter-03.html',4:'chapter-04.html',5:'chapter-05.html',6:'chapter-06.html',7:'chapter-07.html',8:'chapter-08.html',9:'chapter-09.html',10:'chapter-10.html',11:'chapter-11.html',12:'chapter-12.html',13:'chapter-13.html',14:'chapter-14.html',15:'chapter-15.html',16:'chapter-16.html',17:'chapter-17.html',18:'chapter-18.html'};
+  var R=[
+    {id:'R01',title:'两个不同的句子，能不能产生完全相同的输出？',where:[['自由研究台','free-lab.html'],['第17篇',chapters[17]]],hint:'先固定词表、参数、种子和回答前缀。试试等长句子只交换两个词；再试删掉一个不影响当前回答路径的词。注意“浮点误差内相同”和数学上严格相等不是一回事。'},
+    {id:'R02',title:'没有位置编码，模型究竟还能区分什么？',where:[['第3篇',chapters[3]],['第17篇',chapters[17]],['A/B对照','free-lab.html']],hint:'交换两个人名，保持词袋和词频不变。关掉位置编码后，比较首步概率最大差。再想：模型还能知道“谁借给谁”吗？'},
+    {id:'R03',title:'改变 Value，能不能让最终输出完全不变？',where:[['第9篇',chapters[9]]],hint:'两个 V 都可以变，但变化可能互相抵消。若权重是 0.8 和 0.2，找 ΔV₁、ΔV₂ 满足 0.8ΔV₁+0.2ΔV₂=0。'},
+    {id:'R04',title:'增加模型维度，是否一定能解决更多问题？',where:[['第10篇',chapters[10]],['第11篇',chapters[11]],['自由研究台','free-lab.html']],hint:'先区分“表示空间不够”和“题目本身矛盾”。如果要求同一组输入同时满足 A&gt;B 和 B&gt;A，扩大维度也不能消除矛盾。'},
+    {id:'R05',title:'两个注意力头能不能完全重复？重复后会少什么？',where:[['第12篇',chapters[12]]],hint:'把两个头的 Q、K、V 和输出投影设成一样，再看拼接结果。真实训练中可能出现相似头，但“能运行”不等于“分工已经形成”。'},
+    {id:'R06',title:'所有注意力权重都相等时，模型还能获得什么信息？',where:[['第5篇',chapters[5]],['第12篇',chapters[12]]],hint:'权重相等时，输出变成所有 Value 的平均或求和。词与词之间的匹配差异被抹平，但 Value 本身携带的内容还在。'},
+    {id:'R07',title:'残差连接在什么条件下没有影响？',where:[['第13篇',chapters[13]]],hint:'残差是 x + 子层输出。若子层输出为零，或者被权重、归一化和后续变换抵消，相加前后的最终结果可能相同。找一个具体反例。'},
+    {id:'R08',title:'为什么拆掉掩码，有时最后一个词的概率没有变化？',where:[['第16篇',chapters[16]],['自由研究台','free-lab.html']],hint:'只看一层、最后一个位置：它右边本来就没有词。加到两层，前面的位置可能先看到未来，再把信息传到最后一行。组件的作用可能要多层传播才出现。'},
+    {id:'R09',title:'关闭交叉注意力，模型是否仍能生成看起来合理的回答？',where:[['第17篇',chapters[17]],['自由研究台','free-lab.html']],hint:'通顺不等于使用了原句。固定回答前缀和模型参数，比较原句改变后的首步分布；再开启交叉注意力，看差异从哪条路径进入回答端。'},
+    {id:'R10',title:'训练题全部做对，是否意味着模型学会了你以为的规律？',where:[['第10篇',chapters[10]],['第18篇',chapters[18]]],hint:'检查它是真的满足约束，还是只记住了这几道题。换一个没练过的句子、系数或生成路径，保存训练内和训练外两组证据。'}
+  ];
+
+  function load(){try{return JSON.parse(localStorage.getItem(STORAGE)||'{}')}catch(e){return {}}}
+  function save(data){try{localStorage.setItem(STORAGE,JSON.stringify(data))}catch(e){}}
+  var state=load();
+  var cards=document.getElementById('cards');
+  R.forEach(function(item,i){
+    var st=state[item.id]||{hyp:'',evidence:'',done:false};
+    var card=document.createElement('article');
+    card.className='card'+(st.done?' done':'');
+    card.style.setProperty('--accent',colors[i%colors.length]);
+    var links=item.where.map(function(w){return '<a class="chip" href="'+w[1]+'">'+w[0]+' →</a>';}).join('');
+    card.innerHTML='<span class="rid">'+item.id+'</span><h2>'+item.title+'</h2><div class="where">'+links+'</div>'+
+      '<details><summary>卡住了，展开提示</summary><p class="hint">'+item.hint+'</p></details>'+
+      '<label>我的假设<textarea data-k="hyp" placeholder="动手前先写一句：我猜会发生什么，为什么？">'+(st.hyp||'')+'</textarea></label>'+
+      '<label>实验证据<textarea data-k="evidence" placeholder="记录参数、关键数字、反例或截图里看到的现象。">'+(st.evidence||'')+'</textarea></label>'+
+      '<label class="done"><input type="checkbox" data-k="done" '+(st.done?'checked':'')+'/> 我已经完成一轮“假设—实验—解释”</label>'+
+      '<div class="saved"></div>';
+    var timer;
+    card.querySelectorAll('textarea').forEach(function(ta){
+      ta.addEventListener('input',function(){
+        st[ta.dataset.k]=ta.value; state[item.id]=st; save(state);
+        var saved=card.querySelector('.saved'); saved.textContent='输入已自动保存';
+        clearTimeout(timer); timer=setTimeout(function(){saved.textContent='';},1200);
+      });
+    });
+    card.querySelector('input[type=checkbox]').addEventListener('change',function(e){
+      st.done=e.target.checked; state[item.id]=st; save(state);
+      card.classList.toggle('done',st.done); updateProgress();
+    });
+    cards.appendChild(card);
+  });
+  function updateProgress(){
+    var n=R.filter(function(x){return (state[x.id]||{}).done;}).length;
+    document.getElementById('progressText').textContent='已完成 '+n+' / 10';
+    document.getElementById('progressBar').style.width=(n*10)+'%';
+  }
+  updateProgress();
+})();
+</script>
+</body>
+</html>
