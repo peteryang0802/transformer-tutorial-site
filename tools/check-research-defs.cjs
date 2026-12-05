@@ -155,6 +155,8 @@ check('ch10 exports selected search range', r.code.includes('search_n = 3'));
     d12.goal.check(s12, b12).ok === true);
 }
 
+cp.execFileSync(process.execPath, [path.join(root, 'tools', 'check-chapter03-lab.cjs')], { cwd: root, stdio: 'inherit' });
+
 console.log(`states=${states} invariants=${invariantCount} failures=${failures.length} python=${runPython ? 'on' : 'off'}`);
 for (const f of failures.slice(0, 30)) console.log('\nFAIL', JSON.stringify(f));
 process.exit(failures.length ? 1 : 0);

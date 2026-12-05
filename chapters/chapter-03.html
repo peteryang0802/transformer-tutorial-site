@@ -21,6 +21,13 @@
 .xe-btn.xe-green.active{background:#16a34a;border-color:#16a34a}
 .xe-pos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:#334155}
 .xe-pos input{width:58px;min-height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:4px 7px;font:inherit;text-align:center}
+.xe-pos select{min-height:38px;border:1px solid #93c5fd;border-radius:10px;padding:5px 9px;font:inherit;color:#1e40af;background:#fff}
+.xe-input-disabled{background:#f1f5f9;color:#94a3b8}
+.xe-btn:disabled{opacity:.45;cursor:not-allowed}
+.xe-py-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.xe-py-hint{font-size:13px;color:#64748b}
+.xe-py-editor{width:100%;min-height:260px;border:1px solid #1e293b;border-radius:12px;padding:13px;background:#0f172a;color:#e2e8f0;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;white-space:pre}
+.xe-py-output{background:#f8fafc;border:1px solid #dbe4ef;border-radius:10px;padding:12px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow:auto}
 .xe-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .xe-card{border:1px solid #dbe4ef;border-radius:12px;padding:10px;background:#fff}
 .xe-card h4{margin:0 0 7px;font-size:14px;color:#475569}
@@ -87,8 +94,8 @@
 <table>
 <thead><tr><th>办法</th><th>写法</th><th>第一眼看去</th></tr></thead>
 <tbody>
-<tr><td>A. 直接乘位置编号</td><td><span class="mi">pE</span></td><td>原来的两个数都会随位置变大。</td></tr>
-<tr><td>B. 在后面拼一个编号</td><td><span class="mi">[E, p]</span></td><td>内容和位置分成三段数字，位置没有被混进原来的格。</td></tr>
+<tr><td>A. 直接乘位置编号</td><td><span class="mi">pE</span></td><td>原来的非零分量会乘上位置编号，绝对值可能被放大。</td></tr>
+<tr><td>B. 在后面拼一个编号</td><td><span class="mi">[E, p]</span></td><td>前两格保存内容，第三格保存位置，位置没有被混进原来的格。</td></tr>
 <tr><td>C. 在后面拼一组位置数字</td><td><span class="mi">[E, P]</span></td><td>位置可以用多个数表示，但每行的格数变多。</td></tr>
 <tr><td>D. 再加一组位置数字</td><td><span class="mi">E＋P</span></td><td>仍然是两格，可原来的数和位置会混在同一格里。</td></tr>
 </tbody>
@@ -145,6 +152,7 @@
 </table>
 </div>
 <p>注意“这种求和不能”这几个字。拼接并没有把位置弄丢。看单独一行时，[1, 2, 20] 里的 20 还在。可一旦把两行对应格直接加起来，位置编号的总和仍然是 3＋20，交换不会改变这个总和。</p>
+<p>第一轮实验同时用了两套位置数：乘法和拼编号用真实行号 3、20，位置向量用简化记号 0、1。这样方便对照正文，却没有完全控制变量。下面的实验台可以切到“统一用 1、2”，让所有方法使用同一组位置数字。</p>
 <p>乘法在这张考卷上暂时赢了。原因也不神秘：它让每个词自己的数乘上自己的位置。小明的 0 乘 3 还是 0，妹妹的 2 乘 20 变成 40；交换以后，2 去乘 3，0 去乘 20，配对变了，结果就变了。</p>
 
 <div class="xe-lab" id="orderExam">
@@ -161,15 +169,21 @@
 <button class="xe-btn" id="xeReset" type="button">恢复原例</button>
 </div>
 <div class="xe-pos">
-第 20 位记号 P₂₀＝[
-<input id="xeP0" type="number" step="0.1" value="0" aria-label="P20第一格"/>，
-<input id="xeP1" type="number" step="0.1" value="1" aria-label="P20第二格"/> ]
-<span>第 3 位固定为 [0, 0]。</span>
+<label>位置数
+<select id="xeMode" aria-label="选择位置数字">
+<option value="row">课文两套数：行号 3/20，位置组 0/1</option>
+<option value="unit">控制变量：统一用 1/2</option>
+<option value="custom">自己设置</option>
+</select>
+</label>
+<span>P₃＝[<input id="xeP30" type="number" step="0.1" value="0" aria-label="P3第一格"/>,<input id="xeP31" type="number" step="0.1" value="0" aria-label="P3第二格"/>]</span>
+<span>P₂₀＝[<input id="xeP200" type="number" step="0.1" value="0" aria-label="P20第一格"/>,<input id="xeP201" type="number" step="0.1" value="1" aria-label="P20第二格"/>]</span>
 </div>
 <div class="xe-row" role="group" aria-label="选择后续读法">
 <button class="xe-btn active" type="button" data-read="sum">逐格求和</button>
 <button class="xe-btn" type="button" data-read="secondAdd">第二格直接加</button>
 <button class="xe-btn xe-green" type="button" data-read="secondSquare">第二格平方后加</button>
+<button class="xe-btn" type="button" data-read="epProduct">内容格×位置格再求和</button>
 </div>
 <div class="xe-grid">
 <div class="xe-card"><h4 id="xeTitleA">原句</h4><div class="xe-vec" id="xeRows"></div><div class="xe-sum" id="xeReadout"></div></div>
@@ -187,7 +201,7 @@
 <h2>4. 乘法先过关，相加为什么还是失败</h2>
 <p>先别急着把乘法定为最终答案。它通过的只是“两个位置交换后直接求和”这一张考卷。</p>
 <p>假如妹妹的起点是 [1, 2]，在第 20 位乘出来是 [20, 40]。位置越靠后，数可能越大；到第 10000 位，还会变成 [10000, 20000]。后面的计算容易被大数牵着走。把位置编号缩小，或者给它乘一个较小的固定数，可以压住尺度，但这又会带来新的选择：缩到多小才合适？</p>
-<p>乘法也不是任何情况下都不会撞。换一组起始向量、换一种汇总方式，仍可能得到相同结果。它现在只是比直接相加更能保留“内容和位置的配对”。</p>
+<p>但这不是说乘法在所有情况下都可靠。若交换的是两个完全相同的词，或者两个位置用了同一个标记，差异本来就是 0；若后面的计算不读取被乘过的格，这个变化也可能被忽略。还可以构造不同的词向量和位置编号，让两行在单独看时撞上同一组数，比如 [1, 2]×2 和 [2, 4]×1 都得到 [2, 4]。所以这里的结论要收窄：在这两个不同向量、两个不同位置和当前这种求和读法下，乘法通过了考试。</p>
 <p>那为什么还可以试相加？因为我们只有两格，手算方便。先从一个位置数字开始。假设词向量是 <span class="mi">[a, b]</span>，这一轮只想在第二格留下位置记号 <span class="mi">p</span>：</p>
 <div class="formula">[a, b] → [a, b＋p]</div>
 <p>它可以改写成：</p>
@@ -197,7 +211,7 @@
 <p>可是把它们加进去以后，再参加开头的求和考试，问题还在。设两个人的向量是 <span class="mi">A、B</span>，位置向量是 <span class="mi">P₃、P₂₀</span>。</p>
 <div class="formula">原句总和＝(A＋P₃)＋(B＋P₂₀)</div>
 <div class="formula">交换后总和＝(B＋P₃)＋(A＋P₂₀)</div>
-<p>根据加法交换律和结合律，两边都是：</p>
+<p>只要把每一行不加区别地直接相加，根据加法交换律和结合律，两边都是：</p>
 <div class="formula">A＋B＋P₃＋P₂₀</div>
 <p>这不是 [0, 1] 选得不好。无论位置向量有多少维、怎样生成，只要后面只做这种线性求和，交换两个人都不会改变总和。</p>
 <p>相加还可能让不同的词和位置撞到同一行。比如故事在第 3 位，起始向量 [1, 1]，加上 [0, 0] 得 [1, 1]；小明在第 20 位，起始向量 [1, 0]，加上 [0, 1] 也得 [1, 1]。单行数字一旦相同，后面只看这一行，就更难拆回原来的词和位置。</p>
@@ -219,7 +233,11 @@
 </table>
 </div>
 <p>直接把第二格加起来，原句是 0＋3＝3，交换后是 2＋1＝3，还是一样。</p>
-<p>换一个初中学过的算法：每个数先平方，再求和。</p>
+<p>等一下。刚才乘法为什么能赢？因为它让每个词自己的数，乘上自己所在的位置。把内容数字叫作 <span class="mi">e</span>，位置数字叫作 <span class="mi">p</span>，乘法里就有 <span class="mi">ep</span> 这一项。</p>
+<p>可现在手里只有 <span class="mi">e＋p</span>。有没有办法让已经加在一起的两个数，在后面的计算里重新出现彼此相乘的那一项？</p>
+<p>翻一翻初中的完全平方公式：</p>
+<div class="formula">(e＋p)²＝e²＋2ep＋p²</div>
+<p>中间的 <span class="mi">2ep</span>，正是我们想找的东西。那就先试平方，再求和。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>是否加位置</th><th>读法</th><th>原句</th><th>交换后</th><th>能区分吗</th></tr></thead>
@@ -237,10 +255,32 @@
 <p>大白话说，直接相加时，内容和位置像两杯水倒进同一个池子；平方这种读法，又把它们之间的关系翻了出来。</p>
 <p>但这只是一个验证用的小实验。平方求和没有解决所有语序问题，也不能证明电脑已经懂了“谁借给谁”。它让我们看见一件更重要的事：</p>
 <div class="tip-text">把位置写进向量，和后面的计算能读出位置与内容的关系，必须配合起来。缺任何一个，信息都可能在求和时被丢掉。</div>
+<details class="collapse math-card">
+<summary><span class="math-tag">数学番外</span>为什么乘法和平方都能认出配对</summary>
+<div class="collapse-content">
+<p>只看一个内容格。设小明和妹妹的数字分别是 <span class="mi">a、b</span>，两个座位的位置数字是 <span class="mi">p、q</span>。</p>
+<p>直接相乘再相加，原句是 <span class="mi">ap＋bq</span>，交换后是 <span class="mi">bp＋aq</span>。两者的差可以整理成：</p>
+<div class="formula">ap＋bq−(bp＋aq)＝(a−b)(p−q)</div>
+<p>相加以后再平方，原句是 <span class="mi">(a＋p)²＋(b＋q)²</span>，交换后是 <span class="mi">(b＋p)²＋(a＋q)²</span>。展开后平方项抵消，剩下：</p>
+<div class="formula">T₁−T₂＝2(a−b)(p−q)</div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>读法</th><th>交换前后的差</th></tr></thead>
+<tbody>
+<tr><td>直接相加后求和</td><td>0</td></tr>
+<tr><td>相乘后求和</td><td>(a−b)(p−q)</td></tr>
+<tr><td>相加后平方求和</td><td>2(a−b)(p−q)</td></tr>
+</tbody>
+</table>
+</div>
+<p>所以，在这个标量实验里，乘法和平方检测到的是同一种配对关系，只差一个常数倍。若 <span class="mi">a＝b</span>，交换相同内容没有变化；若 <span class="mi">p＝q</span>，两个座位没有区别；若内容和位置都不同，这个差值才可能不为 0。</p>
+<p>上面的结论只针对选定的一个标量格和等权求和，不能直接推广到任意向量、任意非线性计算或完整语言任务。</p>
+</div>
+</details>
 <details class="collapse math-card" open>
 <summary><span class="math-tag">可以直接运行</span>这段 Python 只使用本章知识</summary>
 <div class="collapse-content">
-<pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code># 两个人的起始向量
+<pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code id="ch03PythonCode"># 两个人的起始向量
 xiaoming = [1, 0]
 meimei = [1, 2]
 
@@ -293,7 +333,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <ul class="bullet-list">
 <li>交换两个人时，位置向量不跟着 Token 交换。</li>
 <li>同一次对照实验里，位置表先固定，这样才看得清是人变了还是座位变了。</li>
-<li>这些数字以后能不能重新设计、能不能根据任务调整，要等有了评价办法再说。现在不提前引入训练理论。</li>
+<li>这些数字以后能不能重新设计、能不能根据任务调整，等我们找到评价好坏的办法，再回来研究。</li>
 </ul>
 <p>给每个位置配一组数、让它有机会参与后面的计算，这个办法先叫作<strong>位置编码</strong>。31 个位置向量按行排成表，记作 <span class="mi">P</span>；它和原矩阵逐格相加后，仍得到 31 行、每行两格的新矩阵 <span class="mi">X</span>。</p>
 <div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
@@ -323,8 +363,9 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261114r3"></script>
 <script src="../js/step-interact.js?v=20261114r3"></script>
+<script src="../js/chapter03-lab.js?v=20261205-ch3fix1"></script>
 <script>
-(function(){
+(function(){ return;
   var root=document.getElementById('orderExam');
   if(!root) return;
   var method='add', read='sum', swapped=false;
