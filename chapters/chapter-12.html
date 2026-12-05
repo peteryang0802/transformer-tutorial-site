@@ -126,7 +126,7 @@
 <details class="collapse math-card">
 <summary>试着接通、切断第二头，看看哪几格会变</summary>
 <div class="collapse-content">
-<p>我们特意给这道题选了一张简单的输出矩阵：</p>
+<p>下面这张输出矩阵是<strong>人为选定</strong>的教学道具，不是训练出来的真实参数。选它，是为了让每一步都能手算。</p>
 <div class="mtx-block">
   <span class="mtx-name">W<sub>O</sub> =</span>
   <span class="mtx"><span class="mtx-numgrid" style="grid-template-columns:repeat(4,auto)">
@@ -145,6 +145,19 @@
 <p>“书”原有 [1, 1, 0, 0]。把改动加回去，得到 <strong id="book-after">[1, 1, 1, 1]</strong>。</p>
 </div>
 <p>这张 W<sub>O</sub> 特意把前两格的改动设成 0。换一张表，四格都可能变。还要记住，这里算出来的是“要加回去的改动”，不是新的整行。要是直接拿它覆盖原行，前面的两个 1 就被 0 抹掉了。</p>
+<details class="collapse math-card">
+<summary>再追一步：两头换了数，为什么结果还可能一样？</summary>
+<div class="collapse-content">
+<p>第一头 [0.94, 0.06]、第二头 [0.06, 0.94]，合起来给出 [0, 0, 1, 1]。</p>
+<p>换成第一头 [0.5, 0.5]、第二头 [0.5, 0.5]，经过同一张矩阵，结果还是 [0, 0, 1, 1]。</p>
+<p>因为这张矩阵只留下两个合计：</p>
+<div class="formula">a+c=1，b+d=1</div>
+<p>至于 1 是由 0.94+0.06 来的，还是 0.5+0.5 来的，最终这一步看不出来。</p>
+<p>这张 4×4 矩阵的秩只有 2。说大白话，它像只告诉你两个人的工资合计是 3 万，却没说每人各拿多少。分头信息在这一步被压掉了一部分。</p>
+<p>前面的 A/B 实验是说，同一个拼接结果可能来自不同机制；这里再进一步：不同的拼接结果，经过 W<sub>O</sub> 也可能得到相同改动。</p>
+<p>留个问题：如果要求 W<sub>O</sub> 保留两个头拼接后的全部信息，它得满足什么数学条件？</p>
+</div>
+</details>
 <p><a href="chapter-13.html#book-residual">接着看第 13 篇怎样把它加回“书”这一行 →</a></p>
 </div>
 </details>
@@ -162,6 +175,15 @@
   box.addEventListener('change', renderBook);
   window.addEventListener('pageshow', renderBook);
   renderBook();
+
+  const detail = box.closest('details');
+  const storageKey = 'transformer-details-open:ch12-book-update';
+  try {
+    if (sessionStorage.getItem(storageKey) === '1' && detail) detail.open = true;
+    if (detail) detail.addEventListener('toggle', () => {
+      sessionStorage.setItem(storageKey, detail.open ? '1' : '0');
+    });
+  } catch (e) {}
 })();
 </script>
 </aside>
