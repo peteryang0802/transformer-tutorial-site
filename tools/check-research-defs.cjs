@@ -274,12 +274,16 @@ check('ch10 exports selected search range', r.code.includes('search_n = 3'));
     return { s, r, g: d10.goal.check(s, r) };
   }
   const w0 = c10('1', [1, -1, 0, 1]);
-  check('ch10 textbook W0 passes in [-1,1]', w0.r.pass5 === true && w0.g.ok === true);
+  check('ch10 textbook W0 passes in [-1,1]', w0.r.pass5 === true && w0.r.inGrid === true && w0.g.ok === true);
   const wide = c10('3', [1, -3, 0, -1]);
   check('ch10 legal [-3,3] matrix is accepted, not hard-coded to W0',
     wide.r.pass5 === true && wide.g.ok === true, JSON.stringify(wide.r.passCount));
   const scaled = c10('2', [2, -2, 0, 2]);
-  check('ch10 integer-scaled equivalent 2x passes', scaled.r.pass5 === true && scaled.g.ok === true);
+  check('ch10 integer-scaled equivalent 2x passes', scaled.r.pass5 === true && scaled.r.inGrid === true && scaled.g.ok === true);
+  const outGrid = c10('1', [2, -2, 0, 2]);
+  check('ch10 relation-pass but coefficients outside current grid are flagged, not called enumerated',
+    outGrid.r.pass5 === true && outGrid.r.inGrid === false && outGrid.g.ok === true &&
+    /超出|不在这次整数枚举网格/.test(outGrid.g.text), outGrid.g.text);
   const ident = c10('1', [1, 0, 0, 1]);
   check('ch10 identity matrix fails five questions', ident.r.pass5 === false && ident.g.ok === false);
 }

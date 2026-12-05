@@ -83,6 +83,9 @@
 
       var searchN = Math.max(1, Math.min(3, parseInt(s.params.searchRange, 10) || 1));
       var searchTotal = Math.pow(searchN * 2 + 1, 4);
+      // 三件事分开：①五题的大小关系是否成立；②当前系数是否落在这次枚举的整数网格内；
+      // ③网格里一共枚举到几个候选。范围外的倍数/实数解可以关系全过，但不会出现在枚举列表中。
+      var inGrid = w.every(function (v) { return Number.isFinite(v) && Math.abs(v) <= searchN; });
       var allMatrices = [];
       var candidates = [];
       for (var w00 = -searchN; w00 <= searchN; w00++) for (var w01 = -searchN; w01 <= searchN; w01++)
@@ -151,6 +154,16 @@
         sixthMessage = '<p class="rl-ok">第六题没有把候选筛到唯一；还需要更多关系。当前有 ' + count6 + ' 个矩阵同时满足六题。</p>';
       }
       var rangeNote = searchN === 1 ? '81' : String(searchTotal);
+      var gridNote;
+      if (pass === 5 && inGrid) {
+        gridNote = '<p class="rl-ok">关系判断：五题的大小关系全部成立。范围判断：四个系数都在当前整数网格 [-' + searchN + ',' + searchN + '] 内，所以它也会被下面的枚举数到。</p>';
+      } else if (pass === 5 && !inGrid) {
+        gridNote = '<p style="color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px">关系判断：五题的大小关系全部成立。范围判断：当前系数 [' + w.join(', ') + '] 里有超出 [-' + searchN + ',' + searchN + '] 的数，<b>不在这次整数枚举网格内</b>（常见于扩大范围或整体乘倍数得到的同比例解）。把搜索范围扩大到能盖住它，或整体除以公因数，才能在枚举列表里找到同一个比例的矩阵。关系成立，不等于它在当前这个小网格里。</p>';
+      } else if (inGrid) {
+        gridNote = '<p class="rl-note">范围判断：系数都在当前网格 [-' + searchN + ',' + searchN + '] 内；但还有大小关系没通过，见下表。</p>';
+      } else {
+        gridNote = '<p class="rl-note">范围判断：当前有系数超出 [-' + searchN + ',' + searchN + ']，而且关系还没全过。下面的枚举只数这个网格内的整数矩阵。</p>';
+      }
       var customHtml = '<div class="rl-custom-result"><p>第六题当前矩阵得分：A=<b>' + fmt(scoreA, 3) + '</b>，B=<b>' + fmt(scoreB, 3) + '</b>；你希望<b>' + prefText + '</b>。</p>' +
         '<p>在 [' + (-searchN) + ',' + searchN + '] 的 ' + rangeNote + ' 个整数矩阵里，原五题全过的有 <b>' + candidates.length + '</b> 个；同时满足第六题的有 <b>' + count6 + '</b> 个。</p>' +
         (count6 > 1 && count6 <= 10 ? '<p>六题都过的矩阵：' + sixSolutions.map(function (m) { return '[' + m.join(', ') + ']'; }).join('；') + '</p>' : '') +
@@ -158,14 +171,17 @@
 
       return {
         html: '<p class="rl-result-line">当前矩阵通过 <b>' + pass + '/5</b> 道。</p>' +
+          gridNote +
           table(['题目', '希望高的分', '对照分', '结果'], checks.map(function (x) { return [x[0], fmt(x[1]), fmt(x[2]), x[3] ? '过' : '不过']; })) +
           customHtml,
         effective: { w: w, noMatrix: !!s.abl.noMatrix },
         passCount: pass,
         pass5: pass === 5,
+        inGrid: inGrid,
         custom: { searchN: searchN, solutions: sixSolutions, scoreA: scoreA, scoreB: scoreB, count5: candidates.length, count6: count6, conflicts: conflicts, directConflict: directConflict },
         obs: [
           { label: '搜索范围', value: '[' + (-searchN) + ',' + searchN + ']' },
+          { label: '系数在网格内', value: inGrid ? '是' : '否（范围外）' },
           { label: '前五题通过数', value: pass + '/5' },
           { label: '原五题候选数', value: candidates.length },
           { label: '第六题 A 分', value: fmt(scoreA, 3) },
@@ -217,9 +233,12 @@
         var n = Math.max(1, Math.min(3, parseInt(s.params.searchRange, 10) || 1));
         if (s.abl.noMatrix) return { ok: false, text: '当前固定 K=X（单位矩阵），这组循环顺序过不去。恢复可学习矩阵再调。' };
         var ok = !!(r && r.pass5);
-        return { ok: ok, text: ok
-          ? '当前矩阵在 [' + (-n) + ',' + n + '] 整数范围、严格大于的规则下，五道原题全部通过。它不必等于正文那一个 W；若你扩大了范围或用了倍数解，这同样是合法答案。继续到研究区加第六题。'
-          : '当前通过 ' + (r && typeof r.passCount === 'number' ? r.passCount : 0) + '/5。可以用“填入正文五题全过矩阵”，也可以自己调一组在当前范围全过的系数，逐行核对两个分数。' };
+        if (!ok) return { ok: false, text: '当前通过 ' + (r && typeof r.passCount === 'number' ? r.passCount : 0) + '/5。可以用“填入正文五题全过矩阵”，也可以自己调一组在当前范围全过的系数，逐行核对两个分数。' };
+        var curW = (r && r.effective && r.effective.w) || [s.params.w00, s.params.w01, s.params.w10, s.params.w11];
+        var inGrid = (r && typeof r.inGrid === 'boolean') ? r.inGrid : curW.every(function (v) { return Math.abs(v) <= n; });
+        return { ok: true, text: inGrid
+          ? '五道题的大小关系全部成立，而且四个系数都在 [' + (-n) + ',' + n + '] 整数网格内，下面的枚举能数到它。它不必等于正文那一个 W；扩大范围或整体乘倍数得到的同比例矩阵，关系上同样成立。继续到研究区加第六题。'
+          : '五道题的大小关系全部成立，这一点先确认。不过当前系数 [' + curW.join(', ') + '] 有超出 [' + (-n) + ',' + n + '] 的数，不在这次整数枚举网格里：它常是扩大范围或整体乘倍数得到的同比例解。请注意“关系通过”“系数在指定网格内”“网格枚举到几个候选”是三件不同的事。你可以扩大搜索范围，或整体除以公因数，在枚举列表里找到同比例的整数矩阵；也可以直接继续第六题。' };
       }
     }
   };
