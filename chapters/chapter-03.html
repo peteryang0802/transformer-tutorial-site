@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 3 篇：把位置写进当前这一行</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 <style>
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
@@ -33,7 +33,7 @@
 .xe-btn.xe-green.active{background:#16a34a;border-color:#16a34a}
 .xe-pos{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:#334155}
 .xe-pos input{width:58px;min-height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:4px 7px;font:inherit;text-align:center}
-.xe-pos select{min-height:38px;border:1px solid #93c5fd;border-radius:10px;padding:5px 9px;font:inherit;color:#1e40af;background:#fff}
+.xe-pos label{min-width:0;max-width:100%}.xe-pos select{min-height:38px;max-width:100%;border:1px solid #93c5fd;border-radius:10px;padding:5px 9px;font:inherit;color:#1e40af;background:#fff}
 .xe-input-disabled{background:#f1f5f9;color:#94a3b8}
 .xe-btn:disabled{opacity:.45;cursor:not-allowed}
 .xe-py-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
@@ -385,7 +385,7 @@
 <section class="station" data-station-index="4" id="station-4">
 <h2>5. 给位置单独留一格</h2>
 <p>爸爸这一行把话说破了：在原来两格里，没有哪一格真的只属于位置。第一格能被位置的 <span class="mi">[1,0]</span> 推动，也装着爸爸自己的 2。</p>
-<p>那就别共用。给位置单独一段：前两格原样放内容，第三格放座位号。</p>
+<p><span class="mk mk-idea" title="这是我们为解决眼前问题人为提出的设计，不是唯一答案">💡 人为设计</span>那就别共用。给位置单独一段：前两格原样放内容，第三格放座位号。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Token</th><th>内容 E</th><th>座位 p</th><th>完整资料卡 X</th></tr></thead>

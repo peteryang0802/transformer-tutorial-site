@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 18 篇：给词表打分，选出下一个词</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 <link href="../css/ch18-playground.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
@@ -141,11 +141,11 @@
 </ul>
 <p class="tip-text">我们还没有在第一册推导“怎样根据误差自动改全部参数”。这里的最小二乘校准，只是用少量题目把三列输出系数反解出来，让你看清输入、参数和选词之间的关系；它不是完整训练过程。</p>
 <p class="tip-text">这几句是练过的例子。要判断模型会不会举一反三，还得拿没练过的句子测。</p>
-<p class="tip-text">先记住这个发现：把第3篇发明的原句位置编码清零后，A、B 两句交换人物得到完全相同的分数，机器又分不清小明和妹妹了。</p>
+<p class="tip-text">先记住这个发现：在入口把原句端的位置向量清零后，A、B 两句交换人物得到完全相同的分数，机器又分不清小明和妹妹了。这里的位置用的是第 3 篇保留的“同维相加”写法：词向量 <span class="mi">E</span> 加上位置向量 <span class="mi">P<sub>source</sub></span>，不是单独一个座位数字。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">毕业对照一</span> 展开看具体分数和距离</summary>
 <div class="collapse-content">
-<p>用本篇已经校准好的小模型，固定输出参数和回答前缀“书借给了”，只在原句进入模型的入口处，把第三格座位号（以及由它形成的位置输入）清零，再让两句照常通过各层，不重新校准。注意不是在第 12 篇之后的某个四维向量里单独把位置“抠掉”：经过投影和多层计算，位置已经和内容混在一起，这里清的是入口那一笔。</p>
+<p>用本篇已经校准好的小模型，固定输出参数和回答前缀“书借给了”，只在原句进入编码器的入口处，把加在词向量上的位置向量 <span class="mi">P<sub>source</sub></span> 整体置为 0，也就是把 <span class="mi">x＝E＋P<sub>source</sub></span> 里的 <span class="mi">P<sub>source</sub></span> 去掉，再让两句照常通过各层，不重新校准。它不是在第 12 篇之后的某个四维向量里把位置单独“抠掉”：经过投影和多层计算，位置已经和内容混在一起，要干净地去掉位置，只能回到入口这一笔。第 3 篇的主线是把座位号拼成第三格；这台校准小模型为了和真实架构的相加写法一致，走的是当时保留的 <span class="mi">E＋P</span> 备选线。两条线保存的是同一类位置信息，只是放法不同；谁的参数更省、效果更好，要看位置向量是否可学习、维度和投影矩阵大小等条件，第一册没有做过公平比较，不在这里下结论。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>原句</th><th>妹妹得分</th><th>小明得分</th><th>选择</th></tr></thead>
@@ -211,15 +211,15 @@
 <p>这张表只对照每一步在解决什么麻烦、用了什么思路。第一册的数大多是为了手算人为选定的，没有做过公平训练和数据对比，不能据此说“我们的办法”更快、更准或更优。“2017 原版”指《Attention Is All You Need》的完整做法；“后来”只列有代表性的方向，细节留到以后。</p>
 </div>
 <div class="table-scroll">
-<table>
+<table class="card-table compare-table">
 <thead><tr><th>要解决的事</th><th>我们在平行世界的办法</th><th>2017 原版</th><th>后来的其他办法（举例）</th></tr></thead>
 <tbody>
-<tr><td>身份和位置怎么放</td><td>两格内容加一个原始座位号，拼成 <span class="mi">[a,b,p]</span>；加法 <span class="mi">E＋P</span> 作为同维备选</td><td>词向量与位置编码同维相加，位置用固定正弦函数或可学习编码</td><td>相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
-<tr><td>去哪找资料</td><td>内容点积加 softmax；也试过只看距离的 <span class="mi">1/(1+|i-j|)</span> 和距离偏置，作为正式竞争路线</td><td>缩放点积 <span class="mi">Q/K/V</span>，多头并行</td><td>稀疏注意力、分组查询、线性注意力等，为长句和成本做取舍</td></tr>
-<tr><td>旧信息要不要留</td><td>先把加回当成“不被本轮覆盖”的保留通道；训练上的好处留到第二册</td><td>残差连接加层归一化</td><td>Pre-Norm、Post-Norm 等不同摆放，以及别的归一化方式</td></tr>
-<tr><td>尺度怎么稳</td><td>用独立波动相加解释 <span class="mi">√d</span>，配合层归一化；承认这是工程选择、不是唯一解</td><td>除以 <span class="mi">√d</span>，使用 LayerNorm</td><td>RMSNorm 等更省的归一化和不同缩放做法</td></tr>
-<tr><td>怎么一个词接一个词</td><td><span class="mi">W<sub>out</sub></span> 给 28 列打分再 softmax；少量最小二乘校准，只为看清关系</td><td>在大规模语料上训练全部参数，解码器自回归生成</td><td>新的训练目标、对齐和微调方法</td></tr>
-<tr><td>参数从哪来</td><td>这一册主要由人指定，少量由题目反解；自动调参看第二册</td><td>用梯度类优化方法在数据上训练</td><td>新的优化器、正则化和训练流程</td></tr>
+<tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇主线：两格内容加一个座位号，拼成 <span class="mi">[a,b,p]</span> 再投影；本篇完整实验机走当时保留的同维相加 <span class="mi">E＋P</span>。两条路都能提供位置信息，能不能做好、谁更合适，要分别校准和验证，不能凭这一例直接比优劣。</td><td data-label="🔵 2017 原版">词向量与位置编码同维相加，位置用固定正弦函数或可学习编码</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
+<tr><td>去哪找资料</td><td data-label="🟢 我们的平行世界">内容点积加 softmax；也试过只看距离的 <span class="mi">1/(1+|i-j|)</span> 和距离偏置，作为正式竞争路线</td><td data-label="🔵 2017 原版">缩放点积 <span class="mi">Q/K/V</span>，多头并行</td><td data-label="🟣 后来的办法">稀疏注意力、分组查询、线性注意力等，为长句和成本做取舍</td></tr>
+<tr><td>旧信息要不要留</td><td data-label="🟢 我们的平行世界">先把加回当成“不被本轮覆盖”的保留通道；训练上的好处留到第二册</td><td data-label="🔵 2017 原版">残差连接加层归一化</td><td data-label="🟣 后来的办法">Pre-Norm、Post-Norm 等不同摆放，以及别的归一化方式</td></tr>
+<tr><td>尺度怎么稳</td><td data-label="🟢 我们的平行世界">用独立波动相加解释 <span class="mi">√d</span>，配合层归一化；承认这是工程选择、不是唯一解</td><td data-label="🔵 2017 原版">除以 <span class="mi">√d</span>，使用 LayerNorm</td><td data-label="🟣 后来的办法">RMSNorm 等更省的归一化和不同缩放做法</td></tr>
+<tr><td>怎么一个词接一个词</td><td data-label="🟢 我们的平行世界"><span class="mi">W<sub>out</sub></span> 给 28 列打分再 softmax；少量最小二乘校准，只为看清关系</td><td data-label="🔵 2017 原版">在大规模语料上训练全部参数，解码器自回归生成</td><td data-label="🟣 后来的办法">新的训练目标、对齐和微调方法</td></tr>
+<tr><td>参数从哪来</td><td data-label="🟢 我们的平行世界">这一册主要由人指定，少量由题目反解；自动调参看第二册</td><td data-label="🔵 2017 原版">用梯度类优化方法在数据上训练</td><td data-label="🟣 后来的办法">新的优化器、正则化和训练流程</td></tr>
 </tbody>
 </table>
 </div>
@@ -328,12 +328,12 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/ch18-playground.js?v=20261205-audit2"></script>
+<script src="../js/ch18-playground.js?v=20261205-audit3"></script>
 <script src="../js/research-lab.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line13"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

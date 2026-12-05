@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 12 篇：分两路查，再拼起来</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -56,7 +56,18 @@
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 同一个“书”，分两路</h2>
 <p>头多了，总格数不用跟着多。4 格分两路，每头管 2 格，拼回来还是 4 格。</p>
-<p>所以从这一篇开始，改用每行四格的输入，方便看清两路各取回两格，再接成一行四格。这四格是资料卡经过投影、分头处理后的表示，不是第 3 篇那张“两格内容＋座位号”的原始三格；座位等线索在前面的投影和加回中进入了这些格子。取四格只是为了手算和分头演示，真实模型常用几十、几百格。</p>
+<p>所以从这一篇开始，改用每行四格的输入，方便看清两路各取回两格，再接成一行四格。这四格是投影之后的模型维度 <span class="mi">d＝4</span>：第 3 篇那张“两格内容＋座位号”的三格资料卡，经过第 10 篇的矩阵投影，可以变成任意格数；这里取 4，是为了两个头各分 2 格、拼回来仍是 4 格。它不是资料卡本来就有四格，座位等线索在投影和加回中进入了这些数。真实模型常用几十、几百格。</p>
+<p>光说“可以投影成四格”还不够，亲手算一笔。取三格输入 <span class="mi">X＝[1,2,3]</span>，配一张 3 行 4 列的矩阵：前三列把三个数原样传到对应格，第四列把三格加起来。</p>
+<div class="formula">W ＝ [ 1 0 0 1 ；0 1 0 1 ；0 0 1 1 ]</div>
+<div class="formula">XW ＝ [1,2,3, 1＋2＋3] ＝ [1,2,3,6]</div>
+<p>三格就这样经一次矩阵乘法变成了四格。后面为了手算方便，演示用的输入直接写成 <span class="mi">[1,2,3,4]</span>；那是另一组独立选定的四格教学数，不是说上面这笔 <span class="mi">[1,2,3,6]</span> 又被偷偷改成了 <span class="mi">[1,2,3,4]</span>。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">想一想</span> 三格变成四格，信息真的增加了吗？</summary>
+<div class="collapse-content">
+<p>看第四格的 6，它就是前三格的和 <span class="mi">1＋2＋3</span>，没有提供任何独立的新信息；前三格也原样保留着，知道 <span class="mi">[1,2,3]</span> 就能算出 6。这一步改变的是格子的数量和摆放，方便分头计算，不等于凭空多了一份输入。</p>
+<p>更一般地，线性变换能把数据搬进更高或更低的维度，可如果新格子都是原来几格的线性组合，独立信息的条数（也就是矩阵的秩）不会因为格子变多而自动增加。维度、秩和表示能力，到第二册还会再遇到。</p>
+</div>
+</details>
 <p>把这两路想成两个负责查资料的小脑袋。同一份资料摆在面前，它们：</p>
 <ul class="bullet-list">
 <li>各用各的办法打分。</li>
@@ -64,7 +75,7 @@
 <li>各拿回一份结果。</li>
 </ul>
 <p>这样一路注意力计算，叫一个<strong>注意力头</strong>。</p>
-<p>拿一行 [1,2,3,4] 演示怎么乘 <span class="mi">W<sub>Q</sub></span>，算出两格的 <span class="mi">q</span>。</p>
+<p>拿一行 [1,2,3,4]（<strong>1×4</strong>）演示怎么乘 <span class="mi">W<sub>Q</sub></span>。这一头的 <span class="mi">W<sub>Q</sub></span> 是 <strong>4 行 2 列</strong>，乘完得到两格的 <span class="mi">q</span>（<strong>1×2</strong>）；同一个头的 <span class="mi">W<sub>K</sub></span>、<span class="mi">W<sub>V</sub></span> 也是 4×2。两个头各有一套，下面会算出两份 q、k、v。</p>
 <ul class="bullet-list">
 <li>第一列系数算第一格。</li>
 <li>第二列系数算第二格。</li>
@@ -260,7 +271,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line13"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

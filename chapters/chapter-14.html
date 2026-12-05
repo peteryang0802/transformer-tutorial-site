@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 14 篇：同一行里重新组合（FFN）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -181,6 +181,7 @@
 <li><span class="mi">W<sub>1</sub></span>、<span class="mi">W<sub>2</sub></span>：两次乘加的系数矩阵。</li>
 <li><span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span>：偏置。</li>
 </ul>
+<p>把形状逐格对齐：这一篇每行是四格，<span class="mi">h<sub>i</sub></span> 是 <strong>1×4</strong>；设中间层放 <span class="mi">m</span> 格，则 <span class="mi">W<sub>1</sub></span> 是 <strong>4×m</strong>，第一次乘加和 ReLU 之后仍是 <strong>1×m</strong>（ReLU 不改变形状）；<span class="mi">W<sub>2</sub></span> 是 <strong>m×4</strong>，输出回到 <strong>1×4</strong>，这样才能和原行逐格相加。<span class="mi">m</span> 取多大是工程宽度选择，第 18 篇的完整模型取 8；换个宽度，行列数跟着变，两次乘加把维度“先撑开、再收回”的形状不变。</p>
 <p>照上一篇的办法，FFN 算出的改变量再逐格加回它收到的那一行。加完仍四格，交给下一轮。</p>
 <div class="formula">
             FFN(<span class="mi">h<sub>i</sub></span>) = ReLU(<span class="mi">h<sub>i</sub>W<sub>1</sub></span> + <span class="mi">b<sub>1</sub></span>)<span class="mi">W<sub>2</sub></span> + <span class="mi">b<sub>2</sub></span>
@@ -241,7 +242,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line13"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

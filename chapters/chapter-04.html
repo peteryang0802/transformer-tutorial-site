@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 4 篇：让前面的词也参加计算</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 <style>
 .ch04-lab .ch04-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
@@ -154,9 +154,13 @@
 <div class="formula">原句（28 是讲、29 是这个）：0.3[2,0]＋0.7[4,0]＝[3.4,0]</div>
 <div class="formula">交换后（28 是这个、29 是讲）：0.3[4,0]＋0.7[2,0]＝[2.6,0]</div>
 <p>顺序一换，加权内容就不同。可要是去平均座位号，<span class="mi">28×0.3＋29×0.7＝28.7</span>，交换前后都是 28.7：座位没动，位置的加权平均自然不变，变的只是坐在那儿的内容。加回故事时仍只加内容两格，第三格是 30。</p>
-<p>现在，请你当一次算法设计师。随意调整两个邻居的贡献比例，再交换它们的座位。你能找到一个特殊的比例，让交换前后的计算结果完全相同吗？找到之后，试着自己解释为什么。</p>
+<p><span class="mk mk-exp" title="先动手做实验，从观察到的现象里找规律">🔬 实验观察</span>现在，请你当一次算法设计师。随意调整两个邻居的贡献比例，再交换它们的座位。你能找到一个特殊的比例，让交换前后的计算结果完全相同吗？找到之后，试着自己解释为什么。</p>
+<div class="demo-card" data-chapter="04" data-station="2">
+<div id="ch04PassLab"></div>
+</div>
+<p>这里的 70% 和 30% 是人为试验值，不是训练出来的，也不代表更好的语言理解。但有一件事很关键：<strong>位置没有作为被传递的内容进入故事，却决定了每个位置上的内容占多少。</strong>各占多少比例、比例又该由什么决定，就是接下来两篇要追的问题。</p>
 <details class="collapse math-card">
-<summary>我已经找到答案了，看看数学证明</summary>
+<summary><span class="mk mk-calc" title="可以由前面的设定严格推导出来的结论">🧮 严格推导</span>我已经找到答案了，看看数学证明</summary>
 <div class="collapse-content">
 <p>设远、近两个邻居的内容向量是 <span class="mi">A</span>、<span class="mi">B</span>，近邻权重为 <span class="mi">w</span>，远邻就是 <span class="mi">1−w</span>。</p>
 <p>交换前：<span class="mi">X<sub>1</sub>＝(1−w)A＋wB</span>；交换后：<span class="mi">X<sub>2</sub>＝(1−w)B＋wA</span>。两式相减：</p>
@@ -169,10 +173,6 @@
 <p>这也说明：想让顺序和距离真正影响汇总，权重就不能对所有位置都一样。</p>
 </div>
 </details>
-<p>这里的 70% 和 30% 是人为试验值，不是训练出来的，也不代表更好的语言理解。但有一件事很关键：<strong>位置没有作为被传递的内容进入故事，却决定了每个位置上的内容占多少。</strong>各占多少比例、比例又该由什么决定，就是接下来两篇要追的问题。</p>
-<div class="demo-card" data-chapter="04" data-station="2">
-<div id="ch04PassLab"></div>
-</div>
 <aside id="apple-context">
 <p><strong>换你来试。人一下就懂的“苹果”，电脑分得清吗？</strong></p>
 <p>果篮｜里｜的｜<strong>苹果</strong><br>手机店｜里｜的｜<strong>苹果</strong></p>
@@ -228,7 +228,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line13"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

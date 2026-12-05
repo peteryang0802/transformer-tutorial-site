@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 5 篇：让“她”找到远处的“妹妹”</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -34,7 +34,7 @@
 <h2>2. 想法一：找人接力传话</h2>
 <p>排队隔太远没法直接喊话，就托中间的人一层层递过去。“她”往前两步读到“因为”，而“因为”往前两步刚好读到“妹妹”，“因为”就是传话的人。</p>
 <ul class="bullet-list">
-<li>第一轮，第 22 行“因为”参考“妹妹”和逗号，把它俩平均加回去，“妹妹”的线索传到“因为”。</li>
+<li>第一轮，第 22 行“因为”只在内容两格上参考“妹妹”和逗号，把它俩平均加回去（座位格不参与平均、留在原位），“妹妹”的线索传到“因为”。</li>
 <li>第二轮，第 23 行“她”参考上一轮算完的“因为”和逗号，线索顺着“因为”传到“她”。</li>
 </ul>
 <p>得等第一轮算完，“她”才能用上“因为”的新向量。</p>
@@ -63,6 +63,7 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 想法二：通讯录就在手上</h2>
+<p class="tip-text">先把实验环境说清楚：从这一节到第 15 篇，演算的都是“原句已经完整写好、摊在面前”的离线理解实验，所以处理第 23 行时，可以调取句中全部 31 行，包括位置更靠后的词；这对应真实机器里“读入原句”的那一侧。等到第 16 篇做逐词接龙生成，要写的回答还不存在，那时会用掩码把还没写出的词挡住，只能看已经落纸的部分。一个是读完整个句子再分析，一个是边写边往后接，两套环境不矛盾。</p>
 <p>我们有现成的矩阵 <span class="mi">X</span>，“妹妹”的向量就在第 20 行，电脑完全可以直接调取这一行，不用中间人。</p>
 <p>先试最简单的方案：全部一视同仁，把 31 行向量做平均。结果“她”也好、“蓝色”也好，拿到的都是同一个平均向量。</p>
 <p>这就出问题了：读“她”想找指代的人，读“蓝色”想找被修饰的物品，两个需求完全不一样，返回的信息却一样。</p>
@@ -108,7 +109,7 @@
 </table>
 </div>
 <p>这跟第 4 篇的 70%/30% 不是同一个数。70/30 是人手定的试验值，60/40 是这条距离规则算出来的。两条都只是候选：谁取回的结果更有用，现在还没有评价标准，不能说哪个一定对。</p>
-<p>距离规则的好处是省事：座位一排好，每个位置该占多少就自动出来，不用逐格手填。可它眼里只有远近。要是两个候选离当前词一样远，它给的比例就只能相同——哪怕当前这个词是“他”还是“她”，要找的人根本不是同一个。这个窟窿，下一篇用一个具体句子来戳。</p>
+<p>距离规则的好处是省事：座位一排好，每个位置该占多少就自动出来，不用逐格手填。可它眼里只有远近。顺着同一句往左边接龙，每个位置离当前词的距离并不相同，距离规则在一句之内还能排出先后。真正的麻烦要换个看法：把“他”那句和“她”那句并排摆，候选词的位置一个没动、每一段距离都一样，正确的人却变了。同一排距离只能给出同一组权重，答不了这种“位置相同、该找的人不同”的题。这个窟窿，下一篇用具体句子来戳。</p>
 <p>除了距离，我们还想要更灵活的效果：</p>
 <ul class="bullet-list">
 <li>处理“她”、需要找人时，自动给“妹妹”高权重。</li>
@@ -119,7 +120,7 @@
 <div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：直接访问全句的思路；权重既可以手调，也可以先按距离规则 <span class="mi">1/(1+d)</span> 自动算。</p><p>但距离只看远近、不看内容，一样远的两个人它分不开。下一篇就让“他/她”同距不同指的句子把这个问题逼出来，再看电脑怎样按“当前要找什么”算匹配分。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：直接访问全句的思路；权重既可以手调，也可以先按距离规则 <span class="mi">1/(1+d)</span> 自动算。</p><p>但距离只看远近、不看内容；把“他”“她”两个句子并排看，距离排布完全相同，它就分不开谁是正确的人。下一篇就让这个跨句同距、指代翻转的问题把距离规则逼到墙角，再看电脑怎样按“当前要找什么”算匹配分。</p></div><nav class="nav-bar">
 <a href="chapter-04.html">← 第 4 篇</a>
 <a href="chapter-06.html">第 6 篇 →</a>
 </nav>
@@ -154,7 +155,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line13"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

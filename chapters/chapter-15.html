@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 15 篇：把尺度理一理（层归一化）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -89,7 +89,7 @@
 </ul>
 <p>同一列的 31 行，共用这一对。</p>
 <p>按行标准化，加上按列乘加，合起来叫<strong>层归一化</strong>（Layer Normalization，LN）。</p>
-<p>它是一种常用的归一化办法，但不是唯一的，第一册也不证明它最优。后来还有只缩放、不减均值的做法（例如 RMSNorm），归一化放在加法前还是加法后也有不同安排。选哪种、实际效果如何，要结合训练过程和具体任务公平比较；这里先把 LN 当成一件工程工具：把每行尺度拉回相近范围，并预留按列乘加的系数（这一册仍由人给定）。</p>
+<p>它是一种常用的归一化办法，但不是唯一的，第一册也不证明它最优。还存在只缩放、不减均值的简化做法，归一化放在加法前还是加法后也有不同安排；这些真实世界里的具体名字和取舍，留到最后一篇的对照表。选哪种、实际效果如何，要结合训练过程和具体任务公平比较；这里先把 LN 当成一件工程工具：把每行尺度拉回相近范围，并预留按列乘加的系数（这一册仍由人给定）。</p>
 <div class="demo-card" data-chapter="15" data-station="2" id="layerFlowDemo"></div>
 <div id="soft-3"></div>
 </section>
@@ -162,7 +162,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line13"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

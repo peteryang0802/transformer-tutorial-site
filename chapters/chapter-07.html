@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 7 篇：把分数变成比例（softmax）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -33,10 +33,15 @@
 <li>所有比例加起来，得是 1。</li>
 <li>哪份得分高，就多参考一点。</li>
 </ul>
-<p>拿 4 和 0 试：总和是 4，各自除以 4，得到 1 和 0。“妹妹”占 100%，看似还行。</p>
-<p>可点积有时会算出负数。比如 -1 和 2，总和是 1，除完还是 -1 和 2。一份资料怎么能占 -100%？</p>
-<p>再比如 -1 和 1，总和是 0，连除都没法除。</p>
-<p>那就换思路：先把每个分数变成正数，再除以总和，这样总和一定为正，而且原来得分高的，变完还得排在前面。</p>
+<p>就从上一篇最后那组真实分数开始。问“她”时，三个候选的分是妹妹 4、小明 -4、封面 0，记作 <span class="mi">[4,-4,0]</span>。</p>
+<p>最直接的想法是各自除以总和。可总和 <span class="mi">4＋(-4)＋0＝0</span>，分母是 0，没法除。就算负分没有正好抵消，比如 -1 和 2，总和是 1，除完还是 -1 和 2，会出现 -100% 这种负比例——一份资料没法占负的份额。</p>
+<p>所以得先把每个分数变成非负数，再除以总和，而且原来得分高的，变完还得排在前面。就拿 <span class="mi">[4,-4,0]</span> 试几条最容易想到的路，它们会接连撞墙：</p>
+<ul class="bullet-list">
+<li>负数直接清零：变成 <span class="mi">[4,0,0]</span>，这一次能得到 100%、0、0；可要是所有候选都是负分，清零后总和还是 0，得另打补丁。</li>
+<li>平方：变成 <span class="mi">[16,16,0]</span>，本该最不匹配的小明，竟和妹妹拿到一样大的数。</li>
+<li>整体抬高：给每个数加同一个常数能避开负数，可候选一多、一起平移，彼此的比例会被改变，下面细算。</li>
+</ul>
+<p>先从“只有正分”的简单情况看起：拿 4 和 0，总和是 4，各自除以 4，得到 1 和 0，“妹妹”占 100%，看似还行。可一旦有负分，这条直接除的路就不稳。</p>
 <details class="collapse math-card competitor">
 <summary><span class="math-tag">竞争方案 · 清零</span> 负数直接当 0，行不行？</summary>
 <div class="collapse-content">
@@ -129,14 +134,45 @@
   <p class="guess-label">先猜先试 · 所有分数一起加 100，比例该不该变？</p>
   <p>先拿最朴素的“除以总和”试 <span class="mi">[3,2,-1]</span>。总和是 4，得到 75%、50%、-25%，还有负比例；每个数加 100 后变成 <span class="mi">[103,102,99]</span>，总和 304，约为 33.9%、33.6%、32.6%。</p>
   <p>共同加一个数，比例却被整体摊平、几乎相等。可见“直接除以总和”不满足“平移不变”这个要求。</p>
-  <p>指数为什么能做到？因为 <span class="mi">e<sup>x+100</sup>＝e<sup>x</sup>·e<sup>100</sup></span>，分子分母里的 <span class="mi">e<sup>100</sup></span> 会整体约掉。先有“加共同常数不该改变相对比例”这个要求，再去找满足它的函数，指数是在连续、正值、严格递增等前提下落到的一类解。</p>
+  <p>指数为什么能做到？因为 <span class="mi">e<sup>x+100</sup>＝e<sup>x</sup>·e<sup>100</sup></span>，分子分母里的 <span class="mi">e<sup>100</sup></span> 会整体约掉。先有“加共同常数不该改变相对比例”这个要求，再反过来找满足它的函数。</p>
 </div>
+<details class="collapse math-card">
+<summary><span class="math-tag">反过来推</span> 指数不是凭空猜的：从“比值不变”一步步把它逼出来</summary>
+<div class="collapse-content">
+<p>假设还不认识指数，只知道要找一个始终为正的函数 <span class="mi">f</span>，把分数变成正数。取两个分数 <span class="mi">x</span> 和 <span class="mi">0</span>，它们分到的量之比是 <span class="mi">f(x)/f(0)</span>。</p>
+<p>现在把两个分数同时加上 <span class="mi">c</span>，变成 <span class="mi">x+c</span> 和 <span class="mi">c</span>。我们希望这个比值不变：</p>
+<div class="formula">f(x+c) / f(c) ＝ f(x) / f(0)</div>
+<p>整理一下：</p>
+<div class="formula">f(x+c) ＝ f(x)·f(c) / f(0)</div>
+<p>令 <span class="mi">g(x)＝f(x)/f(0)</span>（注意 <span class="mi">g(0)＝1</span>），式子干净了：</p>
+<div class="formula"><strong>g(x+c) ＝ g(x)·g(c)</strong></div>
+<p>先规定一个最简单的初值 <span class="mi">g(1)＝2</span>。反复让 <span class="mi">c＝1</span>：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>输入 x</th><th>怎么算</th><th>g(x)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>事先规定</td><td>2</td></tr>
+<tr><td>2</td><td>2×2</td><td>4</td></tr>
+<tr><td>3</td><td>4×2</td><td>8</td></tr>
+<tr><td>4</td><td>8×2</td><td>16</td></tr>
+<tr><td>5</td><td>16×2</td><td>32</td></tr>
+</tbody>
+</table>
+</div>
+<p>每多 1 格就乘一次 2，这正是 <span class="mi">2<sup>x</sup></span>。把初值和底数一般化，在连续、正值、严格递增等条件下，这类函数可以写成：</p>
+<div class="formula">g(x) ＝ e<sup>kx</sup>，其中 k＞0</div>
+<p>（若固定 <span class="mi">g(1)＝2</span>，则 <span class="mi">k＝ln2</span>。）代回归一化，就得到带可调系数的形式：</p>
+<div class="formula">w<sub>i</sub> ＝ e<sup>k s<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>k s<sub>j</sub></sup></div>
+<p><span class="mi">k</span> 控制分数差距被放大多少：<span class="mi">k</span> 越大，高分越集中；<span class="mi">k＝1</span> 就是前面的标准写法。第 18 篇实验台上的“温度”是同一个旋钮的倒数写法：温度 <span class="mi">T</span> 对应 <span class="mi">k＝1/T</span>，温度越高，分布越平。</p>
+<p>这不是说指数是唯一答案：初值可以不是 2，少了连续、严格递增这些前提，也还有别的正值函数。这里真正重要的是走了一遍“先提要求、再从要求反推出函数”的过程。</p>
+</div>
+</details>
 <aside class="math-boundary">
   <h3>边界：指数不是唯一的正值函数</h3>
   <p>“先变正，再归一化”这一步，不一定非要用指数。比如 <span class="mi">f(x)=x+√(x²+1)</span> 也始终为正，而且严格递增。</p>
   <p>指数的特别之处在平移。所有分数一起加 <span class="mi">c</span> 时：</p>
   <div class="formula">e<sup>x<sub>i</sub>+c</sup> ⁄ Σ<sub>j</sub>e<sup>x<sub>j</sub>+c</sup> = e<sup>x<sub>i</sub></sup> ⁄ Σ<sub>j</sub>e<sup>x<sub>j</sub></sup></div>
-  <p>如果再要求连续、正值、严格递增，并满足 <span class="mi">f(x+c)=f(x)f(c)</span>，那在这些条件下，函数会落到指数函数这一类。少了这些前提，不能说“除了指数没有别的办法”。</p>
+  <p>上面的折叠把这条函数方程一步步推了出来：连续、正值、严格递增，再要求平移时比值不变，函数就落到指数这一类，还多出一个可调系数 <span class="mi">k</span>。少了这些前提，不能说“除了指数没有别的办法”。</p>
   <p>还有一句容易记过头的话：softmax 不一定比直接按比例分更平均。<span class="mi">[4,0]</span> 直接归一化是 100%/0%，softmax 约 98.2%/1.8%，确实柔和；可换成 <span class="mi">[4,2]</span>，直接归一化约 66.7%/33.3%，softmax 约 88.1%/11.9%，反而更集中。</p>
   <div class="proof-grid">
     <div class="proved"><b>这里已经摸到</b><ul><li>权重为正、总和为 1。</li><li>分数顺序不变。</li><li>共同平移不改变 softmax。</li><li>一组具体数字怎样算。</li></ul></div>
@@ -189,7 +225,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line13"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

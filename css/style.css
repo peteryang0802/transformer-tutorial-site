@@ -3102,3 +3102,96 @@ details.reading-lab-card .reading-summary-text strong { font-size: 17px; }
     background: #f8fafc;
     border: 1px solid #e2e8f0;
 }
+
+/* ===== 窄屏通用：下拉框不撑破容器 ===== */
+select { max-width: 100%; }
+
+/* ===== 第6篇：人物轴三查询切换 ===== */
+.uniq-lab {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid #e0e7ff;
+    background: linear-gradient(180deg, #f8fbff 0%, #f6f3ff 100%);
+}
+.uniq-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.uniq-btn {
+    border: 1.5px solid #c7d2fe;
+    background: #fff;
+    color: #3730a3;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.uniq-btn.active { color: #fff; }
+.uniq-btn[data-q="he"].active { background: #0284c7; border-color: #0284c7; }
+.uniq-btn[data-q="she"].active { background: #e11d48; border-color: #e11d48; }
+.uniq-btn[data-q="blue"].active { background: #7c3aed; border-color: #7c3aed; }
+.uniq-table tbody tr { transition: background .15s; }
+.uniq-table tbody tr[data-row="he"].active { background: #e0f2fe; }
+.uniq-table tbody tr[data-row="she"].active { background: #ffe4e6; }
+.uniq-table tbody tr[data-row="blue"].active { background: #ede9fe; }
+.uniq-table td:last-child { font-weight: 800; white-space: nowrap; }
+.uniq-calc {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #334155;
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+.uniq-answer { margin: 8px 0 0; font-weight: 800; color: #1e3a8a; }
+
+/* ===== 第18篇对照表：手机端每行转一张卡 ===== */
+@media (max-width: 640px) {
+    .card-table thead { display: none; }
+    .card-table,
+    .card-table tbody,
+    .card-table tr,
+    .card-table td { display: block; width: 100%; box-sizing: border-box; }
+    .card-table tr {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        padding: 4px 12px;
+        margin: 0 0 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+    }
+    .card-table td {
+        display: grid;
+        grid-template-columns: 34% 1fr;
+        gap: 10px;
+        align-items: start;
+        text-align: left;
+        border: 0;
+        border-bottom: 1px dashed #eef2f7;
+        padding: 9px 0;
+        font-size: 14px;
+        line-height: 1.65;
+    }
+    .card-table td:last-child { border-bottom: 0; }
+    .card-table td:first-child {
+        grid-column: 1 / -1;
+        display: block;
+        font-weight: 800;
+        font-size: 15px;
+        color: #0f172a;
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-top: 6px;
+    }
+    .card-table td[data-label]::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #475569;
+        font-size: 12.5px;
+        line-height: 1.6;
+    }
+}

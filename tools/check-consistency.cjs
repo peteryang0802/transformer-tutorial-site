@@ -55,8 +55,12 @@ if (styleVersions.size !== 1) {
 // 2. 真名推迟：第 1-17 篇可见正文不得出现首字母大写的 Transformer 专名。
 //    小写 transformer 可能是脚本/文件标识符（如 transformer_18_reference.py），不拦。
 for (const n of chapterNums.slice(0, 17)) {
-  if (/Transformer/.test(textByCh[n] || '')) {
+  const text = textByCh[n] || '';
+  if (/Transformer/.test(text)) {
     failures.push(`ch${n}: 正文提前出现 Transformer 真名（D1 要求推迟到第18篇）`);
+  }
+  if (/2017|Attention Is All You Need/.test(text)) {
+    failures.push(`ch${n}: 正文提前出现真实论文/年份对照（平行世界约定：集中到第18篇）`);
   }
 }
 

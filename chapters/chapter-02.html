@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 2 篇：给每个 Token 配一组数</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r13" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -86,7 +86,7 @@
 <p>这种把 Token 用向量表示、放进能计算的数字空间的办法，叫<strong>嵌入</strong>（Embedding）。</p>
 <p>这里先把 <span class="mi">E</span> 和当前句子的计算结果分开。第一册只看电脑怎样处理一句话，所以 <span class="mi">E</span> 先固定：不管查多少次，“妹妹”这一行出发时都是 [1, 2]。查表之后再加位置、逐层计算，改变的是当前这句话的向量。下一篇会把按位置排好的句子矩阵记作 <span class="mi">X</span>。</p>
 <aside class="train-card">
-<p class="train-card-label">先说好，“训练”是怎么回事</p>
+<p class="train-card-label"><span class="mk mk-brain" title="需要通过训练获得的能力，第一册只说明它从哪来">🧠 训练获得</span>先说好，“训练”是怎么回事</p>
 <p>我们暂时知道：机器将来可以根据错误调整这些数字，这个过程叫<strong>训练</strong>。第一册先研究机器怎样计算，这里的数都由人先给定；机器怎样根据错误自己学会计算，留到第二册。</p>
 </aside>
 <details class="collapse math-card">
