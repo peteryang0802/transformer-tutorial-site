@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 10 篇：把算 K 写成系数矩阵</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 10 篇　把算 <span class="mi">K</span> 写成系数矩阵</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前面拆 Token、配向量、加位置，用 <span class="mi">QK</span> 打分、softmax 换比例、<span class="mi">V</span> 取回。之前试过统一转 90°，三道新题过了，可回头一查，“她”本来该多用“妹妹”，却偏向了“封面”。这一篇找一条能兼顾新旧要求的规矩。</p>
+<p>前面拆 Token、做成“内容两格＋座位号”的资料卡，用 <span class="mi">QK</span> 打分、softmax 换比例、<span class="mi">V</span> 取回；为了手算，匹配时先只取内容两格。之前试过统一转 90°，三道新题过了，可回头一查，“她”本来该多用“妹妹”，却偏向了“封面”。这一篇找一条能兼顾新旧要求的规矩，也把第三格座位号怎样进矩阵算清楚。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>找出能同时满足五道题的 <span class="mi">W<sub>K</sub></span>，候选矩阵共 81 个。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 12–16 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -39,7 +39,28 @@
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 除了转 90°，还能怎么加工</h2>
 <p>把 90° 转法写成矩阵乘法，中间那四个数就是一张系数矩阵，记作 <span class="mi">W<sub>K</sub></span>。把这四个数想成四个可调旋钮：换一组系数，既可以改箭头朝向，也可以改长度。无论哪个位置、哪次查询，用的都是同一张 <span class="mi">W<sub>K</sub></span>。</p>
-<p>写成公式 <span class="mi">K＝XW<sub>K</sub></span>：<span class="mi">X</span> 放各位置输入，<span class="mi">W<sub>K</sub></span> 放共用系数，<span class="mi">K</span> 里是算出的结果。整句 31 行，<span class="mi">W<sub>K</sub></span> 只有 2 行 2 列。</p>
+<p>写成公式 <span class="mi">K＝XW<sub>K</sub></span>：<span class="mi">X</span> 放各位置输入，<span class="mi">W<sub>K</sub></span> 放共用系数，<span class="mi">K</span> 里是算出的结果。在这组只取内容两格的教学数里，整句 31 行，<span class="mi">W<sub>K</sub></span> 是 2 行 2 列。真实资料卡有三格，三格一起交给线性层时怎么算，下面单独把第 3 篇那笔账接上。</p>
+<aside class="bridge-card">
+<h3>三格资料卡进同一张矩阵：内容和位置分块</h3>
+<p>第 3 篇的资料卡是 <span class="mi">[a,b,p]</span>：<span class="mi">a,b</span> 是两格内容，<span class="mi">p</span> 是一个座位号。注意 <span class="mi">p</span> 是一个数，和两格内容维度不同，不能直接逐格相加，所以当时用拼接把三格排成一行。</p>
+<p>三格都交给线性层时，把系数矩阵按“两格内容、一格位置”切成两块：内容块 <span class="mi">W<sub>E</sub></span> 和位置行 <span class="mi">w<sub>p</sub></span>。于是一行是</p>
+<div class="formula">[a,b,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ [a,b]W<sub>E</sub> ＋ p w<sub>p</sub></div>
+<p>整句把所有行叠起来，记作 <span class="mi">E</span>（内容矩阵）和 <span class="mi">p</span>（座位号列）：</p>
+<div class="formula">[E,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ EW<sub>E</sub> ＋ p w<sub>p</sub></div>
+<p>再看第 3 篇没被淘汰的加法 <span class="mi">E＋P</span>。这里的 <span class="mi">P</span> 不是原始座位号 <span class="mi">p</span>，而是另外编码成和 <span class="mi">E</span> 同维的位置向量；只有 <span class="mi">E</span>、<span class="mi">P</span> 同维，并且共用同一张系数矩阵 <span class="mi">W</span>，才有</p>
+<div class="formula">(E＋P)W ＝ EW ＋ PW</div>
+<p>拼接分块的写法更宽：<span class="mi">W<sub>E</sub></span> 和 <span class="mi">w<sub>p</sub></span> 可以取不同系数，内容和位置各走各的投影。固定的 <span class="mi">E＋P</span> 是否等价于学出来的分块投影，需要额外条件，第一册不替它证明，也不把两者直接画等号。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">数学边界</span> 加了非线性，这个等式还成立吗？</summary>
+<div class="collapse-content">
+<p>只要两笔输入在进同一个函数之前已经相等，即 <span class="mi">A＝B</span>，那么经过同一个函数 <span class="mi">f</span>（哪怕是非线性函数或层归一化）之后仍然相等：<span class="mi">f(A)＝f(B)</span>。这一点不会因为函数变复杂而失效。</p>
+<p>真正会变的是运算顺序。比较下面两个：</p>
+<div class="formula">f( EW<sub>E</sub> ＋ p w<sub>p</sub> )</div>
+<div class="formula">f(EW<sub>E</sub>) ＋ f(p w<sub>p</sub>)</div>
+<p>前者先把内容和位置加起来、再过 <span class="mi">f</span>；后者先分别过 <span class="mi">f</span>、再相加。当 <span class="mi">f</span> 不是线性函数时，这两个结果通常不相等。这不是“相等的东西过函数后不相等”，而是本来就换成了两道不同的计算顺序。</p>
+</div>
+</details>
+</aside>
 <p>下面这个演示，能直接拧四个系数，每个 -1、0、1 三档，看输出怎么变。</p>
 <div class="demo-card" data-chapter="10" data-station="1" id="knobMatrixDemo"></div>
 <div id="soft-2"></div>
@@ -118,7 +139,7 @@
   </div>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：唯一通过五道题的 <span class="mi">W<sub>K</sub></span>，以及共用系数仍能产生不同查询结果。</p><p>下一篇接着看：研究分数差距怎样影响 softmax 比例。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：唯一通过五道题的 <span class="mi">W<sub>K</sub></span>，共用系数仍能产生不同查询结果；也把第 3 篇的三格资料卡接进了矩阵——<span class="mi">[E,p][W<sub>E</sub>;w<sub>p</sub>]＝EW<sub>E</sub>＋p w<sub>p</sub></span>，而 <span class="mi">E＋P</span> 只有在同维、共用 <span class="mi">W</span> 时才能用乘法分配律展开。</p><p>下一篇接着看：研究分数差距怎样影响 softmax 比例，以及维度变大后尺度怎么办。</p></div><nav class="nav-bar">
 <a href="chapter-09.html">← 第 9 篇</a>
 <a href="chapter-11.html">第 11 篇 →</a>
 </nav>
@@ -149,7 +170,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

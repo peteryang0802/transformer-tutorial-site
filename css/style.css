@@ -214,6 +214,95 @@ sup { vertical-align: 0.6em; }
 }
 .train-card p:last-child { margin-bottom: 0; }
 
+/* ===== 路线分级卡：正式主线 / 正式竞争 / 自由研究（D5） ===== */
+.route-card {
+    margin: 18px 0;
+    border: 1px solid #99f6e4;
+    border-left: 4px solid #0d9488;
+    border-radius: 10px;
+    background: #f0fdfa;
+    padding: 14px 18px;
+}
+.route-card .route-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f766e;
+    background: #ccfbf1;
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-bottom: 6px;
+}
+.route-card h3 { margin: 4px 0 8px; font-size: 16px; color: #134e4a; }
+.route-card p:last-child { margin-bottom: 0; }
+.route-card .route-boundary {
+    font-size: 13.5px;
+    color: #115e59;
+    background: #ccfbf1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 10px;
+}
+.route-card.free {
+    border-color: #c4b5fd;
+    border-left-color: #7c3aed;
+    background: #f5f3ff;
+}
+.route-card.free .route-label { color: #6d28d9; background: #ede9fe; }
+
+/* ===== 先猜先试卡 ===== */
+.guess-card {
+    margin: 16px 0;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #16a34a;
+    border-radius: 10px;
+    background: #f0fdf4;
+    padding: 12px 16px;
+}
+.guess-card .guess-label {
+    margin: 0 0 8px;
+    font-weight: 700;
+    color: #15803d;
+    font-size: 14px;
+}
+.guess-card p:last-child { margin-bottom: 0; }
+
+/* ===== 被反例检验的竞争方案折叠 ===== */
+details.competitor { border-color: #fdba74; }
+details.competitor > summary { color: #9a3412; }
+details.competitor .math-tag { background: #ea580c; }
+
+/* ===== 四色证据标记（D4）：💡人为设计 🧮手算 🔬实验 🧠训练/后人 ===== */
+.mk {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 1px 9px;
+    margin-right: 6px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.mk-idea  { background: #fef3c7; color: #92400e; }
+.mk-calc  { background: #dbeafe; color: #1e40af; }
+.mk-exp   { background: #dcfce7; color: #166534; }
+.mk-brain { background: #ede9fe; color: #5b21b6; }
+
+/* ===== 维度回收桥接卡（第10篇） ===== */
+.bridge-card {
+    margin: 18px 0;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    background: #eff6ff;
+    padding: 14px 18px;
+}
+.bridge-card h3 { margin: 4px 0 10px; color: #1e3a8a; font-size: 16px; }
+.bridge-card p:last-child { margin-bottom: 0; }
+.bridge-card .formula { background: #fff; }
+
 /* 标准矩阵示意：括号只括数字，行号列号在外面，手机上对齐 */
 .mtx-block {
     display: grid;

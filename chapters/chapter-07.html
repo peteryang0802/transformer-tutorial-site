@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 7 篇：把分数变成比例（softmax）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -37,6 +37,18 @@
 <p>可点积有时会算出负数。比如 -1 和 2，总和是 1，除完还是 -1 和 2。一份资料怎么能占 -100%？</p>
 <p>再比如 -1 和 1，总和是 0，连除都没法除。</p>
 <p>那就换思路：先把每个分数变成正数，再除以总和，这样总和一定为正，而且原来得分高的，变完还得排在前面。</p>
+<details class="collapse math-card competitor">
+<summary><span class="math-tag">竞争方案 · 清零</span> 负数直接当 0，行不行？</summary>
+<div class="collapse-content">
+<p>最简单的办法是 <span class="mi">max(0,s)</span>：负数一律记成 0，再除以总和。分数 <span class="mi">[4,0,-1]</span> 变成 <span class="mi">[4,0,0]</span>，得到 100%、0、0。</p>
+<p>它有两个要补的窟窿：</p>
+<ul class="bullet-list">
+<li>要是所有分数都为负，比如 <span class="mi">[-1,-2]</span>，清零后是 <span class="mi">[0,0]</span>，总和还是 0，得额外规定“全零时大家平均分”。</li>
+<li>-1 和 -100 都被抹成 0，“到底差多少”的程度丢了。</li>
+</ul>
+<p>所以清零在“至少有一个正分”时能用，但不是一条不用打补丁的完整规则。</p>
+</div>
+</details>
 <details class="collapse math-card">
 <summary><span class="math-tag">先留一个竞争者</span> 把最低分整体抬高，行不行？</summary>
 <div class="collapse-content">
@@ -60,7 +72,18 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 让所有数先变正，顺序照旧</h2>
-<p>试试平方？-3 原来比 -1 小，平方后变成 9 和 1，高低顺序反了。</p>
+<p>试试平方？先看顺序：-3 本来比 -1 小，平方后变成 9 和 1，高低反了过来。再把它真的归一化，问题更明显。取 <span class="mi">[4,0,-3]</span>：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>原始分</th><th>平方后</th><th>除以总和 25</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>16</td><td>64%</td></tr>
+<tr><td>0</td><td>0</td><td>0%</td></tr>
+<tr><td>-3</td><td>9</td><td>36%</td></tr>
+</tbody>
+</table>
+</div>
+<p>-3 是最不该被参考的负分，平方归一后反而拿走 36%，比 0 分还高。平方把“是负的”和“数很大”混在了一起：负得越多，有时平方反而越大。它不能直接当成“变正、还保持原意”的办法。</p>
 <p>再试试取指数：<span class="mi">e</span> 的任何次方都大于 0，而且分数越高，取指数的结果越大。</p>
 <p>算出指数后，再各自除以总和，这条路看起来可行。</p>
 <details class="collapse math-card">
@@ -102,6 +125,12 @@
 <div class="formula">
             softmax(<span class="mi">x<sub>i</sub></span>) = <span class="mi">e<sup>x<sub>i</sub></sup></span> ⁄ <span class="mi">Σ<sub>j</sub>e<sup>x<sub>j</sub></sup></span>
 </div>
+<div class="guess-card">
+  <p class="guess-label">先猜先试 · 所有分数一起加 100，比例该不该变？</p>
+  <p>先拿最朴素的“除以总和”试 <span class="mi">[3,2,-1]</span>。总和是 4，得到 75%、50%、-25%，还有负比例；每个数加 100 后变成 <span class="mi">[103,102,99]</span>，总和 304，约为 33.9%、33.6%、32.6%。</p>
+  <p>共同加一个数，比例却被整体摊平、几乎相等。可见“直接除以总和”不满足“平移不变”这个要求。</p>
+  <p>指数为什么能做到？因为 <span class="mi">e<sup>x+100</sup>＝e<sup>x</sup>·e<sup>100</sup></span>，分子分母里的 <span class="mi">e<sup>100</sup></span> 会整体约掉。先有“加共同常数不该改变相对比例”这个要求，再去找满足它的函数，指数是在连续、正值、严格递增等前提下落到的一类解。</p>
+</div>
 <aside class="math-boundary">
   <h3>边界：指数不是唯一的正值函数</h3>
   <p>“先变正，再归一化”这一步，不一定非要用指数。比如 <span class="mi">f(x)=x+√(x²+1)</span> 也始终为正，而且严格递增。</p>
@@ -128,7 +157,7 @@
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：softmax 算出的取用比例，以及按比例取回的向量。</p><p>下一篇接着看：用三道题检验这套打分是否可靠。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：softmax 算出的取用比例，以及按比例取回的向量。一路上淘汰了几个天真办法——清零在全负时要补补丁，平方会让大负分反过来拿高权重，直接除以总和对“共同加 100”很敏感。指数满足平移不变和顺序不变，但它不是唯一可能的正值函数，softmax 也不保证在任何分数下都更平均。</p><p>下一篇接着看：用三道题检验这套打分是否可靠。</p></div><nav class="nav-bar">
 <a href="chapter-06.html">← 第 6 篇</a>
 <a href="chapter-08.html">第 8 篇 →</a>
 </nav>
@@ -160,7 +189,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

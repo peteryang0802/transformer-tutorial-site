@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 9 篇：比例该乘在哪组数上（Value）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -51,7 +51,7 @@
 <li>加起来，约 [-0.119, 0.762]。</li>
 </ul>
 <p>这就是“小明”取回的向量。</p>
-<p>这一篇输入转 90° 算 <span class="mi">K</span>，<span class="mi">Q</span> 和 <span class="mi">V</span> 都直接用原输入。所以同一位置的 <span class="mi">Q</span> 和 <span class="mi">V</span> 数值一样，干的活却不同。</p>
+<p>在这组二维演示里，输入转 90° 算 <span class="mi">K</span>，<span class="mi">Q</span> 和 <span class="mi">V</span> 都直接用内容两格。所以同一位置的 <span class="mi">Q</span> 和 <span class="mi">V</span> 数值一样，干的活却不同。真实做法里 <span class="mi">Q、K、V</span> 各自由整张资料卡投影得到，矩阵写法在第 10 篇。</p>
 <p>借宝宝照片记分工：</p>
 <ul class="bullet-list">
 <li><span class="mi">Q</span> 像带去的问题。</li>
@@ -68,7 +68,7 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 回到长句：自注意力和并行</h2>
-<p>矩阵 <span class="mi">X</span> 有 31 行。从每个位置自己那行，分别得到 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，按句子顺序排成三张表，各 31 行、每行两格。</p>
+<p>矩阵 <span class="mi">X</span> 有 31 行。从每个位置的内容格分别得到 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，按句子顺序排成三张表，各 31 行；这组教学数里每行两格，真实维度由投影矩阵的输出列数决定。</p>
 <p>跟着“妹妹”查一次：</p>
 <ul class="bullet-list">
 <li>拿她的 <span class="mi">Q</span>，跟 31 处 <span class="mi">K</span>（含她自己）点积。</li>
@@ -78,7 +78,7 @@
 </ul>
 <p>31 个位置各查一次，就有 31 份结果。</p>
 <p>发起查询的 <span class="mi">Q</span> 和供查找的 <span class="mi">K</span>、<span class="mi">V</span> 都来自同一句话，这叫<strong>自注意力</strong>。“自”说的是，从自己的各处找线索。</p>
-<p>取回结果，再逐格加回本轮输入 <span class="mi">X</span>。</p>
+<p>在当前“内容两格＋座位号”的简化模型里，取回的内容只加回内容格，座位号不参与加权平均、留在自己的位置上；第 4 篇的事故，正是把座位格也拿去平均了。等第 10 篇把三格一起投影、第 12 篇进入完整向量表示后，加回的两份结果维度对齐，会逐格相加——那是另一套表示，和这里不矛盾。</p>
 <p class="tip-text">这里先记住一个代价：每个位置都要和所有位置算一次，所以注意力很灵活，但句子越长，计算和显存压力越大。</p>
 <p>各处用自己的输入，就能算出 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，不用等别人先算完，可以同时开工、同时查找，这叫<strong>并行计算</strong>。</p>
 <p>位置越多，这种“不用排队”的好处越明显：不用等前一个位置算完，整句的 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 和分数可以一起铺开算完。</p>
@@ -143,7 +143,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 5 篇：让“她”找到远处的“妹妹”</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 5 篇　让“她”找到远处的“妹妹”</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前面几篇我们把长句切成 31 个 Token，排成矩阵 <span class="mi">X</span>。每行向量加好了位置编码，也把前面两个 Token 的信息收进来，“讲”换“读”时“故事”会变。</p>
+<p>前面几篇我们把长句切成 31 个 Token，排成矩阵 <span class="mi">X</span>。每行是一张三格资料卡：前两格记词的内容，第三格记它坐在第几个位置；我们也试了把前面 Token 的信息收进来，“讲”换“读”时“故事”会变。</p>
 <p>可这里碰到麻烦：句子后半段的“她”，真正要找的“妹妹”不在它前面紧邻的两个 Token 里。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>打通远距离查找思路，并看清权重不同会取回不同结果。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 9–12 分钟</p></div>
 <div class="demo-card" id="recapTokenStrip"></div>
@@ -96,7 +96,20 @@
 <figcaption>候选不变，只改取用比例，混合结果就跟着变。</figcaption>
 </figure>
 <p>可配比写死，还是治标不治本。固定配方意味着“她”和“蓝色”依旧套同一套权重。</p>
-<p>我们想要更灵活的效果：</p>
+<p>在手调之前，先看一个不用填数的现成依据：距离。第 4 篇的 70%/30% 是人为试出来的；能不能定一条规矩，让座位远近自己决定比例？</p>
+<p>最朴素的一条：隔得越近，参考得越多，先给距离 <span class="mi">d</span> 记一个 <span class="mi">1/(1+d)</span>。拿第 4 篇句尾那两个邻居试，近邻 <span class="mi">d=1</span>、远邻 <span class="mi">d=2</span>：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>候选</th><th>距离 d</th><th>原始分 1/(1+d)</th><th>除以总和 5/6 后</th></tr></thead>
+<tbody>
+<tr><td>近邻（第 29 位）</td><td>1</td><td>1/2</td><td>3/5 ＝ 60%</td></tr>
+<tr><td>远邻（第 28 位）</td><td>2</td><td>1/3</td><td>2/5 ＝ 40%</td></tr>
+</tbody>
+</table>
+</div>
+<p>这跟第 4 篇的 70%/30% 不是同一个数。70/30 是人手定的试验值，60/40 是这条距离规则算出来的。两条都只是候选：谁取回的结果更有用，现在还没有评价标准，不能说哪个一定对。</p>
+<p>距离规则的好处是省事：座位一排好，每个位置该占多少就自动出来，不用逐格手填。可它眼里只有远近。要是两个候选离当前词一样远，它给的比例就只能相同——哪怕当前这个词是“他”还是“她”，要找的人根本不是同一个。这个窟窿，下一篇用一个具体句子来戳。</p>
+<p>除了距离，我们还想要更灵活的效果：</p>
 <ul class="bullet-list">
 <li>处理“她”、需要找人时，自动给“妹妹”高权重。</li>
 <li>处理“蓝色”、需要找物品时，自动给“封面”高权重。</li>
@@ -106,7 +119,7 @@
 <div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：直接访问全句的思路，以及不同权重会产生不同结果。</p><p>下一篇接着看：让电脑自己算匹配分。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：直接访问全句的思路；权重既可以手调，也可以先按距离规则 <span class="mi">1/(1+d)</span> 自动算。</p><p>但距离只看远近、不看内容，一样远的两个人它分不开。下一篇就让“他/她”同距不同指的句子把这个问题逼出来，再看电脑怎样按“当前要找什么”算匹配分。</p></div><nav class="nav-bar">
 <a href="chapter-04.html">← 第 4 篇</a>
 <a href="chapter-06.html">第 6 篇 →</a>
 </nav>
@@ -141,7 +154,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

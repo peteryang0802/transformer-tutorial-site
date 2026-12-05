@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 8 篇：分开“我查”和“被查”（Key）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 8 篇　分开“我查”和“被查”：Key</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前 7 篇我们把长句拆成 31 个 Token，起始向量加位置向量，得到句子表 <span class="mi">X</span>。又用 <span class="mi">Q</span> 点积打分、softmax 换比例、合成资料。</p>
+<p>前 7 篇我们把长句拆成 31 个 Token，每个 Token 做成“两格内容＋一个座位号”的资料卡 <span class="mi">X＝[E,p]</span>；为了手算，打分时先取内容两格，用 <span class="mi">Q</span> 点积、softmax 换比例、合成资料。这一篇继续用这组二维内容向量，看 <span class="mi">Q</span> 和 <span class="mi">K</span> 为什么要分开。</p>
 <p>可换几个人来查，这套打分还管用吗？这一篇拿借书这件事出三道题，一起验一验。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用三道互查题，暴露正反查同分时的矛盾。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 10–12 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
@@ -79,7 +79,7 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 先分开“我查”和“被查”</h2>
-<p>“我去查”时，还是拿当前位置的输入向量当查询 <span class="mi">Q</span>。</p>
+<p>“我去查”时，先拿当前位置的内容两格当查询 <span class="mi">Q</span>（三格怎样一起投影，第 10 篇细算）。</p>
 <p>“别人来查我”时，从同一个输入另算一组数，专门拿来跟对方的 <span class="mi">Q</span> 比。这组数叫<strong>键向量</strong>（Key，记作 <span class="mi">K</span>）。</p>
 <p>“小明”查“借给”，用小明的 <span class="mi">Q</span> 和借给的 <span class="mi">K</span>。反过来“借给”查“小明”，用借给的 <span class="mi">Q</span> 和小明的 <span class="mi">K</span>。</p>
 <p>两次都是点积，可拿去相乘的是两套搭配，分数就有机会不一样了。</p>
@@ -157,7 +157,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

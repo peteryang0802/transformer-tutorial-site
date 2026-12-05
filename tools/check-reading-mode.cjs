@@ -41,7 +41,7 @@ for (let n = 1; n <= 18; n += 1) {
   const text = plain(outside);
 
   if (!html.includes('reading-mode.js?v=')) failures.push(`${n}: missing reading-mode script`);
-  if (!html.includes('css/style.css?v=20261205-r11')) failures.push(`${n}: missing current style version`);
+  if (!html.includes('css/style.css?v=20261205-r12')) failures.push(`${n}: missing current style version`);
   if (/<details\b[^>]*\bopen\b/i.test(html)) failures.push(`${n}: a details block is open on first load`);
 
   if (n === 3) {

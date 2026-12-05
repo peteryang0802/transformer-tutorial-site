@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 6 篇：带着问题去找（Query）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 6 篇　带着问题去找：Query 和点积</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>我们把一句话拆成 31 个 Token、转向量、加位置，又让每个位置能直接拿到句子里任意 Token 的向量。可到底参考哪些词、权重占多少，都是我们手动设定的，不可能每句话都靠人工调。这一篇想试试，能不能让每个 Token 按自己的需要，自己选要关注什么。</p>
+<p>我们把一句话拆成 31 个 Token，每行做成“内容两格＋座位号”的资料卡，又让每个位置能直接拿到句中任意 Token。可到底参考哪些词、权重占多少，前面要么靠手调，要么靠只看远近的距离规则。这一篇先让距离规则在“他/她”上碰个壁，再试一条新路：让当前词带着“要找什么”去打分。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让电脑用当前位置的 <span class="mi">Q</span> 自动给候选资料打匹配分。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 9–12 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -31,7 +31,28 @@
 <li>读“蓝色”，问题换成“什么东西是蓝的”，去关联“封面”。</li>
 </ul>
 <p>问题不一样，要找的线索就不一样。所以不能只看手上有什么素材，还得带上“我现在要找什么”。</p>
-<p>第3篇试过，把内容和位置放到相乘的两格里，<span class="mi">ep</span> 就有机会把两者连起来。现在要连的是“我要找什么”和“资料里有什么”，也可以先试同一招：对应格相乘，再把乘积加起来。</p>
+<p>还有更难分的：就算都在找人，“他”和“她”要找的具体人也会整个翻转。看同一个因果句的两个版本，前面的词和座位完全一样，只有句尾一个字不同：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>句尾当前词</th><th>到小明、妹妹的距离</th><th>距离规则给出的权重</th><th>实际该找谁</th></tr></thead>
+<tbody>
+<tr><td>“……因为<strong>他</strong>”</td><td>两句完全相同</td><td>同一组，不随句尾的字变</td><td>小明</td></tr>
+<tr><td>“……因为<strong>她</strong>”</td><td>两句完全相同</td><td>和上一句完全相同</td><td>妹妹</td></tr>
+</tbody>
+</table>
+</div>
+<p>位置一个没动，距离规则眼里的远近就一个没动；可正确的人随“他/她”翻了过来。距离能回答“谁近”，回答不了“这一次该找谁”。当前词的内容——是“他”还是“她”、是“她”还是“蓝色”——必须进到打分里。</p>
+<p>那就让当前词带一个“我要找什么”的向量，和每份资料的内容格逐格相乘、再加起来。先只取资料卡的前两格内容来算；第三格座位号怎么参与匹配，后面单独处理。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">为什么先不把座位号乘进去</span> 第三格的数太大，会把内容淹没</summary>
+<div class="collapse-content">
+<p>假设当前查询的位置格是 10，封面的资料卡是 <span class="mi">[0,4,11]</span>、小明是 <span class="mi">[4,0,20]</span>（这里的座位是为看尺度问题设的示意值）。如果三格原样相乘再相加：</p>
+<div class="formula">[0,1,10]·[0,4,11] ＝ 0＋4＋110 ＝ 114</div>
+<div class="formula">[0,1,10]·[4,0,20] ＝ 0＋0＋200 ＝ 200</div>
+<p>单看内容两格，查询第二格是 1、封面第二格是 4，本该是封面更合拍，内容分是 4 对 0。可座位号是十几、二十的大数，光位置相乘就贡献 110、200，把内容的 4 整个盖过去，离得远的小明反而靠 200 赢了。</p>
+<p>所以“把位置存进资料卡”不等于“匹配时把原始座位号直接点积”。这一篇先用内容格把查询机制跑通；位置要进匹配，得先决定怎么缩放、怎么和内容组合，这是第 10、11 篇的事。存储、匹配、传递，先分开看。</p>
+</div>
+</details>
 <p>人为约定两格的意思：第一格记“找人物”，第二格记“找物品颜色”。先看“她”找人物：</p>
 <div class="formula">[1,0]·[4,0]＝1×4＋0×0＝4</div>
 <div class="formula">[1,0]·[0,4]＝1×0＋0×4＝0</div>
@@ -119,6 +140,14 @@
 <p>重点关注的对象，跟着换了。</p>
 <p>候选完全没变，只换了查询 <span class="mi">Q</span>，结果就变。死板的固定配比，终于能跟着“当前要找什么”灵活变化。</p>
 <p>这套办法暂且叫<strong>Q 点积匹配法</strong>。</p>
+<aside class="route-card compete">
+<p class="route-label">正式竞争方案 · 相对距离与距离偏置</p>
+<h3>不看内容，把远近直接写进分数，行不行？</h3>
+<p>第 5 篇的 <span class="mi">1/(1+d)</span> 是一条能独立跑的路线：权重只由相对距离 <span class="mi">|i-j|</span> 决定，简单、可算，也不用等参数被调出来。</p>
+<p>“他/她”那句已经露出它的边界：两个版本距离完全相同，正确指代却随当前词的内容翻转。纯距离函数对着同一排位置，只能给出同一组权重，没法跟着“这次找谁”变。</p>
+<p>还有一种折中：内容分照算，再把距离作为一项附加偏置，例如 <span class="mi">s<sub>ij</sub>＝q<sub>i</sub>·k<sub>j</sub>−λ|i−j|</span>（<span class="mi">λ≥0</span>），近的位置适当占优，最后取舍由内容分和距离项一起决定。它是可以和主线并排跑、互相对照的正式方案，不是只在折叠里提一句的番外。</p>
+<p class="route-boundary">第一册还没有训练和公平评价，不能判定它和纯内容匹配谁的实际效果更好。第 18 篇会对照真实历史：2017 年的原版主要用绝对位置编码，后来也出现了专门的相对位置办法。</p>
+</aside>
 <figure class="tutorial-figure">
 <img alt="她的Q[1,0]匹配妹妹4分封面0分，蓝色的Q[0,1]匹配妹妹0分封面4分，资料不变换Q结果就变" class="zoomable" height="477" loading="lazy" src="../assets/images/img-19.webp" width="1100"/>
 <figcaption>资料没换，只换“这次谁来问”，匹配结果就整个反过来。</figcaption>
@@ -128,7 +157,7 @@
 <div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：用 <span class="mi">Q</span> 和候选向量点积，匹配分会随查询变化。</p><p>下一篇接着看：把点积分转成总和为 1 的比例。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：距离只回答“谁近”，在“他/她”同距不同指的句子上不够用；让当前词的内容成为 <span class="mi">Q</span>、和候选内容格点积，分数才会跟着“这次找谁”变。原始座位号太大，先不直接进点积。相对距离和距离偏置作为正式竞争方案留着，不判死刑。</p><p>下一篇接着看：把有正有负的点积分，转成总和为 1 的比例。</p></div><nav class="nav-bar">
 <a href="chapter-05.html">← 第 5 篇</a>
 <a href="chapter-07.html">第 7 篇 →</a>
 </nav>
@@ -159,7 +188,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>第 17 篇：回答时回查原句（交叉注意力）</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
-<link href="../css/style.css?v=20261205-r11" rel="stylesheet"/>
+<link href="../css/style.css?v=20261205-r12" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
 <body>
@@ -87,7 +87,7 @@
 <li>发问的 <span class="mi">Q</span> 来自回答。</li>
 <li>供比对的 <span class="mi">K</span> 和供取用的 <span class="mi">V</span> 来自原句。</li>
 </ul>
-<p>这种从一份文字发问、到另一份文字里找线索的办法，叫<strong>交叉注意力</strong>。</p>
+<p>这种从一份文字发问、到另一份文字里找线索的办法，叫<strong>交叉注意力</strong>。这里“发问的 Q”来自回答端，“被查的 K、V”来自原句端；两端用的都是前面投影、多头和 FFN 之后的表示，这组教学数为四格，独立于第 3 篇的原始三格。</p>
 <p>别和第 12 篇的多头搞混：</p>
 <ul class="bullet-list">
 <li>多头：同一份资料分几路看。</li>
@@ -373,7 +373,7 @@
 <script src="../js/research-lab-defs.js?v=20261205-audit1"></script>
 <script src="../js/research-lab-defs-2.js?v=20261205-audit2"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261205-audit1"></script>
+<script src="../js/chapter-lineage.js?v=20261205-line12"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>
