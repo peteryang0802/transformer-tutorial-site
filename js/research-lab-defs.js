@@ -85,7 +85,7 @@
 
   defs['chapter-01'] = {
     title: '第 1 篇实验：自己决定合并几轮',
-    intro: '教学语料取“故事书”3 次、“故事会”1 次。第一轮先合“故｜事”，第二轮再合“故事｜书”。',
+    intro: '这里演示的是“学规则”：在给定语料（“故事书”3 次、“故事会”1 次）上统计合并，第一轮先合“故｜事”，第二轮再合“故事｜书”。学好之后拿规则去切没见过的新句子，是另一阶段；切出的“故事”仍查词表编号 11。',
     watch: '#bpeDemo',
     params: [{ key: 'rounds', label: 'BPE 合并轮数', min: 0, max: 2, step: 1, value: 0, digits: 0 }],
     presets: [{ label: '逐字切开', set: { rounds: 0 }, abl: { noMerge: true } }, { label: '合并两轮', set: { rounds: 2 }, abl: { noMerge: false } }],

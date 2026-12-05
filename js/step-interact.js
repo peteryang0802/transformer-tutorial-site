@@ -850,11 +850,15 @@
         container.appendChild(el('p', 'gst-text',
             '原有格子的数保留，新加的格子仍只取 −1、0、1。选格数，看某一处拿走超过 95% 的次数：'));
 
-        var stats = [
-            { g: '2 格', cnt: '1,128 回', pct: 5.6, cls: 'low' },
-            { g: '8 格', cnt: '6,899 回', pct: 34.5, cls: 'mid' },
-            { g: '128 格', cnt: '16,328 回', pct: 81.6, cls: 'high' }
-        ];
+        var dims = [2, 8, 128];
+        // 逐维枚举/卷积得到的理论概率（%）；缩放后只单列 128 格的结果，其余不臆造
+        var theo = {
+            2: { before: 5.487, after: null, cls: 'low' },
+            8: { before: 34.300, after: null, cls: 'mid' },
+            128: { before: 81.456, after: 0.1694, cls: 'high' }
+        };
+        // 同一批随机点积同时统计缩放前/后，结果按维度缓存
+        var sim = {};
         var statWrap = el('div', 'gst-statwrap');
         container.appendChild(statWrap);
         var pickerWrap = el('div', 'sp-picker-wrap');
@@ -865,20 +869,33 @@
         var currentStat = 0;
         function renderStat(i) {
             currentStat = i;
-            var s = stats[i];
+            var dim = dims[i];
+            var t = theo[dim];
+            var r = sim[dim];
+            var afterTheo = (t.after == null) ? '未单列' : t.after.toFixed(4) + '%';
+            var beforeSim = r ? r.bp.toFixed(2) + '%' : '点下方按钮跑';
+            var afterSim = r ? r.ap.toFixed(3) + '%' : '同一批跑完显示';
             statBody.innerHTML =
-                '<div class="gst-statcard ' + s.cls + '">' +
-                '<p class="gst-statg">每个向量 ' + s.g + '</p>' +
-                '<p class="gst-statcnt">超过 95%：<b>' + s.cnt + '</b></p>' +
-                '<div class="gst-bartrack"><span class="gst-barfill" style="width:' + s.pct + '%"></span></div>' +
-                '<p class="gst-statpct">占两万回 <b>' + s.pct + '%</b></p></div>';
+                '<div class="gst-statcard ' + t.cls + '">' +
+                '<p class="gst-statg">每个向量 ' + dim + ' 格（d<sub>k</sub>=' + dim + '）</p>' +
+                '<p class="gst-statcnt">缩放前，某一处超过 95%：模拟 <b>' + beforeSim + '</b></p>' +
+                (r ? '<p class="gst-statpct">' + r.bc.toLocaleString('en-US') + ' / 20,000 回</p>' : '') +
+                '<div class="gst-bartrack"><span class="gst-barfill" style="width:' + (r ? r.bp : t.before) + '%"></span></div>' +
+                '<p class="gst-statpct">理论概率约 <b>' + t.before.toFixed(3) + '%</b></p>' +
+                '<div style="height:1px;background:#e5e7eb;margin:10px 0"></div>' +
+                '<p class="gst-statcnt">同一批分除以 √' + dim + ' 后：模拟 <b>' + afterSim + '</b></p>' +
+                (r ? '<p class="gst-statpct">' + r.ac.toLocaleString('en-US') + ' / 20,000 回</p>' : '') +
+                '<p class="gst-statpct">缩放后理论约 <b>' + afterTheo + '</b></p>' +
+                '</div>';
             markDone(container);
         }
-        makePicker(pickerWrap, stats.map(function (s) { return s.g; }), 0, renderStat);
+        makePicker(pickerWrap, dims.map(function (d) { return d + ' 格'; }), 0, renderStat);
         renderStat(0);
 
-        function runRandomStats(dim) {
-            var count = 0;
+        // 同一批随机点积，同时记录缩放前、后的“一处超过 95%”次数。
+        // 两候选 softmax 最大权重 > 0.95，等价于 |s1-s2| > ln(0.95/0.05)=ln19。
+        function runDim(dim) {
+            var bc = 0, ac = 0, threshold = Math.log(19), scale = Math.sqrt(dim);
             for (var n = 0; n < 20000; n++) {
                 var s1 = 0, s2 = 0;
                 for (var j = 0; j < dim; j++) {
@@ -886,27 +903,27 @@
                     s1 += q * (Math.floor(Math.random() * 3) - 1);
                     s2 += q * (Math.floor(Math.random() * 3) - 1);
                 }
-                var m = Math.max(s1, s2);
-                var w1 = Math.exp(s1 - m), w2 = Math.exp(s2 - m);
-                if (Math.max(w1, w2) / (w1 + w2) > 0.95) count++;
+                var diff = Math.abs(s1 - s2);
+                if (diff > threshold) bc++;
+                if (diff / scale > threshold) ac++;
             }
-            return count;
+            return { bc: bc, ac: ac, bp: bc / 20000 * 100, ap: ac / 20000 * 100 };
         }
-        var rerunBtn = el('button', 'run-btn gst-rerun', '重新随机跑两万回');
+        var rerunBtn = el('button', 'run-btn gst-rerun', '在当前格数上重新随机跑两万回（缩放前后同批）');
         rerunBtn.type = 'button';
         rerunBtn.addEventListener('click', function () {
-            var dims = [2, 8, 128];
-            var count = runRandomStats(dims[currentStat]);
-            var pct = Math.round(count / 20000 * 1000) / 10;
-            stats[currentStat].cnt = count.toLocaleString('en-US') + ' 回';
-            stats[currentStat].pct = pct;
-            stats[currentStat].cls = pct >= 70 ? 'high' : (pct >= 20 ? 'mid' : 'low');
+            var dim = dims[currentStat];
+            sim[dim] = runDim(dim);
             renderStat(currentStat);
         });
         container.appendChild(rerunBtn);
 
+        // 首次进入先真实跑一次 2 格，避免把写死的百分数当成模拟结果
+        sim[2] = runDim(2);
+        renderStat(0);
+
         container.appendChild(el('p', 'gst-concl',
-            '格数越多，“几乎全用一处”越常见；这里的百分数统计的是查询次数，不是某一处的取用比例。初始数字是固定种子的课堂模拟，点按钮可另跑一组随机数。'));
+            '格数越多，“几乎全用一处”越常见。模拟在同一批 20,000 组点积上分别统计缩放前、后；理论概率来自逐维枚举与卷积（见上方折叠卡），换一批随机数会有小幅波动。这里的百分数是“某一处权重超过 95% 的查询占比”，不是某一处的具体取用比例。'));
     }
 
     /* ============================================================
@@ -1130,17 +1147,19 @@
         makePicker(pickerWrap, spreads.map(function (s) { return s.g; }), 0, paintSpread);
         paintSpread(0);
 
-        // 二、缩放前后对照
-        container.appendChild(el('h3', 'ss-part-title', '二、128 格两万回：缩放前后对照'));
+        // 二、缩放前后理论概率对照（同批随机模拟见上一张统计卡的 128 格）
+        container.appendChild(el('h3', 'ss-part-title', '二、128 格：缩放前后的理论概率'));
         var scaleNote = el('p', 'ss-note');
-        scaleNote.innerHTML = 'QK 数字不动，只把匹配分除以 <span class="mi">√d</span>，看“几乎全用一处”的变化：';
+        scaleNote.innerHTML = 'QK 数字不动，只把匹配分除以每个头的匹配宽度 <span class="mi">√d<sub>k</sub></span>（128 格时为 <span class="mi">√128</span>）。下面是逐维枚举/卷积的理论概率：';
         container.appendChild(scaleNote);
         var beforeAfter = el('div', 'ss-ba');
         beforeAfter.innerHTML =
-            '<div class="ss-ba-card before"><b>缩放前</b><p>分差大，容易全用一处</p><span class="ss-ba-num">81.6%</span></div>' +
+            '<div class="ss-ba-card before"><b>缩放前</b><p>分差大，容易全用一处</p><span class="ss-ba-num">约 81.456%</span></div>' +
             '<span class="ss-ba-arrow">→</span>' +
-            '<div class="ss-ba-card after"><b>缩放后</b><p>差距压下，配比回到柔和</p><span class="ss-ba-num">明显减少</span></div>';
+            '<div class="ss-ba-card after"><b>缩放后</b><p>差距压下，配比回到柔和</p><span class="ss-ba-num">约 0.1694%</span></div>';
         container.appendChild(beforeAfter);
+        container.appendChild(el('p', 'ss-note',
+            '这两个是理论值。把上一张统计卡切到“128 格”并运行，会在同一批 20,000 组随机点积上同时给出缩放前、后的模拟比例，随机结果会围绕理论值小幅波动，不是固定的 81.6%。'));
     }
 
     /* ============================================================
