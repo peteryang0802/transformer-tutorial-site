@@ -209,7 +209,7 @@
 <p>要说明白：前面用 <span class="mi">a、b</span> 两个 0/1 值讲 AND、OR，是为了把“线性乘加不够、需要一次弯折”这件事单独拆出来的最小逻辑例。真实那台模型不会先把一整句压成“妈妈买没买、封面蓝不蓝”两个逻辑值再判 AND；它手里始终是 31 行向量，顺序是注意力、残差加回、层归一化整理，然后才进 FFN。归一化放在加法前还是加法后，是两种都有人用的安排，第 15 篇会再交代；这一册先走“加回后整理、再交 FFN”这条线。</p>
 <figure class="tutorial-figure">
 <img alt="照第13篇办法，先把注意力查回的数加进这一行，整理后再算FFN" class="zoomable" height="636" loading="lazy" src="../assets/images/img-70.webp" width="1100"/>
-<figcaption>FFN 算完，照样加回。</figcaption>
+<figcaption>FFN 算完，照样加回。这张图重点摆残差加号和 FFN 的先后，层归一化没有逐格展开；完整顺序是注意力→加回→整理→FFN→加回→再整理，别把“省略了整理的格子”误读成“没有整理”。</figcaption>
 </figure>
 <p>图先把位置关系摆清楚。下面再用分步演示，把整条编码器流程走一遍。</p>
 <div class="demo-card" data-chapter="14" data-station="3" id="encoderFlowDemo"></div>
