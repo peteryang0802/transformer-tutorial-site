@@ -59,7 +59,7 @@
 <div class="collapse-content">
 <p>比如分数是 <span class="mi">[4,0]</span>，最低分是 0。给每个数都加 1，得到 <span class="mi">[5,1]</span>，再除以总和 6：</p>
 <div class="formula">[5/6, 1/6] ≈ [83.3%, 16.7%]</div>
-<p>没有负数，总和为 1，大小顺序也没变。眼前这道题，它能过。</p>
+<p>没有负数，总和为 1，大小顺序也没变。眼前这道题，它能过。不过要看清：原来 <span class="mi">[4,0]</span> 直接按总和分是 <span class="mi">100%∶0%</span>，垫成 <span class="mi">[5,1]</span> 后变成 <span class="mi">83.3%∶16.7%</span>——“给最低分垫 1”是人为选的规则，它确实改变了两个候选之间的悬殊程度，不是什么都没动。</p>
 <p>先分清第一件事：<strong>全体加同一个常数（平移）</strong>。如果把抬高量固定写成“把最低分抬到 1”，即 <span class="mi">u<sub>i</sub>＝s<sub>i</sub>−min(s)＋1</span>，那么所有分数一起加 <span class="mi">c</span> 时，最小值也跟着加 <span class="mi">c</span>，代进去 <span class="mi">u<sub>i</sub></span> 并不变。所以平移不变这一关，抬高后的非负分数本身能过；后面的 softmax 也能过。真正对整体加常数敏感的，是“不先减最小值、直接拿原始分除以总和”，前面 +100 把比例摊平的例子就是那种做法。</p>
 <p>再看第二件事：<strong>候选集合扩大</strong>，它和全体平移不是同一回事。若分数变成 <span class="mi">[4,0,-4]</span>，为了让新来的最低分 -4 也抬到 1，要整体加 5，得到 <span class="mi">[9,5,1]</span>。原来前两名的比从 <span class="mi">5∶1</span> 变成 <span class="mi">9∶5</span>：新候选进了分母，最低分一变，抬高量也跟着变。</p>
 <div class="table-scroll">

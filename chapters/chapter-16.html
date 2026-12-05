@@ -75,6 +75,17 @@
 <div class="formula">
             盖住的位置 <span class="mi">x</span> ← <span class="mi">−∞</span>，于是 <span class="mi">e<sup>−∞</sup></span> = 0
         </div>
+<details class="collapse math-card">
+<summary><span class="math-tag">实现边界</span> 不填 −∞，换一种写法行不行？</summary>
+<div class="collapse-content">
+<p>“在算比例之前把禁项挡住”是这台教学机器的具体选择，不是唯一顺序。目标只有一个：不许看的位置最终权重为 <span class="mi">0</span>，合法位置之间的相对比例不变。常见的等价写法还有：</p>
+<ul class="bullet-list">
+<li><strong>只在允许集合上算</strong>：这一行根本不把未来位置放进候选，分母只对允许的几个位置求指数和，结果和填 <span class="mi">−∞</span> 相同。</li>
+<li><strong>先算再清零、重新归一化</strong>：先得到权重，把禁项那几项置 <span class="mi">0</span>，再让剩下的权重除以它们的总和。数学上也能达到目的；但工程上要小心浮点下溢——分数很大或很小时，指数可能先被算成 <span class="mi">0</span> 或溢出，所以真实代码更常在 softmax 前用一个足够大的负数（比如 <span class="mi">−10<sup>9</sup></span>）屏蔽，而不是真的用负无穷。</li>
+</ul>
+<p>所以要记的是“允许集上的归一化”这件事，具体在第几步置零、用什么有限负数近似，会随代码实现变化。</p>
+</div>
+</details>
 <p>已经写出来的内容，能影响后续。</p>
 <p>没生成的内容，不能反过来给前面传信息。</p>
 <p>这叫<strong>因果掩码</strong>。</p>

@@ -91,12 +91,26 @@
     presets: [{ label: '逐字切开', set: { rounds: 0 }, abl: { noMerge: true } }, { label: '合并两轮', set: { rounds: 2 }, abl: { noMerge: false } }],
     ablations: [{ key: 'noMerge', label: '拆掉合并器', value: true, help: '一个汉字就是一个 Token，不再统计相邻组合。' }],
     compute: function (s) {
-      var rounds = s.abl.noMerge ? 0 : Math.round(s.params.rounds);
+      var noMerge = !!s.abl.noMerge;
+      var rounds = noMerge ? 0 : Math.round(s.params.rounds);
       var tokens = rounds === 0 ? ['故', '事', '书', '故', '事', '会'] : rounds === 1 ? ['故事', '书', '故事', '会'] : ['故事书', '故事', '会'];
+      var stopNote;
+      var stopReason;
+      if (noMerge) {
+        stopNote = '<p class="rl-note">合并器已拆掉：不统计相邻频率，也不做任何合并。</p>';
+        stopReason = '合并器关闭';
+      } else if (rounds >= 2) {
+        stopNote = '<p class="rl-note">停止原因：约定的 2 轮已经走完，是“轮数预算用完”，不是“故事｜会”频率不合格。这台简单合并器没有最低频率门槛；第二轮后“故事｜会”仍相邻 1 次，若允许再跑一轮，它会被合成“故事会”。频率只决定谁先被合并；什么时候停，可以由轮数、频率阈值或“没有相邻对了”分别决定。</p>';
+        stopReason = '到约定轮数（预算停止）';
+      } else {
+        stopNote = '<p class="rl-note">当前是第 ' + rounds + ' 轮，还没走完约定的 2 轮。</p>';
+        stopReason = '进行中（预算 2 轮）';
+      }
       return {
         html: '<p class="rl-result-line rl-token-line">' + tokens.map(function (t) { return '<span class="rl-token">' + t + '</span>'; }).join('<span class="rl-token-sep">|</span>') + '</p>' +
-          table(['轮次', '这一轮做什么'], [['0', '逐字切开'], ['1', '“故｜事”相邻 4 次，先合成故事'], ['2', '“故事｜书”相邻 3 次，再合成故事书']].slice(0, rounds + 1)),
-        obs: [{ label: '合并轮数', value: rounds }, { label: '两个词的切分', value: tokens.join(' / ') }]
+          table(['轮次', '这一轮做什么'], [['0', '逐字切开'], ['1', '“故｜事”相邻 4 次，先合成故事'], ['2', '“故事｜书”相邻 3 次，再合成故事书']].slice(0, rounds + 1)) +
+          stopNote,
+        obs: [{ label: '合并轮数', value: rounds }, { label: '停止原因', value: stopReason }, { label: '两个词的切分', value: tokens.join(' / ') }]
       };
     },
     code: function (s) {
@@ -128,7 +142,7 @@
       hint: '先合“故事”，第二轮才有“故事｜书”。统计频率不等于理解词义。',
       check: function (s) {
         var r = s.abl.noMerge ? 0 : s.params.rounds;
-        return { ok: r >= 2 && !s.abl.noMerge, text: r >= 2 ? '是，两轮。电脑只按相邻频率合并；“故事会”没有继续合，是因为这组语料里“故事｜会”的频率不够。' : '再把合并轮数加到 2，并恢复合并器。' };
+        return { ok: r >= 2 && !s.abl.noMerge, text: r >= 2 ? '对，两轮后“故事书”成了一个 Token。“故事会”没继续合，不是频率不够或不合格：这台演示没有最低频率门槛，而是约定的两轮已经用完；前两轮“故｜事”4 次、“故事｜书”3 次，都排在“故事｜会”1 次前面。若再给一轮，剩下的“故事｜会”会被合并。频率决定先后，停止原因（轮数预算、频率阈值或没有相邻对）要另外说清。' : '再把合并轮数加到 2，并恢复合并器。' };
       }
     }
   };
@@ -500,7 +514,7 @@
         if (!s.flags.ch8SawSharedFail) {
           return { ok: false, text: '三题现在都过了，可这是打开实验时的初始状态，你还没看过“共用 K”那一步。请先切到“共用 K=X”看到至少一题没过，再切回来；走过完整的先死后生，才算完成这道对照。' };
         }
-        return { ok: true, text: '这就走完了：先在共用 K 时看到 A>B>C>A 的死结，再用独立的 K=[b,-a] 让三题都通过。这个固定变换仍是教学特例；第 10 篇会把它写成可学习的系数矩阵。' };
+        return { ok: true, text: '这就走完了：先在共用 K 时看到 A>C>B>A（也就是 A>C、C>B、B>A 绕一圈）的死结，再用独立的 K=[b,-a] 让三题都通过。这里 A、B、C 是正文给三道题分数起的名字；这个固定变换仍是教学特例，第 10 篇会把它写成可学习的系数矩阵。' };
       }
     }
   };
