@@ -95,6 +95,27 @@
 <p>同一列的 31 行，共用这一对。</p>
 <p>按行标准化，加上按列乘加，合起来叫<strong>层归一化</strong>（Layer Normalization，LN）。</p>
 <p>它是一种常用的归一化办法，但不是唯一的，第一册也不证明它最优。还存在只缩放、不减均值的简化做法，归一化放在加法前还是加法后也有不同安排；这些真实世界里的具体名字和取舍，留到最后一篇的对照表。选哪种、实际效果如何，要结合训练过程和具体任务公平比较；这里先把 LN 当成一件工程工具：把每行尺度拉回相近范围，并预留按列乘加的系数（这一册仍由人给定）。</p>
+
+<details class="collapse math-card">
+<summary><span class="math-tag">先猜后看</span>LN 把输入整理好了，再把 W<sub>K</sub> 放大 10 倍，K 还会不会跟着大？</summary>
+<p>先猜：固定这一行 <span class="mi">X</span> 不变，整理也照做，只把投影矩阵 <span class="mi">W<sub>K</sub></span> 整体乘 10，算出来的 <span class="mi">K</span> 是不变、变大 10 倍，还是被 LN 压回去？</p>
+<p>用一个好算的极简例，数字是为演示设的，不是训练参数。设整理后的 <span class="mi">X＝[1,1]</span>，<span class="mi">W<sub>K</sub></span> 先取单位阵 <span class="mi">[[1,0],[0,1]]</span>：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>做法</th><th>W<sub>K</sub></th><th>K＝XW<sub>K</sub></th></tr></thead>
+<tbody>
+<tr><td>原样</td><td>[[1,0],[0,1]]</td><td>[1,1]</td></tr>
+<tr><td>W<sub>K</sub> 整体乘 10</td><td>[[10,0],[0,10]]</td><td>[10,10]</td></tr>
+</tbody>
+</table>
+</div>
+<p>这不是巧合。矩阵乘法对常数倍可以提出来：</p>
+<div class="formula">X(cW<sub>K</sub>)＝c(XW<sub>K</sub>)</div>
+<p><span class="mi">c＝10</span> 时，<span class="mi">K</span> 的每一格都跟着乘 10。</p>
+<p>关键在顺序。这一册的 LN 位于残差加回之后、乘 <span class="mi">W<sub>K</sub></span> 之前，它整理的是进投影前的 <span class="mi">X</span>；<span class="mi">W<sub>K</sub></span> 是整理之后才乘上去的，LN 管不到矩阵本身被故意放大。把 <span class="mi">X</span> 整体放大、平移，LN 大多能剔除（正比例缩放受很小的 <span class="mi">ε</span> 影响，近似不变）；可单独放大 <span class="mi">W<sub>K</sub></span>，放大仍会线性传到 <span class="mi">K</span> 和后面的分数。</p>
+<p>所以“输入被整理过”不等于“后面的权重不会放大分数”。真实模型还要靠初始化、第 11 篇的除以 <span class="mi">√d<sub>k</sub></span>、训练和权重约束一起管；除以 <span class="mi">√d<sub>k</sub></span> 压的是维度变多带来的点积起伏，并不是允许随便把 <span class="mi">W<sub>K</sub></span> 放大。想分开验证，就一次只动一个变量：先固定 <span class="mi">W<sub>K</sub></span> 改 <span class="mi">X</span> 的整体尺度，再固定 <span class="mi">X</span> 改 <span class="mi">W<sub>K</sub></span>。</p>
+</details>
+
 <div class="demo-card" data-chapter="15" data-station="2" id="layerFlowDemo"></div>
 <div id="soft-3"></div>
 </section>
