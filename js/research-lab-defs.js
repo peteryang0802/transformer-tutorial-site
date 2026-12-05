@@ -138,14 +138,14 @@
     intro: '下拉切换只做“查看”：显示词表里这一行的原始 E 值，不会被下面的滑杆改动。想亲手改数，先勾选“试改这一行（仅本实验）”。同一个 Token 无论出现在哪里，查的都是同一行。',
     watch: '#lookupTableDemo',
     params: [
-      { key: 'token', label: '查看 Token（只读字典）', options: ['小明', '妹妹', '故事'], value: '小明' },
+      { key: 'token', label: '查看 Token（只读字典）', options: ['故事', '小明', '妹妹'], value: '故事' },
       { key: 'x', label: '试改第一格（需勾选试改才生效）', min: -3, max: 3, step: 0.1, value: 1 },
-      { key: 'y', label: '试改第二格（需勾选试改才生效）', min: -3, max: 3, step: 0.1, value: 0 }
+      { key: 'y', label: '试改第二格（需勾选试改才生效）', min: -3, max: 3, step: 0.1, value: 1 }
     ],
     presets: [
-      { label: '查看小明 [1,0]', set: { token: '小明', x: 1, y: 0 }, abl: { idOnly: false, edit: false } },
-      { label: '试改妹妹为 [1,2]', set: { token: '妹妹', x: 1, y: 2 }, abl: { idOnly: false, edit: true } },
-      { label: '查看故事 [1,1]', set: { token: '故事', x: 1, y: 1 }, abl: { idOnly: false, edit: false } }
+      { label: '查看故事 [1,1]', set: { token: '故事', x: 1, y: 1 }, abl: { idOnly: false, edit: false } },
+      { label: '试改故事为 [2,2]', set: { token: '故事', x: 2, y: 2 }, abl: { idOnly: false, edit: true } },
+      { label: '查看妹妹 [1,2]', set: { token: '妹妹', x: 1, y: 2 }, abl: { idOnly: false, edit: false } }
     ],
     ablations: [
       { key: 'edit', label: '试改这一行（仅本实验临时覆盖）', help: '勾选后，两格滑杆的数值才会写入；这不会改动真实词表，也不影响其他位置的同一个 Token。' },
@@ -154,7 +154,13 @@
     compute: function (s) {
       var ids = { 小明: 2, 妹妹: 17, 故事: 11 };
       var dict = { 小明: [1, 0], 妹妹: [1, 2], 故事: [1, 1] };
-      var pos = { 小明: '第 3 个词', 妹妹: '第 20 个词', 故事: '第 13、30 个词' };
+      var pos = { 小明: '第 3 个词（本句只出现一次）', 妹妹: '第 20 个词（本句只出现一次）', 故事: '第 13、30 个词（同一个词出现两次）' };
+      // 用大白话讲清每个词在本句出现几次、改词表行会影响哪里；位置按 1 基数给读者看。
+      var sharedPos = {
+        故事: '“故事”在这句话里出现两次：第 13 个位置和第 30 个位置（换成代码从 0 数，是第 12、29 行）。这两个位置查的是词表里同一行 E[11]，所以只要改这一行，第 13、30 行会一起变成新数。',
+        妹妹: '“妹妹”在这句话里只出现一次（第 20 个位置）。“共用一行”是查词表时的规矩：同一个词不管出现几次，起点都来自同一行。想直接看到“改一处、好几处一起变”，切到在句中重复出现的“故事”更直观。',
+        小明: '“小明”在这句话里只出现一次（第 3 个位置）。想看同一个词在多个位置共用一行，切到重复出现的“故事”（第 13、30 个位置）。'
+      };
       var t = s.params.token, id = ids[t], base = dict[t];
       var idOnly = !!s.abl.idOnly;
       var edit = !!s.abl.edit && !idOnly;
@@ -166,12 +172,13 @@
         shown = [s.params.x, s.params.y];
         var changed = Math.abs(s.params.x - base[0]) > 1e-9 || Math.abs(s.params.y - base[1]) > 1e-9;
         status = changed ? '已临时覆盖（词表原行为 ' + vec(base, 2) + '）' : '试改开关已开，但当前值与原行相同';
-        if (changed) note = '<p style="color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px">本实验临时把 E[' + id + '] 覆盖成 ' + vec(shown, 2) + '。这只在当前练习里生效：不会写回词表，也不会改变“妹妹”在第 20 位、第 29 位共用同一行这件事。</p>';
+        if (changed) note = '<p style="color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px">本实验临时把 E[' + id + '] 覆盖成 ' + vec(shown, 2) + '。这只在当前练习里生效，不会写回真实词表，也不会影响别的 Token。</p>';
       } else {
         shown = base;
         status = '字典原行（只读）';
         note = '<p class="rl-note">当前是查看模式：无论下面两格滑杆停在哪，E[' + id + '] 都读词表原值 ' + vec(base, 2) + '。要让滑杆数值生效，请勾选“试改这一行”。</p>';
       }
+      if (!idOnly && sharedPos[t]) note += '<p class="rl-note">' + sharedPos[t] + '</p>';
       var eLabel = idOnly ? '编号数字' : '起始向量 E[' + id + ']';
       return {
         html: note + table(['项目', '值'], [['Token', t], ['编号（从 0 开始）', id], [eLabel, vec(shown, 2)], ['来源/状态', status], ['在原句中的位置', pos[t]]]),
@@ -201,14 +208,17 @@
         'print(token, token_id[token], embedding_table[token])';
     },
     goal: {
-      question: '先在查看模式切换到“妹妹”，确认读到的是字典原行 [1,2]；再勾选试改，把它改成别的数（或用按钮填入 [1,2]）。如果句中“妹妹”出现两次，电脑需要两张不同的 E 行，还是先共用一行、再靠位置和上下文区分？',
-      applyLabel: '勾选试改并填入 [1,2]',
-      apply: function (s) { s.params.token = '妹妹'; s.params.x = 1; s.params.y = 2; s.abl.idOnly = false; s.abl.edit = true; },
+      question: '先在查看模式选“故事”，确认读到词表原行 [1,1]，并看清它在第 13、30 个位置出现两次。再勾选试改，把它改成任意一个和 [1,1] 不同的数（比如 [2,2]，别的也行），观察这两个位置是不是一起变。',
+      applyLabel: '勾选试改并填入 [2,2]',
+      apply: function (s) { s.params.token = '故事'; s.params.x = 2; s.params.y = 2; s.abl.idOnly = false; s.abl.edit = true; },
       check: function (s) {
+        var fmtN = function (v) { return String(Math.round(v * 100) / 100); };
         if (s.abl.idOnly) return { ok: false, text: '先关掉“只用编号当数字”，回到二维向量。' };
-        if (!s.abl.edit) return { ok: false, text: '现在是只读查看模式，滑杆不会改字典。先勾选“试改这一行”，再把妹妹调成 1 和 2。' };
-        var ok = s.params.token === '妹妹' && Math.abs(s.params.x - 1) < 0.01 && Math.abs(s.params.y - 2) < 0.01;
-        return { ok: ok, text: ok ? '对。试改只在本实验临时覆盖这一行；真实的起始向量按 Token 编号共用，“妹妹”在两个位置是同一行，位置和周围词带来的区别后面再一步步加进去。' : '保持试改开关打开，把两格调成 1 和 2。' };
+        if (s.params.token !== '故事') return { ok: false, text: '这一步先用在第 13、30 个位置出现两次的“故事”。在下拉里选它，再勾选试改。' };
+        if (!s.abl.edit) return { ok: false, text: '现在是只读查看模式，滑杆不会改字典。先勾选“试改这一行”，再把故事改成任意一个不是 [1,1] 的数。' };
+        var changed = Math.abs(s.params.x - 1) > 0.01 || Math.abs(s.params.y - 1) > 0.01;
+        if (!changed) return { ok: false, text: '现在还是原值 [1,1]。把它改成任意别的数（比如 [2,2]），才算亲手改过一次。' };
+        return { ok: true, text: '对。你把 E[11] 从 [1,1] 临时改成 [' + fmtN(s.params.x) + ',' + fmtN(s.params.y) + ']，第 13、30 行因为查的是同一行，会一起变成这个数。同一个词不管在句中出现几次，起点都共用词表里的一行；位置和周围词带来的区别，后面再一步步加进去。' };
       }
     }
   };
