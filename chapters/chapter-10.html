@@ -133,6 +133,27 @@
 </details>
 </div>
 </details>
+<details class="collapse math-card">
+<summary><span class="math-tag">数学边界</span>把第 6 篇和第 8 篇的考题合到同一张 W 上：为什么会既要 a&gt;c 又要 c&gt;a？</summary>
+<div class="collapse-content">
+<p>先把前提说死，免得误会：下面是<strong>假设两篇共用同一张 <span class="mi">W<sub>K</sub></span>、同一套二维坐标和同一个线性点积</strong>，把它们的要求当成一场联合考试。实际上第 6 篇和第 8 篇为了手算方便，人物的局部坐标并不完全一样；所以这<strong>不是说真实词典天生自相矛盾</strong>，也不是说模型没救。它只回答一个很窄的问题：在固定表示、固定线性打分、又要求严格分出高低时，有没有一张 <span class="mi">W</span> 能同时满足这两组关系。</p>
+<p>设</p>
+<div class="formula">W<sub>K</sub>＝[[a,b],[c,d]]，查询 q＝[1,0]</div>
+<p>候选 <span class="mi">x＝[x₀,x₁]</span> 投影后，第一格是 <span class="mi">a x₀＋c x₁</span>；因为 <span class="mi">q＝[1,0]</span>，点积正好只取这第一格。</p>
+<p><strong>第 6 篇那道三选一</strong>：妹妹 <span class="mi">[4,0]</span> 的分应高于封面 <span class="mi">[0,4]</span>。</p>
+<div class="formula">妹妹：4a＋0＝4a；封面：0＋4c＝4c；要求 4a&gt;4c，即 a&gt;c</div>
+<p><strong>第 8 篇“小明查借给”那道</strong>：查询仍是 <span class="mi">[1,0]</span>，“借给” <span class="mi">[0,1]</span> 的分要高于小明自己 <span class="mi">[1,0]</span>。</p>
+<div class="formula">借给：c；小明自己：a；要求 c&gt;a</div>
+<p>一道要 <span class="mi">a&gt;c</span>，另一道要 <span class="mi">c&gt;a</span>，方向正好相反。任何实数 <span class="mi">a、c</span> 都没法同时满足，更不用说整数网格。这不是“范围没搜够”：把 <span class="mi">±1</span> 扩到 <span class="mi">±3</span>、甚至放进实数，矛盾都还在；在当前形式下加维度也解不开，因为卡住的是要求本身。</p>
+<p>想重新开题，得改前提，而不是硬凑系数：换一组候选或坐标（两篇的局部坐标本来就不同）、让上下文改变每个词的表示、换一种打分函数（比如第 6 篇提过的距离分），或者放宽“必须严格最高”“答案必须来自另一个词”这类要求。这对应前面说的第三种失败——<strong>约束在当前表示和打分下互相打架</strong>；而“网格里没枚举到”通常只是第一种：搜索范围太小。</p>
+<p>最后把这一篇三个容易混的实验分清楚，它们回答的不是同一个问题：</p>
+<ul class="bullet-list">
+<li>上面“<strong>把自己放回候选</strong>”的 3×3 折叠：允许看自己时，确实存在 <span class="mi">W＝[[1,−2],[0,3]]</span> 让三行的最高分都落在对角，这是一个<strong>可行例</strong>。</li>
+<li>本折叠：再叠加“跨词取回必须赢过自己”和第 6 篇关系后，固定条件下推出 <span class="mi">a&gt;c</span> 与 <span class="mi">c&gt;a</span>，是<strong>联合要求无解</strong>。</li>
+<li>研究台里的<strong>自定义第六题</strong>：你自己改 <span class="mi">Q、A、B</span> 和偏好，系统检测的是“同一道题被要求相反顺序”的直接反序。</li>
+</ul>
+</div>
+</details>
 <p>筛完之后，先把选中的矩阵代回三行，看它是不是真的算对。</p>
 <figure class="tutorial-figure">
 <img alt="拿第8篇三行输入，按选中的系数算一次，结果全对" class="zoomable" height="619" loading="lazy" src="../assets/images/img-37.webp" width="1100"/>
