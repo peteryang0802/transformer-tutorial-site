@@ -200,6 +200,30 @@
 <p>但不是维度一多，语义就自动出现。教材现在这组 [1, 0]、[1, 1]、[1, 2] 只是好算的起点，并没有已经按“人”和“物”分好。</p>
 <p>非线性也不是不行。等后面遇到一条直线不好表达的组合条件时，我们再让计算出现折点。这里先选择多维嵌入，是想用更多存储和计算，换更方便表示关系的坐标；至于哪种坐标更容易被自动调出来，等第二册有了训练和评价办法再说。</p>
 <p>等后面学完点积和打分，再回来看“编号直接相乘”和“按行取向量”的差别，会更具体。</p>
+
+<details class="collapse math-card">
+<summary><span class="math-tag">先猜后看</span>只给一个自由数，能不能把“人”和“物”分开？三栏并排比一比</summary>
+<p>先别往下看数字。假设你可以给每个词随便定一个数（不再是固定编号），只用一维、切一刀，能不能让小明、妹妹在一边，故事在另一边？想好了再展开。</p>
+<p>下面三栏用的是同一组词，差别在“这个数从哪来、允不允许重排”。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0">
+  <div style="border:1px solid #e5e7eb;border-left:4px solid #dc2626;border-radius:10px;padding:10px 12px;background:#fef2f2">
+    <p style="margin:0 0 6px;font-weight:700;color:#b91c1c">① 原始编号（不能重排）</p>
+    <p style="margin:2px 0">小明 <b>2</b>，故事 <b>11</b>，妹妹 <b>17</b>。</p>
+    <p style="margin:6px 0 0">顺序是人—物—人，故事夹在中间。单阈值切一刀，没法让 2 和 17 同属一侧、又把 11 单独留在另一侧。</p>
+  </div>
+  <div style="border:1px solid #e5e7eb;border-left:4px solid #059669;border-radius:10px;padding:10px 12px;background:#ecfdf5">
+    <p style="margin:0 0 6px;font-weight:700;color:#047857">② 自由一维（允许重排/学习）</p>
+    <p style="margin:2px 0">小明 <b>1</b>，妹妹 <b>2</b>，故事 <b>−1</b>。</p>
+    <p style="margin:6px 0 0">在 0 附近切一刀，正数是人、负数是物，一维就分开了。这一步的好处来自“把坐标排到合适位置”，不是来自加维度。</p>
+  </div>
+  <div style="border:1px solid #e5e7eb;border-left:4px solid #2563eb;border-radius:10px;padding:10px 12px;background:#eff6ff">
+    <p style="margin:0 0 6px;font-weight:700;color:#1d4ed8">③ 当前二维起点</p>
+    <p style="margin:2px 0">小明 <b>[1,0]</b>，故事 <b>[1,1]</b>，妹妹 <b>[1,2]</b>。</p>
+    <p style="margin:6px 0 0">第一格都是 1，三个点仍排在一条线上，并没有自动按人、物分开；要区分还得看第二格的具体取值。</p>
+  </div>
+</div>
+<p>所以别把两件事记成一件：把编号换成可学习的语义坐标，哪怕仍是一维，也可能立刻变好分；而加到二维，不代表语义自动出现。多维真正多出来的本事，是同时放下好几组关系、给后面的匹配和投影留出格子；它是不是必需，要等一维在新任务里装不下（比如同一个数要同时满足几个互相打架的位置）才看得出来。第 3 篇的座位碰撞，就是一维不够用的一个具体例子。</p>
+</details>
 </div>
 </details>
 <p>查表只是第一步。取出的数还要按原句顺序，放到各自的位置上。</p>
