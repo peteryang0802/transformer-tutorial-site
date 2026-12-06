@@ -47,6 +47,7 @@
 <li>再给每个词加上它专属的偏置 <span class="mi">b<sub>out</sub></span>。</li>
 <li>最后用 softmax 转成概率 <span class="mi">p</span>。</li>
 </ul>
+<p class="tip-text"><strong>这台完整实验机走哪条位置线，先说明：</strong>第 3 篇主线是把座位拼成第三格 <span class="mi">[a,b,p]</span>，它的矩阵账在第 10 篇；本篇为了和真实架构的同维相加写法对照，可运行的校准模型沿当时保留的 <span class="mi">C＋P</span> 备选线搭建。它是一条对照实现，不是拼接主线的直接延续；两条线的差别见本篇最后的对照表。</p>
 <p class="tip-text">符号先对齐。本篇一个句子有 <span class="mi">n＝31</span> 个位置（句长也常写作 <span class="mi">T</span> 或 <span class="mi">L</span>）；打分表有 <span class="mi">|𝒱|＝28</span> 列，即 27 个去重普通 Token 加〈起〉这个起始符号项。真正生成时不把〈起〉当输出词，所以可选的是 27 个。这台教学小模型每行 <span class="mi">d＝4</span>。</p>
 <p class="tip-text">起始向量矩阵 <span class="mi">E</span> 是 28×4（27 个普通 Token 加〈起〉）；按本句编号查出的内容 <span class="mi">C＝E[ids]</span> 是 31×4；入口相加的原句位置向量 <span class="mi">P<sub>source</sub></span> 也是 31×4。所以进入编码器的是 <span class="mi">x＝C＋P<sub>source</sub></span>（下面 Python 直接写成 <code>E[input_ids]＋P_source</code>，那里的 <code>E[input_ids]</code> 就是 <span class="mi">C</span>）。</p>
 <p class="tip-text">注意力有 2 个头，每头匹配宽度 <span class="mi">d<sub>k</sub>＝d÷头数＝2</span>，缩放因此是 <span class="mi">√d<sub>k</sub>＝√2</span>，不是 √4。一般地，<span class="mi">W<sub>out</sub></span> 是 <span class="mi">d</span> 行、<span class="mi">|𝒱|</span> 列。</p>
@@ -274,7 +275,7 @@
 <li>右下是输入，右上是 Linear+Softmax。</li>
 <li>图上的 <span class="mi">N×</span> 表示整套模块重复堆叠 <span class="mi">N</span> 层；这里的 <span class="mi">N</span> 是层数记号，和前面句长 <span class="mi">n＝31</span> 不是同一个数。</li>
 </ul>
-<p>我们在平行世界里一步步搭出来的，正是这张图。</p>
+<p>我们在平行世界里沿这条路线搭出的各个部件，能在这张图上一一找到对应。</p>
 <p>最后，用“了”的四个数让电脑接出“书借给了妹妹。”，从数字到词，每一步都能翻回去重算。</p>
 <div class="demo-card" data-chapter="18" data-station="3" id="autoregressiveDemo"></div>
 <p>动手接完，再看静态图：同一张表怎么把两句都接完。</p>
@@ -310,7 +311,7 @@
 <li>再算下一个，一个词一个词接出整句。</li>
 </ul>
 <p>这些零件没有一个是凭空掉下来的，每一个都是为了解决前一步那个具体的麻烦，才被请进来的。</p>
-<p class="ep-end">现在，2017 年那张架构图上的每一块，你都能说出它在干什么、为什么非有它不可。这就是我们从一句话出发，想摸到的东西。</p>
+<p class="ep-end">现在，2017 年那张架构图上的每一块，你都能说出它在干什么、在我们这条路线上为什么被需要。这就是我们从一句话出发，想摸到的东西。</p>
 <aside class="train-card">
 <p class="train-card-label">参数从哪来 · 交给第二册</p>
 <p>这一册的系数大多为手算人为给定，只有少量由几道题反解校准，并不是训练出来的。真实模型怎样靠海量文本和预测误差，把所有 <span class="mi">W</span> 一点点调出来，梯度和反向传播在里面怎么跑，是第二册的内容。</p>

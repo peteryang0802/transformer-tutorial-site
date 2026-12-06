@@ -88,7 +88,7 @@
 <div class="formula">
             Attention(<span class="mi">Q,K,V</span>) = softmax(<span class="mi">QK<sup>T</sup></span>/<span class="mi">√d</span>)<span class="mi">V</span>
 </div>
-<p class="tip-text">公式里先写完整版本；除以 <span class="mi">√d</span> 这一步为什么要做，第 11 篇会细讲。</p>
+<p class="tip-text">公式里先写完整版本；这里的 <span class="mi">d</span> 指当前这一路匹配的宽度，到第 12 篇分成多个头以后，每头宽度记作 <span class="mi">d<sub>k</sub></span>，完整模型的总维度和每头维度不是同一个数。除以 <span class="mi">√d</span> 这一步为什么要做，第 11 篇会细讲。</p>
 <div class="demo-card" data-chapter="09" data-station="2" id="dataFlowDemo"></div>
 <p class="tip-text">课堂示例数值：这里的数字用来讲清数据流向，不承接前面每一组手算值。</p>
 <figure class="tutorial-figure">

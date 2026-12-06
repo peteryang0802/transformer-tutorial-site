@@ -32,7 +32,7 @@
 <p>第 11 篇我们试过：<span class="mi">Q</span> 不变，<span class="mi">K</span> 放大 10 倍。</p>
 <p>结果，“妹妹”的取用比例从近三成降到几乎为零。</p>
 <p>名次照旧，比例差很多。</p>
-<p>所以重算 <span class="mi">Q</span>、<span class="mi">K</span> 之前，先想办法把每一行数字的尺度理一理，别让数值越滚越大，毁掉后面的匹配。</p>
+<p>所以重算 <span class="mi">Q</span>、<span class="mi">K</span> 之前，先减轻每一行的整体平移和尺度变化，避免它们干扰后面的匹配。它整理的是进投影之前的行内数字；至于后面权重矩阵本身被故意放大，层归一化管不到，下面会专门算这笔账。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
