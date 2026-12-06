@@ -262,8 +262,8 @@
 <div class="formula">[1,1]＋[0,0]＝[1,1]</div>
 <p>小明坐在第 20 位：</p>
 <div class="formula">[1,0]＋[0,1]＝[1,1]</div>
-<p>两张不同的卡片，最后算出同一行、数字重复了，电脑分不清谁是谁。这种情况有个专业名字叫碰撞（collision）；它的意思是“结果重复”，我们在后面的内容直接说重复。</p>
-<p>能不能让六组结果都不同？先猜：把 <span class="mi">P₂₀</span> 换成 <span class="mi">[0,0.5]</span> 或 <span class="mi">[1,0]</span>。在这三个 Token、两个座位的小例子里，这两种改法都能让六行错开；想自己改数、拖点看图，再展开下面的实验。</p>
+<p>两张不同的卡片，最后算出同一行、数字重复了，电脑分不清谁是谁。这种情况有个专业名字叫碰撞（collision），就是结果重复，后面直接说重复。用原来的 <span class="mi">[0,1]</span>，要求 2 过不了：光看 <span class="mi">[1,1]</span>，分不清是故事在第 3 位，还是小明在第 20 位。</p>
+<p>能不能让六组结果都不同？先猜一猜，再展开下面的实验验证。</p>
 <details class="collapse math-card"><summary><span class="math-tag">动手实验</span>改 P₂₀，看六行还会不会撞（可选）</summary><div class="collapse-content">
 <div class="xe-lab" id="collisionLab">
 <p class="xe-read-current">刚才小明和故事在 [1,1] 上重合。这里把三个人在第 3 位、第 20 位的 6 行都摆出来，看还有哪些数相同。</p>
@@ -313,12 +313,12 @@
 
 </div></details>
 
-<h3>换个位置数，能救吗？</h3>
-<p><span class="mi">[0,1]</span> 让小明在第 20 位撞上了故事。把座位代号换一套，比如 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[1,0]</span>。它还是一整组数合起来当一个代号，只是第一个数为 1；加法各格加各格：</p>
+<h3>换成 [1,0] 呢</h3>
+<p>把 <span class="mi">P₂₀</span> 从 <span class="mi">[0,1]</span> 换成 <span class="mi">[1,0]</span>。它还是一整组数合起来当座位代号，只是第一个数为 1；各格加各格：</p>
 <div class="formula">[1,0]＋[1,0]＝[2,0]，　[1,1]＋[1,0]＝[2,1]，　[1,2]＋[1,0]＝[2,2]</div>
-<p>这六行就错开了。</p>
+<p>六行错开了。在这三个词、两个座位上，要求 2 暂时满足。</p>
 
-<p>这只是眼前三个词。再来一个内容取值不同的新词，还能不能错开？可以先猜，再展开亲手点。</p>
+<p>但这只是眼前三个词。再加一个新词呢？先猜，再展开看。</p>
 <details class="collapse math-card"><summary><span class="math-tag">动手验证</span>加入一个新词“爸爸 [2,0]”（可选）</summary><div class="collapse-content">
 <div class="xe-lab xe-counter" id="fatherLab">
 <h4>再加入一个新 Token：爸爸 [2,0]</h4>
@@ -343,14 +343,16 @@
 </div>
 </div></details>
 
-<p>不展开也没关系，记住结果就行：换个新词，还是可能和别人撞上。</p>
-<p>格子就两个数，词和位置都往里加。词越多、座位越多，越容易凑成同一个数；换成乘法也一样不保险。</p>
-<p>想避开这个麻烦，最直接的办法是别混：给位置单独接一段，前两格放词，最后一格放座位，切开就能读。故事得到 <span class="mi">[1,1,3]</span>，小明得到 <span class="mi">[1,0,20]</span>。</p>
+<p>不展开也没关系，结果是：爸爸在第 3 位是 <span class="mi">[2,0]</span>，小明换到第 20 位、加上 <span class="mi">[1,0]</span>，也是 <span class="mi">[2,0]</span>，又撞了。</p>
+<p>可见换位置数只是刚好错开眼前这批词。词和位置共用这两个格子，词一多，加法的局限就露出来：保证不了换个新词、加个座位还不撞。</p>
+<p>加法不行，那就试试乘法。座位号是一个数，直接乘到内容上：</p>
+<div class="formula">[1,2]×2＝[2,4]，　[2,4]×1＝[2,4]</div>
+<p>不同的词和座位，还是凑成了同一个数。</p>
+<p>那就别在原来两格里折腾。给位置单独接一段，前两格放词，最后一格放座位，切开就能读：故事 <span class="mi">[1,1,3]</span>，小明 <span class="mi">[1,0,20]</span>。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">结论的边界</span>是“两维就一定不行”吗？一般不重复要什么条件？</summary>
 <div class="collapse-content">
-<p>不是。固定这三个词、两个座位，位置数取合适的小数（比如 <span class="mi">[0,0.5]</span>），六行可以全错开。这里说“靠不住”，是指内容和位置共用这两格、词和座位还会增加时，给不了“换个新词、加个座位也一定不撞、还能反推”的保证。</p>
-<p>乘法的反例：<span class="mi">[1,2]×2＝[2,4]</span>，<span class="mi">[2,4]×1</span> 还是 <span class="mi">[2,4]</span>。</p>
+<p>不是。固定这三个词、两个座位，位置数取合适的小数（比如 <span class="mi">[0,0.5]</span>），六行可以全错开。这里说加法有局限，是指内容和位置共用这两格、词和座位还会增加时，给不了“换个新词、加个座位也一定不撞、还能反推”的保证。</p>
 <p>要得到一般保证，得满足三个前提：内容 <span class="mi">C</span> 能区分不同的词；位置 <span class="mi">P</span> 能区分不同座位，每个座位的位置向量互不相同（直接用座位号 3、20 也行）；拼接时两段原样保留，不做会丢信息的压缩。要是很多座位共用一个位置向量，同一个词换到同类座位，拼出来还是同一行。</p>
 </div>
 </details>
