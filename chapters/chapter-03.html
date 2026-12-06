@@ -139,10 +139,7 @@
 </table>
 </div>
 <p>这里 <span class="mi">p＝20</span> 是真实编号，<span class="mi">P<sub>p</sub></span> 是第 <span class="mi">p</span> 个位置对应的向量。</p>
-<p>为什么 20 突然变成 [0,1]？因为眼下只想区分两个座位，不需要知道它们相隔多远。酒店房间可以叫 301、302，也可以叫 A、B。我们先约定 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。</p>
-<p>这组向量不是天上掉下来的。如果第一格不动，只给第二格加 1：</p>
-<div class="formula">[a,b]→[a,b＋1]＝[a,b]＋[0,1]</div>
-<p><span class="mi">[0,1]</span> 就是“第一格加 0、第二格加 1”。</p>
+<p>为什么 20 突然变成 [0,1]？因为眼下只想区分两个座位，不需要知道它们相隔多远。酒店房间可以叫 301、302，也可以叫 A、B。我们先约定 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。加的时候各格各加：<span class="mi">[1,2]＋[0,1]＝[1,3]</span>，第一格不变，第二格加 1。</p>
 <p>在这个平行世界里找办法，先定两条最基本的要求。要求 1：同一个 Token 换位置后，<span class="mi">X</span> 得变；要求 2：原来的内容还得认得出来。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">抽象写法</span><span class="mi">X<sub>t,p</sub>＝f(E<sub>t</sub>,p)</span> 是什么意思？</summary>
