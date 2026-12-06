@@ -32,7 +32,7 @@
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 整体抬高、放大，怎么剔除</h2>
 <p>取 <span class="mi">A＝[0,0,2,2]</span>，每格乘 2 再加 10，得到 <span class="mi">B＝[10,10,14,14]</span>。高低放在同样的格，整体位置和落差变了。</p>
-<p>试试把 <span class="mi">B</span> 除以 10，得到 <span class="mi">[1,1,1.4,1.4]</span>。平均数是 1.2，没回到 1；最高和最低差 0.4，也没回到 2。</p>
+<p>试试把 <span class="mi">B</span> 除以 10，得到 <span class="mi">[1,1,1.4,1.4]</span>。平均数是 1.2，没回到 1；最高和最低差 0.4，也没回到 2。0.4 是 2 的五分之一。</p>
 <p>平均数表示中心在哪，标准差表示每个数离中心有多散。下面的数学小卡片可以动手算。</p>
 <p>只除以一个数，中心和尺子顾不到两头。所以分两步：</p>
 <ul class="bullet-list">
@@ -111,7 +111,7 @@
 <div id="researchLabMount"></div>
 <aside class="route-card">
 <p class="route-label">前面的问题，这里回收 · 第 4 篇的“原值＋增量”、第 13 篇的残差</p>
-<p>残差让原行直达加号。层归一化会继续整理这个结果。比如一行四格相等，无论加号留下的是全 1 还是全 2，整理后都只剩 <span class="mi">β</span>。</p>
+<p>残差让原行直达加号。比如加完得到全 1 或全 2，整理后都只剩 <span class="mi">β</span>。如果后面只读这一行，就分不清这两种来历。如果还能查到含有线索的其他行，就得把那些资料也算进去。</p>
 </aside>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>编码器可以看完原句再逐行取线索。下一篇开始接答案，先定一条新规则：轮到某一格时，后面还没接出来的词不能参与计算。</p></div><nav class="nav-bar">
 <a href="chapter-14.html">← 第 14 篇</a>

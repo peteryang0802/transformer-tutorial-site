@@ -102,7 +102,7 @@
 <li>一条没对上。</li>
 <li>刚好对上一条。</li>
 </ul>
-<p>第二问要分开这两种情况，所以光存 <span class="mi">f</span> 不够。再留一个总数 <span class="mi">a+b</span> 就够用；这里先把 <span class="mi">a</span>、<span class="mi">b</span> 分别留着。</p>
+<p>第二问要分开这两种情况，光存 <span class="mi">f</span> 不够。再留一个总数 <span class="mi">a+b</span> 就够用。若换成问“是不是妈妈买的”，总数为 1 时可能是妈妈买的，也可能只是蓝封面，就得再留些线索。这里先把 <span class="mi">a</span>、<span class="mi">b</span> 分别留着。</p>
 <p>第一次乘加，算出 <span class="mi">a</span>、<span class="mi">b</span>、<span class="mi">a+b−1</span>。</p>
 <p>逐格过 ReLU 后，留下 <span class="mi">a</span>、<span class="mi">b</span>、<span class="mi">f</span>。其中：</p>
 <div class="formula"><span class="mi">f</span> = ReLU(<span class="mi">a+b−1</span>)</div>

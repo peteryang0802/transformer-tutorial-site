@@ -57,8 +57,8 @@
   var chapters={1:'chapters/chapter-01.html',2:'chapters/chapter-02.html',3:'chapters/chapter-03.html',4:'chapters/chapter-04.html',5:'chapters/chapter-05.html',6:'chapters/chapter-06.html',7:'chapters/chapter-07.html',8:'chapters/chapter-08.html',9:'chapters/chapter-09.html',10:'chapters/chapter-10.html',11:'chapters/chapter-11.html',12:'chapters/chapter-12.html',13:'chapters/chapter-13.html',14:'chapters/chapter-14.html',15:'chapters/chapter-15.html',16:'chapters/chapter-16.html',17:'chapters/chapter-17.html',18:'chapters/chapter-18.html'};
   var R=[
     {id:'R01',title:'两个不同的句子，能不能产生完全相同的输出？',where:[['自由研究台','free-lab.html'],['第17篇',chapters[17]]],hint:'先固定词表、参数、种子和回答前缀。试试等长句子只交换两个词；再试删掉一个不影响当前回答路径的词。注意“浮点误差内相同”和数学上严格相等不是一回事。'},
-    {id:'R02',title:'没有位置编码，模型究竟还能区分什么？',where:[['第3篇',chapters[3]],['第17篇',chapters[17]],['A/B对照','free-lab.html']],hint:'交换两个人名，保持词袋和词频不变。关掉位置编码后，比较首步概率最大差。再想：模型还能知道“谁借给谁”吗？'},
-    {id:'R03',title:'改变 Value，能不能让最终输出完全不变？',where:[['第9篇',chapters[9]]],hint:'两个 V 都可以变，但变化可能互相抵消。若权重是 0.8 和 0.2，找 ΔV₁、ΔV₂ 满足 0.8ΔV₁+0.2ΔV₂=0。'},
+    {id:'R02',title:'关掉位置编码，交换原句的人名还会改变答案吗？',where:[['第3篇',chapters[3]],['毕业实验','graduation-c.html'],['A/B对照','free-lab.html']],hint:'开启交叉注意力，固定回答前缀、词表和参数。只交换原句中的两个人名，分别在位置编码开、关时比较 A/B 的首步概率。再想：如果只问“原句里有没有妹妹”，还需要先后线索吗？'},
+    {id:'R03',title:'改变 Value，能不能让最终输出完全不变？',where:[['第9篇',chapters[9]]],hint:'两个 V 的变化可能在固定权重下互相抵消。先解 0.8ΔV₁+0.2ΔV₂=0，再检查后续还能读到什么，比如残差送来的原行。'},
     {id:'R04',title:'增加模型维度，是否一定能解决更多问题？',where:[['第10篇',chapters[10]],['第11篇',chapters[11]],['自由研究台','free-lab.html']],hint:'先区分“表示空间不够”和“题目本身矛盾”。如果要求同一组输入同时满足 A&gt;B 和 B&gt;A，扩大维度也不能消除矛盾。'},
     {id:'R05',title:'两个注意力头能不能完全重复？重复后会少什么？',where:[['第12篇',chapters[12]]],hint:'把两个头的 Q、K、V 和输出投影设成一样，再看拼接结果。真实训练中可能出现相似头，但“能运行”不等于“分工已经形成”。'},
     {id:'R06',title:'所有注意力权重都相等时，模型还能获得什么信息？',where:[['第5篇',chapters[5]],['第12篇',chapters[12]]],hint:'权重相等时，输出变成所有 Value 的平均或求和。词与词之间的匹配差异被抹平，但 Value 本身携带的内容还在。'},

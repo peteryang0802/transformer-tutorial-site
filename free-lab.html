@@ -121,7 +121,7 @@
     <table>
       <thead><tr><th>篇目</th><th>摸什么</th><th>开关 / 函数</th></tr></thead>
       <tbody>
-        <tr><td><span class="tag">1–3</span></td><td>切词、词表、编号、位置编码。</td><td><code>tokenize()</code>、<code>position_encoding()</code></td></tr>
+        <tr><td><span class="tag">1–3</span></td><td>切词、词表、编号；这里把同维位置编码加到词向量上。</td><td><code>tokenize()</code>、<code>position_encoding()</code></td></tr>
         <tr><td><span class="tag">4、16</span></td><td>因果掩码；把未来分数填 0 不是遮住。</td><td><code>attention()</code>、<code>use_causal</code></td></tr>
         <tr><td><span class="tag">5–12</span></td><td>Q/K/V、缩放、多头和输出拼接。</td><td><code>mha()</code>、<code>n_heads</code></td></tr>
         <tr><td><span class="tag">13–15</span></td><td>残差、FFN、层归一化。</td><td><code>add_norm()</code>、<code>ffn()</code></td></tr>
@@ -131,7 +131,7 @@
     </table>
     <div class="idea-grid">
       <div class="idea i1"><b>实验一：删词但不换模型</b><p>锁定词表和参数，关闭交叉注意力。删除“蓝色”后，首步概率差应接近 0；开启交叉注意力后，差异才沿原句信息传进回答端。</p></div>
-      <div class="idea i2"><b>实验二：交换人名和位置</b><p>A/B 使用等长句子，只交换两个人名。分别在位置编码开、关时比较首步概率和隐向量差异。</p></div>
+      <div class="idea i2"><b>实验二：交换原句中的人名</b><p>开启交叉注意力，共用词表和参数，给 A、B 同一个回答前缀。两句等长，只交换两个人名。位置编码开着时比一次 A/B，再关掉比一次。看首步概率的差别是否随位置线索消失。</p></div>
       <div class="idea i3"><b>实验三：多层传播</b><p>把层数调到 2，拆开因果掩码。最后一个位置在一层时可能没有变化；两层后，前面位置偷看未来得到的信息会传到最后一行。</p></div>
     </div>
   </section>

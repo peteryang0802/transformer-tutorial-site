@@ -63,7 +63,7 @@
 <p>第 <span class="mi">i</span> 行只准看第 1 到第 <span class="mi">i</span> 行，包含自己。</p>
 <p>允许读取的位置，正好组成一个下三角。右上方全挡住。</p>
 <p>这套规则叫<strong>掩码</strong>。</p>
-<p>位置号管“排第几”。掩码管“这回准看哪几”。</p>
+<p>掩码按表上的行号决定“这回准看哪几行”。即使词向量没有单独的座位格，这道规则也照样能用。</p>
 <p>填 0 仍会漏过去。softmax 会把 0 变成 <span class="mi">e<sup>0</sup>＝1</span>，那一格依然有权重。这台机器在 softmax 前把盖住的分数设成 <span class="mi">−∞</span>，让它的权重变成 0。</p>
 <div class="formula">
             盖住的位置 <span class="mi">x</span> ← <span class="mi">−∞</span>，于是 <span class="mi">e<sup>−∞</sup></span> = 0

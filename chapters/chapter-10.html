@@ -42,19 +42,21 @@
 <p>内容表 <span class="mi">C＝E[ids]</span> 有 31 行、每行两格。把 <span class="mi">C</span> 右乘 <span class="mi">2×2</span> 的 <span class="mi">W<sub>K</sub></span>，得到 <span class="mi">K＝CW<sub>K</sub></span>，结果仍是 <span class="mi">31×2</span>。</p>
 <aside class="bridge-card">
 <h3>三格资料卡进同一张矩阵：内容和位置分块</h3>
-<p>第 3 篇选 <span class="mi">[a,b,p]</span> 时，只多用一格，内容和座位就能分别直接取出。座位号 <span class="mi">p</span> 还能直接比先后、算距离。现在试着把三格都交给同一张矩阵。</p>
+<p>第 3 篇的手算原型用 <span class="mi">[a,b,p]</span>，可以直接取内容和座位。现在把三格送进同一张矩阵，看看能不能既用内容，也用座位。</p>
 <p>三格都交给线性层时，把系数矩阵按“两格内容、一格位置”切成两块：内容块 <span class="mi">W<sub>E</sub></span> 和位置行 <span class="mi">w<sub>p</sub></span>。于是一行是</p>
 <div class="formula">[a,b,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ [a,b]W<sub>E</sub> ＋ p w<sub>p</sub></div>
 <p>按“一行乘一张表”的约定把形状对齐。一行 <span class="mi">[a,b,p]</span> 是 <strong>1×3</strong>；内容块 <span class="mi">W<sub>E</sub></span> 是 <strong>2×2</strong>，位置行 <span class="mi">w<sub>p</sub></span> 是 <strong>1×2</strong>，上下叠成的分块矩阵 <span class="mi">[W<sub>E</sub>;w<sub>p</sub>]</span> 是 <strong>3×2</strong>；乘完仍是一行两格，即 <strong>1×2</strong>。</p>
 <p>整句 31 行叠起来，<span class="mi">[C,p]</span> 是 <strong>31×3</strong>，结果 <span class="mi">CW<sub>E</sub>＋p w<sub>p</sub></span> 是 <strong>31×2</strong>。</p>
-<p>拿矩阵把一组数换算成另一组数，这里叫<strong>投影</strong>。三格输入也能投成两格。若要更多输出，在矩阵里多放几列就行。</p>
+<p>拿矩阵把一组数换算成另一组数，这里叫<strong>投影</strong>。三格投成两格时，每个结果格都可以同时用到内容和座位。若要更多输出，在矩阵里多放几列就行。</p>
 <div class="formula">[C,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ CW<sub>E</sub> ＋ p w<sub>p</sub></div>
 <p>第 3 篇还试过逐格加 <span class="mi">C＋P</span>。先把座位号 <span class="mi">p</span> 编成与 <span class="mi">C</span> 同维的 <span class="mi">P</span>，两张表相加，再用同一张 <span class="mi">W</span> 投影。按乘法分配律可得：</p>
 <div class="formula">(C＋P)W ＝ CW ＋ PW</div>
-<p>给定相同的内容和位置特征，分开投影可以各用一套系数，先相加再投影则共用一套。上面两条等式各自成立，具体算出的数还要看特征和系数。</p>
+<p>若两条路用同样的内容和位置特征，分开投影可以各用一套系数，先相加再投影则共用一套。具体算出的数要看特征和系数。</p>
 <p>只接座位号 <span class="mi">p</span> 时，一次线性投影给出的位置项是 <span class="mi">p w<sub>p</sub></span>，只能随座位号成正比。</p>
 <p>假设另一个平行世界想让第 1、2、3 个位置分别带上 <span class="mi">[1,0]、[4,0]、[9,0]</span> 这样的平方特征。单个 <span class="mi">p</span> 乘一个固定系数生不出 <span class="mi">p²</span>；得先把 <span class="mi">p²</span> 算出来，作为额外特征拼进去（比如拼成 <span class="mi">[p,p²]</span>）。</p>
-<p>数值打包也能接进线性计算。比如第 3 篇把第一格写成 <span class="mi">a＋100r</span>，直接乘权重时，<span class="mi">a</span> 和 <span class="mi">100r</span> 共用这一格的系数。要给它们各配一套系数，可以按原来的取整规则拆回再乘，前提是打包时规定的范围和精度仍成立。</p>
+<p>数值打包也能接进线性计算。比如第 3 篇把第一格写成 <span class="mi">a＋100r</span>，直接乘权重时，<span class="mi">a</span> 和 <span class="mi">100r</span> 共用这一格的系数。若这道题确实需要分开调，可以按原来的取整规则拆回再乘，前提是打包的范围和精度仍成立。</p>
+<p>拿第 4 篇的“只传内容”做同一小题。拼接直接取内容格。打包在约定范围内先拆包，再取内容。相加也可以做：如果允许按行号查位置表，就用 <span class="mi">(C＋P)−P</span> 取回内容。比较开销时，要把查表和拆包也算进去。</p>
+<p>这一步比的是各条路怎样拿到内容。若要比谁更会答新题，再给各条路同一批题、同样的可用线索，让它们用各自合适的读法。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学边界</span> 加了非线性，这个等式还成立吗？</summary>
 <div class="collapse-content">

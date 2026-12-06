@@ -31,7 +31,7 @@
 <h1 class="chapter-title">第 4 篇　让前面的词也参加计算</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>上一篇给 31 个位置各做了一张三格资料卡。现在让前面的词参加计算：邻居的座位号也需要传过来吗？</p>
+<p>上一篇为了方便手算，先给每个位置做了一张三格资料卡。现在让前面的词传来线索，试试邻居的哪几格该传。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的 Token 把该传的内容传进来，同时保住当前座位。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -39,7 +39,7 @@
 <p>只看句尾，把“讲”换成“读”。</p>
 <p>第 30 处还是“故事”。它查到的起始向量一样，位置也没变，所以只看自己这一行时，“故事”的向量纹丝不动。</p>
 <p>可前面都从讲故事改成读故事了，它还像戴着耳机，什么也没听见。</p>
-<p>按句子表的行号，取“故事”前面两张资料卡。每张卡的前两格是内容，第三格是座位。三格都一起算，会怎样？</p>
+<p>按句子表的行号，取“故事”前面两张资料卡。找谁用的是行号，找到后传哪几格还没定。三格都传，会怎样？</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -95,7 +95,7 @@
 <details class="collapse math-card reading-advanced-sum">
 <summary><span class="math-tag">汇总深挖</span>求和把配对抹平了，平方为什么能找回来？（可选）</summary>
 <div class="collapse-content">
-<p><strong>先标明：这一小段走第 3 篇的 <span class="mi">C＋P</span> 相加备选线（位置加进内容格），不是主线的 <span class="mi">[a,b,p]</span> 拼接。</strong>前面用“讲｜这个”看到，等权平均不看先后；下面借第 3 篇那组只在第二格加位置的数（小明 <span class="mi">[1,0]</span>、妹妹 <span class="mi">[1,2]</span>，位置用 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 逐格相加），把求和这一步拆开，看有没有一种读法能把配对留下来。</p>
+<p>换到第 3 篇的相加路线 <span class="mi">C＋P</span>，再给它试一种读法。小明和妹妹的内容是 <span class="mi">[1,0]</span>、<span class="mi">[1,2]</span>，两个座位各加 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span>。只看两行的第二格，能分清谁在前吗？</p>
 <h3>直接求和、乘法和平方</h3>
 <p>相加以后的第二格是这样的：</p>
 <div class="table-scroll">
@@ -124,7 +124,7 @@
 </table>
 </div>
 <p>交换座位后，内容与位置的乘积 <span class="mi">2ep</span> 随配对改变。平方求和因此给这两种排列算出了不同的数。至于哪个数字表示“谁借给谁”，还需要下一步判断。</p>
-<div class="tip-text">把位置写进向量，和后面的计算能读出位置与内容的关系，必须配合起来。缺任何一个，信息都可能在求和时被丢掉。</div>
+<div class="tip-text">这条相加路线只用两行加完的数。直接求和分不出先后，改成先平方再求和，原来混在一起的两种配对就能分开。</div>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学番外</span>为什么乘法和平方都能认出配对</summary>
 <div class="collapse-content">
@@ -144,7 +144,8 @@
 </table>
 </div>
 <p>所以，在这个标量实验里，乘法和平方检测到的是同一种配对关系，只差一个常数倍。若 <span class="mi">a＝b</span>，交换相同内容没有变化；若 <span class="mi">p＝q</span>，两个座位没有区别；若内容和位置都不同，这个差值就不为 0。</p>
-<p>上面的结论只针对选定的一个标量格和等权求和，不能直接推广到任意向量、任意非线性计算或完整语言任务。</p>
+<p>再把第二个座位的编码从 1 改成 2。两处的第二格原来是 0、4，交换后是 2、2。单看数值 2，分不清是谁坐在哪。把两行的第二格分别平方再加，却得到 16 和 8。这道题用两行合起来就分得开。换词、换题还要再查。</p>
+<p>这两个数只说明这一组标量、这种读法在等权求和下分得开；换成多维向量、别的汇总或非线性计算，得重新算，不能直接推广到完整语言任务。</p>
 </div>
 </details>
 <details class="collapse math-card">
@@ -304,7 +305,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到三件事：邻居的内容可以平均后传进来；座位格不该被一起平均，当前行第三格始终保留原座位；位置还能决定每个邻居占多少比例。存哪些信息、传哪些信息、按什么比例传，开始分成不同的问题。</p><p>下一篇接着看：各占多少比例怎样定，以及怎样找到更远的线索。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>在这套三格手算里，邻居只传内容两格，当前座位照旧。等权会抹平两位邻居的先后；给远近不同的比例，取回的内容就有机会跟着变。</p><p>下一篇接着看：各占多少比例怎样定，以及怎样找到更远的线索。</p></div><nav class="nav-bar">
 <a href="chapter-03.html">← 第 3 篇</a>
 <a href="chapter-05.html">第 5 篇 →</a>
 </nav>

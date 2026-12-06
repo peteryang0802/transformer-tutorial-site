@@ -63,7 +63,7 @@
 <div id="s1Guess"></div>
 <p>在这个假设下，第二回分数没变，它仍做同一个选择，把“妹妹”排第一。</p>
 <p>可这回收书的是小明，这就答错了。</p>
-<p>所以得让回答在给答案前，真的去查一次原句。</p>
+<p>这就是第 3 篇说的底线。在还没接原句、也没有别的顺序线索时，两句只给同一个回答前缀，就分不开。得让原句里的区别进入回答的计算。</p>
 </section>
 <!-- ===== 第 3 站 ===== -->
 <section class="station" data-station-index="2" id="station-2">
@@ -79,8 +79,8 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">接回第3篇</span> 原句行号换了，回查还认得出顺序吗？</summary>
 <div class="collapse-content">
-<p>如果编码器没有任何顺序线索，交换两个人名只会让整张资料表里的行跟着换位。对同一个 <span class="mi">Q</span>，分数、权重和对应的 <span class="mi">V</span> 一起换位。加权求和只换加法顺序，结果相同。</p>
-<p>回查能用多少顺序信息，要看原句留下了什么。第 18 篇会在整机上把原句的位置信息关掉，跑一次对照。</p>
+<p>如果编码器没有顺序线索，对调两个人名，资料表只会把相应的行换位。回查如果也不用源行号或相对位置，同一个 <span class="mi">Q</span> 算出的分数、权重就会与对应的 <span class="mi">V</span> 一起换位。两张表的行序不同，加权求和却相同。</p>
+<p>这一次，原句已经接进来了，区别消失在回查的汇总里。第 18 篇会在整机上把原句的位置提示关掉，看看下一步收到的数会怎样。</p>
 </div>
 </details>
 <p class="tip-text">下面只用三行、每行两格，数值由我们指定。匹配分跟着词走，座位提示只加到第 20 位的 <span class="mi">V</span> 的第二格。一般情况下，位置也可以经投影影响 <span class="mi">K</span> 和 <span class="mi">V</span> 的多个格子。</p>
@@ -124,7 +124,7 @@
 <li>换人前，约是 0.28。</li>
 <li>换人后，约是 0.72。</li>
 </ul>
-<p>现在，原句的变化能传到回答。若前一层已经回查过原句，后续层的 <span class="mi">Q</span> 也可能改变。</p>
+<p>原句的变化传到了回答。这里只读加权后的数，已经能分清两回。若前一层已经回查过原句，后续层的 <span class="mi">Q</span> 也可能改变。</p>
 <!-- 多头分步播放器：手机上的主路径 -->
 <div class="demo-card">
 <div id="headWalk"></div>
@@ -149,7 +149,7 @@
 </details>
 <figure class="tutorial-figure">
 <img alt="看「了」两回取回来的数会不会随原句变化" class="zoomable" height="733" loading="lazy" src="../assets/images/img-84.webp" width="1100"/>
-<figcaption>原句一变，取回的就变。</figcaption>
+<figcaption>这组对照里，原句换人，取回的数也变。</figcaption>
 </figure>
 <p>掩码自注意力、交叉注意力和 FFN 合在一起，这条回答侧的通路，就是<strong>解码器</strong>。</p>
 <figure class="tutorial-figure">
