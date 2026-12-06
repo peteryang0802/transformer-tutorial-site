@@ -540,10 +540,15 @@
 <p>也可以在生成起始向量时就预留第三格，先写成 <span class="mi">[a,b,0]</span>，再让位置只往这一格写。这和在后面新接一个数结果相同：一个是在屋里提前隔出位置角，一个是在屋外接一间，最后都是内容、位置各有各的地方。</p>
 <div class="formula" style="font-size:1.3em;font-weight:800;">X＝[a,b,p]</div>
 <div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
-<p>开头的四种做法，加上后来的有界打包，一共五条路线，先放在一起比清楚。数值打包说到底也是把位置那一项加到内容上，并没有用到一种新的加减乘除；它特别的地方，是提前规定好内容待在哪个范围、每个座位错开多大间隔。</p>
+<div id="soft-5"></div>
+</section>
+
+<section class="station" data-station-index="5" id="station-5">
+<h2>6. 五种写法摆一起比</h2>
+<p>开头的四种做法，加上后来的有界打包，一共五条路线。这一节把它们摆到一起，主要看三件事：会不会重复、占几格、好不好读。数值打包说到底也是把位置那一项加到内容上，并没有用到一种新的加减乘除；它特别的地方，是提前规定好内容待在哪个范围、每个座位错开多大间隔。</p>
 <div class="xe-lab" style="background:#fffbeb;border-color:#fde68a;">
 <h3 style="color:#92400e;">先停一下，自己选</h3>
-<p>五种写法都看过了。如果眼下由你定，你会选哪一种？写下你最看重的两点，比如好读取、少占格、能保留先后和距离。写完再看下面的表，以及我们为什么暂时选 B。</p>
+<p>五种写法都看过了。如果眼下由你定，你会选哪一种？写下你最看重的两点，比如好读取、少占格、能保留先后和距离。写完再看下面的格子卡，以及我们为什么暂时选 B。</p>
 <textarea data-save="ch03-choose" placeholder="我选……；最看重：1）……；2）……" style="width:100%;min-height:84px;border:1px solid #fcd34d;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
 </div>
 <div class="route-legend">
@@ -660,11 +665,11 @@
 <p>这是另一条值得保留的路线：位置不一定在查词那会儿就加进每一行；也可以等后面真要计算两个词的关系时，再把它们之间的距离拿出来用。这个问题先留着，等后面要在两个词之间算距离时再回来。</p>
 </div>
 </details>
-<div id="soft-5"></div>
+<div id="soft-6"></div>
 </section>
 
-<section class="station" data-station-index="5" id="station-5">
-<h2>6. 位置码能告诉我们什么？</h2>
+<section class="station" data-station-index="6" id="station-6">
+<h2>7. 位置码能告诉我们什么？</h2>
 <p>给每个位置安排的数字记号，叫作<strong>位置编码</strong>。最简单的位置编码就是真实座位号 <span class="mi">p</span>，当前资料卡第三格放的就是它：每一行前两格放内容、第三格放座位，也就是 <span class="mi">[a,b,p]</span>；31 行排成表 <span class="mi">X</span>（31×3）。</p>
 <p>开头办法 C 接的是一组位置码 <span class="mi">P<sub>p</sub></span>，也叫<strong>位置向量</strong>。这一节只问一件事：位置码除了区分座位，能不能告诉我们谁在前面、两个座位隔多远。</p>
 <p>用真实座位号时，先后和距离就在数字里：<span class="mi">3&lt;20</span> 能比先后，<span class="mi">20−3=17</span> 能算相隔多远。只是这些数眼下只放进资料卡，后面的算法还没决定怎么用。</p>
@@ -693,7 +698,7 @@
   <div class="save-note"></div>
   <details><summary>卡住了，展开一个思考方向</summary><p>“小明把书借给妹妹”和“妹妹把书借给小明”用的是同一组词。若位置信息完全相同，而且后面的算法又不使用行号，电脑就少了一条区分语序的线索。判断一句话在谈“书”还是“颜色”，词本身可能已经够用。</p></details>
 </aside>
-<div id="soft-6"></div>
+<div id="soft-7"></div>
 </section>
 
 <details class="collapse challenge-card">
@@ -754,7 +759,7 @@
 <script>
         (function () {
             var chapterId = '03';
-            var totalStations = 6;
+            var totalStations = 7;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
             StepInteract.renderPositionCode(document.getElementById('positionCodeDemo'));
             for (var i = 1; i <= totalStations; i++) {
