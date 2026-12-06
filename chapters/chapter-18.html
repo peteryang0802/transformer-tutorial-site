@@ -260,7 +260,7 @@
 <table class="card-table compare-table">
 <thead><tr><th>要解决的事</th><th>我们在平行世界的办法</th><th>2017 原版</th><th>后来的其他办法（举例）</th></tr></thead>
 <tbody>
-<tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇主线：两格内容加一个座位号，拼成 <span class="mi">[a,b,p]</span> 再投影；本篇完整实验机走当时保留的同维相加 <span class="mi">C＋P</span>（代码写作 <code>E[ids]＋P</code>）。两条路都能提供位置信息，能不能做好、谁更合适，要分别校准和验证，不能凭这一例直接比优劣。</td><td data-label="🔵 2017 原版">词向量与位置编码同维相加，位置用固定正弦函数或可学习编码</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
+<tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇主线：两格内容加一个座位号，拼成 <span class="mi">[a,b,p]</span> 再投影；本篇完整实验机走当时保留的同维相加 <span class="mi">C＋P</span>（代码写作 <code>E[ids]＋P</code>）。两条路都能提供位置信息，能不能做好、谁更合适，要分别校准和验证，不能凭这一例直接比优劣。</td><td data-label="🔵 2017 原版">词向量与位置编码同维相加、不另加特征格，位置用固定正弦函数或可学习编码。训练只约束最终输出对不对，并不要求从入口这一行反推出原词和座位</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
 <tr><td>去哪找资料</td><td data-label="🟢 我们的平行世界">内容点积加 softmax；也试过只看距离的 <span class="mi">1/(1+|i-j|)</span> 和距离偏置，作为正式竞争路线</td><td data-label="🔵 2017 原版">缩放点积 <span class="mi">Q/K/V</span>，多头并行</td><td data-label="🟣 后来的办法">稀疏注意力、分组查询、线性注意力等，为长句和成本做取舍</td></tr>
 <tr><td>旧信息要不要留</td><td data-label="🟢 我们的平行世界">先把加回当成“不被本轮覆盖”的保留通道；训练上的好处留到第二册</td><td data-label="🔵 2017 原版">残差连接加层归一化</td><td data-label="🟣 后来的办法">Pre-Norm、Post-Norm 等不同摆放，以及别的归一化方式</td></tr>
 <tr><td>尺度怎么稳</td><td data-label="🟢 我们的平行世界">用独立波动相加解释 <span class="mi">√d<sub>k</sub></span>，配合层归一化；承认这是工程选择、不是唯一解</td><td data-label="🔵 2017 原版">除以 <span class="mi">√d<sub>k</sub></span>，使用 LayerNorm</td><td data-label="🟣 后来的办法">RMSNorm 等更省的归一化和不同缩放做法</td></tr>
