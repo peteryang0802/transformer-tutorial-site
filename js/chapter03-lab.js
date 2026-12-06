@@ -282,7 +282,7 @@
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      modeSelect.value = state.posMode;
+      if (modeSelect) modeSelect.value = state.posMode;
       syncInputs();
     }
 
@@ -326,7 +326,7 @@
       render();
     });
 
-    modeSelect.addEventListener('change', function () {
+    if (modeSelect) modeSelect.addEventListener('change', function () {
       var mode = modeSelect.value;
       readInputs();
       if (mode === 'unit') {
@@ -345,7 +345,7 @@
       input.addEventListener('input', function () {
         if (state.posMode === 'row' && (input === p30 || input === p31)) return;
         state.posMode = state.posMode === 'row' ? 'custom' : state.posMode;
-        if (state.posMode === 'custom') modeSelect.value = 'custom';
+        if (modeSelect && state.posMode === 'custom') modeSelect.value = 'custom';
         readInputs();
         render();
       });

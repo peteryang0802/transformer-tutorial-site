@@ -98,6 +98,16 @@
 <p>前两篇把句子拆成 31 个 Token，也给每个 Token 配了起始向量。电脑按原句位置存好这些行，但“存在第几行”和“位置就在这一行的数字里”还不是一回事。</p>
 <p>这一篇先试乘法、拼接和相加，看位置怎样写进去、哪些写法会算出重复结果；最后给位置单独留一格。写进去以后，汇总、匹配时读不读得到，是另一个问题。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>先猜、先试：怎样把位置写进当前这一行，又会付出什么代价。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 8–11 分钟</p></div>
+
+<aside class="matrix-ledger">
+  <div class="ml-head"><p class="ml-title">一个写法好不好，先过两轮测试</p><span class="ml-hint">每一轮都拿具体数字试，不用先背定义</span></div>
+  <ol class="ml-items">
+    <li class="ml-item ml-c"><b>第一轮：换个座位，数字得变</b><span>同一个词从第 3 位移到第 20 位，算出来还是原样，等于位置没写进去。</span></li>
+    <li class="ml-item ml-p"><b>第二轮：光看结果，能对回去</b><span>把词和座位遮住，不同的词、不同座位不能撞成同一行；最好能反推出原来的词和座位。</span></li>
+  </ol>
+  <p class="ml-foot">两轮都过，再算要多占几格、正式资料卡怎么排。写进去以后，汇总时还读不读得到，是下一篇的事。</p>
+</aside>
+
 <div class="station-progress" id="stationProgress"></div>
 
 <aside class="matrix-ledger" aria-label="到目前为止已有的表">
@@ -162,7 +172,7 @@
 
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 换个座位，数字变了吗？</h2>
-<p>先看小明 [1,0]。乘法和拼编号用真实行号 3、20；相加和拼位置组用 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。</p>
+<p>先看小明 [1,0]。位置有两种记法：真实座位号 3、20 是一个数，乘法、拼编号直接用它；相加的时候，内容是两个数，位置也得是两个数，所以用 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span> 代表第 3、第 20 个座位。这里的 0、1 只是两个座位的代号，不是说句子只有两个位置。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>办法</th><th>第 3 位</th><th>第 20 位</th></tr></thead>
@@ -177,6 +187,7 @@
 </div>
 <p>四种办法都让小明的数字变了。换成妹妹 [1,2] 呢？先猜，再在下面切换办法验证。</p>
 
+<details class="collapse math-card"><summary><span class="math-tag">动手切换</span>五种写法逐行对照，想自己改数再展开</summary><div class="collapse-content">
 <div class="xe-lab" id="orderExam">
 <h3>动手换一换：先逐行看同一个人</h3>
 <p class="xe-read-current">这一步只看小明自己：他从第 3 位换到第 20 位，数字变了没有。</p>
@@ -195,13 +206,6 @@
 <span class="xe-inline-hint">左右两张卡片固定对照原句和交换座位后的结果；点人物那一行，两侧会一起高亮。</span>
 </div>
 <div class="xe-pos">
-<label>位置数
-<select id="xeMode" aria-label="选择位置数字">
-<option value="row">课文两套数：行号 3/20，位置组 0/1</option>
-<option value="unit">控制变量：统一用 1/2</option>
-<option value="custom">自己设置</option>
-</select>
-</label>
 <span>P₃＝[<input id="xeP30" type="number" step="0.1" value="0" aria-label="P3第一格"/>,<input id="xeP31" type="number" step="0.1" value="0" aria-label="P3第二格"/>]</span>
 <span>P₂₀＝[<input id="xeP200" type="number" step="0.1" value="0" aria-label="P20第一格"/>,<input id="xeP201" type="number" step="0.1" value="1" aria-label="P20第二格"/>]</span>
 </div>
@@ -231,10 +235,13 @@
 </div>
 </details>
 </div>
+</div></details>
 
-<p>看起来，四种办法都通过了第一场检查。可现在遮住名字和座位，只剩一张卡片：</p>
+<p>第一轮只查一件事：同一个人换个座位，数字变没变。上面四种写法都会变。</p>
+<p>可这只说明“自己变了”。开头说的第二轮还没过：把词和座位遮住，不同的人会不会算出同一行、还能不能对回去。</p>
+<p>比如只剩这一张卡片：</p>
 <div class="formula">[1,1]</div>
-<p>这是谁？他坐在哪里？</p>
+<p>只拿到它，你能确定是谁、坐在哪儿吗？</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">先留个反例</span>为什么“数字变了”还不够？</summary>
 <div class="collapse-content">
@@ -252,8 +259,9 @@
 <p>小明坐在第 20 位：</p>
 <div class="formula">[1,0]＋[0,1]＝[1,1]</div>
 <p>两张不同的卡片，最后算出同一行、数字重复了，电脑分不清谁是谁。这种情况有个专业名字叫碰撞（collision）；它的意思是“结果重复”，我们在后面的内容直接说重复。</p>
+<p>能不能让六组结果都不同？先猜：把 <span class="mi">P₂₀</span> 换成 <span class="mi">[0,0.5]</span> 或 <span class="mi">[1,0]</span>。在这三个 Token、两个座位的小例子里，这两种改法都能让六行错开；想自己改数、拖点看图，再展开下面的实验。</p>
+<details class="collapse math-card"><summary><span class="math-tag">动手实验</span>改 P₂₀，看六行还会不会撞（可选）</summary><div class="collapse-content">
 <div class="xe-lab" id="collisionLab">
-<h3>动手改位置向量：能不能让六组结果都不同？</h3>
 <p class="xe-read-current">刚才小明和故事在 [1,1] 上重合。这里把三个人在第 3 位、第 20 位的 6 行都摆出来，看还有哪些数相同。</p>
 <p>三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]，先取 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。先猜有没有相同的数，再点下面两个办法验证。</p>
 <div class="xe-row">
@@ -299,13 +307,13 @@
 </details>
 </div>
 
+</div></details>
+
 <h3>能不能把位置加到第一格？</h3>
 <p>当然可以，不必只盯着第二格。令 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[1,0]</span>：</p>
 <div class="formula">[1,0]＋[1,0]＝[2,0]，　[1,1]＋[1,0]＝[2,1]，　[1,2]＋[1,0]＝[2,2]</div>
-<p>没有加维度，也没有用小数。第一格像座位号，第二格仍留着三个 Token 原来的差别。</p>
-<p>在眼前这三个 Token、两个位置的小范围里，甚至可以把它看成一种简单分工：</p>
-<div class="formula">X＝[位置，身份]</div>
-<p>第一格负责把两组座位错开，第二格负责保留 Token 之间的差别。维度多一点，安排信息的空间就多一点，不同信息互相挤占的可能也小一点。真实模型不一定让某一格只负责一种意思，信息常常分散在很多格里；这里先建立直觉。</p>
+<p>没有加维度，也没有用小数。但要看清一件事：位置加在哪一格，哪一格的数就跟着变；这一格原来装着的内容，也还在这个数里。</p>
+<p>所以不能说“第一格专门放位置、第二格专门放身份”。<span class="mi">P₂₀</span> 取 <span class="mi">[0,1]</span> 时，位置加在第二格；取 <span class="mi">[1,0]</span> 时才加在第一格。加法算完，每一格都是内容和位置混在一起的数，没有单独一段能切开读回位置。</p>
 
 <div class="xe-lab xe-counter" id="fatherLab">
 <h4>再加入一个新 Token：爸爸 [2,0]</h4>
@@ -429,8 +437,7 @@
 <p>对着眼下的要求——同时带着身份和位置、两份都能单独读、尽量不重复——单独留格最干净。</p>
 <p>代价是格子变多：只接一个座位号，两格变三格；接一整组位置向量，可能从两格变四格甚至更长。本来的向量要是有很多格，只多一个编号，占比就小很多。具体多贵，等有了更大的表和真实计算量再算。</p>
 <p>还有一个隐患先记下：座位号 20、30 比内容的 0、1、2 大不少。等后面做点积，这个大编号可能自己占了上风。到那一步再处理尺度。</p>
-<p id="add-line">共享格子的加法 <span class="mi">X<sub>加</sub>＝C＋P</span> 没有被淘汰。它不增加宽度，可两份信息混在一起、可能重复，也不能随便还原。</p>
-<p>能保留多少信息，取决于后面拿它做什么。我们还没走到邻居汇总和匹配，也没有训练和准确率，现在不能判它一定不行。它先作为一条备选实验线留着；等真要省格子、或者有了评价标准，再回来比较。</p>
+<p id="add-line">共享格子的加法 <span class="mi">X<sub>加</sub>＝C＋P</span> 先作为备选留着：它不增加宽度，但内容和位置混在一起、可能重复，也不能按格还原。等第 10 章要省格子、有了评价标准，再回来比较。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">生活类比</span>收入为什么分两栏记</summary>
 <div class="collapse-content">
@@ -498,7 +505,6 @@
 <p>小明换到第 20 位，身份向量跟着人走；座位号和 <span class="mi">P₃</span>、<span class="mi">P₂₀</span> 这些记号留在原地。先把位置固定下来，才看得清是人变了，还是座位变了。</p>
 <p>给每个位置安排的数字记号，叫作<strong>位置编码</strong>。最简单的位置编码，就是真实座位号 <span class="mi">p</span>。当前正式资料卡用的就是它：31 个 Token 各占一行 <span class="mi">[C,p]</span>，排成表 <span class="mi">X</span>（31×3）。</p>
 <p>要是一个位置不用一个数、而用一组数来表示，这组数叫<strong>位置向量</strong> <span class="mi">P</span>，拼在后面写成 <span class="mi">[C,P]</span>。第 2 节的 <span class="mi">[0,1]</span> 就是这种。</p>
-<p>前面的重复结果实验走的是另一条共享格子的备选线：把 <span class="mi">P</span> 直接加进 <span class="mi">C</span>，得到两格的 <span class="mi">X<sub>加</sub>＝C＋P</span>。它的小剧场和折叠探索都保留在下面，但不是当前正式资料卡。</p>
 <div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
 <aside class="matrix-ledger" aria-label="排出完整资料卡和备选加法表后的已有表">
   <p class="ml-title">到这一节，正式资料卡排好了</p>
@@ -510,7 +516,6 @@
     <li class="ml-item ml-x"><b>备选加法表 X加</b><span>31 行 × 2 列，共享格子的实验线</span></li>
   </ol>
 </aside>
-<p>正式的 <span class="mi">X</span> 把内容和座位分开放；加法那条线仍在旁边，等需要省格子或要比较汇总效果时再回来。</p>
 <p>用真实座位号时，先后和距离已经在数字里了：<span class="mi">3&lt;20</span> 能比先后，<span class="mi">20−3=17</span> 能算相隔多远。只是这些数眼下只被放进资料卡，后面的算法还没决定怎么用它们。</p>
 <p>能算出来，和算法已经在用，是两回事。第 4、5 篇才让距离真正参与分配——决定每个候选分到多少分量（这份分量就叫<strong>权重</strong>）。</p>
 <details class="collapse math-card">
@@ -703,7 +708,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/step-interact.js?v=20261206-r19"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
-<script src="../js/chapter03-lab.js?v=20261206-r17"></script>
+<script src="../js/chapter03-lab.js?v=20261206-r18"></script>
 <script>
         (function () {
             var chapterId = '03';
