@@ -18,7 +18,7 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>我们把长句拆成 31 个 Token、配向量、加位置，电脑处理一个 Token 时能在整句话里找线索。上一篇用查询 <span class="mi">Q</span> 点积算出了匹配分。这一篇要解决：怎么把这些分数变成取用比例。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用 softmax 把匹配分转成总和为 1 的取用比例。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 10–13 分钟</p></div>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用 softmax 把匹配分转成总和为 1 的取用比例。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–13 分钟；展开动手实验和选读内容会更久</p></div>
 <p>先看一张宝宝照片。同一个问题关注点不同，取用的地方也会不同。</p>
 <figure class="tutorial-figure">
 <img alt="同一张宝宝照片，想知道眼睛颜色时圈出眼睛、想知道有没有笑时圈出嘴，查询不同关注位置不同" class="zoomable" height="550" loading="lazy" src="../assets/images/img-20.webp" width="1100"/>
