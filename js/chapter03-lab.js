@@ -46,7 +46,8 @@
     var p = index === 0
       ? [numberOrZero(opts.p30), numberOrZero(opts.p31)]
       : [numberOrZero(opts.p200), numberOrZero(opts.p201)];
-    return { seat: rowSeat, scalar: p[1], p: p };
+    // 乘法、拼座位号始终用真实座位号；P 向量只供拼向量和相加，不反过来改座位标量。
+    return { seat: rowSeat, scalar: rowSeat, p: p };
   }
 
   function rowsFor(opts, swapped) {
@@ -195,14 +196,15 @@
 
     function syncInputs() {
       var rowMode = state.posMode === 'row';
+      var useVector = state.method === 'add' || state.method === 'catv';
       p30.value = state.p30;
       p31.value = state.p31;
       p200.value = state.p200;
       p201.value = state.p201;
       p30.disabled = true;
-      p31.disabled = rowMode;
-      p200.disabled = false;
-      p201.disabled = false;
+      p31.disabled = !useVector || rowMode;
+      p200.disabled = !useVector;
+      p201.disabled = !useVector;
       [p30, p31, p200, p201].forEach(function (input) {
         input.classList.toggle('xe-input-disabled', input.disabled);
       });

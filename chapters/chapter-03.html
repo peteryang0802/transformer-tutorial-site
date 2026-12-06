@@ -127,14 +127,6 @@
 <p>这一篇把乘法、相加、数值打包和接格子都试一遍。先只问一件最基本的：同一个词换个座位，送进算式的数字会不会变。变了，才算位置写进了这一行。一行数和别的行算重了怎么办、哪种写法更好用，边试边说。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>先猜、先试：怎样把位置写进当前这一行，又会付出什么代价。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–11 分钟；展开动手实验和选读内容会更久</p></div>
 
-<aside class="matrix-ledger">
-  <div class="ml-head"><p class="ml-title">先查一件事：位置写进这一行没有</p><span class="ml-hint">拿具体数字试，不用先背定义</span></div>
-  <ol class="ml-items">
-    <li class="ml-item ml-c"><b>同一个词换个座位，数字得变</b><span>从第 3 位移到第 20 位，算出来还是原样，就是位置没进来。一行和别的行算重了意味着什么，看到那个数再讨论。</span></li>
-  </ol>
-  <p class="ml-foot">占几格、好不好读、后面的算法用不用得上，都是试到那一步再算的账，不是开场就要过的关。</p>
-</aside>
-
 <div class="station-progress" id="stationProgress"></div>
 
 <details class="collapse matrix-ledger">
@@ -151,8 +143,7 @@
 
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑明明知道行号，为什么还要记位置？</h2>
-<p>先限定这一篇的算法怎么拿数：表格能按行号找到内容，可后面的算式只接收这一行格子里的向量，不接收行号。加减乘除、比大小，就是接下来要用的动作。</p>
-<p>两个数相减，看差多远；相加、相乘也是后面会用到的动作。至于几个数加起来除以个数的平均，第 4 篇真正要用时再算。</p>
+<p>先限定这一篇的算法怎么拿数：表格能按行号找到内容，可后面的算式只接收这一行格子里的向量，不接收行号。</p>
 <p>回到小明。他的起始向量是 [1,0]，坐第 3 位是它，换到第 20 位还是它。</p>
 <p>所以第 3 行、第 20 行的号虽然存在表里，你不特意取出来，它就不会自己跑进算式。位置存下了，还没进计算。</p>
 <p>行号本身就是个数，特意取出来算也行。后面的真实座位号、两个词隔多远，都是直接拿它算的。</p>
@@ -392,30 +383,35 @@
 <p>这样两个范围就错开了：内容最多差 99，跨一个座位至少差 100，凑不出同一个数。<span class="mi">r</span> 也可以直接换成真实行号 <span class="mi">p</span>（3、20、28……），写成 <span class="mi">X₁＝a＋100p</span>。这时第 3、20 位的位置项分别是 300、2000，相邻两行的间隔还是 100。</p>
 <p>这个保证有前提：精确运算、内容本身能区分不同的词；否则可能失效。公式和证明在下面的折叠里。</p>
 <details class="collapse math-card">
-<summary><span class="math-tag">为什么成立 · 可跳过</span>反推公式、严格证明、精度和缩小尺度</summary>
+<summary><span class="math-tag">什么时候能拆回来 · 可跳过</span>反推公式、成立前提、单射和精度</summary>
 <div class="collapse-content">
-<p>整数版要同时满足几个条件：<span class="mi">a&lt;100</span>，<span class="mi">r</span>（或真实行号 <span class="mi">p</span>）是整数，电脑做精确运算。这时座位和内容都能拆回来：</p>
+<h4>整数和小数怎么反推</h4>
+<p>整数版要同时满足：内容第一格 <span class="mi">a</span> 是 <span class="mi">0≤a&lt;100</span> 的整数，<span class="mi">r</span>（或真实行号 <span class="mi">p</span>）是整数，电脑精确运算。这时座位和内容都能拆回来：</p>
 <div class="formula">r＝⌊X₁/100⌋，　a＝X₁−100r</div>
-<p>也可以把内容都限定成 <span class="mi">0≤a&lt;1</span> 的小数，位置直接用整数，写成 <span class="mi">X＝p＋a</span>，取整数部分得 <span class="mi">p</span>、取小数部分得 <span class="mi">a</span>：</p>
+<p>下界不能少。若允许 <span class="mi">a＝−1、r＝1</span>，打包得到 <span class="mi">X₁＝99</span>，按上面的公式会拆成 <span class="mi">r＝0、a＝99</span>，来历就反了。</p>
+<p>也可以把内容限定成 <span class="mi">0≤a&lt;1</span> 的小数，位置直接用整数，写成 <span class="mi">X＝p＋a</span>，取整数部分得 <span class="mi">p</span>、取小数部分得 <span class="mi">a</span>：</p>
 <div class="formula">p＝⌊X⌋，　a＝X−p</div>
-<p>这不是多测几个词测出来的保证。整数版里，任意两个内容的差都小于 100，不同座位的 <span class="mi">100r</span> 之差至少是 100。小数版里，不同座位的整数部分不同，小数又都在 <span class="mi">[0,1)</span> 内，跨座位也不会相等。同一座位上，要靠内容向量区分不同的词；座位号本身也得互不相同。</p>
-<p>第一个隐藏前提：把内容“缩”进固定范围时，这个缩放不能把不同的词缩成同一个。比如 <span class="mi">[1,2]</span> 和 <span class="mi">[2,4]</span> 若各自除以自身长度，都会变成 <span class="mi">[0.447,0.894]</span>，区别在缩小这一步就丢了，后面打包得再仔细也救不回来。</p>
-<p>第二个是精度边界。精确数学里 <span class="mi">[0,1)</span> 能放任意多个不同小数；可电脑的小数位数有限，词多到超过精度能区分的数量，仍会被舍成同一个。这是保存精度不够，不是词的个数把座位间隔撑破了。</p>
+<h4>保证成立的前提</h4>
+<ul class="bullet-list">
+<li>内容在固定范围里：整数版 <span class="mi">0≤a&lt;A</span>，座位间隔 <span class="mi">K≥A</span>（这里 <span class="mi">A＝K＝100</span>）；</li>
+<li>座位号互不相同，每个要区分的位置用不同记号；</li>
+<li>电脑精确运算，或缩放、取整、浮点舍入没有把不同的词和位置抹成同一个数；</li>
+<li>内容向量本身能区分不同的词。</li>
+</ul>
+<p>这不是多测几个词测出来的。测 100 万个词没重复，也只说明样本内没事；找到一个反例，就能推翻“任意新词都不重复”。范围、间隔和精度合在一起，才是覆盖所有满足前提情况的保证。整数版里任意两个内容的差小于 100，不同座位的 <span class="mi">100r</span> 之差至少是 100；小数版里整数部分不同、小数都在 <span class="mi">[0,1)</span> 内，跨座位也不会相等。</p>
+<p>把内容“缩”进固定范围时，缩放本身不能丢区别。比如 <span class="mi">[1,2]</span> 和 <span class="mi">[2,4]</span> 各自除以自身长度，都会变成 <span class="mi">[0.447,0.894]</span>，后面打包得再仔细也救不回来。</p>
+<h4>单射是更强的性质，不是及格线</h4>
+<p>先要求同一个 Token 换位置后结果不同：<span class="mi">p₁≠p₂ ⇒ f(E<sub>t</sub>,p₁)≠f(E<sub>t</sub>,p₂)</span>。再严格一点，只要 <span class="mi">(t₁,p₁)≠(t₂,p₂)</span>，结果就都不同：</p>
+<div class="formula">f(E<sub>t₁</sub>,p₁)≠f(E<sub>t₂</sub>,p₂)</div>
+<p>这叫单射性。它值得争取，但不是非做到不可。某一行两个组合重复，还要看后面读不读别的行、会不会影响最终答案；眼前几行都不同也不保险，下一步平均或汇总可能把它们抹同。能不能分，跟着后续实际计算走。</p>
+<h4>乘法和精度边界</h4>
+<p>乘法没有在这里被淘汰。它也把内容和位置混进同一组数：<span class="mi">[1,2]×2＝[2,4]</span>，<span class="mi">[2,4]×1</span> 还是 <span class="mi">[2,4]</span>；零向量乘任何座位号仍是 0。它和加法一样，要看取值范围、位置特征和后面的运算。</p>
+<p>精确数学里 <span class="mi">[0,1)</span> 能放任意多个小数；电脑位数有限，常见 32 位浮点下 <span class="mi">100000000＋1＝100000000</span>，位置太大、内容差太小，小的部分会被舍掉。句子变长、点变密，也要更大的范围、维度或更有结构的表示。数学上不相等，不等于经过舍入、平均和后续计算后还稳定可分。</p>
 </div>
 </details>
 <p>但存得下、拆得回，不等于好读。想看内容，得先取整、再相减；而且只有内容不越界、数值不被舍掉时才拆得准，条件都在上面的折叠里。</p>
 <p>回头看方案 2：在内容后面直接接一个座位号，不用划数值区间，前两格、第三格都能直接读。它已经过了基本检查；和别的写法比好不好读、要多占几格，下一节把五种摆齐一起算。方案 3（接一整组位置向量）同理，只是可能多占好几格。</p>
 <p>这些实验能说明的范围就这么大：遮住位置再跑、答案没变，只说明这一个例子眼下用不上位置；换一组位置码让六行错开，也只对眼前三个词、两个座位作数，换词、换座、换取值都得重算。能不能把内容和座位原样拆回，只是一种更稳、更好查的存法；拆不回，不等于这道题就做不出来。</p>
-<details class="collapse math-card">
-<summary><span class="math-tag">为什么成立 · 可跳过</span>测很多词、找到反例、严格证明有什么区别？</summary>
-<div class="collapse-content">
-<p>测了 100 个词、100 万个词都没重复，也只说明在更大的样本上没出问题。只要找到一个反例，就能推翻“任意新词都不会重复”这种说法。范围约定、整数间隔和精确运算合在一起，才是覆盖所有满足前提情况的数学保证。</p>
-<p>乘法也没有在这里被淘汰，它同样会把内容和位置混进同一组数。比如 <span class="mi">[1,2]×2＝[2,4]</span>，<span class="mi">[2,4]×1</span> 还是 <span class="mi">[2,4]</span>；零向量乘任何座位号也仍是 0。它和加法一样，要看取值范围和后面的运算。</p>
-<p>精确数学在电脑里会碰到浮点精度。常见 32 位浮点下 <span class="mi">100000000＋1＝100000000</span>：位置数太大、内容差太小，小的那部分可能被舍掉。缩小位置也要求句长和小数位数在精度以内。</p>
-<p>还有一个共同前提：很多座位若共用同一个位置记号，同一个词换到同类座位，结果还是相同。所以每个要区分的座位，位置编码得互不相同。</p>
-</div>
-</details>
-
 <details class="collapse math-card">
 <summary><span class="math-tag">拓展挑战 · 可选</span>你来定编码规则，电脑来找反例</summary>
 <div class="collapse-content">
@@ -452,7 +448,7 @@
 </details>
 <p class="xe-note">这套保证只在以下前提下成立：</p>
 <ul class="bullet-list">
-<li>a 是 <span class="mi">[0,A)</span> 内的整数；</li>
+<li>a 是 <span class="mi">[0,A)</span> 内的整数，且间隔 <span class="mi">K≥A</span>（每个座位错开的范围不小于内容范围，所以下面要把 K 从 50 调到 100）；</li>
 <li>座位是互不相同的整数；</li>
 <li>电脑做精确运算；</li>
 <li>内容向量本身能区分不同的词。</li>
@@ -460,17 +456,6 @@
 <p class="xe-note">出现下面任一情况，要重新算：数太大，小差异被浮点舍掉；允许小数内容；多个座位共用一个编号。</p>
 </div>
 </div></details>
-
-<details class="collapse math-card">
-<summary><span class="math-tag">拓展 · 严格说法</span>这两个要求和“单射”是什么关系？</summary>
-<div class="collapse-content">
-<p>先要求同一个 Token 换位置后结果不同：</p>
-<div class="formula">p₁≠p₂ ⇒ f(E<sub>t</sub>,p₁)≠f(E<sub>t</sub>,p₂)</div>
-<p>再严格一点。只要 <span class="mi">(t₁,p₁)≠(t₂,p₂)</span>，就争取让：</p>
-<div class="formula">f(E<sub>t₁</sub>,p₁)≠f(E<sub>t₂</sub>,p₂)</div>
-<p>后一条要求每个不同输入都对应不同结果，数学上叫单射性。它值得争取，但不是非做到不可。拿前面那条底线量：某一行里两个组合重复了，还要看后面读不读别的行、这两个组合会不会影响最终答案。</p>
-</div>
-</details>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">拓展 · 数学番外</span>为什么 0.5 能错开？哪些位置数会得到同一个结果？</summary>
@@ -503,23 +488,12 @@
 </div>
 </details>
 
-<details class="collapse math-card">
-<summary><span class="math-tag">拓展 · 再往深想</span>没有完全相等，就一定稳吗？</summary>
-<div class="collapse-content">
-<p><strong>1. 如果内容都用整数，位置只用 0 到 1 之间互不相同的小数，能不能彻底避免结果重复？</strong></p>
-<p>在精确数学里，小数部分可以把位置分开。可电脑的小数有精度上限，后面的计算还可能把很小的差别磨掉。数学上能区分，不等于机器里一定稳定。</p>
-<p><strong>2. 位置都限制在有限范围里，句子越来越长会怎样？</strong></p>
-<p>点越多，相邻点之间的空隙通常越小。想保持足够间距，就要增加维度、扩大范围，或者换一种更有结构的位置表示。</p>
-<p><strong>3. 两个向量没有完全相等，只是距离只有 0.000001，算成功保留信息吗？</strong></p>
-<p>这要看后面的计算和误差。精确不相等只过了第一道关；抗舍入、抗噪声、能被后续算法稳定读出来，是另一道更实际的关。</p>
-</div>
-</details>
 <div id="soft-4"></div>
 </section>
 
 <section class="station" data-station-index="4" id="station-4">
-<h2>5. 先搭一张带座位的资料卡</h2>
-<p><span class="mk mk-idea" title="这是我们为解决眼前问题人为提出的设计，不是唯一答案">💡 人为设计</span>先试开头的方案 2（在后面多接一个数）：不跟内容共用格子，前两格原样放内容，第三格先放座位号。方案 3 接的是一整组位置向量，这里先看只接一个数的情形。它是不是眼下最好的选择，等下一节五种写法摆齐、你自己选过再定。</p>
+<h2>5. 一张带座位的资料卡</h2>
+<p>先把这台手算原型要用的资料卡摆出来：每个词一行，前两格放内容，第三格放座位号。它只是其中一种存法，第 6 节和其他四种一起摆开，先由你选。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Token</th><th>内容 E</th><th>座位 p</th><th>完整资料卡 X</th></tr></thead>
@@ -533,24 +507,15 @@
 </tbody>
 </table>
 </div>
-<p>“讲”和“读”是同一个位置上的两个对照句子，不会同时出现。前两格一个数都没动，第三格只放座位；内容能直接读，座位也能直接读。只要起始向量和座位号各自不重复，不同的“人＋座位”就不会在这张表里算成同一行。</p>
-<p>这就像座位牌：人换到别的座位，前两格的身份跟着词走，第三格的号留在座位上。小明从第 3 位移到第 20 位，前两格还是 [1,0]，第三格从 3 变成 20。</p>
-<p>也可以在生成起始向量时就预留第三格，先写成 <span class="mi">[a,b,0]</span>，再让位置只往这一格写。这和在后面新接一个数结果相同：一个是在屋里提前隔出位置角，一个是在屋外接一间，最后都是内容、位置各有各的地方。</p>
+<p>“讲”和“读”是同一个位置上的两个对照句子，不会同时出现。前两格一个数没动，第三格只放座位，内容和座位都能直接读。只要起始词向量和座位号各自不重复，这张表里的“人＋座位”就不会重复。</p>
 <div class="formula" style="font-size:1.3em;font-weight:800;">X＝[a,b,p]</div>
-<div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
-<p>这是给位置单独留一格的样子。其他几种写法占几格、好不好读，下一节先由你自己选，再摆开比。</p>
+<div class="demo-card" data-chapter="03" data-station="4" id="positionCodeDemo"></div>
 <div id="soft-5"></div>
 </section>
 
 <section class="station" data-station-index="5" id="station-5">
 <h2>6. 五种写法摆一起比</h2>
 <p>开头的四种做法，加上后来的有界打包，一共五条路线。这一节把它们摆到一起，主要看三件事：会不会重复、占几格、好不好读。数值打包说到底也是把位置那一项加到内容上，并没有用到一种新的加减乘除；它特别的地方，是提前规定好内容待在哪个范围、每个座位错开多大间隔。</p>
-<div class="xe-lab" style="background:#fffbeb;border-color:#fde68a;">
-<h3 style="color:#92400e;">先停一下，自己选</h3>
-<p>五种写法都看过了。如果眼下由你定，你会选哪一种？写下你最看重的两点，比如好读取、少占格、能保留先后和距离。写完再看下面的格子卡：五种写法各长什么样、占几格；为什么眼下先用其中一种，理由放在卡片后面。</p>
-<textarea data-save="ch03-choose" placeholder="我选……；最看重：1）……；2）……" style="width:100%;min-height:84px;border:1px solid #fcd34d;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
-<!-- 选择在前、结论在后：卡片只展示结构，选完再看理由 -->
-</div>
 <div class="route-legend">
   <span><i class="lg lg-c"></i>内容</span>
   <span><i class="lg lg-p"></i>位置</span>
@@ -570,12 +535,12 @@
 
   <div class="route-card rc-pick">
     <div class="rc-id">
-      <span class="rc-name">方案 2 · 拼座位号<span class="rc-badge">眼下先用</span></span>
+      <span class="rc-name">方案 2 · 拼座位号</span>
       <span class="rc-formula mi">[a,b,p]</span>
       <span class="rc-count">3 格</span>
     </div>
     <div class="rc-demo"><span class="cell cell-c">1</span><span class="cell cell-c">2</span><span class="rc-sep"></span><span class="cell cell-p">20</span></div>
-    <p class="rc-note">位置单独占一格，直接读；不重复，还能比先后、算距离。</p>
+    <p class="rc-note">只要词向量和座位号各自能区分，这张表就不重复；位置单独占一格、直接读，还能比先后、算距离。</p>
   </div>
 
   <div class="route-card rc-split">
@@ -595,7 +560,7 @@
       <span class="rc-count">2 格</span>
     </div>
     <div class="rc-demo"><span class="cell cell-m">1</span><span class="cell cell-m">3</span></div>
-    <p class="rc-note">位置加进同一组格，按格分不开；小整数会重复，如 <span class="mi">[1,1]</span>，限定范围或换位置码可救。</p>
+    <p class="rc-note">位置加进同一组格，按格不好拆；在 <span class="mi">[0,1]</span> 这组位置码下会重复，如 <span class="mi">[1,1]</span>。换成 <span class="mi">[1,0]</span>，眼前六行就错开；限定范围也能救。</p>
   </div>
 
   <div class="route-card rc-pack">
@@ -610,7 +575,12 @@
 
 </div>
 <p class="xe-inline-hint">以妹妹 <span class="mi">[1,2]</span> 坐第 20 位为例。起始内容是 2 格；*方案 3 接两维 <span class="mi">P</span> 时为 4 格，更长则更多。打包要满足的范围、间隔和精度，见前面的折叠。</p>
-<p>眼下这台用手算的原型机，先用方案 2。理由很实在：只多花一格，内容和座位都不用先拆，座位号就在第三格，能直接比先后、算距离，也不用守数值范围。第 4 篇要决定哪些格传给邻居，两格内容、一格座位分开摆着，才好逐格开关；到第 10 篇用矩阵，也能把内容和位置分成两块处理。还有一层保险：我们现在还不知道后面会遇到什么题，先把词和座位两份原始数完整留在桌上，最稳。</p>
+<div class="xe-lab" style="background:#fffbeb;border-color:#fde68a;">
+<h3 style="color:#92400e;">看完五张卡，先自己选</h3>
+<p>如果眼下由你定，你会选哪一种？写下最看重的两点，比如好读取、少占格、能保留先后和距离。写完再看后面：作者为什么暂时用方案 2。</p>
+<textarea data-save="ch03-choose" placeholder="我选……；最看重：1）……；2）……" style="width:100%;min-height:84px;border:1px solid #fcd34d;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
+</div>
+<p>眼下这台用手算的原型机，先用方案 2。理由很实在：只多花一格，内容和座位都不用先拆；<span class="mi">3&lt;20</span> 能比先后，<span class="mi">20−3=17</span> 能算隔多远，也不用守数值范围。换成任意指定的位置向量，比如把第 3、20、21 位记成 <span class="mi">[0,0]、[0,1]、[1,0]</span>，三组虽不同，却看不出第 20、21 位只隔一步；想直接比距离，还得另外设计这组数。第 4 篇要决定哪些格传给邻居，两格内容、一格座位分开摆着，才好逐格开关；到第 10 篇用矩阵，也能把内容和位置分成两块处理。还有一层保险：我们现在还不知道后面会遇到什么题，先把词和座位两份原始数完整留在桌上，最稳。</p>
 <p>这是为了好看、好算主动选的存法，不是所有写法都得通过的考试。要是选相加，后面的读法也得跟着换；不能向量换成了相加的，算法还照抄三格那一套，算不出来就说相加不行。方案 4、5 把数揉在同一格，立好范围、换种读法，信息也能拿回来；等第 10 篇有了矩阵和更灵活的读法，再把几条路放到同等条件下比。方案 3 同样把位置单独放开，只是它接的是一整组数，还得另外设计这组数怎么表示先后和距离；方案 2 可以看成方案 3 只用一个位置数的简单情形，等一个号不够用了，再上方案 3。</p>
 <p id="add-line">代价是多一格：31 个 Token 从 62 个数变成 93 个，多 50%。不增格的方案 5（数值打包）和方案 4（相加 <span class="mi">X<sub>加</sub>＝C＋P</span>）都留作备选，等第 10 章有了矩阵工具再回来比。</p>
 <aside class="matrix-ledger" aria-label="确定三格资料卡后的新增表">
@@ -665,24 +635,8 @@
 </section>
 
 <section class="station" data-station-index="6" id="station-6">
-<h2>7. 位置码能告诉我们什么？</h2>
-<p>给每个位置安排的数字记号，叫作<strong>位置编码</strong>。最简单的位置编码就是真实座位号 <span class="mi">p</span>，当前资料卡第三格放的就是它：每一行前两格放内容、第三格放座位，也就是 <span class="mi">[a,b,p]</span>；31 行排成表 <span class="mi">X</span>（31×3）。</p>
-<p>开头的方案 3 接的是一组位置码 <span class="mi">P<sub>p</sub></span>，也叫<strong>位置向量</strong>。这一节只问一件事：位置码除了区分座位，能不能告诉我们谁在前面、两个座位隔多远。</p>
-<p>用真实座位号时，先后和距离就在数字里：<span class="mi">3&lt;20</span> 能比先后，<span class="mi">20−3=17</span> 能算相隔多远。只是这些数眼下只放进资料卡，后面的算法还没决定怎么用。</p>
-<p>能算出来，和算法已经在用，是两回事。第 4 篇先让邻居的内容按人为比例平均；每个候选该分多少分量（这份分量叫<strong>权重</strong>），要等后面按内容匹配来定，距离本身还没有参与匹配。</p>
-<p>换成一组任意指定、没有大小关系的位置向量，“不同”就不等于看得出顺序和距离。比如把第 3、20、21 位记成 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span>、<span class="mi">[1,0]</span>：三组互不相同，却看不出第 20、21 位只隔一步，也看不出它们离第 3 位多远。</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>层次</th><th>要回答的问题</th><th>真实座位号 p（3、20）</th><th>任意位置向量（如 [0,0]、[0,1]）</th></tr></thead>
-<tbody>
-<tr><td>位置身份</td><td>是不是同一个位置？</td><td>能，编号不同</td><td>能，向量不同</td></tr>
-<tr><td>先后顺序</td><td>谁在谁前面？</td><td>能，比较大小</td><td>不能直接看出</td></tr>
-<tr><td>相对距离</td><td>相隔多远？</td><td>能，相减得到</td><td>不能直接看出</td></tr>
-<tr><td>算法用没用</td><td>后续计算有没有用到先后和距离？</td><td colspan="2">还没有：数字先放进资料卡，后面的算法还没用到它们</td></tr>
-</tbody>
-</table>
-</div>
-<p>一句话：真实编号自带先后和距离；任意位置标签先做到的只是“不同”，想读出先后和距离，得给这组向量设计更有结构的编码。</p>
+<h2>7. 同一个“故事”，怎么知道前面是讲还是读？</h2>
+<p>给每个位置安排的数字记号叫<strong>位置编码</strong>；写成一组向量 <span class="mi">P<sub>p</sub></span> 时，也叫<strong>位置向量</strong>。真实座位号是最简单的一种，能比先后、算距离；换成任意标签，“不同”不等于看得出顺序和远近，这一点第 6 节已经算过。这些数眼下只放在第三格，后面的算法还没拿它们算距离。</p>
 <p>还有一个问题。“小明讲这个故事”和“小明读这个故事”里，第 30 位的“故事”身份相同、座位相同，资料卡也完全一样。它要怎么拿到前面“讲”或“读”的信息？</p>
 <p>下一篇要面对的，就是邻居怎样把数传过来。第一个要决定的问题是：座位格要不要一起平均？如果把第 28、29 位的座位号也平均进去，故事的第三格会变成什么？</p>
 <textarea data-save="ch03-avg-guess" placeholder="先猜一个数，不用算对：故事的第三格可能变成多少？第 4 篇开头会一步步算出来。" style="width:100%;min-height:72px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
@@ -698,7 +652,7 @@
 </section>
 
 <details class="collapse challenge-card">
-<summary><span class="math-tag">课后挑战</span>两个可以继续推演的问题</summary>
+<summary><span class="math-tag">课后挑战</span>三个可以继续推演的问题</summary>
 <div class="collapse-content">
 <ol class="bullet-list">
 <li>如果起始向量和位置向量都可以自由设计，能不能让加法达到和拼接一样的信息保留效果？需要满足什么条件？</li>
@@ -721,13 +675,9 @@
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”。前后试了五种具体写法：方案 1 乘编号、方案 2 拼座位号、方案 3 拼位置向量、方案 4 逐格相加、方案 5 数值打包。按位置怎么放，大致归成三类：</p>
-<ul class="bullet-list">
-<li><strong>把位置乘进内容</strong>（方案 1）：数被放大，乘积也可能凑成同一个数，零向量乘完仍是 0；限定范围或换位置码可以救。</li>
-<li><strong>内容和位置放进同一格</strong>（方案 4 相加、方案 5 打包）：相加在没有取值约定的小整数上会重复；打包划好内容范围和座位间隔、精确运算时不重复还能反推，但要取整、相减才读得回。</li>
-<li><strong>给位置单独留格</strong>（方案 2 一个号、方案 3 一组向量）：内容和位置分开、能直接读；方案 2 最简单，编号能比先后、算距离，方案 3 能装更复杂的位置特征，但要另外设计 <span class="mi">P</span>。</li>
-</ul>
-<p>眼下正式资料卡先用方案 2：<span class="mi">X＝[a,b,p]</span>（也可以在初始向量里先留好第三格），31 行×3 列。这只是本章小例子下的临时选择：方案 1、4、5 在各自的范围、间隔和精度前提下都能成立，方案 3 是更一般的独立位置组，都没有被普遍排除。加法 <span class="mi">X<sub>加</sub>＝C＋P</span> 和打包留作备选，等第 10 章有了矩阵工具、或以后向量变成几千格、算法自己会算相对距离时再回来比；相加这条线，以及后面直接算相对距离的另一条路，都还在。</p><p>写进去不等于后面读得到、更不等于该原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p>
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇先解决“位置有没有写进当前这一行”：换个座位，送进算式的数变了，才算写进来；一行和别的行算重，也不等于整道题丢了信息，还要看后续实际读得到的全部数。</p>
+<p>眼下的手算原型先用三格资料卡 <span class="mi">X＝[a,b,p]</span>，31 行×3 列。图的是只多一格、内容和座位直接读、第 4 篇好逐格传、第 10 篇好分块投影；也是在还不知道后面问什么时，把词和座位两份原始数留全的保险。相加 <span class="mi">C＋P</span>、数值打包和相对距离都是备选路线，各有成立前提和适合的读法，没有被这一例淘汰；第 10 篇在同等条件、各自配好读法后再比。</p>
+<p>写进去不等于后面读得到，更不等于该原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p>
 <details class="collapse">
 <summary><span class="math-tag">合起来自测</span>不看上面，能不能回答这三问（点开看要点）</summary>
 <div class="collapse-content">
@@ -736,7 +686,7 @@
 <li>什么是结果重复（碰撞）？数值打包要满足哪些条件，才能把内容和座位拆回来？</li>
 <li>当前为什么先用方案 2？它比方案 3 少做了什么？其余四种写法是被排除了，还是各有前提、留作备选？</li>
 </ol>
-<p>要点：同一个词在两个座位各算一遍、逐格对比，变了才算写进去。不同“词＋座位”算出同一行就是重复；打包要内容有界、间隔足够、整数精确运算、内容本身可区分，才能用取整和减法还原。先用方案 2，图的是只多一格、座位号不用拆就能比先后算距离、第 4 篇好逐格传，也是在还不知道后面问什么时把词和座位都留全的保险；这不是说其他写法过不了关。方案 3 也把位置单独放开，但要另设计 <span class="mi">P</span> 怎么表示先后和距离。方案 1 受尺度、乘积重复和零向量限制，方案 4 在小整数上会重复，方案 5 满足前提时能反推；它们和方案 3 都没被普遍排除。相加 <span class="mi">C＋P</span> 与数值打包留作备选，第 10 章再比。</p>
+<p>要点：同一个词在两个座位各算一遍、逐格对比，变了才算写进去；单行重复不等于整题分不清，还要看后续读得到的其他行、汇总和读法。打包拆回要内容有界、<span class="mi">K≥A</span>、整数精确运算、内容本身可区分。先用三格是手算便利，也是留全两份原始数据的保险，不是其他写法过不了关；<span class="mi">C＋P</span> 和打包留作备选，第 10 篇再比。</p>
 </div>
 </details>
 </div>

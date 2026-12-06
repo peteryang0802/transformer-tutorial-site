@@ -26,10 +26,10 @@ assert.strictEqual(swappedValue({ method: 'add', read: 'secondSquare', p201: 0 }
 assert.strictEqual(value({ method: 'add', read: 'secondSquare', p201: 2 }), 16);
 assert.strictEqual(swappedValue({ method: 'add', read: 'secondSquare', p201: 2 }), 8);
 
-// 统一简化位置 1/2，控制变量。
+// 简化位置向量 1/2 只影响相加和拼向量；乘法用的真实座位 3/20 不被 P 改写。
 const unit = { posMode: 'unit', p30: 0, p31: 1, p200: 0, p201: 2 };
-assert.strictEqual(value({ ...unit, method: 'mul', read: 'secondAdd' }), 4);
-assert.strictEqual(swappedValue({ ...unit, method: 'mul', read: 'secondAdd' }), 2);
+assert.strictEqual(value({ ...unit, method: 'mul', read: 'secondAdd' }), 40);
+assert.strictEqual(swappedValue({ ...unit, method: 'mul', read: 'secondAdd' }), 6);
 assert.strictEqual(value({ ...unit, method: 'add', read: 'secondAdd' }), 5);
 assert.strictEqual(swappedValue({ ...unit, method: 'add', read: 'secondAdd' }), 5);
 assert.strictEqual(value({ ...unit, method: 'add', read: 'secondSquare' }), 17);
@@ -38,6 +38,9 @@ assert.strictEqual(swappedValue({ ...unit, method: 'add', read: 'secondSquare' }
 // 拼接方案读取自己的位置格：第二格内容 × 最后一格位置。
 assert.strictEqual(value({ method: 'catp', read: 'epProduct' }), 40);
 assert.strictEqual(swappedValue({ method: 'catp', read: 'epProduct' }), 6);
+// 回归串扰：P20 被改成自定义 [1,1]，拼座位号仍拼真实 20；同一组 P 对相加生效。
+assert.strictEqual(value({ method: 'catp', read: 'epProduct', posMode: 'custom', p30: 0, p31: 0, p200: 1, p201: 1 }), 40);
+assert.strictEqual(value({ method: 'add', read: 'secondAdd', posMode: 'custom', p30: 0, p31: 0, p200: 1, p201: 1 }), 3);
 assert.strictEqual(value({ ...unit, method: 'catv', read: 'epProduct' }), 4);
 assert.strictEqual(swappedValue({ ...unit, method: 'catv', read: 'epProduct' }), 2);
 
