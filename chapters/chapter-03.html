@@ -568,26 +568,6 @@
     <p class="rc-note">位置被乘进内容，数会放大；还可能重复，比如 <span class="mi">[1,2]×2</span> 和 <span class="mi">[2,4]×1</span> 都得 <span class="mi">[2,4]</span>；内容是零向量时，乘任何座位号都仍是 0。</p>
   </div>
 
-  <div class="route-card rc-mix">
-    <div class="rc-id">
-      <span class="rc-name">方案 4 · 逐格相加</span>
-      <span class="rc-formula mi">C＋P</span>
-      <span class="rc-count">2 格</span>
-    </div>
-    <div class="rc-demo"><span class="cell cell-m">1</span><span class="cell cell-m">3</span></div>
-    <p class="rc-note">位置加进同一组格，按格分不开；小整数会重复，如 <span class="mi">[1,1]</span>，限定范围或换位置码可救。</p>
-  </div>
-
-  <div class="route-card rc-pack">
-    <div class="rc-id">
-      <span class="rc-name">方案 5 · 数值打包</span>
-      <span class="rc-formula mi">X₁＝a＋100r</span>
-      <span class="rc-count">2 格</span>
-    </div>
-    <div class="rc-demo"><span class="cell cell-pack">a＋100r</span><span class="cell cell-c">b</span></div>
-    <p class="rc-note">内容和座位挤进同一格，要取整、相减才拆得回；范围、间隔、精度满足时不重复、可反推。</p>
-  </div>
-
   <div class="route-card rc-pick">
     <div class="rc-id">
       <span class="rc-name">方案 2 · 拼座位号<span class="rc-badge">眼下先用</span></span>
@@ -606,6 +586,26 @@
     </div>
     <div class="rc-demo"><span class="cell cell-c">1</span><span class="cell cell-c">2</span><span class="rc-sep"></span><span class="cell cell-p">0</span><span class="cell cell-p">1</span></div>
     <p class="rc-note">位置单独成组，能区分；先后和距离要看 <span class="mi">P</span> 怎么设计。</p>
+  </div>
+
+  <div class="route-card rc-mix">
+    <div class="rc-id">
+      <span class="rc-name">方案 4 · 逐格相加</span>
+      <span class="rc-formula mi">C＋P</span>
+      <span class="rc-count">2 格</span>
+    </div>
+    <div class="rc-demo"><span class="cell cell-m">1</span><span class="cell cell-m">3</span></div>
+    <p class="rc-note">位置加进同一组格，按格分不开；小整数会重复，如 <span class="mi">[1,1]</span>，限定范围或换位置码可救。</p>
+  </div>
+
+  <div class="route-card rc-pack">
+    <div class="rc-id">
+      <span class="rc-name">方案 5 · 数值打包</span>
+      <span class="rc-formula mi">X₁＝a＋100r</span>
+      <span class="rc-count">2 格</span>
+    </div>
+    <div class="rc-demo"><span class="cell cell-pack">a＋100r</span><span class="cell cell-c">b</span></div>
+    <p class="rc-note">内容和座位挤进同一格，要取整、相减才拆得回；范围、间隔、精度满足时不重复、可反推。</p>
   </div>
 
 </div>
