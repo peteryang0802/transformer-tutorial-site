@@ -86,6 +86,32 @@
 .challenge-card{border-color:#ddd6fe;background:#faf5ff}
 .challenge-card summary .math-tag{background:#7c3aed}
 @media(max-width:600px){.xe-grid{grid-template-columns:1fr}.xe-lab{padding:13px 11px}.xe-btn{font-size:13px;padding:6px 9px}.matrix-ledger{padding:11px}.ml-items{grid-template-columns:1fr}}
+.route-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:#475569;margin:6px 0 4px}
+.route-legend span{display:inline-flex;align-items:center;gap:6px}
+.route-legend i{width:13px;height:13px;border-radius:4px;display:inline-block;border:1px solid transparent}
+.lg-c{background:#dbeafe;border-color:#93c5fd}.lg-p{background:#ffedd5;border-color:#fdba74}.lg-m{background:#ede9fe;border-color:#c4b5fd}
+.route-list{display:flex;flex-direction:column;gap:10px;margin:14px 0 8px;width:100%;max-width:100%}
+.route-card{display:grid;grid-template-columns:172px minmax(150px,240px) minmax(0,1fr);gap:14px;align-items:center;min-width:0;max-width:100%;border:1px solid #e2e8f0;border-left-width:4px;border-radius:14px;padding:12px 14px;background:#fff}
+.rc-mix{border-left-color:#8b5cf6;background:linear-gradient(180deg,#fcfbff,#fff)}
+.rc-pack{border-left-color:#f59e0b;background:linear-gradient(180deg,#fffdf5,#fff)}
+.rc-split{border-left-color:#fb923c;background:linear-gradient(180deg,#fffaf5,#fff)}
+.rc-pick{border-left-color:#16a34a;background:linear-gradient(180deg,#f4fdf6,#fff);border-color:#86efac}
+.rc-id{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rc-name{display:flex;align-items:center;gap:7px;font-weight:800;color:#0f172a;font-size:15px;flex-wrap:wrap}
+.rc-formula{font-size:13px;color:#475569}
+.rc-count{font-size:12px;color:#64748b;background:#f1f5f9;border-radius:999px;padding:1px 9px;width:fit-content}
+.rc-badge{font-size:11px;font-weight:800;color:#166534;background:#dcfce7;border:1px solid #86efac;border-radius:999px;padding:1px 8px}
+.rc-demo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cell{min-width:34px;height:34px;padding:0 7px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font:800 14px ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid;white-space:nowrap}
+.cell-c{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.cell-p{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+.cell-m{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+.cell-pack{background:repeating-linear-gradient(45deg,#fef3c7,#fef3c7 5px,#fde68a 5px,#fde68a 10px);color:#92400e;border-color:#f59e0b;font-size:12.5px}
+.rc-sep{width:2px;height:24px;background:#cbd5e1;border-radius:2px;margin:0 3px}
+.rc-note{margin:0;font-size:14px;line-height:1.65;color:#475569;min-width:0;overflow-wrap:break-word}
+.rc-id,.rc-demo{min-width:0}
+.rc-formula{overflow-wrap:anywhere}
+@media(max-width:720px){.route-card{grid-template-columns:minmax(0,1fr);gap:8px;padding:11px 12px}.rc-id{flex-direction:row;align-items:center;gap:8px 10px;flex-wrap:wrap}.rc-note{font-size:13.5px;line-height:1.6}}
 </style>
 </head>
 <body>
@@ -356,7 +382,7 @@
 </tbody>
 </table>
 </div>
-<p>这八个结果眼下都错开了，但只是因为内容还小。内容不设上限，就可能被更大的新词凑上。比如新词的内容向量是 <span class="mi">[101,0]</span>，第一格 101、第二格也是 0；它坐在第 3 位、加 <span class="mi">[0,0]</span> 得到 <span class="mi">[101,0]</span>，正好等于小明第 20 位的 <span class="mi">[1,0]＋[100,0]</span>。这里要注意：词变多本身不会把已有格子里的数撑大；真正的问题是内容不设上限时，可能出现一个数值本来就很大的新词，把两个结果凑成同一个。所以要在设计起始向量时，主动把所有内容限定在一个固定范围里。</p>
+<p>这八个结果眼下都错开了，但只是因为内容还小。内容不设上限，就可能被更大的新词凑上。比如新词的内容向量是 <span class="mi">[101,0]</span>，第一格 101、第二格也是 0；它坐在第 3 位、加 <span class="mi">[0,0]</span> 得到 <span class="mi">[101,0]</span>，正好等于小明第 20 位的 <span class="mi">[1,0]＋[100,0]</span>。词多不会把格子里的数撑大；怕的是来了个数值很大的新词，正好和旧结果撞上。所以一开始就把内容限定在固定范围里。</p>
 <ul class="bullet-list">
 <li><b>a、b</b>：一个词内容向量的两格，这里先盯第一格 a；</li>
 <li><b>p</b>：真实座位号（3、20、28……）；</li>
@@ -365,7 +391,7 @@
 <p>那就提前定好：第一格内容只用 <span class="mi">0≤a&lt;100</span> 的整数；座位按次序编号 <span class="mi">r＝0,1,2,…</span>，每往后一个，第一格多加 100。第二格 <span class="mi">b</span> 不动：</p>
 <div class="formula">X₁＝a＋100r，　X₂＝b</div>
 <p>这样两个范围就错开了：内容最多差 99，跨一个座位至少差 100，凑不出同一个数。<span class="mi">r</span> 也可以直接换成真实行号 <span class="mi">p</span>（3、20、28……），写成 <span class="mi">X₁＝a＋100p</span>。这时第 3、20 位的位置项分别是 300、2000，相邻两行的间隔还是 100。</p>
-<p>这个保证还要两个前提：电脑做的是精确运算，不同词的内容向量本身就能区分。小数被舍入、或者缩放时把两个不同的词缩成同一个，都会破坏它；反推公式和严格证明在下面的折叠里。</p>
+<p>这个保证有前提：精确运算、内容本身能区分不同的词；否则可能失效。公式和证明在下面的折叠里。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">为什么成立 · 可跳过</span>反推公式、严格证明、精度和缩小尺度</summary>
 <div class="collapse-content">
@@ -378,10 +404,10 @@
 <p>第二个是精度边界。精确数学里 <span class="mi">[0,1)</span> 能放任意多个不同小数；可电脑的小数位数有限，词多到超过精度能区分的数量，仍会被舍成同一个。这是保存精度不够，不是词的个数把座位间隔撑破了。</p>
 </div>
 </details>
-<p>但能存下、能拆回，不等于读起来省事。想单独看内容是多少，不能直接从格子里读，得先取整算出座位、再相减把内容减出来，比接一格直接读多了两道手脚。还有个前提，每次拆的时候都得满足：内容必须一直是 0 到 99 的整数，座位之间的间隔也得留够，以后加新词也不能越界。只要有一个数跑出这个范围，或者小数被电脑舍掉，取整、相减就可能把座位或内容算错，表面上还不一定看得出来。</p>
+<p>但存得下、拆得回，不等于好读。想看内容，得先取整、再相减；而且只有内容不越界、数值不被舍掉时才拆得准，条件都在上面的折叠里。</p>
 <p>回头看开头的 B：在内容后面直接接一个座位号，不用划数值区间，前两格、第三格都能直接读。B 已经通过要求 1；要求 2 能不能过、要多占几格，下一节算。C（接一整组位置向量）同理，只是可能多占好几格。</p>
-<p>这里再交代一句，别把开头那两条当成天经地义的规矩。那两条要求——换个座位数字得变、遮住词和座位还能对回去——是我们为了把几种写法放到同一把尺子下比，故意定得严的考题，不是说任何真实任务都非得做到这两步。</p>
-<p>做一个具体任务时，要不要把“同一个词在每个座位”都分成不同的数，得看后面的算法用不用得到“谁在哪个位置、两个词隔多远”。如果这个任务根本不关心先后和距离，就不必多花格子，把每个“词＋座位”都拆开。这一章先拿这两条当统一考题，只是为了看清乘法、相加、打包、接格子各自能不能过、要占几格、读起来方不方便；某条写法没过其中一道考题，也不等于它在所有任务里都不能用。</p>
+<p>说回开头那两条。它们是我们为了好比对，故意定的两道严考题，不是任何任务都得满足的硬指标。</p>
+<p>要不要把每个“词＋座位”都区分开，要看这个任务用不用得到先后和距离；用不到，就不必多花格子。本章先拿这两把尺子，量一量几种写法谁能过、占几格、好不好读。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">为什么成立 · 可跳过</span>测很多词、找到反例、严格证明有什么区别？</summary>
 <div class="collapse-content">
@@ -444,7 +470,7 @@
 <div class="formula">p₁≠p₂ ⇒ f(E<sub>t</sub>,p₁)≠f(E<sub>t</sub>,p₂)</div>
 <p>再严格一点。只要 <span class="mi">(t₁,p₁)≠(t₂,p₂)</span>，就争取让：</p>
 <div class="formula">f(E<sub>t₁</sub>,p₁)≠f(E<sub>t₂</sub>,p₂)</div>
-<p>后一条要求每个不同输入都对应不同结果，数学上叫单射性。争取做到这一点，信息保留得最全，但它不是非满足不可。某两个“词＋座位”恰好算出同一个数，会不会真的碍事，要看后面的计算需不需要把这两个组合区分开；如果用不到，就算重复了，也不影响做眼前这道题。</p>
+<p>后一条要求每个不同输入都对应不同结果，数学上叫单射性。这是值得争取的目标，但不是非做到不可。两个组合重复了要不要紧，就看后面的计算用不用区分它们。</p>
 </div>
 </details>
 
@@ -520,23 +546,67 @@
 <p>五种写法都看过了。如果眼下由你定，你会选哪一种？写下你最看重的两点，比如好读取、少占格、能保留先后和距离。写完再看下面的表，以及我们为什么暂时选 B。</p>
 <textarea data-save="ch03-choose" placeholder="我选……；最看重：1）……；2）……" style="width:100%;min-height:84px;border:1px solid #fcd34d;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
 </div>
-<div class="table-scroll">
-<table>
-<thead><tr><th>写法</th><th>多占格</th><th>要守的约定</th><th>怎么读</th><th>目前结果</th></tr></thead>
-<tbody>
-<tr><td>A 乘编号<br><span class="mi">[a,b]×p</span></td><td>不增，2 格</td><td>直接乘，数会被放大；0 乘任何座位号仍是 0</td><td>和内容混在一起</td><td>要求 1 在示例通过；一般不能保证错开</td></tr>
-<tr><td>D 逐格相加<br><span class="mi">C＋P</span></td><td>不增，2 格</td><td>不划范围时，小整数可能重复，如 <span class="mi">[1,1]</span></td><td>不能按格分开</td><td>要求 2 在这组小样本没通过；有界或换位置码另算</td></tr>
-<tr><td>数值打包（有界相加）<br><span class="mi">X₁＝a＋100r</span></td><td>不增，2 格</td><td>内容有界、间隔足够、缩放不丢区别、精确运算</td><td>取整、拆小数才能反推，不能直接按格取</td><td>满足前提时不会重复、可反推，有数学保证</td></tr>
-<tr><td>B 拼一个座位号<br><span class="mi">[a,b,p]</span></td><td>多 1 格，3 格</td><td>两段原样保留、精度足够</td><td>直接读第三格</td><td>要求 1、2 在当前数据通过；还能比先后、算距离</td></tr>
-<tr><td>C 拼多维位置码<br><span class="mi">[a,b,P]</span></td><td>多格；两维 <span class="mi">P</span> 时变 4 格</td><td><span class="mi">P</span> 怎么设计，决定有没有顺序和距离信息</td><td>直接按格读</td><td>区分身份通过；先后、距离要看 <span class="mi">P</span> 的结构</td></tr>
-</tbody>
-</table>
+<div class="route-legend">
+  <span><i class="lg lg-c"></i>内容</span>
+  <span><i class="lg lg-p"></i>位置</span>
+  <span><i class="lg lg-m"></i>内容和位置揉在同一格</span>
 </div>
-<p>这几条路在各自前提下都成立。眼下先用 B：不用提前规定内容和位置之间的数值范围，第三格直接读，还能比先后、算距离。</p>
-<p>本章眼下只需把位置存清楚、能读先后和间距。一维编号最省格、最好反推。这不代表多维位置码更差：后面要表达更复杂的位置关系，C 仍有价值；格子多是好是坏，得看任务。严格说，B 接一格真实座位号 <span class="mi">p</span>，C 接一组位置码 <span class="mi">P<sub>p</sub></span>，B 就是 C 只用一格位置码的特例，两者都是拼接。</p>
-<p>打包也没把信息丢掉，只是所有数都合在第一格，读回来要按规则拆：先确认内容没超出约定范围，再取整、相减，才能算出座位和内容。这就像把楼层和房号编成一个号，也能查，却不如分两栏填一眼清楚。</p>
-<p>前面没有定范围的逐格相加（办法 D）连这套拆法都没有：内容和位置进了同一组格子，通常没法再还原。打包可以理解成给这种相加补上了范围、间隔和拆分规则。</p>
-<p id="add-line">代价是每个词多占一格：按 31 个 Token、每个两格内容算，一共 62 个数，加一个座位变成 93 个，多 50%；接一整组 <span class="mi">P</span> 还可能多占好几格（尺度和高维情形见下面的选读细账）。不增格子的两条线都留作备选：数值打包要守内容范围、再取整拆分；共享格相加 <span class="mi">X<sub>加</sub>＝C＋P</span> 把内容和位置放进同一组格子，没有额外规则就不能按格分开。等知道这些数将来怎么用、第 10 章有了矩阵工具，再回来比较。</p>
+<div class="route-list">
+
+  <div class="route-card rc-mix">
+    <div class="rc-id">
+      <span class="rc-name">A 乘编号</span>
+      <span class="rc-formula mi">[a,b]×p</span>
+      <span class="rc-count">2 格</span>
+    </div>
+    <div class="rc-demo"><span class="cell cell-m">20</span><span class="cell cell-m">40</span></div>
+    <p class="rc-note">数被放大，位置乘进了内容里；换座会变，但可能撞，乘到 0 还会失效。</p>
+  </div>
+
+  <div class="route-card rc-mix">
+    <div class="rc-id">
+      <span class="rc-name">D 逐格相加</span>
+      <span class="rc-formula mi">C＋P</span>
+      <span class="rc-count">2 格</span>
+    </div>
+    <div class="rc-demo"><span class="cell cell-m">1</span><span class="cell cell-m">3</span></div>
+    <p class="rc-note">位置加进同一组格，按格分不开；小整数会重复，如 <span class="mi">[1,1]</span>，限定范围或换位置码可救。</p>
+  </div>
+
+  <div class="route-card rc-pack">
+    <div class="rc-id">
+      <span class="rc-name">数值打包</span>
+      <span class="rc-formula mi">X₁＝a＋100r</span>
+      <span class="rc-count">2 格</span>
+    </div>
+    <div class="rc-demo"><span class="cell cell-pack">a＋100r</span><span class="cell cell-c">b</span></div>
+    <p class="rc-note">内容和座位挤进同一格，要取整、相减才拆得回；范围、间隔、精度满足时不重复、可反推。</p>
+  </div>
+
+  <div class="route-card rc-pick">
+    <div class="rc-id">
+      <span class="rc-name">B 拼座位号<span class="rc-badge">当前选它</span></span>
+      <span class="rc-formula mi">[a,b,p]</span>
+      <span class="rc-count">3 格</span>
+    </div>
+    <div class="rc-demo"><span class="cell cell-c">1</span><span class="cell cell-c">2</span><span class="rc-sep"></span><span class="cell cell-p">20</span></div>
+    <p class="rc-note">位置单独占一格，直接读；不重复，还能比先后、算距离。</p>
+  </div>
+
+  <div class="route-card rc-split">
+    <div class="rc-id">
+      <span class="rc-name">C 拼位置向量</span>
+      <span class="rc-formula mi">[a,b,P]</span>
+      <span class="rc-count">4 格*</span>
+    </div>
+    <div class="rc-demo"><span class="cell cell-c">1</span><span class="cell cell-c">2</span><span class="rc-sep"></span><span class="cell cell-p">0</span><span class="cell cell-p">1</span></div>
+    <p class="rc-note">位置单独成组，能区分；先后和距离要看 <span class="mi">P</span> 怎么设计。</p>
+  </div>
+
+</div>
+<p class="xe-inline-hint">以妹妹 <span class="mi">[1,2]</span> 坐第 20 位为例。起始内容是 2 格；*C 接两维 <span class="mi">P</span> 时为 4 格，更长则更多。打包要满足的范围、间隔和精度，见前面的折叠。</p>
+<p>眼下先选 B：第三格直接读，能比先后、算距离，也不用守数值范围。B 就是 C 只用一格位置码的特例；等要表达更复杂的位置关系，再用 C。</p>
+<p id="add-line">代价是多一格：31 个 Token 从 62 个数变成 93 个，多 50%。不增格的打包和相加 <span class="mi">X<sub>加</sub>＝C＋P</span> 都留作备选，等第 10 章有了矩阵工具再回来比。</p>
 <aside class="matrix-ledger" aria-label="确定三格资料卡后的已有表">
   <p class="ml-title">现在手里有什么</p>
   <ol class="ml-items">
@@ -655,9 +725,7 @@
 <li><strong>数值打包</strong>：把座位差放大，给内容和位置划出不重叠的区间；内容有界、间隔足够、精确运算时不会重复，还能反推。</li>
 <li><strong>单独接一格</strong>：不用规定内容和位置之间的数值关系，能直接按格读。</li>
 </ul>
-<p>乘法和逐格相加是同一类：内容和位置混在同一组格里，能不能错开，同样要看取值范围和后面的运算。办法 C 接的是一整组位置向量，B 只是它只用一格时的特例。</p>
-<p>眼下选 B，是因为每个词只有两格、又要直接比先后、算距离。等起始向量变成几千格，或者后续算法自己会算两个词的相对距离，“多占一格划不划算”“要不要提前把位置写死”都要重新算；相加和相对距离这两条线都还留着，没有被淘汰。</p>
-<p>当前为了读取直接、取值自由，正式资料卡用 <span class="mi">X＝[a,b,p]</span>（拼接，也可以在初始向量里先预留一格）。普通加法 <span class="mi">X<sub>加</sub>＝C＋P</span> 和数值打包留作备选，等第 10 章和后面的使用场景再比较。</p><p>写进去不等于后面读得到、更不等于该原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p>
+<p>正式资料卡就用 <span class="mi">X＝[a,b,p]</span>（也可以在初始向量里先留好第三格）；加法 <span class="mi">X<sub>加</sub>＝C＋P</span> 和打包留作备选。等以后向量变成几千格，或算法自己会算相对距离，选哪种还要重算；相加和相对距离这两条线都没淘汰。</p><p>写进去不等于后面读得到、更不等于该原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p>
 <details class="collapse">
 <summary><span class="math-tag">合起来自测</span>不看上面，能不能回答这三问（点开看要点）</summary>
 <div class="collapse-content">
