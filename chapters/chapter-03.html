@@ -231,7 +231,7 @@
 <button class="xe-btn" type="button" data-read="epProduct" aria-pressed="false">内容格×位置格再求和</button>
 </div>
 </div>
-<p class="xe-note">也可以把 P₂₀ 改成 [0, 0]、[0, 2]、[1, 0]，再切换读法。尤其最后一组：位置的变化落在第一格，若只读第二格，仍然读不到它。信息放进去了，和后面的计算会读，是两件事。</p>
+<p class="xe-note">也可以把 P₂₀ 改成 [0, 0]、[0, 2]、[1, 0]，再切换读法。尤其最后一组：位置的变化落在第一格，若只读第二格，仍然读不到它。信息放进去了，和后面的计算会读，是两件事。平方为什么有时能把配对重新翻出来，等第 4 篇算邻居汇总时展开。</p>
 </div>
 </details>
 </div>
@@ -631,128 +631,6 @@
 </aside>
 <div id="soft-6"></div>
 </section>
-
-<details class="collapse math-card reading-advanced-sum">
-<summary><span class="math-tag">提前探索</span>位置明明已经写进去了，为什么计算以后又消失了？</summary>
-<div class="collapse-content">
-<p>这部分不是“位置有没有写进当前行”的必要考试。它提前研究另一个问题：如果以后把多行汇总到一起，写进去的配对会不会被加法交换律抹掉。第 4 篇真正计算邻居平均时，还会回到这个问题。</p>
-<h3>直接求和、乘法和平方</h3>
-<p>相加以后的第二格是这样的：</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>句子</th><th>第 3 位</th><th>第 20 位</th></tr></thead>
-<tbody>
-<tr><td>小明借给妹妹</td><td>[1, 0]，第二格 0</td><td>[1, 3]，第二格 3</td></tr>
-<tr><td>妹妹借给小明</td><td>[1, 2]，第二格 2</td><td>[1, 1]，第二格 1</td></tr>
-</tbody>
-</table>
-</div>
-<p>直接把第二格加起来，原句是 0＋3＝3，交换后是 2＋1＝3，还是一样。</p>
-<p>等一下。刚才乘法为什么能赢？因为它让每个词自己的数，乘上自己所在的位置。把内容数字叫作 <span class="mi">e</span>，位置数字叫作 <span class="mi">p</span>，乘法里就有 <span class="mi">ep</span> 这一项。</p>
-<p>可现在手里只有 <span class="mi">e＋p</span>。有没有办法让已经加在一起的两个数，在后面的计算里重新出现彼此相乘的那一项？</p>
-<p>翻一翻初中的完全平方公式：</p>
-<div class="formula">(e＋p)²＝e²＋2ep＋p²</div>
-<p>中间的 <span class="mi">2ep</span>，正是我们想找的东西。那就先试平方，再求和。</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>是否加位置</th><th>读法</th><th>原句</th><th>交换后</th><th>能区分吗</th></tr></thead>
-<tbody>
-<tr><td>不加</td><td>第二格直接求和</td><td>0＋2＝2</td><td>2＋0＝2</td><td>不能</td></tr>
-<tr><td>加</td><td>第二格直接求和</td><td>0＋3＝3</td><td>2＋1＝3</td><td>不能</td></tr>
-<tr><td>不加</td><td>平方后求和</td><td>0²＋2²＝4</td><td>2²＋0²＝4</td><td>不能</td></tr>
-<tr><td>加</td><td>平方后求和</td><td>0²＋3²＝9</td><td>2²＋1²＝5</td><td><strong>能</strong></td></tr>
-</tbody>
-</table>
-</div>
-<p>为什么平方突然有用了？设原来某个第二格是 <span class="mi">e</span>，加进去的位置数是 <span class="mi">p</span>：</p>
-<div class="formula">(e＋p)²＝e²＋2ep＋p²</div>
-<p>中间的 <span class="mi">2ep</span> 同时有内容和位置。内容变了，它会变；位置变了，它也会变。两个人交换座位时，相当于把不同的 <span class="mi">e</span> 和 <span class="mi">p</span> 重新配对，这一项就可能不同。</p>
-<p>大白话说，直接相加时，内容和位置像两杯水倒进同一个池子；平方这种读法，又把它们之间的关系翻了出来。</p>
-<p>但这只是一个验证用的小实验。平方求和没有解决所有语序问题，也不能证明电脑已经懂了“谁借给谁”。</p>
-<div class="tip-text">把位置写进向量，和后面的计算能读出位置与内容的关系，必须配合起来。缺任何一个，信息都可能在求和时被丢掉。</div>
-<details class="collapse math-card">
-<summary><span class="math-tag">数学番外</span>为什么乘法和平方都能认出配对</summary>
-<div class="collapse-content">
-<p>只看一个内容格。设小明和妹妹的数字分别是 <span class="mi">a、b</span>，两个座位的位置数字是 <span class="mi">p、q</span>。</p>
-<p>直接相乘再相加，原句是 <span class="mi">ap＋bq</span>，交换后是 <span class="mi">bp＋aq</span>。两者的差可以整理成：</p>
-<div class="formula">ap＋bq−(bp＋aq)＝(a−b)(p−q)</div>
-<p>相加以后再平方，原句是 <span class="mi">(a＋p)²＋(b＋q)²</span>，交换后是 <span class="mi">(b＋p)²＋(a＋q)²</span>。展开后平方项抵消，剩下：</p>
-<div class="formula">T₁−T₂＝2(a−b)(p−q)</div>
-<div class="table-scroll">
-<table>
-<thead><tr><th>读法</th><th>交换前后的差</th></tr></thead>
-<tbody>
-<tr><td>直接相加后求和</td><td>0</td></tr>
-<tr><td>相乘后求和</td><td>(a−b)(p−q)</td></tr>
-<tr><td>相加后平方求和</td><td>2(a−b)(p−q)</td></tr>
-</tbody>
-</table>
-</div>
-<p>所以，在这个标量实验里，乘法和平方检测到的是同一种配对关系，只差一个常数倍。若 <span class="mi">a＝b</span>，交换相同内容没有变化；若 <span class="mi">p＝q</span>，两个座位没有区别；若内容和位置都不同，这个差值才可能不为 0。</p>
-<p>上面的结论只针对选定的一个标量格和等权求和，不能直接推广到任意向量、任意非线性计算或完整语言任务。</p>
-</div>
-</details>
-<details class="collapse math-card">
-<summary><span class="math-tag">可以直接运行</span>这段 Python 只使用本章知识</summary>
-<div class="collapse-content">
-<pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code id="ch03PythonCode"># 两个人的内容起始向量（还不含位置）
-xiaoming = [1, 0]
-meimei = [1, 2]
-
-# 真实座位号与正式资料卡 [内容1, 内容2, 座位]
-def card(e, p):
-    return e + [p]
-
-print(card(xiaoming, 3))    # [1, 0, 3]
-print(card(meimei, 20))    # [1, 2, 20]
-
-# 下面是另一条“共享格子”的加法备选线：
-# 用位置向量 [0, 1]，把位置加进原来的第二格。
-P3 = [0, 0]
-P20 = [0, 1]
-
-def add_position(word, position):
-    return [
-        word[0] + position[0],
-        word[1] + position[1]
-    ]
-
-def second_sum(rows):
-    return rows[0][1] + rows[1][1]
-
-def square_sum(rows):
-    return rows[0][1] ** 2 + rows[1][1] ** 2
-
-def experiment(first, second, title):
-    rows = [
-        add_position(first, P3),
-        add_position(second, P20)
-    ]
-    print(title)
-    print("两个位置的向量", rows)
-    print("直接求和", second_sum(rows))
-    print("平方求和", square_sum(rows))
-
-experiment(xiaoming, meimei, "小明借给妹妹")
-experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
-<p>运行结果：</p>
-<pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid #dbe4ef;padding:12px;border-radius:10px;font-size:13px;line-height:1.7;"><code>[1, 0, 3]
-[1, 2, 20]
-小明借给妹妹
-两个位置的向量 [[1, 0], [1, 3]]
-直接求和 3
-平方求和 9
-妹妹借给小明
-两个位置的向量 [[1, 2], [1, 1]]
-直接求和 3
-平方求和 5</code></pre>
-<p>还可以把 P₂₀ 分别改成 [0, 0]、[0, 2]、[1, 0]，看哪一次是位置没变，哪一次是数字进了第一格、第二格的算法却没读到。</p>
-</div>
-</details>
-
-
-</div>
-</details>
 
 <details class="collapse challenge-card">
 <summary><span class="math-tag">课后挑战</span>三个可以继续推演的问题</summary>

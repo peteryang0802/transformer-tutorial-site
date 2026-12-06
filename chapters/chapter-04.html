@@ -43,7 +43,7 @@
 <p>Token 得知道自己坐在哪，也得看看前面的邻居。它这张资料卡前两格是内容，第三格是座位。现在让周围 Token 的数也进来，可第三格要不要一起传，马上就会出问题。</p>
 <p>能不能把前面几个位置的资料卡拿过来，跟“故事”自己的一起算？</p>
 <p>这一篇直接按句子表的行号取“前面两个”。按原句顺序用行号，谁在前、谁在后，行号本身就说了。</p>
-<p>每个位置现在是一张三格资料卡：前两格装内容，第三格装座位号。下面先严格执行“所有格一起平均”，看看会发生什么。第3篇那条不增格子的加法备选线，这一篇先不展开。</p>
+<p>每个位置现在是一张三格资料卡：前两格装内容，第三格装座位号。下面先严格执行“所有格一起平均”，看看会发生什么。第 3 篇那条不增格子的加法备选线，主线先不展开；等看到平均怎样把顺序抹平，后面放了一个可选细算，看平方能不能把配对重新翻出来。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -97,6 +97,124 @@
 <div class="formula">( [4,0] + [2,0] ) / 2 = [3,0]</div>
 <p>平均和加法都不看先后。只要窗口里的内容完全相同，只是顺序换了，这一步传给“故事”的内容增量就相同。</p>
 <p>这不是说白做了邻居汇总。词换成另一个词，数会变；但等权平均会把“同一组邻居怎样排列”抹平。座位号虽然单独放在第三格、没有被平均坏，可如果它只用来标记“这是第几位”，还没有参与“每个邻居占多少”，远近和顺序仍然使不上劲。这一篇最后会试一种新用法：让离得近的词多贡献一点。</p>
+</div>
+</details>
+<details class="collapse math-card reading-advanced-sum">
+<summary><span class="math-tag">汇总深挖</span>求和把配对抹平了，平方为什么能找回来？（可选）</summary>
+<div class="collapse-content">
+<p>前面用“讲｜这个”看到，等权平均不看先后。再借第 3 篇那组只有第二格的小数（小明 <span class="mi">[1,0]</span>、妹妹 <span class="mi">[1,2]</span>，位置用 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 逐格相加），把求和这一步拆开，看有没有一种读法能把配对留下来。</p>
+<h3>直接求和、乘法和平方</h3>
+<p>相加以后的第二格是这样的：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>句子</th><th>第 3 位</th><th>第 20 位</th></tr></thead>
+<tbody>
+<tr><td>小明借给妹妹</td><td>[1, 0]，第二格 0</td><td>[1, 3]，第二格 3</td></tr>
+<tr><td>妹妹借给小明</td><td>[1, 2]，第二格 2</td><td>[1, 1]，第二格 1</td></tr>
+</tbody>
+</table>
+</div>
+<p>直接把第二格加起来，原句是 0＋3＝3，交换后是 2＋1＝3，还是一样。</p>
+<p>等一下。乘法里每个词自己的数乘上自己的位置，会留下 <span class="mi">ep</span> 这一项。把内容数字叫作 <span class="mi">e</span>，位置数字叫作 <span class="mi">p</span>，乘法就是这样。可现在手里只有 <span class="mi">e＋p</span>，能不能让已经加在一起的两个数，在后面的计算里重新出现彼此相乘的那一项？</p>
+<p>翻一翻初中的完全平方公式：</p>
+<div class="formula">(e＋p)²＝e²＋2ep＋p²</div>
+<p>中间的 <span class="mi">2ep</span>，正是我们想找的东西。那就先试平方，再求和。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>是否加位置</th><th>读法</th><th>原句</th><th>交换后</th><th>能区分吗</th></tr></thead>
+<tbody>
+<tr><td>不加</td><td>第二格直接求和</td><td>0＋2＝2</td><td>2＋0＝2</td><td>不能</td></tr>
+<tr><td>加</td><td>第二格直接求和</td><td>0＋3＝3</td><td>2＋1＝3</td><td>不能</td></tr>
+<tr><td>不加</td><td>平方后求和</td><td>0²＋2²＝4</td><td>2²＋0²＝4</td><td>不能</td></tr>
+<tr><td>加</td><td>平方后求和</td><td>0²＋3²＝9</td><td>2²＋1²＝5</td><td><strong>能</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>为什么平方突然有用了？设原来某个第二格是 <span class="mi">e</span>，加进去的位置数是 <span class="mi">p</span>：</p>
+<div class="formula">(e＋p)²＝e²＋2ep＋p²</div>
+<p>中间的 <span class="mi">2ep</span> 同时有内容和位置。内容变了，它会变；位置变了，它也会变。两个人交换座位时，相当于把不同的 <span class="mi">e</span> 和 <span class="mi">p</span> 重新配对，这一项就可能不同。</p>
+<p>大白话说，直接相加时，内容和位置像两杯水倒进同一个池子；平方这种读法，又把它们之间的关系翻了出来。</p>
+<p>但这只是一个验证用的小实验。平方求和没有解决所有语序问题，也不能证明电脑已经懂了“谁借给谁”。</p>
+<div class="tip-text">把位置写进向量，和后面的计算能读出位置与内容的关系，必须配合起来。缺任何一个，信息都可能在求和时被丢掉。</div>
+<details class="collapse math-card">
+<summary><span class="math-tag">数学番外</span>为什么乘法和平方都能认出配对</summary>
+<div class="collapse-content">
+<p>只看一个内容格。设小明和妹妹的数字分别是 <span class="mi">a、b</span>，两个座位的位置数字是 <span class="mi">p、q</span>。</p>
+<p>直接相乘再相加，原句是 <span class="mi">ap＋bq</span>，交换后是 <span class="mi">bp＋aq</span>。两者的差可以整理成：</p>
+<div class="formula">ap＋bq−(bp＋aq)＝(a−b)(p−q)</div>
+<p>相加以后再平方，原句是 <span class="mi">(a＋p)²＋(b＋q)²</span>，交换后是 <span class="mi">(b＋p)²＋(a＋q)²</span>。展开后平方项抵消，剩下：</p>
+<div class="formula">T₁−T₂＝2(a−b)(p−q)</div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>读法</th><th>交换前后的差</th></tr></thead>
+<tbody>
+<tr><td>直接相加后求和</td><td>0</td></tr>
+<tr><td>相乘后求和</td><td>(a−b)(p−q)</td></tr>
+<tr><td>相加后平方求和</td><td>2(a−b)(p−q)</td></tr>
+</tbody>
+</table>
+</div>
+<p>所以，在这个标量实验里，乘法和平方检测到的是同一种配对关系，只差一个常数倍。若 <span class="mi">a＝b</span>，交换相同内容没有变化；若 <span class="mi">p＝q</span>，两个座位没有区别；若内容和位置都不同，这个差值才可能不为 0。</p>
+<p>上面的结论只针对选定的一个标量格和等权求和，不能直接推广到任意向量、任意非线性计算或完整语言任务。</p>
+</div>
+</details>
+<details class="collapse math-card">
+<summary><span class="math-tag">可以直接运行</span>这段 Python 用到第 3 篇的资料卡和加法线</summary>
+<div class="collapse-content">
+<pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code># 两个人的内容起始向量（还不含位置）
+xiaoming = [1, 0]
+meimei = [1, 2]
+
+# 真实座位号与正式资料卡 [内容1, 内容2, 座位]
+def card(e, p):
+    return e + [p]
+
+print(card(xiaoming, 3))    # [1, 0, 3]
+print(card(meimei, 20))    # [1, 2, 20]
+
+# 下面是另一条“共享格子”的加法备选线：
+# 用位置向量 [0, 1]，把位置加进原来的第二格。
+P3 = [0, 0]
+P20 = [0, 1]
+
+def add_position(word, position):
+    return [
+        word[0] + position[0],
+        word[1] + position[1]
+    ]
+
+def second_sum(rows):
+    return rows[0][1] + rows[1][1]
+
+def square_sum(rows):
+    return rows[0][1] ** 2 + rows[1][1] ** 2
+
+def experiment(first, second, title):
+    rows = [
+        add_position(first, P3),
+        add_position(second, P20)
+    ]
+    print(title)
+    print("两个位置的向量", rows)
+    print("直接求和", second_sum(rows))
+    print("平方求和", square_sum(rows))
+
+experiment(xiaoming, meimei, "小明借给妹妹")
+experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
+<p>运行结果：</p>
+<pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid #dbe4ef;padding:12px;border-radius:10px;font-size:13px;line-height:1.7;"><code>[1, 0, 3]
+[1, 2, 20]
+小明借给妹妹
+两个位置的向量 [[1, 0], [1, 3]]
+直接求和 3
+平方求和 9
+妹妹借给小明
+两个位置的向量 [[1, 2], [1, 1]]
+直接求和 3
+平方求和 5</code></pre>
+<p>还可以把 P₂₀ 分别改成 [0, 0]、[0, 2]、[1, 0]，看哪一次是位置没变，哪一次是数字进了第一格、第二格的算法却没读到。</p>
+</div>
+</details>
 </div>
 </details>
 <div id="soft-2"></div>
@@ -172,9 +290,9 @@
 <li>只有 <span class="mi">A≠B</span> 且 <span class="mi">w≠0.5</span>，交换才会改变<strong>这一步线性平均的输出</strong>。</li>
 </ul>
 <p>所以这句话要加个范围：<strong>如果</strong>只对还没加工过的内容向量做线性加权平均，<strong>而且</strong>两个邻居内容不同（<span class="mi">A≠B</span>），又想让交换座位改变这一步的结果，权重就不能对所有位置都一样。</p>
-<p>它不是说“等权在任何地方都没用”，也不是说先平均完、再接一个非线性，就能把已经丢掉的差别找回来。回看第 3 篇那组数 <span class="mi">0、3</span> 和 <span class="mi">2、1</span>，当时的顺序是<strong>先逐格平方、再求和</strong>：<span class="mi">0²＋3²＝9</span>、<span class="mi">2²＋1²＝5</span>。</p>
-<p>要是反过来先平均，<span class="mi">(0＋3)/2＝1.5</span>、<span class="mi">(2＋1)/2＝1.5</span>，两行已经被压成同一个数。这时候再平方，两边都是 <span class="mi">1.5²＝2.25</span>，用同一个函数加工同一个输入，结果只能相同。想让非线性留下差异，它得发生在合并之前，或者像第 3 篇那样，先让位置和内容配成一对、再平方。</p>
-<p>还要分清一件事：<span class="mi">9</span> 和 <span class="mi">5</span> 能分开的，是“内容和不同座位配在一起”。如果只是同一组内容在座位之间整体换序、位置不参与计算，逐行平方再求和用的还是加法交换律，结果不变——第 3 篇不加位置那行就是 <span class="mi">0²＋2²＝4</span>、<span class="mi">2²＋0²＝4</span>。后面注意力的权重也不是这里人为规定的距离比例，而是按内容之间的匹配算出来的。</p>
+<p>它不是说“等权在任何地方都没用”，也不是说先平均完、再接一个非线性，就能把已经丢掉的差别找回来。就用前面小明、妹妹那组数 <span class="mi">0、3</span> 和 <span class="mi">2、1</span>，顺序是<strong>先逐格平方、再求和</strong>：<span class="mi">0²＋3²＝9</span>、<span class="mi">2²＋1²＝5</span>。</p>
+<p>要是反过来先平均，<span class="mi">(0＋3)/2＝1.5</span>、<span class="mi">(2＋1)/2＝1.5</span>，两行已经被压成同一个数。这时候再平方，两边都是 <span class="mi">1.5²＝2.25</span>，用同一个函数加工同一个输入，结果只能相同。想让非线性留下差异，它得发生在合并之前，或者像前面那样，先让位置和内容配成一对、再平方。</p>
+<p>还要分清一件事：<span class="mi">9</span> 和 <span class="mi">5</span> 能分开的，是“内容和不同座位配在一起”。如果只是同一组内容在座位之间整体换序、位置不参与计算，逐行平方再求和用的还是加法交换律，结果不变——前面不加位置那行就是 <span class="mi">0²＋2²＝4</span>、<span class="mi">2²＋0²＝4</span>。后面注意力的权重也不是这里人为规定的距离比例，而是按内容之间的匹配算出来的。</p>
 </div>
 </details>
 <aside id="apple-context">
