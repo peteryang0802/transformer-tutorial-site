@@ -129,9 +129,10 @@
 </div>
 </details>
 <details class="collapse math-card">
-<summary><span class="math-tag">动手交互</span>One-Hot 乘一下，为什么正好等于查表？</summary>
+<summary><span class="math-tag">动手交互</span>把编号写成“只有一格是 1”的一排数（One-Hot），乘一下为什么正好等于查表？</summary>
 <div class="collapse-content">
-<p>把词表先缩成 3 个 Token，编号临时从 0 开始。前面那句的词表有 27 行，小明、故事、妹妹的编号是 2、11、17；这里只是把矩阵变短，方便看乘法。</p>
+<p>先说这个词。编号是几，就把这一排的第几格写成 1，其余格全写 0；整排只有一个 1，所以叫 <strong>One-Hot</strong>（也叫<strong>独热编码</strong>）。比如编号 0、1、2，分别写成 <span class="mi">[1,0,0]</span>、<span class="mi">[0,1,0]</span>、<span class="mi">[0,0,1]</span>。</p>
+<p>下面把词表缩成 3 个 Token、编号临时从 0 开始，方便看乘法。原句的词表有 27 行，小明、故事、妹妹的编号是 2、11、17；这里只是把矩阵变短。</p>
 <div class="oh-lab" id="oneHotLab">
   <div class="oh-token-row" role="group" aria-label="选择一个 Token">
     <button class="oh-token-btn active" type="button" data-token="0">小明 · 0</button>
