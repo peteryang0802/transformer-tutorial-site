@@ -35,7 +35,7 @@
 <li><span class="mi">K</span> 和 <span class="mi">V</span> 来自原句。</li>
 </ul>
 <div id="stationProgress"></div>
-<p>先把原句的 31 个位置放在这儿，后面每一站都可以回头对照。</p>
+<p>先把原句的 31 个位置放在这儿，后面每一站都可以回头对照。这一条是<b>固定原句</b>：下面实验里点“对调人物”，改的是教学三词表和权重，这一条不会跟着换。</p>
 <!-- 整章锚点：原句 31 个 Token -->
 <div id="topTokenStrip"></div>
 <!-- ===== 第 1 站 ===== -->
@@ -187,6 +187,135 @@
 </figure>
 </section>
 <div id="researchLabMount"></div>
+<details class="collapse math-card" id="r18-c17">
+<summary><span class="math-tag">联动对照 · 可选</span> 人物、座位、权重和回答，一次并排看清</summary>
+<div class="collapse-content">
+<p>权重只看每个词用于打分的第一格（除以 <span class="mi">√2</span> 后归一）。人换到哪个座位，权重就跟到哪；座位加的那一份，始终留在第 20 行的第二格。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>人物</th><th>交换前座位</th><th>交换后座位</th><th>打分权重（随人走）</th></tr></thead>
+<tbody>
+<tr><td>小明</td><td>3</td><td>20</td><td>57.6%</td></tr>
+<tr><td>借给</td><td>15</td><td>15</td><td>28.4%</td></tr>
+<tr><td>妹妹</td><td>20</td><td>3</td><td>14.0%</td></tr>
+</tbody>
+</table>
+</div>
+<label style="display:block;margin:12px 0 6px">座位提示强度 <span class="mi">p</span>：<b id="r18-c17-pv">1.0</b>
+<input id="r18-c17-p" type="range" min="0" max="1" step="0.1" value="1" style="width:100%;accent-color:#0f766e"></label>
+<label style="display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer">
+<input id="r18-c17-on" type="checkbox" checked style="width:18px;height:18px;accent-color:#0f766e">
+<span>回答端接收原句回查（交叉注意力接通）</span></label>
+<div class="btn-group" style="margin:10px 0">
+<button type="button" class="run-btn btn-secondary group-btn" id="r18-c17-swap">对调人物</button>
+<button type="button" class="run-btn btn-secondary group-btn" id="r18-c17-offpos">只关位置</button>
+<button type="button" class="run-btn btn-secondary group-btn" id="r18-c17-nocross">只断回查</button>
+<button type="button" class="run-btn btn-secondary group-btn" id="r18-c17-reset">全部接通</button>
+</div>
+<div id="r18-c17-cur"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0">
+<div id="r18-c17-ans-a" style="padding:12px 14px;border-radius:10px;background:#f0f9ff;border-left:4px solid #0369a1"></div>
+<div id="r18-c17-ans-b" style="padding:12px 14px;border-radius:10px;background:#fff7ed;border-left:4px solid #ea580c"></div>
+</div>
+<p id="r18-c17-delta" style="font-size:14px;color:#334155"></p>
+<details class="collapse">
+<summary>两个系统都分不清原句和对调句，是同一种故障吗？（先自己判断）</summary>
+<div class="collapse-content">
+<p>按上面的简化规则，两组标准操作的结果是：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>做法</th><th>原句回答向量</th><th>对调后回答向量</th></tr></thead>
+<tbody>
+<tr><td>关掉位置、保留回查（<span class="mi">p＝0</span>）</td><td>[0.318, 0.172]</td><td>[0.318, 0.172]</td></tr>
+<tr><td>保留位置、断开回查</td><td>[0.100, 0.100]</td><td>[0.100, 0.100]</td></tr>
+</tbody>
+</table>
+</div>
+<p>表面一样：人物对调都不再影响回答。病因却不同。</p>
+<p><b style="color:#0369a1">关位置、保留回查：</b>回答仍在正常读取原句资料，也有具体内容；只是“谁在谁前面”的位置区别没被保留，两个人被算成了同一组结果。这是<b>没把顺序区别表示出来</b>。</p>
+<p><b style="color:#ea580c">断回查：</b>回答端根本没接收原句资料，不管句子怎么排，回答都退回到同一个固定起点 <span class="mi">[0.1, 0.1]</span>。这是<b>压根没拿到资料</b>。</p>
+<p>一个是“读了，但没分清”；一个是“没读”。判断故障不能只看两句输出是否相同，还得看资料是在哪一步丢的。</p>
+</div>
+</details>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('r18-c17');
+  if (!root) return;
+  var SEATS = [3, 15, 20];
+  var BASE = {
+    false: { names: ['小明', '借给', '妹妹'], key: [1, 0, -1], v: [[1, 0], [0, 1], [-1, -1]] },
+    true: { names: ['妹妹', '借给', '小明'], key: [-1, 0, 1], v: [[-1, -1], [0, 1], [1, 0]] }
+  };
+  var swapped = false;
+  var pEl = root.querySelector('#r18-c17-p');
+  var onEl = root.querySelector('#r18-c17-on');
+  var pv = root.querySelector('#r18-c17-pv');
+  var cur = root.querySelector('#r18-c17-cur');
+  var ansA = root.querySelector('#r18-c17-ans-a');
+  var ansB = root.querySelector('#r18-c17-ans-b');
+  var delta = root.querySelector('#r18-c17-delta');
+  function f3(x) { if (Math.abs(x) < 0.0005) x = 0; return x.toFixed(3); }
+  function weights(key) {
+    var e = key.map(function (x) { return Math.exp(x / Math.SQRT2); });
+    var s = e.reduce(function (a, b) { return a + b; }, 0);
+    return e.map(function (x) { return x / s; });
+  }
+  function calc(isSwap, p, on) {
+    var d = BASE[isSwap];
+    var a = d.v.map(function (row) { return row.slice(); });
+    a[2][1] += p;
+    var w = weights(d.key);
+    var r = [0, 1].map(function (j) {
+      return a.reduce(function (sum, row, i) { return sum + w[i] * row[j]; }, 0);
+    });
+    var ans = on ? [0.1 + 0.5 * r[0], 0.1 + 0.5 * r[1]] : [0.1, 0.1];
+    return { names: d.names, key: d.key, a: a, w: w, r: r, ans: ans };
+  }
+  function ansCard(el, title, c, on, color) {
+    el.innerHTML = '<b style="color:' + color + '">' + title + '</b>' +
+      '<div style="font-size:18px;margin:6px 0;font-variant-numeric:tabular-nums">[' + f3(c.ans[0]) + ', ' + f3(c.ans[1]) + ']</div>' +
+      (!on ? '<div style="color:#94a3b8;font-size:13px">本可取回 [' + f3(c.r[0]) + ', ' + f3(c.r[1]) + ']，但这一步没接收。</div>'
+           : '<div style="color:#64748b;font-size:13px">取回合计 [' + f3(c.r[0]) + ', ' + f3(c.r[1]) + ']，回答＝0.1＋0.5×取回值</div>');
+  }
+  function render() {
+    var p = Number(pEl.value);
+    var on = onEl.checked;
+    pv.textContent = p.toFixed(1);
+    var cur0 = calc(swapped, p, on);
+    var A = calc(false, p, on);
+    var B = calc(true, p, on);
+    root.querySelector('#r18-c17-swap').textContent = swapped ? '恢复原句' : '对调人物';
+    cur.innerHTML = '<div class="table-scroll"><table><thead><tr>' +
+      '<th>座位</th><th>词</th><th>键首格</th><th>权重</th><th>取回用的值</th></tr></thead><tbody>' +
+      cur0.names.map(function (nm, i) {
+        return '<tr><td>' + SEATS[i] + '</td><td>' + nm + '</td><td>' + cur0.key[i] + '</td>' +
+          '<td>' + (cur0.w[i] * 100).toFixed(1) + '%</td>' +
+          '<td>[' + cur0.a[i][0].toFixed(2) + ', ' + cur0.a[i][1].toFixed(2) + ']</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    ansCard(ansA, '原句回答（小明在 3、妹妹在 20）', A, on, '#0369a1');
+    ansCard(ansB, '对调后回答（小明在 20、妹妹在 3）', B, on, '#ea580c');
+    var same = Math.abs(A.ans[0] - B.ans[0]) < 0.0005 && Math.abs(A.ans[1] - B.ans[1]) < 0.0005;
+    var dr1 = Math.abs(B.r[1] - A.r[1]);
+    var msg = '当前两句回答<b>' + (same ? '相同' : '不同') + '</b>。';
+    if (on) {
+      msg += '只看取回向量第二格：原句 ' + f3(A.r[1]) + '、对调 ' + f3(B.r[1]) + '，相差约 ' + f3(dr1) +
+        '（理论上 (0.576−0.140)p≈' + (0.4359 * p).toFixed(3) + '）；回答端只接收一半，回答第二格相差约 ' + f3(dr1 / 2) + '。';
+    } else {
+      msg += '回查已断开，回答不使用取回值，所以这份位置差别不会进入回答。';
+    }
+    delta.innerHTML = msg;
+  }
+  pEl.addEventListener('input', render);
+  onEl.addEventListener('change', render);
+  root.querySelector('#r18-c17-swap').addEventListener('click', function () { swapped = !swapped; render(); });
+  root.querySelector('#r18-c17-offpos').addEventListener('click', function () { pEl.value = '0'; onEl.checked = true; render(); });
+  root.querySelector('#r18-c17-nocross').addEventListener('click', function () { pEl.value = '1'; onEl.checked = false; render(); });
+  root.querySelector('#r18-c17-reset').addEventListener('click', function () { pEl.value = '1'; onEl.checked = true; render(); });
+  render();
+})();
+</script>
+</details>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：交叉注意力，回答能根据原句变化取回不同结果。</p><p>下一篇接着看：给候选词打分并选出下一个词。</p></div><nav class="nav-bar">
 <a href="chapter-16.html">← 第 16 篇</a>
 <a href="chapter-18.html">第 18 篇 →</a>
