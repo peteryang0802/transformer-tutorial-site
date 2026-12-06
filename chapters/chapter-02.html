@@ -9,6 +9,29 @@
 <title>第 2 篇：给每个 Token 配一组数</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261205-r13-1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
+<style>
+.ecmp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin:14px 0 8px;min-width:0;}
+.ecmp-col{border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;min-width:0;}
+.ecmp-col>header{display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-bottom:1px solid #e5e7eb;}
+.ecmp-e>header{background:#eff6ff;border-bottom-color:#bfdbfe;}
+.ecmp-c>header{background:#f0fdfa;border-bottom-color:#99f6e4;}
+.ecmp-title{font-weight:700;font-size:15px;}
+.ecmp-e .ecmp-title{color:#1d4ed8;}
+.ecmp-c .ecmp-title{color:#0f766e;}
+.ecmp-shape{font-size:12.5px;color:#6b7280;}
+.ecmp-col table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;}
+.ecmp-col th{text-align:left;padding:7px 12px;font-size:12.5px;color:#6b7280;background:#f9fafb;font-weight:600;}
+.ecmp-col td{padding:8px 12px;border-top:1px solid #f1f5f9;color:#1f2937;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;}
+.ec-c1{width:44px;}.ec-c3{width:84px;}
+.ecmp-col td.num{width:40px;color:#374151;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ecmp-col td.vec{white-space:nowrap;}
+.ecmp-col tr.same td{background:#fffbeb;}
+.ecmp-col tr.same td:first-child{box-shadow:inset 3px 0 0 #f59e0b;font-weight:700;}
+.ecmp-from{font-style:normal;color:#b45309;font-size:12.5px;margin-left:5px;white-space:nowrap;}
+.ecmp-col tr.omit td{font-size:12.5px;color:#9ca3af;background:#fafafa;line-height:1.55;}
+.ecmp-col footer{padding:9px 14px;font-size:12.5px;line-height:1.65;color:#6b7280;border-top:1px solid #f1f5f9;overflow-wrap:anywhere;}
+@media (max-width:720px){.ecmp-grid{grid-template-columns:minmax(0,1fr);gap:12px;}.ecmp-col table{font-size:13px;}.ecmp-col th,.ecmp-col td{padding:7px 9px;}.ec-c1{width:30px;}.ec-c3{width:56px;}.ecmp-col td.num{padding-left:6px;padding-right:6px;}.ecmp-col td.vec{font-size:12px;}.ecmp-from{display:block;margin:2px 0 0;white-space:normal;}}
+</style>
 </head>
 <body>
 <nav class="nav-bar">
@@ -239,27 +262,46 @@
 </ul>
 <p>查出来、按句子顺序排好的这张内容表，我们另记一个字母 <span class="mi">C</span>。这句有 31 个位置，每个位置抄的是 <span class="mi">E</span> 里的一行，所以 <span class="mi">C</span> 是 <span class="mi">31×2</span>。</p>
 <p>写成一行规矩就是 <span class="mi">C＝E[ids]</span>：<span class="mi">ids</span> 是这句话的 31 个编号，方括号表示按编号取行。比如第 13 个位置的编号是 11，就有 <span class="mi">C₁₃＝E₁₁＝[1, 1]</span>。换成从 0 开始的代码下标，两处“故事”写成 <span class="mi">C[12,:]＝C[29,:]＝E[11,:]＝[1,1]</span>。注意数学里说“第 13、30 行”从 1 数，Token 编号和代码方括号从 0 数。</p>
-<p>注意 <span class="mi">E</span> 和 <span class="mi">C</span> 行数不一样：<span class="mi">E</span> 每个编号一行、共 27 行，同一个词出现几次，在 <span class="mi">E</span> 里也只有一行；<span class="mi">C</span> 是这一句话 31 行，同一个“故事”在第 13、30 个位置各占一行。后面加位置、做计算，改的都是 <span class="mi">C</span> 这张句子里的表，<span class="mi">E</span> 出发时不动。</p>
-<p>两处“故事”都查编号 11、取到 [1, 1]，分别存在 <span class="mi">C</span> 的第 13 行、第 30 行。</p>
-<p>注意，分开存不会自动让数字不同。此刻两处仍是 [1, 1]，我们只是先分开存好，后面才好各算各的。</p>
+<p>同一个“故事”（编号 <span class="mi">11</span>）在 <span class="mi">E</span> 只有一行，在 <span class="mi">C</span> 被抄到第 13、30 行。两张表摆在一起看：</p>
+<div class="ecmp-grid" id="ecmpCompare">
+  <section class="ecmp-col ecmp-e">
+    <header>
+      <span class="ecmp-title">起始向量 <span class="mi">E</span></span>
+      <span class="ecmp-shape">27 行 × 2 列 · 每个编号一行</span>
+    </header>
+    <table>
+      <colgroup><col class="ec-c1"><col><col class="ec-c3"></colgroup>
+      <thead><tr><th>编号</th><th>Token</th><th>出发数字</th></tr></thead>
+      <tbody>
+        <tr><td class="num">2</td><td>小明</td><td class="vec"><span class="mi">[1, 0]</span></td></tr>
+        <tr class="same"><td class="num">11</td><td>故事</td><td class="vec"><span class="mi">[1, 1]</span></td></tr>
+        <tr><td class="num">17</td><td>妹妹</td><td class="vec"><span class="mi">[1, 2]</span></td></tr>
+        <tr class="omit"><td colspan="3">只列正文给过数的三行，其余 24 个编号省略。同一个词出现几次，这里都只有一行。</td></tr>
+      </tbody>
+    </table>
+    <footer>词表管编号，<span class="mi">E</span> 管每个编号的出发数字。后面计算改的是 <span class="mi">C</span>，<span class="mi">E</span> 出发时不动。</footer>
+  </section>
+  <section class="ecmp-col ecmp-c">
+    <header>
+      <span class="ecmp-title">句中内容表 <span class="mi">C</span></span>
+      <span class="ecmp-shape">31 行 × 2 列 · 每个位置一行</span>
+    </header>
+    <table>
+      <colgroup><col class="ec-c1"><col><col class="ec-c3"></colgroup>
+      <thead><tr><th>位置</th><th>查到的编号 / 词</th><th>向量</th></tr></thead>
+      <tbody>
+        <tr class="same"><td class="num">13</td><td><span class="mi">11</span> 故事<em class="ecmp-from">＝ E₁₁</em></td><td class="vec"><span class="mi">[1, 1]</span></td></tr>
+        <tr class="same"><td class="num">30</td><td><span class="mi">11</span> 故事<em class="ecmp-from">＝ E₁₁</em></td><td class="vec"><span class="mi">[1, 1]</span></td></tr>
+        <tr class="omit"><td colspan="3">其余 29 个位置省略。<span class="mi">C＝E[ids]</span>，按本句 31 个编号逐行取。</td></tr>
+      </tbody>
+    </table>
+    <footer>一行对应句中一个位置，先把查到的内容分开存好。分开存不会让数字自动不同，这两行此刻仍是 <span class="mi">[1, 1]</span>；等加了位置、逐层计算，才各算各的。</footer>
+  </section>
+</div>
 <figure class="tutorial-figure">
 <img alt="词表里的“故事”编号 11、起始向量 [1,1]，分别取出存到第 13 处和第 30 处，此刻两处都是 [1,1]" class="zoomable" height="611" loading="lazy" src="../assets/images/img-06.webp" width="1100"/>
 <figcaption>同一个起点，按两个位置分别存好，后面再把各处情况算进去。</figcaption>
 </figure>
-<div class="tbl-switch" id="twoTableSwitch">
-<div class="tbl-tabs">
-<button class="tbl-tab active" data-i="0">起始向量 <span class="mi">E</span>（27×2）</button>
-<button class="tbl-tab" data-i="1">句中内容表 <span class="mi">C</span>（31×2）</button>
-</div>
-<div class="tbl-panel active" data-i="0">
-<p class="tbl-row"><span class="tbl-k">怎么用</span><span class="tbl-v">对应词表一个 Token，出现几次都查这一行</span></p>
-<p class="tbl-row"><span class="tbl-k">形状 / 来源</span><span class="tbl-v">27 行×2 列；词表管编号，<span class="mi">E</span> 管每个编号的出发数字</span></p>
-</div>
-<div class="tbl-panel" data-i="1">
-<p class="tbl-row"><span class="tbl-k">怎么用</span><span class="tbl-v">对应句中一个位置，先存查到的内容，后面各算各的</span></p>
-<p class="tbl-row"><span class="tbl-k">形状 / 来源</span><span class="tbl-v">31 行×2 列；<span class="mi">C＝E[ids]</span>，按本句编号从 <span class="mi">E</span> 取行</span></p>
-</div>
-</div>
 <p>后面用 <span class="mi">n</span> 表示句中有多少个位置。对这句，<span class="mi">n＝31</span>。</p>
 <div class="demo-card" data-chapter="02" data-station="2" id="embeddingMapDemo"></div>
 <div id="soft-3"></div>
@@ -307,7 +349,6 @@
             DemoInteract.renderVectorArrow(document.getElementById('vectorArrowDemo'));
             DemoInteract.renderEmbeddingMap(document.getElementById('embeddingMapDemo'));
             StepInteract.renderLookupTable(document.getElementById('lookupTableDemo'));
-            bindTabSwitch(document.getElementById('twoTableSwitch'));
             initOneHotLab();
 
             function initOneHotLab() {
