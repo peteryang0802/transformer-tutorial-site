@@ -693,9 +693,260 @@
     });
   }
 
+  // ===== 数值打包编码挑战 =====
+  // 只打包第一格：X1 = a + K*p。
+  // a 是整数内容，0 <= a < A；p 是从 1 开始的整数座位号；K 是每个座位错开的间隔。
+  function packValue(a, k, p) {
+    return a + k * p;
+  }
+
+  // 仅在 0 <= a < K、p 为整数、精确运算时，才能这样反推。
+  function decodePacked(x, k) {
+    var p = Math.floor(x / k);
+    var a = x - k * p;
+    return { p: p, a: a };
+  }
+
+  function isPackCollision(a1, p1, a2, p2, k) {
+    if (a1 === a2 && p1 === p2) return false; // 同一个词、同一个座位，不算两个输入
+    return packValue(a1, k, p1) === packValue(a2, k, p2);
+  }
+
+  // 内容最大差为 A-1；跨座位的位置项差至少是 K。K >= A 时内容差抵不掉座位差。
+  function packingGuarantee(aLimit, k) {
+    var A = Number(aLimit);
+    var K = Number(k);
+    var valid = Number.isInteger(A) && A >= 1 &&
+      Number.isInteger(K) && K >= 1;
+    return {
+      valid: valid,
+      guaranteed: valid && K >= A,
+      maxContentGap: A - 1,
+      minSeatGap: K
+    };
+  }
+
+  // 在整数内容 [0,A)、座位 1..seats 内枚举全部 (a,p)，统计不同结果数和重复次数。
+  function enumeratePacking(aLimit, k, seats) {
+    var A = Number(aLimit);
+    var K = Number(k);
+    var N = Number(seats);
+    if (!(Number.isInteger(A) && A >= 1) ||
+        !(Number.isInteger(K) && K >= 1) ||
+        !(Number.isInteger(N) && N >= 1)) {
+      return { valid: false };
+    }
+    var seen = Object.create(null);
+    var total = 0;
+    var collisionInputs = 0;
+    var first = null;
+    var p, a, x, key;
+    for (p = 1; p <= N; p++) {
+      for (a = 0; a < A; a++) {
+        x = packValue(a, K, p);
+        key = String(x);
+        total++;
+        if (Object.prototype.hasOwnProperty.call(seen, key)) {
+          collisionInputs++;
+          if (!first) {
+            first = {
+              x: x,
+              a1: seen[key].a, p1: seen[key].p,
+              a2: a, p2: p
+            };
+          }
+        } else {
+          seen[key] = { a: a, p: p };
+        }
+      }
+    }
+    return {
+      valid: true,
+      total: total,
+      distinct: Object.keys(seen).length,
+      collisionInputs: collisionInputs,
+      first: first
+    };
+  }
+
+  // 自动构造一个反例：(aLow, p+1) 与 (aLow+K, p)。
+  // K < A 且至少两个座位时一定能放下；K = A-1 时只能取 aLow=0。
+  function findPackingCounterexample(aLimit, k, seats) {
+    var g = packingGuarantee(aLimit, k);
+    var N = Number(seats);
+    if (!g.valid || !(Number.isInteger(N) && N >= 1)) {
+      return { found: false, valid: false };
+    }
+    var A = Number(aLimit);
+    var K = Number(k);
+    if (N >= 2 && K < A) {
+      var aLow = (1 + K < A) ? 1 : 0;
+      return {
+        found: true,
+        left: { a: aLow, p: 2 },
+        right: { a: aLow + K, p: 1 },
+        x: aLow + 2 * K
+      };
+    }
+    return {
+      found: false,
+      valid: true,
+      guaranteed: g.guaranteed,
+      reason: g.guaranteed ? 'guaranteed' : 'too-few-seats'
+    };
+  }
+
+  function initPackChallenge() {
+    var root = document.getElementById('packLab');
+    if (!root) return;
+    function byId(id) { return document.getElementById(id); }
+    var AEl = byId('packA');
+    var KEl = byId('packK');
+    var NEl = byId('packSeats');
+    var verdict = byId('packVerdict');
+    var eq = byId('packEq');
+    var decode = byId('packDecode');
+    var sample = byId('packSample');
+    var findBtn = byId('packFind');
+    var fixBtn = byId('packFix');
+    var enumBtn = byId('packEnum');
+
+    function setVerdict(kind, html) {
+      verdict.className = 'xe-verdict' +
+        (kind === 'fail' ? ' xe-fail' : kind === 'pass' ? ' xe-pass' : '');
+      verdict.innerHTML = html;
+    }
+    function showEq(html) {
+      if (!eq) return;
+      if (!html) { eq.hidden = true; eq.innerHTML = ''; return; }
+      eq.hidden = false;
+      eq.innerHTML = '<span class="mi">' + html + '</span>';
+    }
+    function showDecode(html) {
+      if (!decode) return;
+      if (!html) { decode.hidden = true; decode.innerHTML = ''; return; }
+      decode.hidden = false;
+      decode.innerHTML = html;
+    }
+    function readRange() {
+      var A = parseInt(AEl.value, 10);
+      var K = parseInt(KEl.value, 10);
+      var N = parseInt(NEl.value, 10);
+      if (!(A >= 1 && A <= 500) || !(K >= 1 && K <= 100000) ||
+          !(N >= 1 && N <= 100)) {
+        setVerdict('fail', '请填正整数：A 在 1–500，K 为正整数，座位数在 1–100。');
+        return null;
+      }
+      return { A: A, K: K, N: N };
+    }
+
+    function runFind() {
+      var r = readRange();
+      if (!r) return;
+      sample.textContent = '';
+      var ce = findPackingCounterexample(r.A, r.K, r.N);
+      if (ce.found) {
+        setVerdict('fail',
+          '找到了。在内容 <span class="mi">0≤a&lt;' + r.A + '</span>、间隔 <span class="mi">K＝' + r.K +
+          '</span> 下，两个不同的“词＋座位”算出了同一个数。这不是说打包这条路错了，而是当前范围和间隔还保证不了唯一。');
+        showEq(ce.left.a + '＋' + r.K + '×' + ce.left.p + '＝' + ce.x +
+          '＝' + ce.right.a + '＋' + r.K + '×' + ce.right.p);
+        showDecode('把 K 调到至少 A（当前 A＝' + r.A + '），或者缩小内容范围，再点一次。');
+        return;
+      }
+      showEq(null);
+      if (ce.guaranteed) {
+        setVerdict('pass',
+          '在这些条件下，数学上保证不会跨座位撞。同座位时 a 不同，结果就不同；跨座位时，内容差最多 ' +
+          (r.A - 1) + '，而位置项的差至少是 ' + r.K +
+          '，内容差抵不掉。再加上内容向量本身能区分词，这是约定范围内的保证，不是因为电脑没搜到反例。');
+        var demoA = r.A > 1 ? 1 : 0;
+        var demoP = 2;
+        var x = packValue(demoA, r.K, demoP);
+        var d = decodePacked(x, r.K);
+        showDecode('反推也成立（a＜K、p 为整数、精确运算）：' +
+          'p＝⌊' + x + '/' + r.K + '⌋＝' + d.p +
+          '，a＝' + x + '−' + r.K + '×' + d.p + '＝' + d.a + '。');
+      } else {
+        setVerdict('',
+          '当前座位数或内容种类太少，电脑在这一小片里没凑出反例。但一般条件还不满足：K＝' + r.K +
+          ' 小于 A＝' + r.A + '（内容最大差 ' + (r.A - 1) +
+          '，跨一个座位就差 ' + r.K +
+          '）。把座位数加到至少 2，或点“枚举这些座位”看看。');
+        showDecode(null);
+      }
+    }
+
+    function runEnum() {
+      var r = readRange();
+      if (!r) return;
+      var result = enumeratePacking(r.A, r.K, r.N);
+      if (!result.valid) {
+        sample.textContent = '枚举参数不合法。';
+        return;
+      }
+      if (result.collisionInputs > 0) {
+        sample.textContent = '枚举了 ' + result.total + ' 个（内容,座位）组合，其中有 ' +
+          result.collisionInputs + ' 个结果重复。这只是有限样本；点“帮我找一个反例”能看到具体是哪两个输入。';
+      } else {
+        var g = packingGuarantee(r.A, r.K);
+        var extra = g.guaranteed
+          ? '一般保证来自 K≥A 的范围条件，不只是这次没枚举到。'
+          : '注意：这只是当前 ' + r.N + ' 个座位上的有限样本通过；K＜A 时，扩大座位或内容仍可能出现反例。';
+        sample.textContent = '枚举 ' + result.total + ' 个组合、得到 ' + result.distinct +
+          ' 个不同结果，当前没有重复。' + extra;
+      }
+    }
+
+    if (findBtn) findBtn.addEventListener('click', runFind);
+    if (fixBtn) fixBtn.addEventListener('click', function () {
+      var r = readRange();
+      if (!r) return;
+      KEl.value = String(r.A);
+      runFind();
+    });
+    if (enumBtn) enumBtn.addEventListener('click', runEnum);
+
+    // 自定义一对 (a1,p1)、(a2,p2)
+    var checkPairBtn = byId('packCheckPair');
+    var pairVerdict = byId('packPairVerdict');
+    if (checkPairBtn && pairVerdict) {
+      checkPairBtn.addEventListener('click', function () {
+        var r = readRange();
+        if (!r) return;
+        var a1 = parseInt(byId('packA1').value, 10);
+        var p1 = parseInt(byId('packP1').value, 10);
+        var a2 = parseInt(byId('packA2').value, 10);
+        var p2 = parseInt(byId('packP2').value, 10);
+        if (!(a1 >= 0 && a1 < r.A) || !(a2 >= 0 && a2 < r.A) ||
+            !(p1 >= 1) || !(p2 >= 1)) {
+          pairVerdict.className = 'xe-verdict xe-fail';
+          pairVerdict.textContent = '内容要在 [0,' + r.A + ') 内，座位号为正整数。';
+          return;
+        }
+        var x1 = packValue(a1, r.K, p1);
+        var x2 = packValue(a2, r.K, p2);
+        if (a1 === a2 && p1 === p2) {
+          pairVerdict.className = 'xe-verdict';
+          pairVerdict.textContent = '这两组其实是同一个词、同一个座位，不算碰撞。';
+        } else if (x1 === x2) {
+          pairVerdict.className = 'xe-verdict xe-fail';
+          pairVerdict.innerHTML = '这一组撞上了：<span class="mi">' +
+            a1 + '＋' + r.K + '×' + p1 + '＝' + x1 + '＝' +
+            a2 + '＋' + r.K + '×' + p2 + '</span>。';
+        } else {
+          pairVerdict.className = 'xe-verdict xe-pass';
+          pairVerdict.textContent = '这一组没有撞（' + x1 + '≠' + x2 +
+            '）。一组没撞不等于整套规则安全；要看 K≥A 的一般条件，或让电脑在范围内自动找。';
+        }
+      });
+    }
+  }
+
   function init() {
     initOrderLab();
     initCollisionLab();
+    initPackChallenge();
     initPythonRunner();
   }
 
@@ -708,6 +959,12 @@
     defaultOptions: defaultOptions,
     computePair: computePair,
     computeCollisions: computeCollisions,
-    formatVector: formatVector
+    formatVector: formatVector,
+    packValue: packValue,
+    decodePacked: decodePacked,
+    isPackCollision: isPackCollision,
+    packingGuarantee: packingGuarantee,
+    enumeratePacking: enumeratePacking,
+    findPackingCounterexample: findPackingCounterexample
   };
 });

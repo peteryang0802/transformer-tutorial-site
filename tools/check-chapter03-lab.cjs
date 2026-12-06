@@ -107,4 +107,51 @@ assert.strictEqual(lab.computePair({ method: 'add', read: 'secondSquare' }).same
 assert.strictEqual(
   lab.computePair({ method: 'add', read: 'secondSquare', p201: 0 }).same, true);
 
+// 数值打包编码挑战：X1 = a + Kp，内容 a∈[0,A) 整数，p 从 1 开始。
+assert.strictEqual(lab.packValue(1, 50, 2), 101);
+assert.strictEqual(lab.packValue(51, 50, 1), 101);
+assert.strictEqual(lab.isPackCollision(1, 2, 51, 1, 50), true);
+assert.strictEqual(lab.isPackCollision(1, 2, 1, 2, 50), false); // 同一输入不算碰撞
+assert.strictEqual(lab.isPackCollision(1, 2, 2, 1, 100), false);
+
+// A=100、K=50：电脑应能构造 (1,2)=101=(51,1)。
+const ceBad = lab.findPackingCounterexample(100, 50, 20);
+assert.strictEqual(ceBad.found, true);
+assert.strictEqual(
+  lab.packValue(ceBad.left.a, 50, ceBad.left.p),
+  lab.packValue(ceBad.right.a, 50, ceBad.right.p));
+assert.ok(ceBad.left.a !== ceBad.right.a || ceBad.left.p !== ceBad.right.p);
+
+// K=A-1 时只能用 aLow=0：(0,2)=2K=(K,1)。
+const ceEdge = lab.findPackingCounterexample(100, 99, 2);
+assert.strictEqual(ceEdge.found, true);
+assert.deepStrictEqual(ceEdge.left, { a: 0, p: 2 });
+assert.deepStrictEqual(ceEdge.right, { a: 99, p: 1 });
+
+// K>=A：数学保证，找不到跨座位反例。
+const ceOk = lab.findPackingCounterexample(100, 100, 20);
+assert.strictEqual(ceOk.found, false);
+assert.strictEqual(ceOk.guaranteed, true);
+assert.strictEqual(lab.packingGuarantee(100, 100).guaranteed, true);
+assert.strictEqual(lab.packingGuarantee(100, 99).guaranteed, false);
+
+// 只有一个座位且 K<A：不构造，但也不能谎称一般保证成立。
+const ceOneSeat = lab.findPackingCounterexample(100, 50, 1);
+assert.strictEqual(ceOneSeat.found, false);
+assert.strictEqual(ceOneSeat.guaranteed, false);
+assert.strictEqual(ceOneSeat.reason, 'too-few-seats');
+
+// 反推：a<K、整数座位、精确运算时 p=floor(X/K)、a=X-Kp。
+assert.deepStrictEqual(lab.decodePacked(201, 100), { p: 2, a: 1 });
+assert.deepStrictEqual(lab.decodePacked(101, 100), { p: 1, a: 1 });
+
+// 枚举：K=50 有重复；K=100 时 100*20 个组合全部不同。
+const enumBad = lab.enumeratePacking(100, 50, 20);
+assert.ok(enumBad.collisionInputs > 0);
+assert.strictEqual(enumBad.total, 2000);
+const enumOk = lab.enumeratePacking(100, 100, 20);
+assert.strictEqual(enumOk.collisionInputs, 0);
+assert.strictEqual(enumOk.distinct, enumOk.total);
+assert.strictEqual(enumOk.total, 2000);
+
 console.log('chapter03-lab assertions passed');

@@ -376,6 +376,44 @@
 </details>
 
 <details class="collapse math-card">
+<summary><span class="math-tag">算法挑战</span>你来定编码规则，电脑来找反例（可选）</summary>
+<div class="collapse-content">
+<div class="xe-lab" id="packLab">
+<p>把第一格按 <span class="mi">X₁＝a＋Kp</span> 打包：内容第一格 <span class="mi">a</span> 限定为 <span class="mi">0≤a&lt;A</span> 的整数，<span class="mi">p</span> 是从 1 开始的座位号，<span class="mi">K</span> 是每个座位错开的间隔。先保持 <span class="mi">A＝100、K＝50</span>，让电脑挑刺；再把 <span class="mi">K</span> 调到 <span class="mi">100</span> 修好它。</p>
+<div class="xe-pos">
+<label>内容上限 A＝<input id="packA" type="number" min="1" max="500" step="1" value="100" aria-label="内容范围上限A"/></label>
+<label>座位间隔 K＝<input id="packK" type="number" min="1" max="100000" step="1" value="50" aria-label="座位间隔K"/></label>
+<label>座位数＝<input id="packSeats" type="number" min="1" max="100" step="1" value="20" aria-label="参与枚举的座位数"/></label>
+</div>
+<div class="xe-row">
+<button class="xe-btn xe-warn" id="packFind" type="button">帮我找一个反例</button>
+<button class="xe-btn xe-green" id="packFix" type="button">把 K 调到 A</button>
+<button class="xe-btn" id="packEnum" type="button">枚举这些座位</button>
+</div>
+<div class="xe-verdict" id="packVerdict" aria-live="polite">先猜一猜：K＝50、A＝100 时，电脑能不能在范围内凑出两个不同的词和座位，得到同一个数？</div>
+<div class="formula" id="packEq" hidden></div>
+<p class="xe-note" id="packDecode" hidden></p>
+<p class="xe-note" id="packSample" aria-live="polite"></p>
+<details class="collapse math-card">
+<summary><span class="math-tag">可选</span>自己指定两个词和座位来检验</summary>
+<div class="collapse-content">
+<div class="xe-pos">
+<label>词 1 内容 a₁＝<input id="packA1" type="number" step="1" value="1" aria-label="第一个词的内容数a1"/></label>
+<label>座位 p₁＝<input id="packP1" type="number" min="1" step="1" value="2" aria-label="第一个座位p1"/></label>
+<label>词 2 内容 a₂＝<input id="packA2" type="number" step="1" value="51" aria-label="第二个词的内容数a2"/></label>
+<label>座位 p₂＝<input id="packP2" type="number" min="1" step="1" value="1" aria-label="第二个座位p2"/></label>
+</div>
+<div class="xe-row">
+<button class="xe-btn" id="packCheckPair" type="button">检验这一组</button>
+</div>
+<div class="xe-verdict" id="packPairVerdict" aria-live="polite"></div>
+</div>
+</details>
+<p class="xe-note">保证只在这些前提下成立：a 是 <span class="mi">[0,A)</span> 内的整数、座位是互不相同的整数、电脑做精确运算、内容向量本身能区分词。数太大导致小差异被浮点舍掉、允许小数内容，或多个座位共用一个编号时，要重新算。</p>
+</div>
+</div></details>
+
+<details class="collapse math-card">
 <summary><span class="math-tag">数学说法</span>这两个要求和“单射”是什么关系？</summary>
 <div class="collapse-content">
 <p>先要求同一个 Token 换位置后结果不同：</p>
@@ -461,7 +499,7 @@
 </tbody>
 </table>
 </div>
-<p>放大位置（整数部分记座位、小数部分记内容）和缩小位置（整数部分记内容、小数部分记座位），是同一种分段思想的两个尺度。直接乘编号也是在原数上做运算的一种尝试，遇到 0、1 这些取值会有自己的反例。</p>
+<p>放大和缩小是数值打包的两种尺度；直接乘编号是在原数上做运算，遇到 0、1 这些取值也有自己的反例。</p>
 <p>到这里，我们已经发明了几种保存位置信息的办法：有的把位置和内容加在一起，有的给它们划出不同的数值区间，还有的给位置单独加一格。只要设计得当，它们在各自的前提下都能解决眼前的问题。</p>
 <p>那接下来先用哪一种？我们暂时选给位置单独加一格。想看内容，直接取前两格；想看位置，直接取第三格；也不用为了把内容和位置错开，额外规定谁的数必须落在哪个范围，内容和位置可以各自选合适的大小。代价是每个词多占一格，要是接一整组位置向量，还可能多占好几格。</p>
 <p>这笔代价值不值，现在还不知道。其他办法先保留：数值打包要长期守范围、还要取整拆分；普通加法 <span class="mi">C＋P</span> 能不能在后面的矩阵运算里直接用，等第 10 章有了工具、也知道这些数将来怎么被使用，再回来比较。</p>
@@ -504,7 +542,7 @@
 <table>
 <thead><tr><th>办法</th><th>每 Token 格数</th><th>31 个合计</th><th>增加幅度</th></tr></thead>
 <tbody>
-<tr><td>原始、乘法、相加</td><td>2</td><td>62</td><td>0%</td></tr>
+<tr><td>原始、乘法、相加、打包</td><td>2</td><td>62</td><td>0%</td></tr>
 <tr><td>拼一个编号</td><td>3</td><td>93</td><td>50%</td></tr>
 <tr><td>拼一组两维位置向量</td><td>4</td><td>124</td><td>100%</td></tr>
 </tbody>
@@ -745,7 +783,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/step-interact.js?v=20261206-r19"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
-<script src="../js/chapter03-lab.js?v=20261206-r18"></script>
+<script src="../js/chapter03-lab.js?v=20261206-r19"></script>
 <script>
         (function () {
             var chapterId = '03';
