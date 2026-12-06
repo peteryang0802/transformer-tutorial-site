@@ -515,7 +515,7 @@
           '</td><td>' + formatVector(row.at20) + '</td></tr>';
       }).join('');
       note.textContent = result.collisionGroups
-        ? '现在有结果重复。数字不同还不够，还要看两组点是否重合、距离是否太近；可以试试 [0,0.5] 或 [1,0]。'
+        ? '现在有红圈，说明有数字重复。先想办法让六个结果互不相同；[0,0.5] 和 [1,0] 是两个快捷试法，点一下看橙点怎么移。'
         : '当前六组都错开了。这只说明三个 Token、两个位置和这组加法编码在眼前样本里没有重复；不代表任意长度、任意词表都安全。';
       if (minDist) {
         minDist.textContent = result.minDistance === 0
