@@ -159,7 +159,7 @@
   <p class="ml-title">现在手里有什么</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>初始向量表 E</b><span>词表里 27 行、每行两格；本句 31 个词各去查一行，重复的词查同一行</span></li>
+    <li class="ml-item ml-e"><b>初始向量表 E</b><span>按词表编号排 27 行、每行两格；本句 31 个词各去查一行，重复的词查同一行</span></li>
     <li class="ml-item ml-p ml-new"><b>位置记号 P₃、P₂₀</b><span>先定两个座位向量；完整位置表 P 还没排完</span></li>
   </ol>
 </aside>
@@ -443,7 +443,7 @@
   <p class="ml-title">现在手里有什么</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>内容表 C</b><span>本句 31 行 ×2；<span class="mi">C＝E[ids]</span>，词表 <span class="mi">E</span> 是 27×2</span></li>
+    <li class="ml-item ml-e"><b>内容表 C</b><span>本句 31 行 ×2；<span class="mi">C＝E[ids]</span>，起始向量 <span class="mi">E</span> 是 27×2</span></li>
     <li class="ml-item ml-p"><b>座位 p</b><span>真实行号 3、20、28、29、30……先直接用编号</span></li>
     <li class="ml-item ml-x ml-new"><b>资料卡表 X</b><span>31 行 × 3 列：[内容两格, 座位]</span></li>
   </ol>
@@ -702,7 +702,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/step-interact.js?v=20261206-r18"></script>
+<script src="../js/step-interact.js?v=20261206-r19"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
 <script src="../js/chapter03-lab.js?v=20261205-r14"></script>
 <script>

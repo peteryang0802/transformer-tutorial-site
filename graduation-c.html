@@ -40,8 +40,8 @@
     <div class="gc-act-head"><span class="gc-act-no">第一幕</span><h2>回到当年的岔路口</h2>
       <p class="gc-goal">先站队，先猜。猜完不用马上知道对错，答案由你后面亲手算。</p></div>
 
-    <p>先把词表和本句分开。整张词表是 <span class="mi">E</span>（28×4），当前这句话按编号查出来的内容矩阵是 <span class="mi">C=E[ids]</span>（31×4）。</p>
-    <p>第 3 篇也是这样分的：那时词表 <span class="mi">E</span> 是 27 行、每行 2 格，本句 31 个词各查一行（重复的词查同一行），得到 31×2 的 <span class="mi">C</span>。毕业这台是另起的加宽极简设置：每格 4 维，词表还多放了一个只用于开头的〈起〉，所以是 28 行；别把这里的 28×4 直接当成第 3 篇那张表。</p>
+    <p>先把词表、<span class="mi">E</span> 和本句内容分开。词表管编号；整张起始向量表是 <span class="mi">E</span>（28×4，每个编号一行），当前这句话按编号查出来、按位置排好的内容矩阵是 <span class="mi">C=E[ids]</span>（31×4）。</p>
+    <p>第 3 篇也是这样分的：那时起始向量 <span class="mi">E</span> 是 27 行、每行 2 格，本句 31 个词各查一行（重复的词查同一行），得到 31×2 的 <span class="mi">C</span>。毕业这台是另起的加宽极简设置：每格 4 维，词表还多收了一个只用于开头的〈起〉，<span class="mi">E</span> 跟着多一行、共 28 行；别把这里的 28×4 直接当成第 3 篇那张表。</p>
     <p>当年的主线是给每个 Token 单独留一格 <span class="mi">[a,b,p]</span>，相加的 <span class="mi">C+P</span> 作为共享备选。第 10 篇算过：</p>
     <div class="formula"><span class="mi">[C,p]</span>[<span class="mi">W<sub>E</sub></span>; <span class="mi">w<sub>p</sub></span>] = <span class="mi">CW<sub>E</sub></span> + <span class="mi">p w<sub>p</sub></span></div>
     <p>今天把三条入口都摆出来。行向量，句长 31，模型宽 4，词表 28。下面的 A/B/C 是三个架构方案的编号；第三个方案另记为 <b>C<sub>src</sub></b>（只用源内容），它和内容矩阵 <span class="mi">C</span> 不是一回事。</p>

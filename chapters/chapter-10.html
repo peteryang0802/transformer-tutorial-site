@@ -48,7 +48,7 @@
 <p>按“一行乘一张表”的约定把形状对齐。一行 <span class="mi">[a,b,p]</span> 是 <strong>1×3</strong>；内容块 <span class="mi">W<sub>E</sub></span> 是 <strong>2×2</strong>，位置行 <span class="mi">w<sub>p</sub></span> 是 <strong>1×2</strong>，上下叠成的分块矩阵 <span class="mi">[W<sub>E</sub>;w<sub>p</sub>]</span> 是 <strong>3×2</strong>；乘完仍是一行两格，即 <strong>1×2</strong>。</p>
 <p>整句 31 行叠起来，<span class="mi">[C,p]</span> 是 <strong>31×3</strong>，结果 <span class="mi">CW<sub>E</sub>＋p w<sub>p</sub></span> 是 <strong>31×2</strong>。</p>
 <p>拿矩阵把一组数换算成另一组数（格数也可能跟着变），这个动作叫<strong>投影</strong>。这里先把三格投影回两格，是为了接前面的二维演示；第 12 篇进入完整向量后，输出宽度会变大，算法不变。</p>
-<p>整句把查到的内容行叠起来，记作 <span class="mi">C</span>（句中内容矩阵，<span class="mi">C＝E[ids]</span>，31×2；词表 <span class="mi">E</span> 是 27×2），座位号列记作 <span class="mi">p</span>（31×1）。系数下标 <span class="mi">W<sub>E</sub></span> 是“作用在嵌入内容上”的旧称，它乘的就是 <span class="mi">C</span>。</p>
+<p>整句把查到的内容行叠起来，记作 <span class="mi">C</span>（句中内容矩阵，<span class="mi">C＝E[ids]</span>，31×2；起始向量 <span class="mi">E</span> 是 27×2），座位号列记作 <span class="mi">p</span>（31×1）。系数下标 <span class="mi">W<sub>E</sub></span> 是“作用在嵌入内容上”的旧称，它乘的就是 <span class="mi">C</span>。</p>
 <div class="formula">[C,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ CW<sub>E</sub> ＋ p w<sub>p</sub></div>
 <p>再看第 3 篇没被淘汰的加法 <span class="mi">C＋P</span>。这里的 <span class="mi">P</span> 不是原始座位号 <span class="mi">p</span>，而是另外编码成和 <span class="mi">C</span> 同维的位置向量；只有 <span class="mi">C</span>、<span class="mi">P</span> 同维，并且共用同一张系数矩阵 <span class="mi">W</span>，才有</p>
 <div class="formula">(C＋P)W ＝ CW ＋ PW</div>
@@ -218,12 +218,12 @@
     <li class="ml-item ml-e"><b>W<sub>K</sub></b><span>2×2；所有位置共用的键系数，本篇筛选出的那张</span></li>
     <li class="ml-item ml-v"><b>K＝XW<sub>K</sub></b><span>31×2；每行算出一个键</span></li>
     <li class="ml-item ml-e"><b>W<sub>Q</sub>、W<sub>V</sub></b><span>各 2×2；Q、V 也各是 31×2</span></li>
-    <li class="ml-item ml-v"><b>[C,p]</b><span>31×3；C 是本句内容 31×2（C＝E[ids]），p 是座位号列 31×1，第 3 篇的资料卡；词表 E 为 27×2</span></li>
+    <li class="ml-item ml-v"><b>[C,p]</b><span>31×3；C 是本句内容 31×2（C＝E[ids]），p 是座位号列 31×1，第 3 篇的资料卡；起始向量 E 为 27×2</span></li>
     <li class="ml-item ml-e"><b>[W<sub>E</sub>; w<sub>p</sub>]</b><span>3×2；W<sub>E</sub> 为 2×2 内容块，w<sub>p</sub> 为 1×2 位置行</span></li>
     <li class="ml-item ml-v"><b>CW<sub>E</sub>＋p w<sub>p</sub></b><span>31×2；三格一起投影后的结果（W<sub>E</sub> 是内容块系数）</span></li>
     <li class="ml-item ml-v"><b>C、P（加法路线）</b><span>各 31×d，本篇 d＝2；P 是编码后的位置向量，不是原始座位号 p</span></li>
   </ol>
-  <p class="ml-foot">两个 p 别混：小写 p 是一列原始座位号（31×1）；大写 P 是另外编码、和 C 同维的位置向量。E 是 27 行的词表，C 是查出的 31 行内容（C＝E[ids]）。上面的输出宽度按二维教学写，第 12 篇起升到四格。</p>
+  <p class="ml-foot">两个 p 别混：小写 p 是一列原始座位号（31×1）；大写 P 是另外编码、和 C 同维的位置向量。E 是 27 行的起始向量表，C 是查出的 31 行内容（C＝E[ids]）。上面的输出宽度按二维教学写，第 12 篇起升到四格。</p>
 </aside>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：唯一通过五道题的 <span class="mi">W<sub>K</sub></span>，共用系数仍能产生不同查询结果；也把第 3 篇的三格资料卡接进了矩阵——<span class="mi">[C,p][W<sub>E</sub>;w<sub>p</sub>]＝CW<sub>E</sub>＋p w<sub>p</sub></span>，而 <span class="mi">C＋P</span> 只有在同维、共用 <span class="mi">W</span> 时才能用乘法分配律展开。</p><p>下一篇接着看：研究分数差距怎样影响 softmax 比例，以及维度变大后尺度怎么办。</p></div><nav class="nav-bar">
 <a href="chapter-09.html">← 第 9 篇</a>
@@ -234,7 +234,7 @@
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/step-interact.js?v=20261206-r18"></script>
+<script src="../js/step-interact.js?v=20261206-r19"></script>
 <script>
         (function () {
             var chapterId = '10';
@@ -256,7 +256,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261206-r15"></script>
+<script src="../js/chapter-lineage.js?v=20261206-r19"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

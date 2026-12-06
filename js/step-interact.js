@@ -1026,9 +1026,9 @@
 
         // 三阶段的矩阵节点：入口保留“拼接投影 / 同维相加”两条路线，在四维 X 汇合
         var nodes = [
-            { id: 'Cat', name: '[C,p]', shape: '31 × 3', stage: 1, desc: '第3篇主线资料卡：两格内容 C=E[ids]（31×2）加座位号 p（31×1）；词表 E 是 27 行，C 是本句 31 行' },
+            { id: 'Cat', name: '[C,p]', shape: '31 × 3', stage: 1, desc: '第3篇主线资料卡：两格内容 C=E[ids]（31×2）加座位号 p（31×1）；起始向量 E 是 27 行，C 是本句 31 行' },
             { id: 'Wproj', name: 'W投影', nameHtml: 'W<sub>proj</sub>', shape: '3 × 4', stage: 1, desc: '三格一起线性投影到模型宽度 d=4，即第10篇的分块矩阵 [W_E; w_p]；[C,p]W投影 得 31×4' },
-            { id: 'Add', name: 'C₄+P', shape: '31 × 4', stage: 1, desc: '另一条保留的加法线：内容先在四维，C₄=E[ids]（此维下词表 E 为 27×4）与同维位置向量 P（31×4）逐格相加' },
+            { id: 'Add', name: 'C₄+P', shape: '31 × 4', stage: 1, desc: '另一条保留的加法线：内容先在四维，C₄=E[ids]（此维下起始向量 E 为 27×4）与同维位置向量 P（31×4）逐格相加' },
             { id: 'X', name: 'X', shape: '31 × 4', stage: 1, desc: '两条路线在进多头前汇合到同一个四维句子矩阵：拼接后投影，或同维相加；每行四格' },
             { id: 'q1', name: 'Q', shape: '31 × 2', stage: 2, head: 1, desc: '头1 的问题，每行两格' },
             { id: 'k1', name: 'K', shape: '31 × 2', stage: 2, head: 1, desc: '头1 供辨认的线索' },

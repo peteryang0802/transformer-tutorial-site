@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 8 篇　分开“我查”和“被查”：Key</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前 7 篇，我们把长句拆成 31 个 Token，每个做成“两格内容＋一个座位号”的资料卡 <span class="mi">X＝[C,p]</span>（<span class="mi">C＝E[ids]</span> 是本句内容，<span class="mi">E</span> 是词表）。为了手算，打分时先取内容两格，用 <span class="mi">Q</span> 点积、softmax 换比例、合成资料。</p>
+<p>前 7 篇，我们把长句拆成 31 个 Token，每个做成“两格内容＋一个座位号”的资料卡 <span class="mi">X＝[C,p]</span>（<span class="mi">C＝E[ids]</span> 是本句内容，<span class="mi">E</span> 是起始向量表）。为了手算，打分时先取内容两格，用 <span class="mi">Q</span> 点积、softmax 换比例、合成资料。</p>
 <p>这一篇仍用二维向量。为了算互查方便，重新取了一组更短的坐标：小明 <span class="mi">[1,0]</span>、借给 <span class="mi">[0,1]</span>、妹妹 <span class="mi">[-1,-1]</span>。它和第 6 篇那组 <span class="mi">[-4,0]</span>、<span class="mi">[4,0]</span>、<span class="mi">[0,4]</span> 不是同一组数，点积的规矩没变。这一篇看 <span class="mi">Q</span> 和 <span class="mi">K</span> 为什么要分开。</p>
 <p>可换几个人来查，这套打分还管用吗？这一篇拿借书这件事出三道题，一起验一验。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用三道互查题，暴露正反查同分时的矛盾。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 10–12 分钟</p></div>
@@ -148,7 +148,7 @@
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/step-interact.js?v=20261206-r18"></script>
+<script src="../js/step-interact.js?v=20261206-r19"></script>
 <script>
         (function () {
             var chapterId = '08';
@@ -169,7 +169,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261206-r15"></script>
+<script src="../js/chapter-lineage.js?v=20261206-r19"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

@@ -125,7 +125,7 @@
 <button class="tbl-tab" data-i="2">资料卡表 <span class="mi">X</span></button>
 </div>
 <div class="tbl-panel active" data-i="0">
-<p class="tbl-row"><span class="tbl-k">存什么</span><span class="tbl-v">本句每个位置查到的两格内容，<span class="mi">C＝E[ids]</span>；词表 <span class="mi">E</span> 本身是 27×2</span></p>
+<p class="tbl-row"><span class="tbl-k">存什么</span><span class="tbl-v">本句每个位置查到的两格内容，<span class="mi">C＝E[ids]</span>；起始向量 <span class="mi">E</span> 本身是 27×2</span></p>
 <p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">31 行 × 2 列</span></p>
 </div>
 <div class="tbl-panel" data-i="1">
@@ -137,7 +137,7 @@
 <p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">31 行 × 3 列</span></p>
 </div>
 </div>
-<p>上一篇把查到的内容 <span class="mi">C</span> 和座位 <span class="mi">p</span> 拼成三格资料卡 <span class="mi">X＝[C,p]</span>（31×3）；逐格相加的 <span class="mi">C＋P</span> 是另一条不增格子的备选线。这一篇更新 <span class="mi">X</span> 的内容两格，第三格座位保持不变，词表 <span class="mi">E</span>、查出的 <span class="mi">C</span> 和座位 <span class="mi">p</span> 的来历照旧。</p>
+<p>上一篇把查到的内容 <span class="mi">C</span> 和座位 <span class="mi">p</span> 拼成三格资料卡 <span class="mi">X＝[C,p]</span>（31×3）；逐格相加的 <span class="mi">C＋P</span> 是另一条不增格子的备选线。这一篇更新 <span class="mi">X</span> 的内容两格，第三格座位保持不变，起始向量 <span class="mi">E</span>、查出的 <span class="mi">C</span> 和座位 <span class="mi">p</span> 的来历照旧。</p>
 
 <h3>发现三：位置不被传递，却能决定“传多少”</h3>
 <p>先把规矩说在前头：交换的是<strong>谁坐到哪个位置上</strong>，第 28、29 这两个座位号本身不动。内容向量跟着词走，座位牌留在原地——这是第 3 篇就定下的。</p>
@@ -232,7 +232,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261206-r15"></script>
+<script src="../js/chapter-lineage.js?v=20261206-r19"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>
