@@ -195,7 +195,7 @@
 <p>31 个位置各算自己那一行，共用同一套系数和偏置。</p>
 <ul class="bullet-list">
 <li><span class="mi">W<sub>1</sub></span>、<span class="mi">W<sub>2</sub></span>：两次乘加的系数矩阵。</li>
-<li><span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span>：偏置。</li>
+<li><span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span>：偏置，就是乘完以后固定再加上的那个数。</li>
 </ul>
 <p>把形状逐格对齐：这一篇每行是四格，<span class="mi">h<sub>i</sub></span> 是 <strong>1×4</strong>；设中间层放 <span class="mi">m</span> 格，则 <span class="mi">W<sub>1</sub></span> 是 <strong>4×m</strong>，第一次乘加和 ReLU 之后仍是 <strong>1×m</strong>（ReLU 不改变形状）；<span class="mi">W<sub>2</sub></span> 是 <strong>m×4</strong>，输出回到 <strong>1×4</strong>，这样才能和原行逐格相加。<span class="mi">m</span> 取多大是工程宽度选择，第 18 篇的完整模型取 8；换个宽度，行列数跟着变，两次乘加把维度“先撑开、再收回”的形状不变。</p>
 <p>照上一篇的办法，FFN 算出的改变量再逐格加回它收到的那一行。加完仍四格，交给下一轮。</p>
