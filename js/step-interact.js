@@ -610,12 +610,13 @@
             { n: 20, who: '妹妹' }, { n: 21, who: '逗号' },
             { n: 22, who: '因为' }, { n: 23, who: '她' }
         ];
-        var litRow = [0, 2, 3];
+        var litAt = [[0], [1, 2], [1, 2, 3]];
+        var gainAt = [{ 0: '+4' }, { 1: '+2', 2: '+2' }, { 3: '+2' }];
         var titles = ['开始时', '第一轮后', '第二轮后'];
         var notes = [
-            '妹妹的线索在第 20 行。',
-            '因为参考妹妹和逗号，平均加回，线索传到因为。',
-            '她参考上一轮算完的因为和逗号，线索传到她。'
+            '妹妹这一维先多出 4，其他位置的变化都是 0。',
+            '逗号和因为同时读旧表：逗号 (0+4)÷2=2，因为 (4+0)÷2=2，两条路一起传。',
+            '她同时拿到逗号的 2 和因为的 2：(2+2)÷2=2，两条路在她这里汇合。'
         ];
 
         var wrap = el('div', 'sp-player-wrap');
@@ -624,9 +625,17 @@
             body.appendChild(el('p', 'rl-title', titles[step]));
             var grid = el('div', 'rl-grid');
             rows.forEach(function (r, i) {
-                var row = el('div', 'rl-row' + (i === litRow[step] ? ' lit' : ''));
+                var on = litAt[step].indexOf(i) !== -1;
+                var row = el('div', 'rl-row' + (on ? ' lit' : ''));
                 row.appendChild(el('span', 'rl-n', '第 ' + r.n + ' 行'));
-                row.appendChild(el('span', 'rl-who', r.who));
+                var who = el('span', 'rl-who', r.who);
+                var gain = gainAt[step][i];
+                if (gain) {
+                    var g = el('span', 'rl-gain', ' ' + gain);
+                    g.style.marginLeft = '8px';
+                    who.appendChild(g);
+                }
+                row.appendChild(who);
                 grid.appendChild(row);
             });
             body.appendChild(grid);

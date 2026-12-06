@@ -59,6 +59,40 @@
     <p>为什么第 4 篇是 3？因为“里”靠近句首，前面只有“果篮”一个有效邻居，4 没有被另一个旧向量平分；到“的”那一轮才是 [4, 0] 和 [0, 0] 平均成 2。</p>
     <p>所以信息能传多远、每轮剩多少，不只看距离，还看边界上有几个有效邻居、更新时用的是哪一轮的旧值。</p>
   </details>
+  <details class="collapse math-card" id="r18-c5">
+  <summary><span class="math-tag">反事实动手 · 可选</span> 只让“因为”传话，她拿到的会是 1 吗？</summary>
+  <div class="collapse-content">
+  <p>上面是逗号、因为两条路一起传。再做个故意不对称的对照：逗号这个邻居还在，平均的分母仍按两个算，但到“她”这一步，把逗号传来的那份数抹成 0。</p>
+  <label style="display:flex;gap:8px;align-items:center;margin:10px 0;cursor:pointer">
+    <input type="checkbox" id="r18-c5-comma" checked style="width:18px;height:18px;accent-color:#0f766e">
+    <span>保留逗号传来的那一份（取消就是抹掉它）</span>
+  </label>
+  <div id="r18-c5-out" style="padding:12px 14px;border-radius:10px;background:#f8fafc;border-left:4px solid #0f766e;font-variant-numeric:tabular-nums"></div>
+  <p id="r18-c5-note" style="font-size:14px;color:#526367"></p>
+  </div>
+  <script>
+  (function () {
+    var root = document.getElementById('r18-c5');
+    if (!root) return;
+    var box = root.querySelector('#r18-c5-comma');
+    var out = root.querySelector('#r18-c5-out');
+    var note = root.querySelector('#r18-c5-note');
+    function render() {
+      var keep = box.checked;
+      out.style.borderLeftColor = keep ? '#0f766e' : '#b45309';
+      if (keep) {
+        out.innerHTML = '第一轮：逗号 <b>2</b>、因为 <b>2</b>。<br>第二轮她：(2＋2)÷2＝<b style="color:#0f766e">2</b>。';
+        note.textContent = '两条路都在，结果就是正文的 2。';
+      } else {
+        out.innerHTML = '到她这一步，逗号那份按 <b>0</b> 计，因为仍是 <b>2</b>，分母还是 2。<br>第二轮她：(0＋2)÷2＝<b style="color:#b45309">1</b>。';
+        note.textContent = '注意：这是“分子少一份、分母不变”的人为对照，不是合法的注意力规则。若真把逗号移出视野、只剩因为一个邻居，分母会一起变成 1，2÷1 仍是 2，那是第 4 篇讲过的邻居数边界。';
+      }
+    }
+    box.addEventListener('change', render);
+    render();
+  })();
+  </script>
+  </details>
 </aside>
 <div id="soft-2"></div>
 </section>
@@ -138,7 +172,7 @@
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/sentence-data.js?v=20261114r3"></script>
 <script src="../js/token-strip.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261206-r15"></script>
+<script src="../js/step-interact.js?v=20261206-r18"></script>
 <script>
         (function () {
             var chapterId = '05';

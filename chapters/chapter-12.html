@@ -174,6 +174,55 @@
 <p>至于 1 是由 0.94+0.06 来的，还是 0.5+0.5 来的，最终这一步看不出来。</p>
 <p>这张 4×4 矩阵的秩只有 2。说大白话，它像只告诉你两个人的工资合计是 3 万，却没说每人各拿多少。分头信息在这一步被压掉了一部分。</p>
 <p>前面的 A/B 实验是说，同一个拼接结果可能来自不同机制；这里再进一步：不同的拼接结果，经过 W<sub>O</sub> 也可能得到相同改动。</p>
+<details class="collapse math-card" id="r18-c12">
+<summary><span class="math-tag">动手对照 · 可选</span> A/B/C 三组，从哪一步开始已经看不出差别？</summary>
+<div class="collapse-content">
+<p>先猜一句：三组的最终改动会不会相同？再逐个切。数字沿用正文两位小数，<span class="mi">W<sub>O</sub></span> 仍是上面那张只留两个合计的教学矩阵。</p>
+<div class="btn-group" id="r18-c12-tabs">
+<button type="button" class="run-btn btn-secondary group-btn" data-i="0">A　两头分工</button>
+<button type="button" class="run-btn btn-secondary group-btn" data-i="1">B　都看妈妈、换 V</button>
+<button type="button" class="run-btn btn-secondary group-btn" data-i="2">C　两头平均</button>
+</div>
+<div id="r18-c12-out" style="margin:12px 0;padding:12px 14px;border-radius:10px;background:#f8fafc;border-left:4px solid #0e7490;"></div>
+<details class="collapse">
+<summary>先自己说两个发现，再点开对答案</summary>
+<div class="collapse-content">
+<p><b style="color:#0e7490">A 对 B：</b>注意力看谁并不一样。A 两头分工，B 两头都偏向妈妈；可 B 的第二头换过交出的资料值 <span class="mi">V</span>，加权以后取回的数恰好和 A 相同。只看“每头取回了什么”，反推不出它到底盯着谁。</p>
+<p><b style="color:#6d28d9">A 对 C：</b>拼接向量明明不同，一个是 <span class="mi">[0.94, 0.06, 0.06, 0.94]</span>，一个是 <span class="mi">[0.50, 0.50, 0.50, 0.50]</span>；可这张 <span class="mi">W<sub>O</sub></span> 只保留两个合计，最终都得到 <span class="mi">[0, 0, 1, 1]</span>。中间过程不同，最后结果也可能一样。</p>
+</div>
+</details>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('r18-c12');
+  if (!root) return;
+  var tabs = root.querySelectorAll('#r18-c12-tabs button');
+  var out = root.querySelector('#r18-c12-out');
+  var DATA = [
+    { c: '#0e7490', mech: '两头分工：第一头多看妈妈，第二头多看蓝色。', h1: [0.94, 0.06], h2: [0.06, 0.94] },
+    { c: '#b45309', mech: '两头都偏向妈妈；第二头交出的资料值 V 换过，加权后取回的数恰好仍是 [0.06, 0.94]。看的对象和 A 不同，取回结果却一样。', h1: [0.94, 0.06], h2: [0.06, 0.94] },
+    { c: '#6d28d9', mech: '两头都平均取，每头都是 [0.50, 0.50]。', h1: [0.5, 0.5], h2: [0.5, 0.5] }
+  ];
+  function f2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
+  function vec(a) { return '[' + a.map(f2).join(', ') + ']'; }
+  function render(i) {
+    var d = DATA[i];
+    var cat = d.h1.concat(d.h2);
+    var o3 = cat[0] + cat[2], o4 = cat[1] + cat[3];
+    tabs.forEach(function (b, j) { b.classList.toggle('active', j === i); });
+    out.style.borderLeftColor = d.c;
+    out.innerHTML =
+      '<p style="margin:0 0 8px;color:' + d.c + ';font-weight:600">' + d.mech + '</p>' +
+      '<p style="margin:4px 0">第一头取回　<span class="mi">' + vec(d.h1) + '</span></p>' +
+      '<p style="margin:4px 0">第二头取回　<span class="mi">' + vec(d.h2) + '</span></p>' +
+      '<p style="margin:4px 0">拼接以后　<span class="mi">' + vec(cat) + '</span></p>' +
+      '<p style="margin:4px 0">乘 W<sub>O</sub>　<span class="mi">[0, 0, ' + f2(o3) + ', ' + f2(o4) + ']</span></p>';
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { render(Number(b.dataset.i)); }); });
+  render(0);
+})();
+</script>
+</details>
 <p>留个问题：如果要求 W<sub>O</sub> 对任意四维输入都能唯一恢复原来的四个数，它得满足什么数学条件？</p>
 <div class="sub-answer">
 <p><strong>数学条件：</strong>这张 4×4 矩阵得保证不会把不同的四维输入压成同一个输出。这个性质叫<strong>满秩</strong>，写成 rank(W<sub>O</sub>)=4，等价于行列式不等于 0。</p>
@@ -253,7 +302,7 @@
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/step-interact.js?v=20261206-r15"></script>
+<script src="../js/step-interact.js?v=20261206-r18"></script>
 <script>
         (function () {
             var chapterId = '12';
