@@ -69,8 +69,8 @@
 .xe-geo-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
 .xe-geo h4{margin:0;font-size:15px;color:#9a3412}
 .xe-min-dist{font-size:13px;font-weight:900;color:#7c3aed}
-#cGeo,#mGeo{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
-#cGeo:active,#mGeo:active{cursor:grabbing}
+#cGeo,#mGeo{display:block;width:100%;height:auto;touch-action:none;cursor:default;user-select:none}
+.geo-handle:active{cursor:grabbing}
 .geo-grid{stroke:#e2e8f0;stroke-width:1}
 .geo-axis{stroke:#94a3b8;stroke-width:1.4}
 .geo-tick{font-size:10px;fill:#94a3b8}
@@ -728,7 +728,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/step-interact.js?v=20261206-r19"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
-<script src="../js/chapter03-lab.js?v=20261206-r15"></script>
+<script src="../js/chapter03-lab.js?v=20261206-r16"></script>
 <script>
         (function () {
             var chapterId = '03';

@@ -474,26 +474,28 @@
           '" x2="' + sx(row.at20[0]) + '" y2="' + sy(row.at20[1]) + '"></line>';
       }).join('');
 
-      var html = '';
+      var hitHtml = '';
+      var blueHtml = '';
+      var orangeHtml = '';
+      var handleHtml = '';
+      function hitCircle(point) {
+        return '<circle class="geo-hit" cx="' + sx(point[0]) + '" cy="' + sy(point[1]) + '" r="9"></circle>';
+      }
       result.rows.forEach(function (row) {
-        [
-          { point: row.at3, cls: 'geo-point-a' },
-          { point: row.at20, cls: 'geo-point-b' }
-        ].forEach(function (item) {
-          var key = collisionKey(item.point);
-          var cx = sx(item.point[0]);
-          var cy = sy(item.point[1]);
-          if ((counts.get(key) || 0) > 1) {
-            html += '<circle class="geo-hit" cx="' + cx + '" cy="' + cy + '" r="9"></circle>';
-          }
-          html += '<circle class="geo-point ' + item.cls + '" cx="' + cx + '" cy="' + cy + '" r="5.5"></circle>';
-          html += '<text class="geo-label" x="' + (cx + 8) + '" y="' + (cy - 7) + '">' + row.name + '</text>';
-        });
+        if ((counts.get(collisionKey(row.at3)) || 0) > 1) hitHtml += hitCircle(row.at3);
+        if ((counts.get(collisionKey(row.at20)) || 0) > 1) hitHtml += hitCircle(row.at20);
+
+        var x3 = sx(row.at3[0]);
+        var y3 = sy(row.at3[1]);
+        var x20 = sx(row.at20[0]);
+        var y20 = sy(row.at20[1]);
+        blueHtml += '<circle class="geo-point geo-point-a" cx="' + x3 + '" cy="' + y3 + '" r="5.5"></circle>';
+        blueHtml += '<text class="geo-label" x="' + (x3 - 8) + '" y="' + (y3 - 7) + '" text-anchor="end">' + row.name + '</text>';
+        orangeHtml += '<circle class="geo-point geo-point-b" cx="' + x20 + '" cy="' + y20 + '" r="5.5"></circle>';
+        orangeHtml += '<text class="geo-label" x="' + (x20 + 8) + '" y="' + (y20 - 7) + '" text-anchor="start">' + row.name + '</text>';
+        handleHtml += '<circle class="geo-handle" data-drag-p20="1" cx="' + x20 + '" cy="' + y20 + '" r="18"></circle>';
       });
-      var first = result.rows[0].at20;
-      html += '<circle id="cGeoHandle" class="geo-handle" cx="' + sx(first[0]) +
-        '" cy="' + sy(first[1]) + '" r="18"></circle>';
-      pointsLayer.innerHTML = html;
+      pointsLayer.innerHTML = hitHtml + blueHtml + orangeHtml + handleHtml;
       bindDrag();
     }
 
@@ -560,7 +562,7 @@
       var startP20 = [0, 0];
 
       svg.addEventListener('pointerdown', function (event) {
-        var handle = event.target.closest('#cGeoHandle');
+        var handle = event.target.closest('.geo-handle');
         if (!handle) return;
         dragging = true;
         startX = event.clientX;
@@ -680,23 +682,28 @@
           '" x2="' + sx(row.at20[0]) + '" y2="' + sy(row.at20[1]) + '"></line>';
       }).join('');
 
-      var html = '';
+      var blueHtml = '';
+      var orangeHtml = '';
+      var handleHtml = '';
       result.rows.forEach(function (row) {
         var x3 = sx(row.at3[0]);
         var y3 = sy(row.at3[1]);
         var x20 = sx(row.at20[0]);
         var y20 = sy(row.at20[1]);
-        html += '<circle class="geo-point geo-point-a" cx="' + x3 + '" cy="' + y3 + '" r="5.5"></circle>';
-        html += '<text class="geo-label" x="' + (x3 - 8) + '" y="' + (y3 - 7) +
+        blueHtml += '<circle class="geo-point geo-point-a" cx="' + x3 + '" cy="' + y3 + '" r="5.5"></circle>';
+        blueHtml += '<text class="geo-label" x="' + (x3 - 8) + '" y="' + (y3 - 7) +
           '" text-anchor="end">' + row.name + '</text>';
-        html += '<circle class="geo-point geo-point-b" cx="' + x20 + '" cy="' + y20 + '" r="5.5"></circle>';
-        html += '<text class="geo-label" x="' + (x20 + 8) + '" y="' + (y20 - 7) +
+        orangeHtml += '<circle class="geo-point geo-point-b" cx="' + x20 + '" cy="' + y20 + '" r="5.5"></circle>';
+        orangeHtml += '<text class="geo-label" x="' + (x20 + 8) + '" y="' + (y20 - 7) +
           '" text-anchor="start">' + row.name + '</text>';
+        handleHtml += '<circle class="geo-handle" data-drag-p20="1" cx="' + x20 +
+          '" cy="' + y20 + '" r="18"></circle>';
       });
-      var first = result.rows[0].at20;
-      html += '<circle id="mGeoHandle" class="geo-handle" cx="' + sx(first[0]) +
-        '" cy="' + sy(first[1]) + '" r="18"></circle>';
-      pointsLayer.innerHTML = html;
+      pointsLayer.innerHTML = blueHtml + orangeHtml + handleHtml;
+
+      if (resetBtn) {
+        resetBtn.disabled = Math.abs(p20[0]) < 1e-9 && Math.abs(p20[1] - 1) < 1e-9;
+      }
     }
 
     var dragging = false;
@@ -705,7 +712,7 @@
     var startP20 = [0, 0];
 
     svg.addEventListener('pointerdown', function (event) {
-      if (!event.target.closest('#mGeoHandle')) return;
+      if (!event.target.closest('.geo-handle')) return;
       dragging = true;
       startX = event.clientX;
       startY = event.clientY;
