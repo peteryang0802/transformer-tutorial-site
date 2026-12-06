@@ -517,7 +517,7 @@
           '</td><td>' + formatVector(row.at20) + '</td></tr>';
       }).join('');
       note.textContent = result.collisionGroups
-        ? '现在有红圈，说明有数字重复。先想办法让六个结果互不相同；[0,0.5] 和 [1,0] 是两个快捷试法，点一下看橙点怎么移。'
+        ? '现在有数字重复。先想办法让六个结果互不相同；可以试试 [0,0.5] 或 [1,0]，看表里的数怎么变。'
         : '当前六组都错开了。这只说明三个 Token、两个位置和这组加法编码在眼前样本里没有重复；不代表任意长度、任意词表都安全。';
       if (minDist) {
         minDist.textContent = result.minDistance === 0
@@ -611,141 +611,6 @@
     render();
   }
 
-  function initMoveLab() {
-    var root = document.getElementById('moveLab');
-    if (!root) return;
-    var body = document.getElementById('mRows');
-    var svg = document.getElementById('mGeo');
-    var grid = document.getElementById('mGeoGrid');
-    var links = document.getElementById('mGeoLinks');
-    var pointsLayer = document.getElementById('mGeoPoints');
-    var vectorLabel = document.getElementById('mVector');
-    var note = document.getElementById('mNote');
-    var resetBtn = document.getElementById('mReset');
-    if (!body || !svg || !grid || !links || !pointsLayer) return;
-
-    var GEO = { width: 360, height: 280, margin: 38, unit: 42, min: -1, xMax: 5, yMax: 4 };
-    function sx(x) { return GEO.margin + (x - GEO.min) * GEO.unit; }
-    function sy(y) { return GEO.height - GEO.margin - (y - GEO.min) * GEO.unit; }
-
-    var p3 = [0, 0];
-    var p20 = [0, 1];
-
-    function directionText(x, y) {
-      if (x === 0 && y === 0) return '三个点都停在原地';
-      var parts = [];
-      if (x > 0) parts.push('向右 ' + formatNumber(x) + ' 格');
-      if (x < 0) parts.push('向左 ' + formatNumber(-x) + ' 格');
-      if (y > 0) parts.push('向上 ' + formatNumber(y) + ' 格');
-      if (y < 0) parts.push('向下 ' + formatNumber(-y) + ' 格');
-      return '三个点统一' + parts.join('、');
-    }
-
-    function renderGrid() {
-      var html = '';
-      for (var x = GEO.min; x <= GEO.xMax; x++) {
-        html += '<line class="geo-grid" x1="' + sx(x) + '" y1="' + sy(GEO.min) +
-          '" x2="' + sx(x) + '" y2="' + sy(GEO.yMax) + '"></line>';
-        html += '<text class="geo-tick" x="' + sx(x) + '" y="' + (GEO.height - 14) +
-          '" text-anchor="middle">' + x + '</text>';
-      }
-      for (var y = GEO.min; y <= GEO.yMax; y++) {
-        html += '<line class="geo-grid" x1="' + sx(GEO.min) + '" y1="' + sy(y) +
-          '" x2="' + sx(GEO.xMax) + '" y2="' + sy(y) + '"></line>';
-        html += '<text class="geo-tick" x="20" y="' + (sy(y) + 3) +
-          '" text-anchor="middle">' + y + '</text>';
-      }
-      html += '<line class="geo-axis" x1="' + sx(0) + '" y1="' + sy(GEO.min) +
-        '" x2="' + sx(0) + '" y2="' + sy(GEO.yMax) + '"></line>';
-      html += '<line class="geo-axis" x1="' + sx(GEO.min) + '" y1="' + sy(0) +
-        '" x2="' + sx(GEO.xMax) + '" y2="' + sy(0) + '"></line>';
-      grid.innerHTML = html;
-    }
-
-    function render() {
-      var result = computeCollisions(p3, p20);
-      body.innerHTML = result.rows.map(function (row) {
-        return '<tr><td>' + row.name + '</td><td>' + formatVector(row.at3) +
-          '</td><td>' + formatVector(row.at20) + '</td></tr>';
-      }).join('');
-
-      if (vectorLabel) {
-        vectorLabel.textContent = 'P₂₀＝[' + formatNumber(p20[0]) + ',' + formatNumber(p20[1]) + ']';
-      }
-      if (note) {
-        note.textContent = '第一格加 ' + formatNumber(p20[0]) + '、第二格加 ' + formatNumber(p20[1]) +
-          '，' + directionText(p20[0], p20[1]) + '。每个人加的是同一个向量，点和点之间的间隔不变。';
-      }
-
-      links.innerHTML = result.rows.map(function (row) {
-        return '<line class="geo-link" x1="' + sx(row.at3[0]) + '" y1="' + sy(row.at3[1]) +
-          '" x2="' + sx(row.at20[0]) + '" y2="' + sy(row.at20[1]) + '"></line>';
-      }).join('');
-
-      var blueHtml = '';
-      var orangeHtml = '';
-      var handleHtml = '';
-      result.rows.forEach(function (row) {
-        var x3 = sx(row.at3[0]);
-        var y3 = sy(row.at3[1]);
-        var x20 = sx(row.at20[0]);
-        var y20 = sy(row.at20[1]);
-        blueHtml += '<circle class="geo-point geo-point-a" cx="' + x3 + '" cy="' + y3 + '" r="5.5"></circle>';
-        blueHtml += '<text class="geo-label" x="' + (x3 - 8) + '" y="' + (y3 - 7) +
-          '" text-anchor="end">' + row.name + '</text>';
-        orangeHtml += '<circle class="geo-point geo-point-b" cx="' + x20 + '" cy="' + y20 + '" r="5.5"></circle>';
-        orangeHtml += '<text class="geo-label" x="' + (x20 + 8) + '" y="' + (y20 - 7) +
-          '" text-anchor="start">' + row.name + '</text>';
-        handleHtml += '<circle class="geo-handle" data-drag-p20="1" cx="' + x20 +
-          '" cy="' + y20 + '" r="18"></circle>';
-      });
-      pointsLayer.innerHTML = blueHtml + orangeHtml + handleHtml;
-
-      if (resetBtn) {
-        resetBtn.disabled = Math.abs(p20[0]) < 1e-9 && Math.abs(p20[1] - 1) < 1e-9;
-      }
-    }
-
-    var dragging = false;
-    var startX = 0;
-    var startY = 0;
-    var startP20 = [0, 0];
-
-    svg.addEventListener('pointerdown', function (event) {
-      if (!event.target.closest('.geo-handle')) return;
-      dragging = true;
-      startX = event.clientX;
-      startY = event.clientY;
-      startP20 = [p20[0], p20[1]];
-      if (svg.setPointerCapture) {
-        try { svg.setPointerCapture(event.pointerId); } catch (err) {}
-      }
-      event.preventDefault();
-    });
-    svg.addEventListener('pointermove', function (event) {
-      if (!dragging) return;
-      var scale = GEO.width / svg.getBoundingClientRect().width;
-      var dx = (event.clientX - startX) * scale / GEO.unit;
-      var dy = -(event.clientY - startY) * scale / GEO.unit;
-      var x = Math.max(GEO.min, Math.min(GEO.xMax - 1, quantizeTenth(startP20[0] + dx)));
-      var y = Math.max(GEO.min, Math.min(GEO.yMax - 1, quantizeTenth(startP20[1] + dy)));
-      p20 = [x, y];
-      render();
-    });
-    function stopDrag() { dragging = false; }
-    svg.addEventListener('pointerup', stopDrag);
-    svg.addEventListener('pointercancel', stopDrag);
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        p20 = [0, 1];
-        render();
-      });
-    }
-
-    renderGrid();
-    render();
-  }
 
   var pyodidePromise = null;
   function loadPyodide() {
@@ -831,7 +696,6 @@
   function init() {
     initOrderLab();
     initCollisionLab();
-    initMoveLab();
     initPythonRunner();
   }
 

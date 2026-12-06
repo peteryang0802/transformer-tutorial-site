@@ -69,7 +69,7 @@
 .xe-geo-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
 .xe-geo h4{margin:0;font-size:15px;color:#9a3412}
 .xe-min-dist{font-size:13px;font-weight:900;color:#7c3aed}
-#cGeo,#mGeo{display:block;width:100%;height:auto;touch-action:none;cursor:default;user-select:none}
+#cGeo{display:block;width:100%;height:auto;touch-action:none;cursor:default;user-select:none}
 .geo-handle:active{cursor:grabbing}
 .geo-grid{stroke:#e2e8f0;stroke-width:1}
 .geo-axis{stroke:#94a3b8;stroke-width:1.4}
@@ -252,55 +252,13 @@
 <p>小明坐在第 20 位：</p>
 <div class="formula">[1,0]＋[0,1]＝[1,1]</div>
 <p>两张不同的卡片，最后算出同一行、数字重复了，电脑分不清谁是谁。这种情况有个专业名字叫碰撞（collision）；它的意思是“结果重复”，我们在后面的内容直接说重复。</p>
-<p>乘法也不是天然安全。比如 [1,2] 坐在第 2 位，[2,4] 坐在第 1 位：</p>
-<div class="formula">[1,2]×2＝[2,4]，　[2,4]×1＝[2,4]</div>
-<p>拼接会更靠谱一些。故事得到 [1,1,3]，小明得到 [1,0,20]：前两格是内容，最后一格是座位，按格切开就能读。</p>
-<p>但这只是一组观察，不能单凭它保证任意组合都不重复。要得到一般保证，得先满足三个前提：内容编码 <span class="mi">C</span> 能区分不同的词；位置编码 <span class="mi">P</span> 能区分不同座位；拼接时两段原样保留，不做会丢信息的压缩。</p>
-<p>两行只要内容或位置有一样不同，就不会重复；两样都相同才算。要是很多座位共用一个位置向量——比如 20 个座位只有 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 两种——同一个词换到同一种座位，拼出来还是同一行。所以要分清每个座位，位置向量就得互不相同，直接用座位号 3、20 也行。</p>
-
-<div class="xe-lab" id="moveLab">
-<h3>先看一步：加一个向量，三个点一起挪</h3>
-<p>前面算过 <span class="mi">[1,0]＋[0,1]＝[1,1]</span>。把三个人放到一张图上，加的是同一个 <span class="mi">P₂₀</span>，就是每个人的数各加各的格。</p>
-<p>蓝点是第 3 位。拖动橙色手柄改 <span class="mi">P₂₀</span>，三个橙点会朝同一个方向、挪同样多的格子，表里第 20 位那一列跟着一起重算。这种整组朝一个方向移动同样距离的动作，几何里叫<b>平移</b>。这个小框只看“怎么动”，不用找答案。</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>Token</th><th>第 3 位</th><th>第 20 位（加 P₂₀ 后）</th></tr></thead>
-<tbody id="mRows"></tbody>
-</table>
-</div>
-<div class="xe-geo">
-  <div class="xe-geo-head">
-    <h4>拖橙色手柄，看整组移动</h4>
-    <span class="xe-min-dist" id="mVector"></span>
-  </div>
-  <svg id="mGeo" viewBox="0 0 360 280" role="img" aria-label="向量加法平移演示：蓝点是第3位，橙点是统一加上P20后的结果">
-    <g id="mGeoGrid"></g>
-    <g id="mGeoLinks"></g>
-    <g id="mGeoPoints"></g>
-  </svg>
-  <p class="xe-note" id="mNote"></p>
-</div>
-<div class="xe-row">
-  <button class="xe-btn" id="mReset" type="button">回到 P₂₀＝[0,1]</button>
-</div>
-</div>
-
 <div class="xe-lab" id="collisionLab">
 <h3>动手改位置向量：能不能让六组结果都不同？</h3>
-<p class="xe-read-current">第 2 场考试把三个 Token、两个座位的 6 个结果放一起，查不同的人会不会算成同一行。上一场只盯同一个人自己换座后变没变。</p>
-<p>刚才看过三个点怎么整体移动。现在给这个动作一个任务：让六个结果互不相同。三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]。先看 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>，再自己改数字，或者点下面的快捷办法。</p>
-<div class="xe-pos">
-<label>P₃＝[
-<input id="cP30" type="number" step="0.1" value="0" aria-label="重复结果实验P3第一格"/>,
-<input id="cP31" type="number" step="0.1" value="0" aria-label="重复结果实验P3第二格"/>]</label>
-<label>P₂₀＝[
-<input id="cP200" type="number" step="0.1" value="0" aria-label="重复结果实验P20第一格"/>,
-<input id="cP201" type="number" step="0.1" value="1" aria-label="重复结果实验P20第二格"/>]</label>
-</div>
+<p class="xe-read-current">刚才小明和故事在 [1,1] 上重合。这里把三个人在第 3 位、第 20 位的 6 行都摆出来，看还有哪些数相同。</p>
+<p>三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]，先取 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。先猜有没有相同的数，再点下面两个办法验证。</p>
 <div class="xe-row">
 <button class="xe-btn xe-green" id="cFix" type="button" aria-pressed="false">试试 [0,0.5]</button>
 <button class="xe-btn xe-warn" id="cFirst" type="button" aria-pressed="false">试试 [1,0]</button>
-<button class="xe-btn" id="cFree" type="button">自己找一种办法</button>
 <button class="xe-btn" id="cReset" type="button">恢复 [0,1]</button>
 </div>
 <div class="xe-verdict xe-fail" id="cStats" aria-live="polite"></div>
@@ -310,26 +268,41 @@
 <tbody id="cRows"></tbody>
 </table>
 </div>
+<p class="xe-note" id="cNote" aria-live="polite"></p>
+<details class="collapse math-card">
+<summary><span class="math-tag">可选</span>自己改数字、拖点看图</summary>
+<div class="collapse-content">
+<div class="xe-pos">
+<label>P₃＝[
+<input id="cP30" type="number" step="0.1" value="0" aria-label="重复结果实验P3第一格"/>,
+<input id="cP31" type="number" step="0.1" value="0" aria-label="重复结果实验P3第二格"/>]</label>
+<label>P₂₀＝[
+<input id="cP200" type="number" step="0.1" value="0" aria-label="重复结果实验P20第一格"/>,
+<input id="cP201" type="number" step="0.1" value="1" aria-label="重复结果实验P20第二格"/>]</label>
+</div>
+<div class="xe-row">
+<button class="xe-btn" id="cFree" type="button">自己找一种办法</button>
+</div>
 <div class="xe-geo">
   <div class="xe-geo-head">
     <h4>图上看：红圈是算成同一个数的地方</h4>
     <span class="xe-min-dist" id="cMinDist"></span>
   </div>
-  <svg id="cGeo" viewBox="0 0 360 280" role="img" aria-label="二维向量平移实验：蓝点是第3位，橙点是第20位，重合点用红圈标出">
+  <svg id="cGeo" viewBox="0 0 360 280" role="img" aria-label="二维向量加法图：蓝点是第3位，橙点是第20位，重合点用红圈标出">
     <g id="cGeoGrid"></g>
     <g id="cGeoLinks"></g>
     <g id="cGeoPoints"></g>
   </svg>
-  <p class="xe-note">蓝点是第 3 位，橙点是第 20 位。红圈套住的地方，就是一个第 20 位结果和一个第 3 位结果数字相同。现在 P₂₀＝[0,1]：小明在第 20 位得到 [1,1]，和故事在第 3 位一样；故事得到 [1,2]，和妹妹一样。拖橙色的小明那个点，就是改 P₂₀，上面的表和红圈一起变；目标是红圈全消失、六个数互不相同。</p>
+  <p class="xe-note">蓝点是第 3 位，橙点是第 20 位。红圈套住的地方，就是一个第 20 位结果和一个第 3 位结果数字相同。拖橙色的点就是改 P₂₀，三个点一起动。</p>
 </div>
-<p class="xe-note" id="cNote" aria-live="polite"></p>
+</div>
+</details>
 </div>
 
 <h3>能不能把位置加到第一格？</h3>
 <p>当然可以，不必只盯着第二格。令 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[1,0]</span>：</p>
 <div class="formula">[1,0]＋[1,0]＝[2,0]，　[1,1]＋[1,0]＝[2,1]，　[1,2]＋[1,0]＝[2,2]</div>
 <p>没有加维度，也没有用小数。第一格像座位号，第二格仍留着三个 Token 原来的差别。</p>
-<p>刚才的移动小框里，加上 <span class="mi">[1,0]</span> 就是整组向右挪一格；上面三个式子算的就是这件事。</p>
 <p>在眼前这三个 Token、两个位置的小范围里，甚至可以把它看成一种简单分工：</p>
 <div class="formula">X＝[位置，身份]</div>
 <p>第一格负责把两组座位错开，第二格负责保留 Token 之间的差别。维度多一点，安排信息的空间就多一点，不同信息互相挤占的可能也小一点。真实模型不一定让某一格只负责一种意思，信息常常分散在很多格里；这里先建立直觉。</p>
@@ -357,8 +330,13 @@
 </div>
 
 <p>所以，<span class="mi">[0,0.5]</span> 和 <span class="mi">[1,0]</span> 都只解决了眼前样本。新的 Token 一来，原来留出的格子又被身份信息占了进去。</p>
-<p>问题出在“共用”两个字。这一格本来装着内容，又把位置加进去，谁都能用，也就可能互相盖住。要让一格真正只装位置，得在生成起始向量时就把它划出来，或者在原来的向量后面另接一段。</p>
-<p>这两种做法是不是一回事、要多付多少格子，下一节算清楚，再做选择。</p>
+<p>问题出在“共用”两个字。这一格本来装着内容，又把位置加进去，谁都能用，也就可能互相盖住。</p>
+<p>乘法也不是天然安全。比如 [1,2] 坐在第 2 位，[2,4] 坐在第 1 位：</p>
+<div class="formula">[1,2]×2＝[2,4]，　[2,4]×1＝[2,4]</div>
+<p>拼接会更靠谱一些。故事得到 [1,1,3]，小明得到 [1,0,20]：前两格是内容，最后一格是座位，按格切开就能读。</p>
+<p>但这只是一组观察，不能单凭它保证任意组合都不重复。要得到一般保证，得先满足三个前提：内容编码 <span class="mi">C</span> 能区分不同的词；位置编码 <span class="mi">P</span> 能区分不同座位；拼接时两段原样保留，不做会丢信息的压缩。</p>
+<p>两行只要内容或位置有一样不同，就不会重复；两样都相同才算。要是很多座位共用一个位置向量——比如 20 个座位只有 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 两种——同一个词换到同一种座位，拼出来还是同一行。所以要分清每个座位，位置向量就得互不相同，直接用座位号 3、20 也行。</p>
+<p>预留一格、或者在后面接一段，到底是不是一回事、要多付多少格子，下一节算清楚，再做选择。</p>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">数学说法</span>两场考试和“单射”是什么关系？</summary>
@@ -520,7 +498,7 @@
 <p>小明换到第 20 位，身份向量跟着人走；座位号和 <span class="mi">P₃</span>、<span class="mi">P₂₀</span> 这些记号留在原地。先把位置固定下来，才看得清是人变了，还是座位变了。</p>
 <p>给每个位置安排的数字记号，叫作<strong>位置编码</strong>。最简单的位置编码，就是真实座位号 <span class="mi">p</span>。当前正式资料卡用的就是它：31 个 Token 各占一行 <span class="mi">[C,p]</span>，排成表 <span class="mi">X</span>（31×3）。</p>
 <p>要是一个位置不用一个数、而用一组数来表示，这组数叫<strong>位置向量</strong> <span class="mi">P</span>，拼在后面写成 <span class="mi">[C,P]</span>。第 2 节的 <span class="mi">[0,1]</span> 就是这种。</p>
-<p>前面的重复结果和平移实验走的是另一条共享格子的备选线：把 <span class="mi">P</span> 直接加进 <span class="mi">C</span>，得到两格的 <span class="mi">X<sub>加</sub>＝C＋P</span>。它的小剧场和折叠探索都保留在下面，但不是当前正式资料卡。</p>
+<p>前面的重复结果实验走的是另一条共享格子的备选线：把 <span class="mi">P</span> 直接加进 <span class="mi">C</span>，得到两格的 <span class="mi">X<sub>加</sub>＝C＋P</span>。它的小剧场和折叠探索都保留在下面，但不是当前正式资料卡。</p>
 <div class="demo-card" data-chapter="03" data-station="2" id="positionCodeDemo"></div>
 <aside class="matrix-ledger" aria-label="排出完整资料卡和备选加法表后的已有表">
   <p class="ml-title">到这一节，正式资料卡排好了</p>
@@ -712,7 +690,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”。乘法、小数平移和第一格分工都能在小样本里错开；可爸爸这个新 Token 说明，共用格子时位置和身份会互相占用。给位置单独一格——拼接，或在初始向量里预留——能把内容和座位完整保存、分别读出，所以当前正式资料卡是 <span class="mi">X＝[a,b,p]</span>。共享维度的 <span class="mi">X<sub>加</sub>＝C＋P</span> 不增加宽度，却会混合、可能重复，作为备选实验保留；什么时候值得为省格子承担混合，要等后面的计算和评价标准。</p><p>写进去不等于后面读得到，座位也不等于要原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p></div>
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只解决“我在哪里”。乘法、加小数和挪第一格都能在小样本里错开；可爸爸这个新 Token 说明，共用格子时位置和身份会互相占用。给位置单独一格——拼接，或在初始向量里预留——能把内容和座位完整保存、分别读出，所以当前正式资料卡是 <span class="mi">X＝[a,b,p]</span>。共享维度的 <span class="mi">X<sub>加</sub>＝C＋P</span> 不增加宽度，却会混合、可能重复，作为备选实验保留；什么时候值得为省格子承担混合，要等后面的计算和评价标准。</p><p>写进去不等于后面读得到，座位也不等于要原样传给邻居。下一篇看邻居汇总：哪些格该传，座位能不能参加平均。</p></div>
 <nav class="nav-bar">
 <a href="chapter-02.html">← 第 2 篇</a>
 <a href="chapter-04.html">第 4 篇 →</a>
@@ -725,7 +703,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/step-interact.js?v=20261206-r19"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
-<script src="../js/chapter03-lab.js?v=20261206-r16"></script>
+<script src="../js/chapter03-lab.js?v=20261206-r17"></script>
 <script>
         (function () {
             var chapterId = '03';
