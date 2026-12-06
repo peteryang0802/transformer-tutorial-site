@@ -47,7 +47,9 @@
 <li>再给每个词加上它专属的偏置 <span class="mi">b<sub>out</sub></span>。</li>
 <li>最后用 softmax 转成概率 <span class="mi">p</span>。</li>
 </ul>
-<p class="tip-text">符号先对齐：本篇一个句子有 <span class="mi">n＝31</span> 个位置（句长也常写作 <span class="mi">T</span> 或 <span class="mi">L</span>）；打分表有 <span class="mi">|𝒱|＝28</span> 列，即 27 个去重普通 Token 加〈起〉这个起始符号项，真正生成时不把〈起〉当作输出词，所以可选的是 27 个；这台教学小模型每行 <span class="mi">d＝4</span>。词表矩阵 <span class="mi">E</span> 是 28×4（27 个普通 Token 加〈起〉）；按本句编号查出的内容 <span class="mi">C＝E[ids]</span> 是 31×4；入口相加的原句位置向量 <span class="mi">P<sub>source</sub></span> 也是 31×4，所以进入编码器的是 <span class="mi">x＝C＋P<sub>source</sub></span>（下面 Python 里直接写成 <code>E[input_ids]＋P_source</code>，那里的 <code>E[input_ids]</code> 就是 <span class="mi">C</span>）。注意力有 2 个头，每头的匹配宽度 <span class="mi">d<sub>k</sub>＝d÷头数＝2</span>，缩放因此是 <span class="mi">√d<sub>k</sub>＝√2</span>，不是 √4。一般地，<span class="mi">W<sub>out</sub></span> 是 <span class="mi">d</span> 行、<span class="mi">|𝒱|</span> 列。</p>
+<p class="tip-text">符号先对齐。本篇一个句子有 <span class="mi">n＝31</span> 个位置（句长也常写作 <span class="mi">T</span> 或 <span class="mi">L</span>）；打分表有 <span class="mi">|𝒱|＝28</span> 列，即 27 个去重普通 Token 加〈起〉这个起始符号项。真正生成时不把〈起〉当输出词，所以可选的是 27 个。这台教学小模型每行 <span class="mi">d＝4</span>。</p>
+<p class="tip-text">词表矩阵 <span class="mi">E</span> 是 28×4（27 个普通 Token 加〈起〉）；按本句编号查出的内容 <span class="mi">C＝E[ids]</span> 是 31×4；入口相加的原句位置向量 <span class="mi">P<sub>source</sub></span> 也是 31×4。所以进入编码器的是 <span class="mi">x＝C＋P<sub>source</sub></span>（下面 Python 直接写成 <code>E[input_ids]＋P_source</code>，那里的 <code>E[input_ids]</code> 就是 <span class="mi">C</span>）。</p>
+<p class="tip-text">注意力有 2 个头，每头匹配宽度 <span class="mi">d<sub>k</sub>＝d÷头数＝2</span>，缩放因此是 <span class="mi">√d<sub>k</sub>＝√2</span>，不是 √4。一般地，<span class="mi">W<sub>out</sub></span> 是 <span class="mi">d</span> 行、<span class="mi">|𝒱|</span> 列。</p>
 <p class="tip-text">这里的 out 是它名字的一部分，和第 12 篇的 O 不是同一个矩阵。<span class="mi">W<sub>O</sub></span> 是 4×4，<span class="mi">W<sub>out</sub></span> 是 4×28。</p>
 <p class="tip-text">这里只展开两项讲关键差别，其余候选先折叠；真实计算时 28 项会一起打分、一起 softmax。</p>
 <div class="demo-card" data-chapter="18" data-station="0" id="scoreColumnDemo"></div>
@@ -141,7 +143,8 @@
 </ul>
 <p class="tip-text">我们还没有在第一册推导“怎样根据误差自动改全部参数”。这里的最小二乘校准，只是用少量题目把三列输出系数反解出来，让你看清输入、参数和选词之间的关系；它不是完整训练过程。</p>
 <p class="tip-text">这几句是练过的例子。要判断模型会不会举一反三，还得拿没练过的句子测。</p>
-<p class="tip-text">先记住这个发现：在入口把原句端的位置向量清零后，A、B 两句交换人物得到完全相同的分数，机器又分不清小明和妹妹了。这里的位置用的是第 3 篇保留的“同维相加”写法：查出来的这一句内容向量 <span class="mi">C＝E[ids]</span> 加上位置向量 <span class="mi">P<sub>source</sub></span>（<span class="mi">E</span> 是整张词表，真正和位置相加的是按本句编号取出的 <span class="mi">C</span>），不是单独一个座位数字。</p>
+<p class="tip-text">先记住这个发现：在入口把原句端的位置向量清零后，A、B 两句交换人物得到完全相同的分数，机器又分不清小明和妹妹了。</p>
+<p class="tip-text">这里的位置用第 3 篇保留的“同维相加”写法：查出来的内容向量 <span class="mi">C＝E[ids]</span> 加上位置向量 <span class="mi">P<sub>source</sub></span>（<span class="mi">E</span> 是整张词表，真正和位置相加的是按本句编号取出的 <span class="mi">C</span>），不是单独一个座位数字。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">毕业对照一</span> 展开看具体分数和距离</summary>
 <div class="collapse-content">
@@ -163,7 +166,8 @@
 </details>
 <div class="bridge-card" style="margin:18px 0">
 <p class="bridge-title">毕业实验室：把这台机器放到六条岔路上</p>
-<p>上面的清零实验只是第一站。独立毕业页《如果我们当初走了另一条路？》把拼接、相加、无位置三个入口摆到一起：你可以拖位置强度找正确区间、看交换后分数是否相同、检验重新校准能不能挽救结构问题，还会遇到一道“四道校准题全对、换新人物却误判”的集合题，最后让一个简单计数器和神经网络同台比较。</p>
+<p>清零实验只是第一站。独立毕业页《如果我们当初走了另一条路？》把拼接、相加、无位置三个入口摆到一起。</p>
+<p>你可以拖位置强度找正确区间、看交换后分数是否相同、检验重新校准能不能挽救结构问题；还会遇到一道“四道校准题全对、换新人物却误判”的集合题，最后让一个简单计数器和神经网络同台比较。</p>
 <a class="run-btn" href="../graduation-c.html">进入毕业实验室（约六幕）</a>
 </div>
 <details class="collapse math-card">
@@ -242,7 +246,8 @@
 <div class="route-card">
 <span class="route-label">设计思想对照 · 不是性能排名</span>
 <h3>我们的办法、2017 原版、后来的其他办法</h3>
-<p>这张表只对照每一步在解决什么麻烦、用了什么思路。第一册的数大多是为了手算人为选定的，没有做过公平训练和数据对比，不能据此说“我们的办法”更快、更准或更优。“2017 原版”指《Attention Is All You Need》的完整做法；“后来”只列有代表性的方向，细节留到以后。</p>
+<p>这张表只对照每一步在解决什么麻烦、用了什么思路。第一册的数大多为手算人为选定，没做过公平训练和数据对比，不能据此说“我们的办法”更快、更准或更优。</p>
+<p>“2017 原版”指《Attention Is All You Need》的完整做法；“后来”只列有代表性的方向，细节留到以后。</p>
 </div>
 <div class="table-scroll">
 <table class="card-table compare-table">
@@ -257,7 +262,8 @@
 </tbody>
 </table>
 </div>
-<p>平行世界里，我们是被一个个具体麻烦逼出这些零件的；真实历史中，这些机制是在数据、算力和大量实验里比较出来的。两条路在这张架构图上汇合，但“想到了同一个结构”不等于“用同样的规模训练和验证过”。</p>
+<p>平行世界里，我们是被一个个具体麻烦逼出这些零件的。真实历史中，这些机制是在数据、算力和大量实验里比较出来的。</p>
+<p>两条路在这张架构图上汇合，但“想到了同一个结构”，不等于“用同样的规模训练和验证过”。</p>
 <p>回到现实，看 2017 年《Attention Is All You Need》的图 1。</p>
 <ul class="bullet-list">
 <li>左边读原句，右边生成回答。</li>
@@ -304,7 +310,8 @@
 <p class="ep-end">现在，2017 年那张架构图上的每一块，你都能说出它在干什么、为什么非有它不可。这就是我们从一句话出发，想摸到的东西。</p>
 <aside class="train-card">
 <p class="train-card-label">参数从哪来 · 交给第二册</p>
-<p>这一册的系数大多是为了手算人为给定的，只有少量由几道题反解校准，并不是训练出来的。真实模型怎样靠海量文本和预测误差，把所有 <span class="mi">W</span> 一点点调出来，梯度和反向传播在里面怎么跑，是第二册的内容。到这里，你已经能看懂整机在“向前计算”时每一块做什么；“它怎么学会”是下一段路。</p>
+<p>这一册的系数大多为手算人为给定，只有少量由几道题反解校准，并不是训练出来的。真实模型怎样靠海量文本和预测误差，把所有 <span class="mi">W</span> 一点点调出来，梯度和反向传播在里面怎么跑，是第二册的内容。</p>
+<p>到这里，你已经能看懂整机“向前计算”时每一块做什么；“它怎么学会”是下一段路。</p>
 </aside>
 </section>
 <div id="researchLabMount"></div>
@@ -315,7 +322,8 @@
   <h3>边界：训练题全对，只给了一个“可能过拟合”的观察入口</h3>
   <p>这份固定教学模型只校准了四行输出。离线复算里，训练拟合误差范数约为 <span class="mi">4.4×10<sup>-13</sup></span>，而拟合系数最大绝对值约 <span class="mi">479.66</span>。系数很大、训练误差接近零，可以支持“它可能在很窄的数据上走了陡坡”这个怀疑。</p>
   <p>A、B 两句交换人名后，回答端首步拿到的向量距离约为 <span class="mi">0.004804</span>。很小的输入变化，经过大系数后也可能把分数推得很远。这同样只是敏感性线索。</p>
-  <p>删掉“蓝色”的 C 入口样本没有参加校准，页面可能接出“小明 小明 小明 妹妹”。这个失败值得记录，但不能单凭这一个样本断定：模型已经理解颜色，或者失败一定来自过拟合。删词同时改变了长度、位置和词袋；训练数据太少、位置编码、分布外输入都可能有关。</p>
+  <p>删掉“蓝色”的 C 入口样本没参加校准，页面可能接出“小明 小明 小明 妹妹”。这个失败值得记录，但不能单凭这一个样本断定：模型已经理解颜色，或失败一定来自过拟合。</p>
+  <p>删词同时改变了长度、位置和词袋；训练数据太少、位置编码、分布外输入都可能有关。</p>
   <p>想把怀疑变成更可靠的结论，得另做对照：增加没练过的句子，分开测换词、删词和长度变化；记录训练内、训练外误差；试更小的系数或正则化；增加数据多样性后再看同一类新题。</p>
   <div class="proof-grid">
     <div class="proved"><b>当前能观察到</b><ul><li>四行校准误差很小。</li><li>部分系数绝对值很大。</li><li>C 入口样本是训练外输入，并且可能生成失败。</li></ul></div>
@@ -325,14 +333,16 @@
 <aside class="transfer-card">
   <span class="qlabel">迁移题</span>
   <h3>设计三句对照，拆开删词、换词和词序</h3>
-  <p>C 入口样本删掉了“蓝色”，但这一个变化同时动了词数、位置和语义。请设计至少三句测试：一句只删颜色词，一句保留词数但换成没见过的词，一句打乱词序。你会记录哪些输出和分数，怎样判断失败更像来自哪一种变化？</p>
+  <p>C 入口样本删掉了“蓝色”，但这一个变化同时动了词数、位置和语义。</p>
+  <p>请设计至少三句测试：一句只删颜色词，一句保留词数但换成没见过的词，一句打乱词序。你会记录哪些输出和分数？怎样判断失败更像来自哪一种变化？</p>
   <textarea data-save="ch18-controls" placeholder="写下句子、保持不变的量、要记录的指标，以及什么结果支持你的猜测。"></textarea>
   <div class="save-note"></div>
   <details><summary>思考方向</summary><p>尽量一次只动一个变量，并保留原句作为基线。除了生成词，还可以看每一步候选分数、停止位置和训练内外误差；一个失败样本只能提出假设，不能直接定因果。</p></details>
 </aside>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p>
 <p><b>解决了什么：</b>每一行用 <span class="mi">W<sub>out</sub></span> 给 28 个候选打分，softmax 把分数变成总和为 1 的概率，再把选中的词接回输入，一步步自回归生成；位置、内容和训练目标在整机里怎样一起起作用，也在几句小数据上跑了一遍。</p>
-<p><b>哪些可以换：</b>温度只改变概率的软硬，不改变贪心首选；前缀、原句词序、位置向量、校准目标都可以换。用少量题目做最小二乘校准，只是为了看清输入、系数和选词的关系，不是真实训练；这些都是当前这台小机器的选择，不是所有模型都只能这样。</p>
+<p><b>哪些可以换：</b>温度只改变概率的软硬，不改变贪心首选；前缀、原句词序、位置向量、校准目标都可以换。</p>
+<p>用少量题目做最小二乘校准，只是为了看清输入、系数和选词的关系，不是真实训练。这些都是当前这台小机器的选择，不是所有模型都只能这样。</p>
 <p><b>怎样检验：</b>别只看一句接得顺不顺。可以交换两个人名的训练目标列、做“删词但保留原座位”的对照、把练过的位置和没见过的新位置分开看，还能导出 Python 独立复算。样本内全对，不等于样本外成立。</p>
 <p>没有下一篇了。回到开头，自己换句子、换系数，再拆一遍。</p></div>
 <section class="closing-words">

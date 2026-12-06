@@ -53,7 +53,9 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 格数增加，取用会更偏</h2>
-<p>前面都用两格，方便手算。这个格数是每个注意力头里 <span class="mi">Q、K</span> 的匹配宽度，记作 <span class="mi">d<sub>k</sub></span>（下标 k 表示它是和 <span class="mi">K</span> 匹配的宽度），由第 10 篇矩阵的输出列数决定，不等于资料卡原始的三格；实际可能是 8 格、128 格。这一篇只有一个头，所以 <span class="mi">d<sub>k</sub></span> 就等于这一层的总宽度 <span class="mi">d</span>；到第 12 篇分成多个头以后，总宽度 <span class="mi">d</span> 会被切开，每个头只占其中一份，那时 <span class="mi">d<sub>k</sub>＝d÷头数</span>（比如 <span class="mi">d＝4</span>、两头时 <span class="mi">d<sub>k</sub>＝2</span>），缩放仍按每个头自己的 <span class="mi">d<sub>k</sub></span> 算。座位号等位置线索经投影进入 <span class="mi">Q、K</span>；“不看内容、只按距离调权重”则是第 6 篇留下的另一条竞争路线。</p>
+<p>前面都用两格，方便手算。这个格数是每个注意力头里 <span class="mi">Q、K</span> 的匹配宽度，记作 <span class="mi">d<sub>k</sub></span>。下标 k 表示它是和 <span class="mi">K</span> 匹配的宽度，由第 10 篇矩阵的输出列数决定，不等于资料卡原始的三格；实际可能是 8 格、128 格。</p>
+<p>这一篇只有一个头，所以 <span class="mi">d<sub>k</sub></span> 就是这一层的总宽度 <span class="mi">d</span>。到第 12 篇分成多个头，总宽度 <span class="mi">d</span> 会被切开，每个头只占一份：<span class="mi">d<sub>k</sub>＝d÷头数</span>（比如 <span class="mi">d＝4</span>、两头时 <span class="mi">d<sub>k</sub>＝2</span>）。缩放仍按每个头自己的 <span class="mi">d<sub>k</sub></span> 算。</p>
+<p>座位号等位置线索，经投影进入 <span class="mi">Q、K</span>。“不看内容、只按距离调权重”，是第 6 篇留下的另一条竞争路线。</p>
 <p>设计一个试验：</p>
 <ul class="bullet-list">
 <li>一个 <span class="mi">Q</span>，两个 <span class="mi">K</span>。</li>
@@ -143,7 +145,8 @@
 <aside class="transfer-card">
   <span class="qlabel">额外阅读</span>
   <h3>高维随机方向为什么容易错开？</h3>
-  <p>这里要分清两种随机取法，数字不能混用。固定每一格的尺度时，维度变多，点积的绝对起伏会变大，除以 √d<sub>k</sub> 正好把它压回量级 1；先把向量归一化成单位长度，则是另一回事，点积本来就随 1/√d<sub>k</sub> 变小。数学番外把两种取法并排放在一起。</p>
+  <p>这里要分清两种随机取法，数字不能混用。</p>
+  <p>固定每一格的尺度时，维度变多，点积的绝对起伏会变大，除以 √d<sub>k</sub> 正好压回量级 1。先把向量归一化成单位长度是另一回事：这时点积本来就随 1/√d<sub>k</sub> 变小。数学番外把两种取法并排放在一起。</p>
   <a class="run-btn" href="../why-high-dimensional.html#random-directions">看具体数值</a>
 </aside>
 <div id="researchLabMount"></div>

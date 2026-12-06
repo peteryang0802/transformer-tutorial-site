@@ -55,7 +55,9 @@
 <p>这里有个有点反直觉的结果，正好接上第 13 篇那个 <span class="mi">[1,1,1,1]</span>：辛苦用残差保住的一行，怎么一整理又像被抹平了？</p>
 <p>如果一行四格完全相同，不管是 <span class="mi">[1,1,1,1]</span>、<span class="mi">[2,2,2,2]</span> 还是 <span class="mi">[100,100,100,100]</span>，平均数就是这个数本身，每格减均值都是 0，方差也是 0。<span class="mi">ε</span> 只保证分母不为 0，0 除以它仍然是 0：</p>
 <div class="formula">归一化([c,c,c,c]) ＝ [0,0,0,0]</div>
-<p>再乘 <span class="mi">γ</span>、加 <span class="mi">β</span>，得到 <span class="mi">γ·0＋β＝β</span>。三个原本差很多的常数行，整理后都落到同一个 <span class="mi">β</span>（初始 <span class="mi">β＝0</span> 时就是全 0）。要看清：减均值抹掉的是这一行的<strong>绝对大小和共同平移</strong>，它保留的是格子之间的高低起伏；当一行本来就没有起伏时，LN 不会替你记住那个共同的 <span class="mi">c</span>。这不是说残差白做了——残差做的事，是让原来的 <span class="mi">x</span> 沿一条捷径直接到达加号，再和这一轮算出的增量 <span class="mi">z</span> 相加（<span class="mi">x＋z</span>），而不是用 <span class="mi">z</span> 把 <span class="mi">x</span> 顶替掉；LN 做的是另一件事，两者管的不是同一份信息。</p>
+<p>再乘 <span class="mi">γ</span>、加 <span class="mi">β</span>，得到 <span class="mi">γ·0＋β＝β</span>。三个原本差很多的常数行，整理后都落到同一个 <span class="mi">β</span>（初始 <span class="mi">β＝0</span> 时就是全 0）。</p>
+<p>看清楚：减均值抹掉的是这一行的<strong>绝对大小和共同平移</strong>，留下的是格子之间的高低起伏。一行本来没有起伏，LN 不会替你记住那个共同的 <span class="mi">c</span>。</p>
+<p>这不是说残差白做了。残差让原来的 <span class="mi">x</span> 沿捷径直接到加号，和这一轮的增量 <span class="mi">z</span> 相加（<span class="mi">x＋z</span>），而不是被 <span class="mi">z</span> 顶替。LN 做的是另一件事，两者管的不是同一份信息。</p>
 <p>作为对照，把最后一格改成 0：<span class="mi">[1,1,1,0]</span> 的均值是 0.75，减完得到 <span class="mi">[0.25,0.25,0.25,-0.75]</span>，行内有了起伏，就不会塌成全 0。下面的实验可以分别切“全 1、全 2、全 100、1110”，再拖动 <span class="mi">γ、β</span> 看最后一步。</p>
 <p>要是平均数、标准差这两个词已经有点陌生，别急，下面这个小实验能动手复习，点一点就明白了。</p>
 <details class="collapse math-card">
@@ -94,12 +96,14 @@
 </ul>
 <p>同一列的 31 行，共用这一对。</p>
 <p>按行标准化，加上按列乘加，合起来叫<strong>层归一化</strong>（Layer Normalization，LN）。</p>
-<p>它是一种常用的归一化办法，但不是唯一的，第一册也不证明它最优。还存在只缩放、不减均值的简化做法，归一化放在加法前还是加法后也有不同安排；这些真实世界里的具体名字和取舍，留到最后一篇的对照表。选哪种、实际效果如何，要结合训练过程和具体任务公平比较；这里先把 LN 当成一件工程工具：把每行尺度拉回相近范围，并预留按列乘加的系数（这一册仍由人给定）。</p>
+<p>它是常用的归一化办法，但不是唯一的，第一册也不证明它最优。还有只缩放、不减均值的简化做法；归一化放在加法前还是后，也有不同安排。这些真实世界的名字和取舍，留到最后一篇的对照表。</p>
+<p>选哪种、实际效果如何，要结合训练和具体任务公平比较。这里先把 LN 当成一件工程工具：把每行尺度拉回相近范围，并预留按列乘加的系数（这一册仍由人给定）。</p>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">先猜后看</span>LN 把输入整理好了，再把 W<sub>K</sub> 放大 10 倍，K 还会不会跟着大？</summary>
 <p>先猜：固定这一行 <span class="mi">X</span> 不变，整理也照做，只把投影矩阵 <span class="mi">W<sub>K</sub></span> 整体乘 10，算出来的 <span class="mi">K</span> 是不变、变大 10 倍，还是被 LN 压回去？</p>
-<p>用一个好算的极简例，数字是为演示设的，不是训练参数。先直接假设进投影的这一行是 <span class="mi">X＝[1,1]</span>（相当于这一行的 <span class="mi">γ、β</span> 或上游偏移恰好让它落在 <span class="mi">[1,1]</span>，也可以理解成暂时跳过归一化、单独看乘矩阵这一步），<span class="mi">W<sub>K</sub></span> 先取单位阵 <span class="mi">[[1,0],[0,1]]</span>。注意别和前面那个四格原始常数行 <span class="mi">[1,1,1,1]</span> 对号：在默认 <span class="mi">γ＝1、β＝0</span> 下，常数行减完均值是 <span class="mi">0</span>，归一化输出约为 <span class="mi">[0,0,0,0]</span>，不会自己变成 <span class="mi">[1,1]</span>；这里的两格 <span class="mi">[1,1]</span> 是为讲乘法另外给定的输入。</p>
+<p>用一个好算的极简例，数字是为演示设的，不是训练参数。先直接假设进投影的这一行是 <span class="mi">X＝[1,1]</span>（相当于这一行的 <span class="mi">γ、β</span> 或上游偏移恰好让它落在 <span class="mi">[1,1]</span>，也可理解成暂时跳过归一化、单独看乘矩阵这一步），<span class="mi">W<sub>K</sub></span> 先取单位阵 <span class="mi">[[1,0],[0,1]]</span>。</p>
+<p>别和前面那个四格原始常数行 <span class="mi">[1,1,1,1]</span> 对号：默认 <span class="mi">γ＝1、β＝0</span> 时，常数行减完均值是 <span class="mi">0</span>，归一化输出约为 <span class="mi">[0,0,0,0]</span>，不会自己变成 <span class="mi">[1,1]</span>。这里的两格 <span class="mi">[1,1]</span> 是为讲乘法另外给定的输入。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>做法</th><th>W<sub>K</sub></th><th>K＝XW<sub>K</sub></th></tr></thead>
@@ -158,7 +162,8 @@
 <div id="researchLabMount"></div>
 <aside class="route-card">
 <p class="route-label">前面的问题，这里回收 · 第 4 篇的“原值＋增量”、第 13 篇的残差</p>
-<p>第 4 篇做邻居平均时，用的就是“原来的自己＋取来的邻居资料”；第 13 篇把这个形状推广成本层算出的增量 <span class="mi">Z</span>，并留一条直通线，保证 <span class="mi">Z＝0</span> 时加号这一步仍是 <span class="mi">X</span>（但不保证任意增量都不抵消，<span class="mi">Z＝−X</span> 的反例还在第 13 篇折叠里）。到了本篇要补另一半：残差保住的共同大小，可能在减均值时被洗掉——一行若全相等，归一化后只剩 <span class="mi">β</span>。残差管“别被这一层直接顶替”，层归一化管“行内的尺度和起伏”，两件事各管一段，不矛盾。</p>
+<p>第 4 篇做邻居平均，用的就是“原来的自己＋取来的邻居资料”。第 13 篇把它推广成本层增量 <span class="mi">Z</span>，并留一条直通线：<span class="mi">Z＝0</span> 时，加号这一步仍是 <span class="mi">X</span>（但不保证任意增量都不抵消，<span class="mi">Z＝−X</span> 的反例还在第 13 篇折叠里）。</p>
+<p>本篇补另一半：残差保住的共同大小，可能在减均值时被洗掉——一行若全相等，归一化后只剩 <span class="mi">β</span>。残差管“别被这一层直接顶替”，层归一化管“行内的尺度和起伏”，各管一段，不矛盾。</p>
 </aside>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：编码器一层的完整结构，以及堆叠起来的编码器。</p><p>下一篇接着看：给回答侧加因果掩码。</p></div><nav class="nav-bar">
 <a href="chapter-14.html">← 第 14 篇</a>
