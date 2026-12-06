@@ -932,13 +932,13 @@
           pairVerdict.textContent = '这两组其实是同一个词、同一个座位，不算碰撞。';
         } else if (x1 === x2) {
           pairVerdict.className = 'xe-verdict xe-fail';
-          pairVerdict.innerHTML = '这一组撞上了：<span class="mi">' +
+          pairVerdict.innerHTML = '这一组重复了：<span class="mi">' +
             a1 + '＋' + r.K + '×' + p1 + '＝' + x1 + '＝' +
             a2 + '＋' + r.K + '×' + p2 + '</span>。';
         } else {
           pairVerdict.className = 'xe-verdict xe-pass';
-          pairVerdict.textContent = '这一组没有撞（' + x1 + '≠' + x2 +
-            '）。一组没撞不等于整套规则安全；要看 K≥A 的一般条件，或让电脑在范围内自动找。';
+          pairVerdict.textContent = '这一组没有重复（' + x1 + '≠' + x2 +
+            '）。一组没重复不等于整套规则安全；要看 K≥A 的一般条件，或让电脑在范围内自动找。';
         }
       });
     }

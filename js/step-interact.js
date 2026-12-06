@@ -105,12 +105,12 @@
     function renderPositionCode(container) {
         container.classList.add('demo-lab', 'sp-lab');
         container.appendChild(el('p', 'lab-hint',
-            '先选排列和要看的位置，再点“下一步”，跟着三步把位置编码加上去。'));
+            '先选排列和要看的座位，再点“下一步”，跟着三步把座位号接到内容后面。'));
 
         var TOK = { '小明': [1, 0], '妹妹': [1, 2] };
         var POS = {
-            p3: { label: '第 3 处', vec: [0, 0] },
-            p20: { label: '第 20 处', vec: [0, 1] }
+            p3: { label: '第 3 位', seat: 3 },
+            p20: { label: '第 20 位', seat: 20 }
         };
         var state = { swapped: false, posKey: 'p3' };
 
@@ -126,7 +126,7 @@
             paint();
             markDone(container);
         });
-        makePicker(pickerWrap, ['看第 3 处', '看第 20 处'], 0, function (i) {
+        makePicker(pickerWrap, ['看第 3 位', '看第 20 位'], 0, function (i) {
             state.posKey = i === 0 ? 'p3' : 'p20';
             paint();
             markDone(container);
@@ -140,31 +140,29 @@
             var posInfo = POS[state.posKey];
             var who = whoAt(state.posKey);
             var tok = TOK[who];
-            var result = tok.map(function (v, i) { return v + posInfo.vec[i]; });
-            return { posInfo: posInfo, who: who, tok: tok, pos: posInfo.vec, result: result };
+            var result = tok.concat([posInfo.seat]);
+            return { posInfo: posInfo, who: who, tok: tok, seat: posInfo.seat, result: result };
         }
 
         function renderStep(body, step) {
             var d = currentData();
             if (step === 0) {
                 body.appendChild(el('p', 'sp-step-title', '① 看这里是哪个 Token'));
-                body.appendChild(el('p', 'sp-big', d.posInfo.label + ' 现在坐的是「' + d.who + '」'));
+                body.appendChild(el('p', 'sp-big', d.posInfo.label + '现在坐的是「' + d.who + '」'));
                 body.appendChild(vecRow('按编号查起始向量', d.tok, 'sp-tok'));
             } else if (step === 1) {
-                body.appendChild(el('p', 'sp-step-title', '② 看它在第几处'));
-                body.appendChild(el('p', 'sp-big', '位置牌留在 ' + d.posInfo.label));
-                body.appendChild(vecRow('取出这处的位置向量', d.pos, 'sp-pos'));
+                body.appendChild(el('p', 'sp-step-title', '② 看它坐在第几位'));
+                body.appendChild(el('p', 'sp-big', '人会换座位，座位号留在' + d.posInfo.label));
+                body.appendChild(vecRow('这一位的座位号', [d.seat], 'sp-pos'));
             } else {
-                body.appendChild(el('p', 'sp-step-title', '③ 两组数对应相加'));
-                body.appendChild(vecRow('起始向量', d.tok, 'sp-tok'));
-                body.appendChild(vecRow('位置向量', d.pos, 'sp-pos'));
+                body.appendChild(el('p', 'sp-step-title', '③ 座位号接到第三格'));
+                body.appendChild(vecRow('前两格内容', d.tok, 'sp-tok'));
+                body.appendChild(vecRow('第三格座位号', [d.seat], 'sp-pos'));
                 var calc = el('div', 'sp-calc');
-                for (var i = 0; i < d.tok.length; i++) {
-                    calc.appendChild(el('span', 'sp-calc-cell',
-                        d.tok[i] + ' + ' + d.pos[i] + ' = ' + d.result[i]));
-                }
+                calc.appendChild(el('span', 'sp-calc-cell',
+                    '[' + d.tok.join(', ') + '] 后面接 ' + d.seat));
                 body.appendChild(calc);
-                body.appendChild(vecRow('结果存在这一位置', d.result, 'sp-result'));
+                body.appendChild(vecRow('完整资料卡', d.result, 'sp-result'));
             }
         }
 
