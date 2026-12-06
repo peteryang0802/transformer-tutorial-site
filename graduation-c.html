@@ -40,7 +40,7 @@
     <div class="gc-act-head"><span class="gc-act-no">第一幕</span><h2>回到当年的岔路口</h2>
       <p class="gc-goal">先站队，先猜。猜完不用马上知道对错，答案由你后面亲手算。</p></div>
 
-    <p>先把词表和本句分开：整张词表是 <span class="mi">E</span>（28×4），当前这句话按编号查出来的内容矩阵是 <span class="mi">C=E[ids]</span>（31×4）。第 3 篇还没有独立词表，那时写的内容矩阵 <span class="mi">E</span> 就是这里的 <span class="mi">C</span>。当年的主线是给每个 Token 单独留一格 <span class="mi">[a,b,p]</span>，相加的 <span class="mi">C+P</span> 作为共享备选。第 10 篇算过：</p>
+    <p>先把词表和本句分开：整张词表是 <span class="mi">E</span>（28×4），当前这句话按编号查出来的内容矩阵是 <span class="mi">C=E[ids]</span>（31×4）。第 3 篇也是这样分的：那时词表 <span class="mi">E</span> 是 27 行、每行 2 格，本句 31 个词各查一行（重复的词查同一行），得到 31×2 的 <span class="mi">C</span>。毕业这台是另起的加宽极简设置：每格 4 维，词表还多放了一个只用于开头的〈起〉，所以是 28 行；不要把这里的 28×4 直接当成第 3 篇那张表。当年的主线是给每个 Token 单独留一格 <span class="mi">[a,b,p]</span>，相加的 <span class="mi">C+P</span> 作为共享备选。第 10 篇算过：</p>
     <div class="formula"><span class="mi">[C,p]</span>[<span class="mi">W<sub>E</sub></span>; <span class="mi">w<sub>p</sub></span>] = <span class="mi">CW<sub>E</sub></span> + <span class="mi">p w<sub>p</sub></span></div>
     <p>今天把三条入口都摆出来。行向量，句长 31，模型宽 4，词表 28。下面的 A/B/C 是三个架构方案的编号；第三个方案另记为 <b>C<sub>src</sub></b>（只用源内容），它和内容矩阵 <span class="mi">C</span> 不是一回事。</p>
 
@@ -145,7 +145,7 @@
           <span><i style="background:#be185d"></i>交换句 Δ</span>
           <span><i style="background:#94a3b8"></i>零分线</span>
         </div>
-        <p class="gc-muted">曲线上的正负只看妹妹和小明两列。真正选词还要和其余 26 项比；如果最高分被别的词拿走，页面会另外提示。这张图是固定 λ=1 校准表下的结果，不是重新训练。</p>
+        <p class="gc-muted">曲线上的正负只看妹妹和小明两列。词表一共 28 项：小明、妹妹两个人名，25 个普通词（含标点），再加一个只用于开头的〈起〉。真正接词时〈起〉不参与候选，所以除了两个人名，还要和其余 25 个普通词比；如果最高分被别的词拿走，页面会另外提示。这张图是固定 λ=1 校准表下的结果，不是重新训练。</p>
       </div>
     </details>
   </section>
@@ -218,6 +218,17 @@
         <div class="formula">Attention(Q, ΠK, ΠV) = Attention(Q, K, V)</div>
         <p>固定前缀的查询不变，逐层归纳，第一步回答相同；贪心选词相同，下一步前缀仍相同，整段生成都相同。于是：</p>
         <div class="formula"><span class="boxed">F(ΠX) = F(X)</span></div>
+        <details>
+          <summary>展开：自注意力里 Q、K、V 一起换，矩阵具体怎么动</summary>
+          <p>如果查询、键、值都来自被置换的源行，那么 <span class="mi">Q′=ΠQ</span>、<span class="mi">K′=ΠK</span>、<span class="mi">V′=ΠV</span>。分数矩阵的行和列被同一个排列一起搬动：</p>
+          <div class="formula">S′ = Q′K′<sup>⊤</sup> = ΠQK<sup>⊤</sup>Π<sup>⊤</sup> = ΠSΠ<sup>⊤</sup></div>
+          <p>softmax 逐行做，每一行内部的相对大小不变，权重矩阵于是跟着整行置换：</p>
+          <div class="formula">A′ = softmax(S′) = ΠAΠ<sup>⊤</sup></div>
+          <p>再乘上同样换过行的值。因为 <span class="mi">Π<sup>⊤</sup>Π=I</span>，中间相消：</p>
+          <div class="formula">A′V′ = (ΠAΠ<sup>⊤</sup>)(ΠV) = ΠAV</div>
+          <p>残差相加、LayerNorm、逐行 FFN 都按行独立进行；一整行被搬到哪里，它内部的计算结果就跟到哪里，所以编码器每一层都满足 <span class="mi">Encoder(ΠX)=ΠEncoder(X)</span>。</p>
+          <p>到了回答端，查询来自固定前缀，不随源句交换；源行的键和值按同一顺序重排。某个查询给各源行的权重，会和它实际取回的那个值成对搬到新列位，权重与值一起移动、相乘求和的总数不变，这正是上面 <span class="mi">Attention(Q,ΠK,ΠV)=Attention(Q,K,V)</span> 的意思。再逐层、逐生成步归纳：固定前缀下第一步的候选分数相同，在相同的贪心规则（或相同的并列裁决规则）下选出同一个词；把这个词加进前缀后，下一步的条件仍然相同，因此整段回答逐词一致。</p>
+        </details>
         <details>
           <summary>展开严格前提与边界</summary>
           <p>前提：源端没有位置编码、相对位置偏置、按绝对行号取值（如固定第 0 行）等顺序特征；编码器双向、无因果掩码，FFN、残差、LayerNorm 都逐行；回答前缀和问题固定，解码器掩码只作用在前缀内部；交叉注意力的 K、V 来自全部源行且同步置换；两句 Token 多重集相同，不增删词；没有按位置固定的 dropout、padding 泄漏。</p>
