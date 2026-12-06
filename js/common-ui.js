@@ -128,8 +128,30 @@ function observeStations(chapterId) {
     stations.forEach(s => observer.observe(s));
 }
 
+// 区分“初始化渲染”和“读者真的动手”。页面刚加载时播放器 go(0)、首次 render 也会走
+// markStationDone，但那只是把画面画出来，不算操作。这里记下真实输入经过的实验站：
+// 沿事件路径，把所有带 data-chapter/data-station 的容器键都收进集合。
+// 滚动到可见由上面的 IntersectionObserver 单独 markRead，不受这道闸影响。
+const touchedStationKeys = new Set();
+function rememberTouchedStations(event) {
+    let node = event.target;
+    while (node && node.nodeType === 1) {
+        if (node.dataset && node.dataset.chapter != null && node.dataset.station != null) {
+            touchedStationKeys.add(String(node.dataset.chapter) + '|' + String(node.dataset.station));
+        }
+        node = node.parentNode;
+    }
+}
+if (typeof document !== 'undefined') {
+    ['pointerdown', 'keydown', 'change', 'input'].forEach((name) => {
+        document.addEventListener(name, rememberTouchedStations, true);
+    });
+}
+
 // 手动标记某站读过（用于演示型交互被操作后），并同步进度条。
+// 没有真实输入落在这一站时（多为初始化渲染）忽略，避免离屏节点自动点亮。
 function markStationDone(chapterId, stationIndex) {
+    if (!touchedStationKeys.has(String(chapterId) + '|' + String(stationIndex))) return;
     markRead(chapterId, stationIndex);
     refreshProgress(chapterId);
 }
