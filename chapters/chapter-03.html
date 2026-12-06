@@ -69,8 +69,8 @@
 .xe-geo-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
 .xe-geo h4{margin:0;font-size:15px;color:#9a3412}
 .xe-min-dist{font-size:13px;font-weight:900;color:#7c3aed}
-#cGeo{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
-#cGeo:active{cursor:grabbing}
+#cGeo,#mGeo{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
+#cGeo:active,#mGeo:active{cursor:grabbing}
 .geo-grid{stroke:#e2e8f0;stroke-width:1}
 .geo-axis{stroke:#94a3b8;stroke-width:1.4}
 .geo-tick{font-size:10px;fill:#94a3b8}
@@ -182,6 +182,7 @@
 
 <div class="xe-lab" id="orderExam">
 <h3>动手换一换：先逐行看同一个人</h3>
+<p class="xe-read-current">第 1 场考试只盯同一个 Token：小明从第 3 位换到第 20 位，他自己的数字变了没有。</p>
 <div class="xe-row">
 <span class="xe-control-label" id="xeMethodLabel">写入办法</span>
 <div class="xe-seg" role="group" aria-labelledby="xeMethodLabel">
@@ -254,16 +255,43 @@
 <p>小明坐在第 20 位：</p>
 <div class="formula">[1,0]＋[0,1]＝[1,1]</div>
 <p>两张不同的卡片，最后算出同一行、数字重复了，电脑分不清谁是谁。这种情况有个专业名字叫碰撞（collision）；你记住“结果重复”就够，后面大多直接说重复。</p>
-<p>注意，第一场只问同一个人换座位后有没有变。这一场更严格：不同的人坐在不同位置，也可能被算成同一行。</p>
 <p>乘法也不是天然安全。比如 [1,2] 坐在第 2 位，[2,4] 坐在第 1 位：</p>
 <div class="formula">[1,2]×2＝[2,4]，　[2,4]×1＝[2,4]</div>
 <p>拼接会稳一些。故事得到 [1,1,3]，小明得到 [1,0,20]，内容和位置分成两段。这两个例子里，内容码本来就不同、座位也不同，拼在一起能直接分开。</p>
 <p>但这只是一组观察，不能单凭它保证任意组合都不重复。要得到一般保证，得先满足三个前提：内容编码 <span class="mi">C</span> 能区分不同的词；位置编码 <span class="mi">P</span> 能区分不同座位；拼接时两段原样保留，不做会丢信息的压缩。</p>
-<p>在这个前提下，同一个词换到不同座位，位置段不同；不同词落在同一座，内容段也不同。反过来，只要有一段自己就区分不开（比如前面的位置只分两档），拼接也救不回来。代价是格子变多。</p>
+<p>在这个前提下，同一个词换到不同座位，位置段不同；不同词落在同一座，内容段也不同。可要是位置段自己就分不开——比如句子有 20 个座位，位置向量却只有 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 两种——同一个词换到同一种座位，内容段和位置段都相同，拼起来还是同一行。拼接只能保留两段本来就有的区别；哪一段没区别，它变不出来。</p>
+
+<div class="xe-lab" id="moveLab">
+<h3>先看一步：加一个向量，三个点一起挪</h3>
+<p>前面算过 <span class="mi">[1,0]＋[0,1]＝[1,1]</span>。把三个人放到一张图上，加的是同一个 <span class="mi">P₂₀</span>，就是每个人的数各加各的格。</p>
+<p>蓝点是第 3 位。拖动橙色手柄改 <span class="mi">P₂₀</span>，三个橙点会朝同一个方向、挪同样多的格子，表里第 20 位那一列跟着一起重算。这种整组朝一个方向移动同样距离的动作，几何里叫<b>平移</b>。这个小框只看“怎么动”，不用找答案。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Token</th><th>第 3 位</th><th>第 20 位（加 P₂₀ 后）</th></tr></thead>
+<tbody id="mRows"></tbody>
+</table>
+</div>
+<div class="xe-geo">
+  <div class="xe-geo-head">
+    <h4>拖橙色手柄，看整组移动</h4>
+    <span class="xe-min-dist" id="mVector"></span>
+  </div>
+  <svg id="mGeo" viewBox="0 0 360 280" role="img" aria-label="向量加法平移演示：蓝点是第3位，橙点是统一加上P20后的结果">
+    <g id="mGeoGrid"></g>
+    <g id="mGeoLinks"></g>
+    <g id="mGeoPoints"></g>
+  </svg>
+  <p class="xe-note" id="mNote"></p>
+</div>
+<div class="xe-row">
+  <button class="xe-btn" id="mReset" type="button">回到 P₂₀＝[0,1]</button>
+</div>
+</div>
 
 <div class="xe-lab" id="collisionLab">
 <h3>动手改位置向量：能不能让六组结果都不同？</h3>
-<p>三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]。先看 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>，再自己改数字，或者点下面的快捷办法。</p>
+<p class="xe-read-current">第 2 场考试把三个 Token、两个座位的 6 个结果放一起，查不同的人会不会算成同一行。上一场只盯同一个人自己换座后变没变。</p>
+<p>刚才看过三个点怎么整体移动。现在给这个动作一个任务：让六个结果互不相同。三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]。先看 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>，再自己改数字，或者点下面的快捷办法。</p>
 <div class="xe-pos">
 <label>P₃＝[
 <input id="cP30" type="number" step="0.1" value="0" aria-label="重复结果实验P3第一格"/>,
@@ -287,7 +315,7 @@
 </div>
 <div class="xe-geo">
   <div class="xe-geo-head">
-    <h4>看见平移：拖动任意一个橙色点</h4>
+    <h4>图上看：红圈是算成同一个数的地方</h4>
     <span class="xe-min-dist" id="cMinDist"></span>
   </div>
   <svg id="cGeo" viewBox="0 0 360 280" role="img" aria-label="二维向量平移实验：蓝点是第3位，橙点是第20位，重合点用红圈标出">
@@ -295,7 +323,7 @@
     <g id="cGeoLinks"></g>
     <g id="cGeoPoints"></g>
   </svg>
-  <p class="xe-note">蓝点是第 3 位的三个词，橙点是他们换到第 20 位、加上 P₂₀ 后的结果。现在 P₂₀＝[0,1]，橙点整体向上挪一格：小明的 [1,1] 压到故事、故事的 [1,2] 压到妹妹，红圈标出这两组相同的数。拖着任意一个橙点就是改 P₂₀，三个点一起动，目标是让红圈全消失。</p>
+  <p class="xe-note">蓝点是第 3 位，橙点是第 20 位。红圈套住的地方，就是一个第 20 位结果和一个第 3 位结果数字相同。现在 P₂₀＝[0,1]：小明在第 20 位得到 [1,1]，和故事在第 3 位一样；故事得到 [1,2]，和妹妹一样。拖橙色的小明那个点，就是改 P₂₀，上面的表和红圈一起变；目标是红圈全消失、六个数互不相同。</p>
 </div>
 <p class="xe-note" id="cNote" aria-live="polite"></p>
 </div>
@@ -304,7 +332,7 @@
 <p>当然可以，不必只盯着第二格。令 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[1,0]</span>：</p>
 <div class="formula">[1,0]＋[1,0]＝[2,0]，　[1,1]＋[1,0]＝[2,1]，　[1,2]＋[1,0]＝[2,2]</div>
 <p>没有加维度，也没有用小数。第一格像座位号，第二格仍留着三个 Token 原来的差别。</p>
-<p>画成图，事情更直观：三个点原本排成一列，加上 <span class="mi">[1,0]</span> 后，第二组点整体向右移动一格。向量加法的几何意思，就是平移。</p>
+<p>刚才的移动小框里，加上 <span class="mi">[1,0]</span> 就是整组向右挪一格；上面三个式子算的就是这件事。</p>
 <p>在眼前这三个 Token、两个位置的小范围里，甚至可以把它看成一种简单分工：</p>
 <div class="formula">X＝[位置，身份]</div>
 <p>第一格负责把两组座位错开，第二格负责保留 Token 之间的差别。维度多一点，安排信息的空间就多一点，不同信息互相挤占的可能也小一点。真实模型不一定让某一格只负责一种意思，信息常常分散在很多格里；这里先建立直觉。</p>
@@ -700,7 +728,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/step-interact.js?v=20261206-r19"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
-<script src="../js/chapter03-lab.js?v=20261205-r14"></script>
+<script src="../js/chapter03-lab.js?v=20261206-r15"></script>
 <script>
         (function () {
             var chapterId = '03';
