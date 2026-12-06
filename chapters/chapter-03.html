@@ -59,6 +59,7 @@
 .ml-item span{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:#64748b}
 .ml-v{border-color:#ddd6fe;background:#f5f3ff}.ml-v b{color:#6d28d9}
 .ml-e{border-color:#bfdbfe;background:#eff6ff}.ml-e b{color:#1d4ed8}
+.ml-c{border-color:#99f6e4;background:#f0fdfa}.ml-c b{color:#0f766e}
 .ml-p{border-color:#fed7aa;background:#fff7ed}.ml-p b{color:#c2410c}
 .ml-x{border-color:#bbf7d0;background:#f0fdf4}.ml-x b{color:#15803d}
 .ml-new{outline:2px solid rgba(245,158,11,.28);outline-offset:1px}
@@ -99,21 +100,12 @@
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>先猜、先试：怎样把位置写进当前这一行，又会付出什么代价。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>约 8–11 分钟</p></div>
 <div class="station-progress" id="stationProgress"></div>
 
-<aside class="bridge-card" id="core-three">
-<p class="bridge-title">第一遍，只跟这三个问题</p>
-<ol class="bullet-list">
-<li><a href="#station-0">电脑已经知道行号，为什么还要把位置写进当前这一行？</a></li>
-<li><a href="#station-4">为什么给位置单独留一格（资料卡 <span class="mi">[内容, 座位]</span>）最省事？</a></li>
-<li><a href="#add-line">相加 <span class="mi">C＋P</span> 为什么也先留着，不立刻淘汰？</a></li>
-</ol>
-<p>乘法的边界、相加后平方的反例、Python 代码和扩展挑战，都收在下面的折叠里，第一遍可以跳过；“到目前为止手里有哪些表”的账本会一直跟着你，随时核对行列形状。</p>
-</aside>
-
 <aside class="matrix-ledger" aria-label="到目前为止已有的表">
   <div class="ml-head"><p class="ml-title">到目前为止，手里已有的表</p><span class="ml-hint">后面每出现一张正式表，都在这里续上</span></div>
   <ol class="ml-items">
-    <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>初始向量表 E</b><span>每个词对应一组数；本句按顺序取 31 行</span></li>
+    <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号，管“是几号”</span></li>
+    <li class="ml-item ml-e"><b>初始向量表 E</b><span>27 行×2 列，每个编号一行出发数字</span></li>
+    <li class="ml-item ml-c"><b>内容表 C</b><span>31 行×2 列；按本句编号从 E 取行、按位置排好，<span class="mi">C＝E[ids]</span></span></li>
   </ol>
   <p class="ml-foot">实验里临时算出的一行结果，不单独算一张新表；后面还要继续使用、排成行列的表才登记。</p>
 </aside>
@@ -159,7 +151,8 @@
   <p class="ml-title">现在手里有什么</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>初始向量表 E</b><span>按词表编号排 27 行、每行两格；本句 31 个词各去查一行，重复的词查同一行</span></li>
+    <li class="ml-item ml-e"><b>初始向量表 E</b><span>27 行×2 列，每个编号一行</span></li>
+    <li class="ml-item ml-c"><b>内容表 C</b><span>31 行×2 列，本句查出排好的内容</span></li>
     <li class="ml-item ml-p ml-new"><b>位置记号 P₃、P₂₀</b><span>先定两个座位向量；完整位置表 P 还没排完</span></li>
   </ol>
 </aside>
@@ -443,7 +436,7 @@
   <p class="ml-title">现在手里有什么</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>内容表 C</b><span>本句 31 行 ×2；<span class="mi">C＝E[ids]</span>，起始向量 <span class="mi">E</span> 是 27×2</span></li>
+    <li class="ml-item ml-c"><b>内容表 C</b><span>本句 31 行 ×2；<span class="mi">C＝E[ids]</span>，起始向量 <span class="mi">E</span> 是 27×2</span></li>
     <li class="ml-item ml-p"><b>座位 p</b><span>真实行号 3、20、28、29、30……先直接用编号</span></li>
     <li class="ml-item ml-x ml-new"><b>资料卡表 X</b><span>31 行 × 3 列：[内容两格, 座位]</span></li>
   </ol>
@@ -505,7 +498,7 @@
   <p class="ml-title">到这一节，正式资料卡排好了</p>
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号</span></li>
-    <li class="ml-item ml-e"><b>内容表 C</b><span>31 行 × 2 列；<span class="mi">C＝E[ids]</span></span></li>
+    <li class="ml-item ml-c"><b>内容表 C</b><span>31 行 × 2 列；<span class="mi">C＝E[ids]</span></span></li>
     <li class="ml-item ml-p"><b>座位 p 与位置向量 P</b><span>真实编号直接进第三格；P 是一组数的一般写法</span></li>
     <li class="ml-item ml-x"><b>资料卡表 X</b><span>31 行 × 3 列，当前正式表示</span></li>
     <li class="ml-item ml-x"><b>备选加法表 X加</b><span>31 行 × 2 列，共享格子的实验线</span></li>
