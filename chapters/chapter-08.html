@@ -17,9 +17,8 @@
 <h1 class="chapter-title">第 8 篇　分开“我查”和“被查”：Key</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前 7 篇，我们把长句拆成 31 个 Token，每个做成“两格内容＋一个座位号”的资料卡 <span class="mi">X＝[C,p]</span>（<span class="mi">C＝E[ids]</span> 是本句内容，<span class="mi">E</span> 是起始向量表）。为了手算，打分时先取内容两格，用 <span class="mi">Q</span> 点积、softmax 换比例、合成资料。</p>
-<p>这一篇仍用二维向量。为了算互查方便，重新取了一组更短的坐标：小明 <span class="mi">[1,0]</span>、借给 <span class="mi">[0,1]</span>、妹妹 <span class="mi">[-1,-1]</span>。它和第 6 篇那组 <span class="mi">[-4,0]</span>、<span class="mi">[4,0]</span>、<span class="mi">[0,4]</span> 不是同一组数，点积的规矩没变。这一篇看 <span class="mi">Q</span> 和 <span class="mi">K</span> 为什么要分开。</p>
-<p>可换几个人来查，这套打分还管用吗？这一篇拿借书这件事出三道题，一起验一验。</p>
+<p>我们已经能用查询向量比出先后，再用 softmax 把分数换成比例。现在让“小明”“借给”“妹妹”轮流来查，同一套打分还能过关吗？</p>
+<p>这次仍只取内容两格，另设一组容易手算的坐标。下面这组三行和第 6 篇使用不同的教学数。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用三道互查题，暴露正反查同分时的矛盾。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -31,7 +30,6 @@
 <li>谁把书借给妹妹？</li>
 </ul>
 <p>每次只在另外两个位置里比。希望的那一处分数要更高，打平不算过。</p>
-<p class="tip-text">前面先拿同一个向量讲分数，这一篇专门把“我查”和“被查”拆开。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>词</th><th>本篇内容坐标（暂时也当作 Q）</th><th>备注</th></tr></thead>
@@ -42,7 +40,6 @@
 </tbody>
 </table>
 </div>
-<p class="tip-text">这是为三道互查题手算安排的教学坐标，和第 6 篇的大尺度数不是同一组；这里看点积的相对大小和正负，不看向量绝对长度。</p>
 <div class="tbl-switch" id="threeQSwitch">
 <div class="tbl-tabs">
 <button class="tbl-tab active" data-i="0">小明</button>
@@ -74,19 +71,18 @@
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 正查反查，为什么同分</h2>
 <p>“小明”查“借给”，和“借给”查“小明”，用的还是那两组数，只是换了相乘顺序，每格乘积没变，加起来当然同分。</p>
-<p>把三个互查分数记成 <span class="mi">A</span>、<span class="mi">B</span>、<span class="mi">C</span>：</p>
+<p>记小明与“借给”的共同分为 <span class="mi">A</span>，“借给”与妹妹为 <span class="mi">B</span>，妹妹与小明为 <span class="mi">C</span>。</p>
 <ul class="bullet-list">
 <li>第 1 题要 <span class="mi">A＞C</span>。</li>
 <li>第 3 题要 <span class="mi">C＞B</span>。</li>
 <li>第 2 题要 <span class="mi">B＞A</span>。</li>
 </ul>
-<p>连起来，成了 <span class="mi">A＞C＞B＞A</span>，<span class="mi">A</span> 得比自己还大，电脑算不出这样的数。</p>
-<p>根因就是正查反查共用一个分数。换一组数、多加几格，都没用。</p>
+<p>合起来是 <span class="mi">A＞C＞B＞A</span>。只要正反查共用一个分数，换数或加维度也解不开这个环。</p>
 <figure class="tutorial-figure">
 <img alt="小明借给妹妹三角互查，三个共同结果A、B、C连起来要求A大于C大于B大于A，绕一圈A比自己还大，不可能" class="zoomable" height="534" loading="lazy" src="../assets/images/img-23.webp" width="1100"/>
 <figcaption>三条要求连起来，竟要 A 比自己还大，三个分数没法同时成立。</figcaption>
 </figure>
-<p>要让“谁查谁”的方向在计算里有个说法。还记得宝宝照片吗：一个告诉我们想找什么，一个帮我们认出要找的地方。那就给这两件事，各用一组数。</p>
+<p>试着让查找有方向。像看照片一样，把“我要找什么”和“我有什么可供辨认”各用一组数来写。</p>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
@@ -97,7 +93,7 @@
 <p>两次都是点积，可拿去相乘的是两套搭配，分数就有机会不一样了。</p>
 <p><span class="mi">K</span> 该怎么算？先拿刚才没过的第二题试。</p>
 <div class="demo-card" data-chapter="08" data-station="2" id="queryKeyDemo"></div>
-<p>动手试完，再看静态图：第二题里，小明的分数确实排在妹妹前面。</p>
+<p>图里先让 <span class="mi">K</span> 沿用原数。这时小明得 0 分，妹妹得 −1 分。要让妹妹排前，应该怎样改 <span class="mi">K</span>？</p>
 <figure class="tutorial-figure">
 <img alt="借给的Q[0,1]点积就是对方第二格，小明0分妹妹-1分，小明排前面" class="zoomable" height="688" loading="lazy" src="../assets/images/img-24.webp" width="1100"/>
 <figcaption>第二题要过，妹妹箭头终点得比小明高。</figcaption>
@@ -115,31 +111,27 @@
 <p>两条要求合起来，就得到：</p>
 <div class="formula"><span class="mi">[a,b] → K=[b,-a]</span></div>
 <p>还剩第三题。妹妹的 <span class="mi">Q=[-1,-1]</span>：小明的 <span class="mi">K=[0,-1]</span>，得分是 1；“借给”的 <span class="mi">K=[1,0]</span>，得分是 -1。小明排在前面，第三题也过了。</p>
-<p>从图上看，这个变换正好是把箭头顺时针转 90°。它是能通过眼前这几道题的一种构造，不是唯一可行的公式，后面还会换成更一般的系数矩阵。我们不是先从几何书上搬来旋转公式，而是先按题目的需要把两个格子的位置和正负定出来；几何解释是回头才看见的。</p>
-<p>这套拿自己 <span class="mi">Q</span> 跟对方 <span class="mi">K</span> 点积的办法，叫 <strong>QK 点积匹配法</strong>。正查反查，终于能打出不同的分。</p>
-<p>不过这规则是写死的，过了眼前三道题，换组要求还灵不灵？先打个问号。</p>
+<p>从图上看，这恰好是顺时针转 90°。我们按题目挑了两个格子的写法，这组数恰好让三题都过。</p>
+<p>用自己的 <span class="mi">Q</span> 和对方的 <span class="mi">K</span> 点积，叫 <strong>QK 点积匹配法</strong>。换一组题，这个固定转法还管用吗？</p>
 <div class="demo-card" data-chapter="08" data-station="3" id="arrowRotateDemo"></div>
 <div id="soft-4"></div>
 </section>
 <aside class="math-boundary violet">
   <h3>边界：这个死结成立，靠的是“同一个对称分数”</h3>
-  <p>如果两个词互相查询时都用同一个分数函数，而且 <span class="mi">s(a,b)=s(b,a)</span>，那么严格顺序不能绕成一个环：</p>
-  <div class="formula">a&gt;b，b&gt;c，又要求 c&gt;a，就和严格顺序的传递性冲突。</div>
-  <p>这能说明：旧结构里“正反查同一张分”的做法，在这组题目下走不通。它还不能说明：Q、K 分开是唯一可能的解法，也不能说明真实语言里的所有关系都必须是传递序。</p>
-  <p>等到 Q、K 分开后，<span class="mi">q<sub>a</sub>·k<sub>b</sub></span> 和 <span class="mi">q<sub>b</sub>·k<sub>a</sub></span> 本来就不一定相等。不是点积突然变“不道德”了，是两边放进去的向量不再是同一组。</p>
+  <p>用同一个对称打分规则时，正查和反查只有一个分数，三条严格要求就会互相冲突。任何能区分查找方向的打分都值得试，分开 <span class="mi">Q</span>、<span class="mi">K</span> 是这里选的一种。</p>
   <div class="proof-grid">
-    <div class="proved"><b>这一步能证明</b><ul><li>对称的严格偏好不能同时满足这个三环。</li><li>原题需要让“我查谁”和“谁适合被查”能分开表达。</li></ul></div>
-    <div class="unproved"><b>还不能外推</b><ul><li>Q/K 是所有模型的唯一选择。</li><li>真实句子里的注意力权重等于语言理解本身。</li></ul></div>
+    <div class="proved"><b>这一步能证明</b><ul><li>对称打分在任何维度都过不了这组三题。</li><li>分开 Q、K 后，手算的这组规则能过三题。</li></ul></div>
+    <div class="unproved"><b>留给以后验证</b><ul><li>换词、换坐标、换要求，固定转法是否仍然有效。</li></ul></div>
   </div>
 </aside>
 <aside class="transfer-card">
   <span class="qlabel">额外阅读</span>
-  <h3>为什么注意力需要足够的维度？</h3>
+  <h3>匹配宽度只有一格，能打出怎样的分数表？</h3>
   <p>如果 Q、K 只有一维，Softmax 前的分数矩阵是一次外积，秩最多为 1。数学番外里用单位矩阵的例子，说明了维度对分数矩阵表达能力的限制，也标清了 Softmax 和多头的边界。</p>
   <a class="run-btn" href="../why-high-dimensional.html#attention-rank">看秩的推导</a>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：正反查共用一个对称分数，会绕成 <span class="mi">A&gt;C&gt;B&gt;A</span> 的死结；把“我去查”的 <span class="mi">Q</span> 和“被查”的 <span class="mi">K</span> 分成两套数，分数才有了方向。眼前的 <span class="mi">K=[b,-a]</span> 是按这三道题反推出来的写死规则，换组要求还灵不灵，后面再验。</p><p>还留一个问题：就算“借给”被查到、排到最前，汇总时真正取回来的，是它原来的内容 <span class="mi">[0,1]</span>，还是这张只用来匹配的旋转键 <span class="mi">K=[1,0]</span>？下一篇给“被带走的内容”另起一组数 <span class="mi">V</span>。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>正反查共用分数，三道题会互相冲突。把 <span class="mi">Q</span> 和 <span class="mi">K</span> 分开后，我们找到一组能过关的手算规则。</p><p>找到“借给”后，该取回原来的 <span class="mi">[0,1]</span>，还是只用来打分的 <span class="mi">K=[1,0]</span>？</p></div><nav class="nav-bar">
 <a href="chapter-07.html">← 第 7 篇</a>
 <a href="chapter-09.html">第 9 篇 →</a>
 </nav>

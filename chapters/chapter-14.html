@@ -17,14 +17,7 @@
 <h1 class="chapter-title">第 14 篇　同一行里重新组合：FFN</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>在平行世界里，我们已经把语文问题一步步变成算术：</p>
-<ul class="bullet-list">
-<li>拆 Token。</li>
-<li>配位置。</li>
-<li>用 QKV 找线索。</li>
-<li>残差加回。</li>
-</ul>
-<p>这一篇看光靠一条固定乘加，够不够用。</p>
+<p>“书”已经从两头拿到线索。这一篇只盯这一行，试试怎么判断两条线索是否同时成立。</p>
 <figure class="tutorial-figure">
 <img alt="前情回顾：句子拆成小单元，语言规律藏在大量实例里" class="zoomable" height="619" loading="lazy" src="../assets/images/img-63.webp" width="1100"/>
 <figcaption>第 14 篇前情回顾。</figcaption>
@@ -40,47 +33,22 @@
 <li><span class="mi">b</span>：是不是蓝封面。</li>
 </ul>
 <p>是就记 1，否则记 0。</p>
-<p>给它们各乘一个固定系数：</p>
-<ul class="bullet-list">
-<li><span class="mi">a</span> 的系数记作 <span class="mi">w<sub>a</sub></span>。</li>
-<li><span class="mi">b</span> 的系数记作 <span class="mi">w<sub>b</sub></span>。</li>
-</ul>
-<p>再把两项加起来。</p>
-<p>先把问题摆具体。电脑要判断“小明借出去的是妈妈买的那本蓝封面书”，就得同时确认两件事：</p>
-<ul class="bullet-list">
-<li>妈妈买的。</li>
-<li>蓝封面。</li>
-</ul>
-<p>我们拿原句做两组对照，只把买书人从爸爸换成妈妈，其余不动。</p>
-<p>两组对照的结果：</p>
+<p>先试 <span class="mi">w<sub>a</sub>a＋w<sub>b</sub>b</span>，要求它直接算出答案 0 或 1。分别拿红、蓝两种封面试，每次只把买书人从爸爸换成妈妈。</p>
 <ul class="bullet-list">
 <li>红封面：改前答 0，改后还答 0。</li>
-<li>蓝封面：改前答 0，改后答 1。</li>
+<li>蓝封面：改前答 0，改后要答 1。</li>
 </ul>
-<p>下面这张图，就是这两组对照。</p>
 <figure class="tutorial-figure">
 <img alt="拿原句做两组对照，只把买书人从爸爸换成妈妈，其余不动" class="zoomable" height="550" loading="lazy" src="../assets/images/img-64.webp" width="1100"/>
 <figcaption>只改一处，做对照。</figcaption>
 </figure>
 <p>换买书人时，前后差恰好是 <span class="mi">w<sub>a</sub></span>。</p>
-<p>两组题目要求不一样：</p>
-<ul class="bullet-list">
-<li>红封面那组答案是 0，要求 <span class="mi">w<sub>a</sub></span>＝0。</li>
-<li>蓝封面那组答案是 1，要求 <span class="mi">w<sub>a</sub></span>＝1。</li>
-</ul>
-<p>一个数没法同时等于 0 和 1。</p>
+<p>红封面这组的答案差为 0，要求 <span class="mi">w<sub>a</sub>＝0</span>；蓝封面那组的差为 1，要求 <span class="mi">w<sub>a</sub>＝1</span>。同一个系数做不到两件事。就算加上固定的偏置，换人前后的差也照旧。</p>
 <aside class="bridge-card">
 <h3>先分清：要“精确数值”，还是“过线判是/否”</h3>
-<p>刚才的矛盾有个前提：要求这一步的线性输出本身就精确等于答案 0 或 1。在这个要求下，同一个 <span class="mi">w<sub>a</sub></span> 被红封面要求成 0、被蓝封面要求成 1，单一线性乘加给不出。</p>
-<p>换个要求试试：不要求这个数本身就是 0/1，只定一条线，<strong>过了线就判“是”，没过就判“否”</strong>。<span class="mi">a+b</span> 数的是对上几条，那就把线卡在“对 1 条”和“对 2 条”之间：只有两条都满足时才过线，第一问的判断就有了眉目。</p>
-<p>先别急着写公式，也先别给它起名字。这条线具体放哪、没过线时冒出来的负数怎么处理、第二问“至少一条”又怎么凑，下面两站自己动手推；推出来之后，再回头给这套动作命名。</p>
-<p>先留个心眼：“过线判是/否”和“算出一个正好是 0 或 1 的数”不是一回事。线放在哪、过线之后要不要压成精确的 1，还会影响第二问能不能直接拿总数去减。这个边界第 2 站用数字试给你看。</p>
+<p>如果只要判“是”或“否”，可以先算 <span class="mi">s＝a+b</span>。把门槛放在 1 和 2 之间，只有两条都满足才过线。</p>
+<p>接下来我们还想把这个答案放进下一道算式，所以要得到精确的数值 0 或 1。试试用 <span class="mi">s</span> 再做一步。</p>
 </aside>
-<p><span class="mi">a+b</span> 数的是对上几条：</p>
-<ul class="bullet-list">
-<li>对上 0 条或 1 条，答 0。</li>
-<li>对上 2 条，答 1。</li>
-</ul>
 <div class="demo-card" data-chapter="14" data-station="0" id="truthTableDemo"></div>
 <div id="soft-1"></div>
 </section>
@@ -100,24 +68,15 @@
 </ul>
 <p>店家不会倒找。</p>
 <p>这条规矩叫<strong>整流线性单元</strong>（ReLU）。</p>
-<p>它的规则是：</p>
-<ul class="bullet-list">
-<li>负数全压到 0。</li>
-<li>0 和正数原样保留。</li>
-</ul>
-<p>它在 0 处拐弯，不是一条直线。</p>
+<p>一句话：<span class="mi">ReLU(x)＝max(0,x)</span>。负数归零，0 和正数原样走；图像在 0 处拐弯。</p>
 <div class="demo-card" data-chapter="14" data-station="1" id="reluDemo"></div>
 <details class="collapse math-card">
 <summary><span class="math-tag">数字边界</span> 线卡在 1.5，为什么第二问可能凑出 1.5？</summary>
 <div class="collapse-content">
-<p>“过线判真”作为一个是/否判断，线卡在 1 和 2 正中间（比如 1.5）很好用：对上 2 条，<span class="mi">2＞1.5</span>，判“是”；对上 0 或 1 条，判“否”。</p>
-<p>但如果把“过线”做成一个连续的数 <span class="mi">ReLU(s−1.5)</span>，那么 <span class="mi">s＝2</span> 时只得到 <span class="mi">0.5</span>，不是 1。它量的是“超过线多少”，不是精确答案 1。</p>
-<p>本篇要在四个 0/1 输入上直接拿到 0/1，所以用的是减 1：<span class="mi">s−1</span> 再把负数压成 0。于是 <span class="mi">(0,0)、(1,0)、(0,1)</span> 得 0，<span class="mi">(1,1)</span> 得 1。要注意，这是在“单位斜率、偏移取 1、输入只有 0/1”这几个条件下才恰好成立；换成任意连续输入，它不保证输出正好是 0 或 1。</p>
-<p>这还会影响第二问。第 3 站要用 <span class="mi">a+b−f</span> 凑“至少一条”；若这里的 <span class="mi">f</span> 是 0.5 而不是 1，凑出来可能是 1.5，而不是要的 0/1。所以“判一个是/否”和“算出精确的 0/1 数值”，得先分开。</p>
+<p>门槛放在 1.5，可以用 <span class="mi">s＞1.5</span> 判“是”。如果改算超过门槛多少，<span class="mi">ReLU(2−1.5)＝0.5</span>。下一节要算 <span class="mi">a+b−f</span>，填 0.5 会得到 1.5。对本题的 0/1 输入，把门槛改成 1，<span class="mi">ReLU(s−1)</span> 就能直接算出 0 或 1。</p>
 </div>
 </details>
-<p>你的反问是对的：直接相乘确实可以解决这道题。<span class="mi">ab</span> 能表示“两个都满足”，<span class="mi">a+b-ab</span> 也能表示“至少满足一条”。</p>
-<p>但以后可能有几千种组合。我们是否愿意为每一种组合单独发明公式？能不能找到一种可以反复使用的通用计算结构？</p>
+<p>直接相乘确实可以解决这道题。对这两格 0/1 输入，<span class="mi">ab</span> 就是“两条都对上”。我们继续试乘加加一个拐弯，看看能不能只换系数，复用同一套做法。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">深入思考</span> 乘法、固定乘加和 ReLU 到底差在哪？</summary>
 <div class="collapse-content">
@@ -125,8 +84,7 @@
 <div class="formula">f(a,b)=ab</div>
 <p>“至少满足一条”也有直接公式：</p>
 <div class="formula">g(a,b)=a+b-ab</div>
-<p>这两个公式在 0/1 输入下都正确。ReLU 不是用来证明“乘法不行”的；恰恰相反，第3篇和第6篇已经用过乘法制造配对关系。</p>
-<p>真正的新要求是：以后可能有成千上万个特征，我们不想每遇到一种新组合，就由人专门写一条 <span class="mi">ab</span>、<span class="mi">a+b-ab</span>。前面已经有统一的矩阵乘加，若再配一个逐格执行的简单弯折，很多组合就能由同一套结构去试，系数将来还可以根据错误自己调整，那是第二册要做的事。这里只能说明它是一条通用候选路线，不能证明它对所有问题都比专门公式好。</p>
+<p>这两个专门公式在 0/1 输入下都正确。乘加和逐格拐弯也能组成一套可重复使用的结构，下一节就用它算第二问。</p>
 </div>
 </details>
 <p>动手点完，再看静态图：不够的部分都会被压到 0。</p>
@@ -144,7 +102,7 @@
 <li>一条没对上。</li>
 <li>刚好对上一条。</li>
 </ul>
-<p>这两种情况要分别答 0 和 1。所以原来的 <span class="mi">a</span>、<span class="mi">b</span> 还得留下来。</p>
+<p>第二问要分开这两种情况，所以光存 <span class="mi">f</span> 不够。再留一个总数 <span class="mi">a+b</span> 就够用；这里先把 <span class="mi">a</span>、<span class="mi">b</span> 分别留着。</p>
 <p>第一次乘加，算出 <span class="mi">a</span>、<span class="mi">b</span>、<span class="mi">a+b−1</span>。</p>
 <p>逐格过 ReLU 后，留下 <span class="mi">a</span>、<span class="mi">b</span>、<span class="mi">f</span>。其中：</p>
 <div class="formula"><span class="mi">f</span> = ReLU(<span class="mi">a+b−1</span>)</div>
@@ -159,8 +117,7 @@
 <li>只满足一条：<span class="mi">1−0＝1</span>。</li>
 <li>都不满足：<span class="mi">0−0＝0</span>。</li>
 </ul>
-<p>这正好是第二问要的数。</p>
-<p>如果拿掉中间的 ReLU，两次乘加就能合成一次。第一问又会卡在老问题上。</p>
+<p>拿掉中间的 ReLU，两次乘加就能合成一次，第一问仍算不出四种情况要求的精确 0/1。</p>
 <figure class="tutorial-figure">
 <img alt="第一问答f=0时可能没对上也可能刚好对上一条，第二问在这两种情况下不同" class="zoomable" height="578" loading="lazy" src="../assets/images/img-68.webp" width="1100"/>
 <figcaption>光看一个数，分不出。</figcaption>
@@ -168,36 +125,16 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">反例</span> 前面把配对混丢了，FFN 还能找回来吗？</summary>
 <div class="collapse-content">
-<p>看两本书：妈妈买了一本红色封面的书，爸爸买了一本蓝色封面的书。</p>
-<p>整句话里同时有“妈妈买”和“蓝色封面”，但“蓝色”属于爸爸那本书，不属于妈妈那本。如果前面的汇总只留下一堆不分对象的特征：</p>
-<div class="formula">{妈妈，买，红色，爸爸，蓝色，封面}</div>
-<p>却把“哪个人对应哪本书、哪种颜色”的连线弄丢了，那么 FFN 即使在每一行里算得再准，也只能重新组合已经混在一起的数。它不一定能恢复“妈妈的书是红色”这个对应关系。</p>
-<p>这又接回第3篇的教训：位置、主语、物品和所属关系，要在前面的计算里尽量保留。后面的逐行变换不是万能修补匠；输入时已经丢掉的配对，后面未必算得回来。</p>
+<p>比较两句话。一句是“妈妈买红书，爸爸买蓝书”，另一句是“妈妈买蓝书，爸爸买红书”。问“妈妈买蓝书了吗”，答案不同。</p>
+<p>假如两句交给这一行的资料完全相同，只记下“妈妈、爸爸、买、红、蓝、书”，没有记录谁买了哪本，逐行 FFN 就会给出相同的结果。要在这一步分清，配对线索得先进入这一行。</p>
 </div>
 </details>
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 回到整句：这就是 FFN</h2>
-<p>拿“书”更新好的四格做输入，安排两次乘加，算一组增量。</p>
-<p>第一次：</p>
-<ul class="bullet-list">
-<li>得到一组中间数。</li>
-<li>数量可以比原来多。</li>
-<li>每个中间数单独过 ReLU。</li>
-</ul>
-<p>第二次：</p>
-<ul class="bullet-list">
-<li>乘加算出四个改变量。</li>
-<li>跟四格一一对应。</li>
-</ul>
-<p>这套接法叫<strong>前馈网络</strong>（FFN）。</p>
-<p>31 个位置各算自己那一行，共用同一套系数和偏置。</p>
-<ul class="bullet-list">
-<li><span class="mi">W<sub>1</sub></span>、<span class="mi">W<sub>2</sub></span>：两次乘加的系数矩阵。</li>
-<li><span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span>：偏置，就是乘完以后固定再加上的那个数。</li>
-</ul>
-<p>把形状逐格对齐：这一篇每行是四格，<span class="mi">h<sub>i</sub></span> 是 <strong>1×4</strong>；设中间层放 <span class="mi">m</span> 格，则 <span class="mi">W<sub>1</sub></span> 是 <strong>4×m</strong>，第一次乘加和 ReLU 之后仍是 <strong>1×m</strong>（ReLU 不改变形状）；<span class="mi">W<sub>2</sub></span> 是 <strong>m×4</strong>，输出回到 <strong>1×4</strong>，这样才能和原行逐格相加。<span class="mi">m</span> 取多大是工程宽度选择，第 18 篇的完整模型取 8；换个宽度，行列数跟着变，两次乘加把维度“先撑开、再收回”的形状不变。</p>
+<p>取“书”更新后的四格做输入。第一次乘加算出 <span class="mi">m</span> 个中间数，再逐格过 ReLU。第二次乘加算回四格，给原行的每一格一个改变量。这套接法叫<strong>前馈网络</strong>（FFN）。</p>
+<p>31 个位置各算自己那一行，共用同一套参数。<span class="mi">W<sub>1</sub></span> 是 <strong>4×m</strong>，把 <strong>1×4</strong> 变成 <strong>1×m</strong>；<span class="mi">W<sub>2</sub></span> 是 <strong>m×4</strong>，把结果变回 <strong>1×4</strong>。偏置 <span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span> 是乘完后逐格加上的一行数，分别是 <strong>1×m</strong> 和 <strong>1×4</strong>。第 18 篇取 <span class="mi">m＝8</span>，也可以试别的中间宽度。</p>
 <p>照上一篇的办法，FFN 算出的改变量再逐格加回它收到的那一行。加完仍四格，交给下一轮。</p>
 <div class="formula">
             FFN(<span class="mi">h<sub>i</sub></span>) = ReLU(<span class="mi">h<sub>i</sub>W<sub>1</sub></span> + <span class="mi">b<sub>1</sub></span>)<span class="mi">W<sub>2</sub></span> + <span class="mi">b<sub>2</sub></span>
@@ -206,21 +143,11 @@
 <img alt="整句31个位置各算自己那一行，共用同一套系数和偏置" class="zoomable" height="435" loading="lazy" src="../assets/images/img-69.webp" width="1100"/>
 <figcaption>各算各的，系数共用。</figcaption>
 </figure>
-<p>第一张图先看每一行怎么算。再把它放回整个编码器：</p>
-<ul class="bullet-list">
-<li>注意力先加回一次。</li>
-<li>整理尺度（下一篇的层归一化）。</li>
-<li>接着轮到 FFN。</li>
-<li>FFN 算完，再把改变量加回这一行。</li>
-</ul>
-<p>要说明白：用 <span class="mi">a、b</span> 两个 0/1 值讲 AND、OR，是把“线性乘加不够、需要一次弯折”单独拆出来的最小逻辑例。</p>
-<p>真实那台模型不会先把一整句压成“妈妈买没买、封面蓝不蓝”两个逻辑值再判 AND。它手里始终是 31 行向量，顺序是：注意力、残差加回、层归一化整理，然后才进 FFN。</p>
-<p>归一化放在加法前还是加法后，两种安排都有人用，第 15 篇再交代。这一册先走“加回后整理、再交 FFN”这条线。</p>
+<p>前面的 0/1 例子展示了怎样组合一行里的线索。放回整句，FFN 仍只读当前这一行，其他行的线索是在前面的注意力计算里带进来的。</p>
 <figure class="tutorial-figure">
 <img alt="照第13篇办法，先把注意力查回的数加进这一行，整理后再算FFN" class="zoomable" height="636" loading="lazy" src="../assets/images/img-70.webp" width="1100"/>
-<figcaption>FFN 算完，照样加回。这张图重点摆残差加号和 FFN 的先后，层归一化没有逐格展开；完整顺序是注意力→加回→整理→FFN→加回→再整理，别把“省略了整理的格子”误读成“没有整理”。</figcaption>
+<figcaption>先看两次“加回”。完整的一层是注意力 → 加回 → 整理 → FFN → 加回 → 再整理。第 15 篇再做两次整理。</figcaption>
 </figure>
-<p>图先把位置关系摆清楚。下面再用分步演示，把整条编码器流程走一遍。</p>
 <div class="demo-card" data-chapter="14" data-station="3" id="encoderFlowDemo"></div>
 <div id="soft-4"></div>
 </section>

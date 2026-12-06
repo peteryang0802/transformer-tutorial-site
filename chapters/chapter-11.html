@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 11 篇　分数差太多，怎么稳住：缩放</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>上一篇先在 81 个候选、五道题里筛出一张 <span class="mi">W<sub>K</sub></span>；后来扩到六道题、±3 范围，找到 7 个解。不管哪一场，题目都只检查谁的分数更高，没管差多少。这一篇研究哪些因素会影响取回比例。</p>
+<p>上一篇筛矩阵时，只检查谁的分高。这一篇看分差有多大，以及向量多几格为什么会改变分差。</p>
 <div id="recapTokenStrip"></div>
 <p>先看原句的位置。再用下面这张图，看比例偏一点会带来多大差别。</p>
 <figure class="tutorial-figure">
@@ -33,45 +33,17 @@
 <li>“借给”取 51%，“妹妹”取 49%。</li>
 <li>“借给”取 99%，“妹妹”取 1%。</li>
 </ul>
-<p>但合出来的资料差很多。</p>
-<ul class="bullet-list">
-<li>取用比例 99%：就像照片里几乎全是眼睛，只混进一丝肤色。</li>
-<li>取用比例 51%：就有接近一半是脸颊的颜色，结果会被带偏。</li>
-</ul>
-<p>只知道谁多不够。各取多少，也很要紧。</p>
+<p>在照片里，99% 几乎只留眼睛，51% 则混进接近一半的脸颊颜色。两次都是眼睛占得多，结果却差很多。</p>
 <p>把上一篇的 <span class="mi">W<sub>K</sub></span> 整体乘 10，再算 <span class="mi">K</span>。</p>
-<p>结果有两点：</p>
-<ul class="bullet-list">
-<li>“借给”仍排第一。</li>
-<li>领先从 1 分变成 10 分。</li>
-</ul>
-<p>交给 softmax 后，几乎全用“借给”，“妹妹”分不到了。</p>
-<p>原来七成茶三成奶，现在几乎全茶。名次一样，配比大变。</p>
-<p>分数相差多少会影响配比。不过线索真集中时，多取也合理。我们要研究的是：哪些影响必须消除。</p>
+<p>“借给”仍排第一，领先却从 1 分变成 10 分。交给 softmax 后，几乎全用“借给”。现在看看，向量的格数会不会也把这份分差放大。</p>
 <div class="demo-card" data-chapter="11" data-station="0" id="scale10Demo"></div>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 格数增加，取用会更偏</h2>
-<p>前面都用两格，方便手算。这个格数是每个注意力头里 <span class="mi">Q、K</span> 的匹配宽度，记作 <span class="mi">d<sub>k</sub></span>。下标 k 表示它是和 <span class="mi">K</span> 匹配的宽度，由第 10 篇矩阵的输出列数决定，不等于资料卡原始的三格；实际可能是 8 格、128 格。</p>
-<p>这一篇只有一个头，所以 <span class="mi">d<sub>k</sub></span> 就是这一层的总宽度 <span class="mi">d</span>。到第 12 篇分成多个头，总宽度 <span class="mi">d</span> 会被切开，每个头只占一份：<span class="mi">d<sub>k</sub>＝d÷头数</span>（比如 <span class="mi">d＝4</span>、两头时 <span class="mi">d<sub>k</sub>＝2</span>）。缩放仍按每个头自己的 <span class="mi">d<sub>k</sub></span> 算。</p>
-<p>座位号等位置线索，经投影进入 <span class="mi">Q、K</span>。“不看内容、只按距离调权重”，是第 6 篇留下的另一条竞争路线。</p>
-<p>设计一个试验：</p>
-<ul class="bullet-list">
-<li>一个 <span class="mi">Q</span>，两个 <span class="mi">K</span>。</li>
-<li>每格只取 -1、0、1。</li>
-<li>让电脑做两万回。</li>
-<li>看某一处拿走超过 95% 的“几乎全用一处”出现多少次。</li>
-</ul>
-<p class="tip-text">这是为了观察格数影响的思想实验，不是模型训练。</p>
-<p>从 2 格加到 8 格、128 格，“几乎全用一处”越来越频繁。</p>
-<p>这里有两个条件：</p>
-<ul class="bullet-list">
-<li>每格始终只取 -1、0、1。</li>
-<li>没有增加任何语言线索。</li>
-</ul>
-<p>变的只是格数，配比却更容易偏。</p>
-<p>格数本身没告诉电脑哪份更值得取，却影响了配方。这件事必须摆平。</p>
+<h2>2. 只多几格，取用比例会变吗？</h2>
+<p><span class="mi">Q</span> 和 <span class="mi">K</span> 点积时，每行有几格，就记作 <span class="mi">d<sub>k</sub></span>。它由投影矩阵的输出列数决定。前面手算用两格，换成 8 格或 128 格也能照样算。</p>
+<p>用一个 <span class="mi">Q</span> 对两个 <span class="mi">K</span>。每格独立从 −1、0、1 等概率抽数，试两万次，数一数某处拿到超过 95% 的次数。</p>
+<p>在这套随机数里，从 2 格加到 8 格、128 格，几乎全用一处的情况更多。我们只增加随机数的格数，没有加进可供判断的线索。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">先问为什么</span> 格数变多，分差一定按平方根涨吗？</summary>
 <div class="collapse-content">
@@ -86,7 +58,7 @@
 </tbody>
 </table>
 </div>
-<p>所以平方根来自“许多独立、尺度相近的波动相加”，不是因为符号 <span class="mi">d</span> 里藏着平方根。若各格高度相关、很多格是 0，或者数值尺度随维度改变，缩放公式的效果也要重新检查。</p>
+<p>各格独立、波动幅度相近时，方差可以相加，分差的标准差就随格数的平方根增长。格子之间有很强的关联，或新添的格大多是 0 时，需要重新看效果。</p>
 <p>在本篇两候选、每格从 -1/0/1 中等概率取值的设定下，另有一份独立理论复算：2 格时某一方权重超过 95% 的概率约 <span class="mi">5.49%</span>，8 格约 <span class="mi">34.30%</span>，128 格约 <span class="mi">81.46%</span>。128 格除以 <span class="mi">√128</span> 后，这个概率约降到 <span class="mi">0.169%</span>。网页里的两万次模拟是随机近似，换一批随机数会有小幅波动。</p>
 </div>
 </details>
@@ -96,20 +68,8 @@
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 缩小差距，再跑通 31 个位置</h2>
 <p>把匹配分都除以同一个大于 1 的数。顺序不变，差距缩小。</p>
-<p>统计分差起伏：</p>
-<ul class="bullet-list">
-<li>2 格到 8 格：格数变 4 倍，起伏约 2 倍。</li>
-<li>2 格到 128 格：格数变 64 倍，起伏约 8 倍。</li>
-</ul>
-<p>注意：</p>
-<ul class="bullet-list">
-<li>2 正好是 4 的平方根。</li>
-<li>8 正好是 64 的平方根。</li>
-</ul>
-<p>起伏跟着格数的平方根涨。</p>
-<p>把每个头里 <span class="mi">Q</span>、<span class="mi">K</span> 共用的格数记作 <span class="mi">d<sub>k</sub></span>。</p>
-<p>让每个匹配分除以 <span class="mi">√d<sub>k</sub></span>，正好把多出来的起伏抵消。这一步叫<strong>缩放</strong>。</p>
-<p>拿 128 格那两万回同一批随机点积对照：缩放前“几乎全用一处”的比例，和把每个分除以 <span class="mi">√128</span> 后再算的比例，是在同一批数上分别统计的；具体百分比以下面模拟卡的实时结果和折叠区的理论值为准，缩放后会大幅下降，但不是写死的某个数。</p>
+<p>在刚才的随机实验里，格数从 2 增到 8，分差的起伏约变为 2 倍；从 2 增到 128，约变为 8 倍。格数分别变了 4 倍和 64 倍，起伏跟着它们的平方根走。</p>
+<p>试着把每个匹配分除以 <span class="mi">√d<sub>k</sub></span>。在这套实验条件下，它能把多出来的起伏压回去。这一步叫<strong>缩放</strong>。用同一批 128 格的数分别算缩放前后，看权重超过 95% 的次数差多少。</p>
 <p>回到 31 个位置，完整流程是：</p>
 <ul class="bullet-list">
 <li><span class="mi">Q</span> 跟 <span class="mi">K</span> 点积。</li>
@@ -121,13 +81,13 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>平方根是什么？为什么除它？</summary>
 <div class="collapse-content">
-<p>一个数的平方根，就是自己乘自己能得到它的那个数。</p>
+<p><span class="mi">√x</span> 是平方等于 <span class="mi">x</span> 的非负数。</p>
 <p>比如：</p>
 <ul class="bullet-list">
 <li>2×2＝4，所以 <span class="mi">√4＝2</span>。</li>
 <li>3×3＝9，所以 <span class="mi">√9＝3</span>。</li>
 </ul>
-<p>缩放时，让匹配分除以每个头匹配宽度 <span class="mi">d<sub>k</sub></span> 的平方根。格数越多，除得越多。这样正好把“格数多就容易偏”的影响压下去。单头时 <span class="mi">d<sub>k</sub>＝d</span>，两种写法数值相同；第 12 篇多头以后要用 <span class="mi">d<sub>k</sub></span>。</p>
+<p>第 12 篇会用两组注意力计算，每组各有自己的 <span class="mi">Q</span>、<span class="mi">K</span>。到了那时，也按这一组的点积格数 <span class="mi">d<sub>k</sub></span> 缩放。</p>
 <div id="sqrtLab"></div>
 </div>
 </details>
@@ -145,12 +105,11 @@
 <aside class="transfer-card">
   <span class="qlabel">额外阅读</span>
   <h3>高维随机方向为什么容易错开？</h3>
-  <p>这里要分清两种随机取法，数字不能混用。</p>
-  <p>固定每一格的尺度时，维度变多，点积的绝对起伏会变大，除以 √d<sub>k</sub> 正好压回量级 1。先把向量归一化成单位长度是另一回事：这时点积本来就随 1/√d<sub>k</sub> 变小。数学番外把两种取法并排放在一起。</p>
+  <p>各格独立、数值尺度固定时，格数变多会让点积的起伏变大。若两个单位向量的方向独立且均匀，点积的典型起伏则随 <span class="mi">1/√d<sub>k</sub></span> 变小。</p>
   <a class="run-btn" href="../why-high-dimensional.html#random-directions">看具体数值</a>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：缩放后的完整注意力链路，格数带来的额外起伏被压下去。</p><p>下一篇接着看：分成两个注意力头，保留不同查找结果。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>点积之后、算比例之前，加一步缩放。在每格独立且尺度相近的例子里，除以匹配格数的平方根能压住分差随宽度扩大而增加的起伏。</p><p>下一篇试着并排做两次查询，看看能不能同时收回两类资料。</p></div><nav class="nav-bar">
 <a href="chapter-10.html">← 第 10 篇</a>
 <a href="chapter-12.html">第 12 篇 →</a>
 </nav>

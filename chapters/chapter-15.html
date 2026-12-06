@@ -17,10 +17,7 @@
 <h1 class="chapter-title">第 15 篇　把尺度理一理：层归一化</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>从拆 Token 到注意力、FFN 加回，“书”这一行有了四个新数。</p>
-<p>下一轮，要拿更新后的 31 行重算 <span class="mi">Q</span>、<span class="mi">K</span>。</p>
-<p>可数字整体大一圈，取用比例就会变。</p>
-<p>这一篇先把每行的尺度理一理。</p>
+<p>注意力和 FFN 都会把新数字加回原行。等下一轮用这些行重算 <span class="mi">Q</span>、<span class="mi">K</span> 时，数的尺度也会影响取用比例。</p>
 <figure class="tutorial-figure">
 <img alt="前情回顾：数的大小会让取用比例变多少，第11篇试算过" class="zoomable" height="816" loading="lazy" src="../assets/images/img-72.webp" width="1100"/>
 <figcaption>第 15 篇前情回顾。</figcaption>
@@ -29,38 +26,24 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 数的大小，会让比例变多少</h2>
-<p>第 11 篇我们试过：<span class="mi">Q</span> 不变，<span class="mi">K</span> 放大 10 倍。</p>
-<p>结果，“妹妹”的取用比例从近三成降到几乎为零。</p>
-<p>名次照旧，比例差很多。</p>
-<p>所以重算 <span class="mi">Q</span>、<span class="mi">K</span> 之前，先减轻每一行的整体平移和尺度变化，避免它们干扰后面的匹配。它整理的是进投影之前的行内数字；至于后面权重矩阵本身被故意放大，层归一化管不到，下面会专门算这笔账。</p>
+<p>第 11 篇只把 <span class="mi">K</span> 放大 10 倍，“妹妹”的取用比例就从近三成降到几乎为零，名次却没变。现在先处理进投影前的向量：每一行的共同高低和起伏大小，能不能用同一把尺来读？</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 整体抬高、放大，怎么剔除</h2>
-<p>拿“书”四格 <span class="mi">A</span>，每格先乘 2，再加 10，得到 <span class="mi">B</span>。两组内部的起伏一模一样。</p>
-<p>最直白的想法，是把 <span class="mi">B</span> 整体除以一个数，压回 <span class="mi">A</span> 的大小。试试除以 10：</p>
-<ul class="bullet-list">
-<li><span class="mi">B</span> 从 [10,10,14,14] 变成 [1,1,1.4,1.4]，中心从 12 变成 1.2，没回到 1。</li>
-<li>原来的最大落差是 4；除以 10 后变成 0.4。<span class="mi">A</span> 的落差是 2，这时 <span class="mi">B</span> 的落差反而只有 <span class="mi">A</span> 的五分之一。</li>
-</ul>
-<p>先把两个词说清：平均数是一排数加起来除以个数，量中心在哪；标准差量每个数离这个中心有多散。后面有张动手卡片一步步算。</p>
+<p>取 <span class="mi">A＝[0,0,2,2]</span>，每格乘 2 再加 10，得到 <span class="mi">B＝[10,10,14,14]</span>。高低放在同样的格，整体位置和落差变了。</p>
+<p>试试把 <span class="mi">B</span> 除以 10，得到 <span class="mi">[1,1,1.4,1.4]</span>。平均数是 1.2，没回到 1；最高和最低差 0.4，也没回到 2。</p>
+<p>平均数表示中心在哪，标准差表示每个数离中心有多散。下面的数学小卡片可以动手算。</p>
 <p>只除以一个数，中心和尺子顾不到两头。所以分两步：</p>
 <ul class="bullet-list">
 <li>先把中心对齐：每格减去自己这一排的平均数（A 均 1，B 均 12），两排都围着 0。</li>
 <li>再把尺子对齐：除以自己这排的标准差（A 标准差 1，B 标准差 2），距离和尺子都翻倍，两倍就抵掉了。</li>
 </ul>
-<p>再用 <span class="mi">C</span> 验证。它和 <span class="mi">A</span> 的平均数、标准差一样，高低却放在不同位置。</p>
-<p>整理后，<span class="mi">A</span>、<span class="mi">B</span> 对上，<span class="mi">C</span> 仍分得开。</p>
-<p>这两步叫<strong>标准化</strong>。</p>
-<p>实际计算时，会在方差上加一个很小的正数 <span class="mi">ε</span>，再开根号。这样哪怕四格全一样，分母也不会是 0。</p>
-<p>这里有个有点反直觉的结果，正好接上第 13 篇那个 <span class="mi">[1,1,1,1]</span>：辛苦用残差保住的一行，怎么一整理又像被抹平了？</p>
-<p>如果一行四格完全相同，不管是 <span class="mi">[1,1,1,1]</span>、<span class="mi">[2,2,2,2]</span> 还是 <span class="mi">[100,100,100,100]</span>，平均数就是这个数本身，每格减均值都是 0，方差也是 0。<span class="mi">ε</span> 只保证分母不为 0，0 除以它仍然是 0：</p>
-<div class="formula">归一化([c,c,c,c]) ＝ [0,0,0,0]</div>
-<p>再乘 <span class="mi">γ</span>、加 <span class="mi">β</span>（<span class="mi">γ、β</span> 是每一格各自的可调参数：<span class="mi">γ</span> 管拉伸，<span class="mi">β</span> 管整体平移），得到 <span class="mi">γ·0＋β＝β</span>。三个原本差很多的常数行，整理后都落到同一个 <span class="mi">β</span>（初始 <span class="mi">β＝0</span> 时就是全 0）。</p>
-<p>看清楚：减均值抹掉的是这一行的<strong>绝对大小和共同平移</strong>，留下的是格子之间的高低起伏。一行本来没有起伏，LN 不会替你记住那个共同的 <span class="mi">c</span>。</p>
-<p>这不是说残差白做了。残差让原来的 <span class="mi">x</span> 沿捷径直接到加号，和这一轮的增量 <span class="mi">z</span> 相加（<span class="mi">x＋z</span>），而不是被 <span class="mi">z</span> 顶替。LN 做的是另一件事，两者管的不是同一份信息。</p>
-<p>作为对照，把最后一格改成 0：<span class="mi">[1,1,1,0]</span> 的均值是 0.75，减完得到 <span class="mi">[0.25,0.25,0.25,-0.75]</span>，行内有了起伏，就不会塌成全 0。下面的实验可以分别切“全 1、全 2、全 100、1110”，再拖动 <span class="mi">γ、β</span> 看最后一步。</p>
-<p>要是平均数、标准差这两个词已经有点陌生，别急，下面这个小实验能动手复习，点一点就明白了。</p>
+<p>这两步叫<strong>标准化</strong>。手算时直接除以标准差，A、B 都得到 <span class="mi">[−1,−1,1,1]</span>。<span class="mi">C＝[0,2,0,2]</span> 的平均数、标准差和 A 一样，高低排得不同，标准化后仍分得开。</p>
+<p>实际计算时，在方差上加一个很小的正数 <span class="mi">ε</span> 再开根号，避免除以 0。</p>
+<p>回看第 13 篇的 <span class="mi">[1,1,1,1]</span>。一行全是同一个数，减完均值，每一格都是 0：</p>
+<div class="formula">标准化([c,c,c,c]) ＝ [0,0,0,0]</div>
+<p>所以全 1、全 2、全 100 在这一步都会重合。改成 <span class="mi">[1,1,1,0]</span>，减完均值是 <span class="mi">[0.25,0.25,0.25,−0.75]</span>，能留下各格的差别。用下面的实验切换比较。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>动手复习：方差和标准差怎么算</summary>
 <div class="collapse-content">
@@ -76,35 +59,19 @@
 </div>
 </details>
 <div class="demo-card" data-chapter="15" data-station="1" id="lnDemo"></div>
-<p>先动手复习方差和标准差。再用 A、B、C 三排数，看标准化怎么把尺度对齐。</p>
+<p>切换 A、B、C，看看哪些行整理后会重合。</p>
 <div class="demo-card" data-chapter="15" data-station="1" id="threeRowDemo"></div>
-<p class="tip-text">课堂示例数值：A、B、C 是为了看清标准化单独设的三排数。</p>
 <div id="soft-2"></div>
 <p class="pause-point">这里可以先歇一下，下次从这一站接着读。</p></section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 为什么还要再乘、再加</h2>
-<p>整理后，每行用自己的尺子量，按同一种规矩读。</p>
-<p>可后面还可能需要：</p>
-<ul class="bullet-list">
-<li>把某一列拉开一点。</li>
-<li>把某一列整体挪高一点。</li>
-</ul>
-<p>所以得留下调整的地方。</p>
-<p>给每一列留两个旋钮：</p>
-<ul class="bullet-list">
-<li>先乘一个数，调幅度。</li>
-<li>再加一个数，调高低。</li>
-</ul>
-<p>同一列的 31 行，共用这一对。</p>
-<p>按行标准化，加上按列乘加，合起来叫<strong>层归一化</strong>（Layer Normalization，LN）。</p>
-<p>它是常用的归一化办法，但不是唯一的，第一册也不证明它最优。还有只缩放、不减均值的简化做法；归一化放在加法前还是后，也有不同安排。这些真实世界的名字和取舍，留到最后一篇的对照表。</p>
-<p>选哪种、实际效果如何，要结合训练和具体任务公平比较。这里先把 LN 当成一件工程工具：把每行尺度拉回相近范围，并预留按列乘加的系数（这一册仍由人给定）。</p>
+<p>每行整理过后，再给每一列两个旋钮。乘 <span class="mi">γ</span> 调这列的幅度，加 <span class="mi">β</span> 调这列的高低。同一列的 31 行共用一对旋钮，各列可以不同。</p>
+<p>先按行标准化，再按列乘、加，叫<strong>层归一化</strong>（Layer Normalization，LN）。上面几组全相等的行，标准化后都是 0，再乘加也都会落到同一组 <span class="mi">β</span>。</p>
+<p>我们先试残差加回后再整理，方便下一轮用。这个位置和整理办法都不是唯一选择，第 18 篇再摆在一起看。</p>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">先猜后看</span>LN 把输入整理好了，再把 W<sub>K</sub> 放大 10 倍，K 还会不会跟着大？</summary>
-<p>先猜：固定这一行 <span class="mi">X</span> 不变，整理也照做，只把投影矩阵 <span class="mi">W<sub>K</sub></span> 整体乘 10，算出来的 <span class="mi">K</span> 是不变、变大 10 倍，还是被 LN 压回去？</p>
-<p>用一个好算的极简例，数字是为演示设的，不是训练参数。先直接假设进投影的这一行是 <span class="mi">X＝[1,1]</span>（相当于这一行的 <span class="mi">γ、β</span> 或上游偏移恰好让它落在 <span class="mi">[1,1]</span>，也可理解成暂时跳过归一化、单独看乘矩阵这一步），<span class="mi">W<sub>K</sub></span> 先取单位阵 <span class="mi">[[1,0],[0,1]]</span>。</p>
-<p>别和前面那个四格原始常数行 <span class="mi">[1,1,1,1]</span> 对号：默认 <span class="mi">γ＝1、β＝0</span> 时，常数行减完均值是 <span class="mi">0</span>，归一化输出约为 <span class="mi">[0,0,0,0]</span>，不会自己变成 <span class="mi">[1,1]</span>。这里的两格 <span class="mi">[1,1]</span> 是为讲乘法另外给定的输入。</p>
+<p>单看投影这一步。把进来的两格固定成 <span class="mi">X＝[1,1]</span>，初始 <span class="mi">W<sub>K</sub>＝[[1,0],[0,1]]</span>。只把这张矩阵放大 10 倍，先猜输出会怎样。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>做法</th><th>W<sub>K</sub></th><th>K＝XW<sub>K</sub></th></tr></thead>
@@ -114,11 +81,9 @@
 </tbody>
 </table>
 </div>
-<p>这不是巧合。矩阵乘法对常数倍可以提出来：</p>
+<p>矩阵乘法可以把常数倍提出来：</p>
 <div class="formula">X(cW<sub>K</sub>)＝c(XW<sub>K</sub>)</div>
-<p><span class="mi">c＝10</span> 时，<span class="mi">K</span> 的每一格都跟着乘 10。</p>
-<p>关键在顺序。这一册的 LN 位于残差加回之后、乘 <span class="mi">W<sub>K</sub></span> 之前，它整理的是进投影前的 <span class="mi">X</span>；<span class="mi">W<sub>K</sub></span> 是整理之后才乘上去的，LN 管不到矩阵本身被故意放大。把 <span class="mi">X</span> 整体放大、平移，LN 大多能剔除（正比例缩放受很小的 <span class="mi">ε</span> 影响，近似不变）；可单独放大 <span class="mi">W<sub>K</sub></span>，放大仍会线性传到 <span class="mi">K</span> 和后面的分数。</p>
-<p>所以“输入被整理过”不等于“后面的权重不会放大分数”。真实模型还要靠初始化、第 11 篇的除以 <span class="mi">√d<sub>k</sub></span>、训练和权重约束一起管；除以 <span class="mi">√d<sub>k</sub></span> 压的是维度变多带来的点积起伏，并不是允许随便把 <span class="mi">W<sub>K</sub></span> 放大。想分开验证，就一次只动一个变量：先固定 <span class="mi">W<sub>K</sub></span> 改 <span class="mi">X</span> 的整体尺度，再固定 <span class="mi">X</span> 改 <span class="mi">W<sub>K</sub></span>。</p>
+<p>这层的归一化在投影之前，管的是 <span class="mi">X</span>。给一行每格加同一个数，减均值时会抵掉；给整行乘正数，若缩放前后的方差都远大于 <span class="mi">ε</span>，结果也近似相同。例子里只动后面才乘上的 <span class="mi">W<sub>K</sub></span>，<span class="mi">K</span> 仍会跟着放大 10 倍。</p>
 </details>
 
 <div class="demo-card" data-chapter="15" data-station="2" id="layerFlowDemo"></div>
@@ -126,34 +91,17 @@
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 接成一层，堆成编码器</h2>
-<p>跟着“书”走，一层里有两次整理：</p>
-<ul class="bullet-list">
-<li>注意力算出的四格加回后，整理好，交 FFN。</li>
-<li>FFN 算出的四格加回后，再整理一次，往下传。</li>
-</ul>
-<p>一层里有多头自注意力、FFN，还有两次 LN，各有独立参数。</p>
-<p>这一层的 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 都用刚进来的 31 行算。</p>
-<p>所以：</p>
-<ul class="bullet-list">
-<li>“妹妹”这一行刚更新完，可这一层用的还是进门时那批旧数。</li>
-<li>“她”这轮查到的仍是旧的“妹妹”。</li>
-</ul>
-<p>下一层拿更新后的数重算，才有机会查到。</p>
-<p>第一层从入口的 31 行开始。再接一层，就把上一层输出交给它。每层都有自己独立的参数。</p>
-<p>这么一层层堆起来，这条专门解读原句的通路，叫<strong>编码器</strong>。</p>
-<p>走完后，行数、格数照旧。第几行，仍对应原句第几个位置。</p>
-<p>回望一层里的四件事：</p>
-<ul class="bullet-list">
-<li>注意力管<strong>取</strong>。</li>
-<li>FFN 管<strong>造</strong>。</li>
-<li>残差管<strong>留</strong>。</li>
-<li>层归一化管<strong>稳</strong>。</li>
-</ul>
+<p>跟着“书”走一层：</p>
+<ol class="bullet-list">
+<li>用进门时的 31 行算 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，各行取回结果，逐格加回并整理。</li>
+<li>每行再用 FFN 算一次改动，加回这一行，再整理一次。</li>
+</ol>
+<p>本轮查资料时，“她”看到的是进门时的“妹妹”。两步都走完，才把更新后的整张表交给下一层。每层各用一套参数，行数、行宽照旧。</p>
+<p>把这样的一层接着一层排起来，这条读原句的通路叫<strong>编码器</strong>。</p>
 <figure class="tutorial-figure">
 <img alt="这层算完把更新后的31行一起交下去，下一层拿这批数重算" class="zoomable" height="398" loading="lazy" src="../assets/images/img-75.webp" width="1100"/>
 <figcaption>算完一层，往下传。</figcaption>
 </figure>
-<p>第一张图看一层怎么往下传。再把多层叠起来，看整条编码器。</p>
 <figure class="tutorial-figure">
 <img alt="一层一层堆叠起来，这条专门编码解读原句的通路叫编码器" class="zoomable" height="733" loading="lazy" src="../assets/images/img-76.webp" width="1100"/>
 <figcaption>叠起来，就是编码器。</figcaption>
@@ -163,10 +111,9 @@
 <div id="researchLabMount"></div>
 <aside class="route-card">
 <p class="route-label">前面的问题，这里回收 · 第 4 篇的“原值＋增量”、第 13 篇的残差</p>
-<p>第 4 篇做邻居平均，用的就是“原来的自己＋取来的邻居资料”。第 13 篇把它推广成本层增量 <span class="mi">Z</span>，并留一条直通线：<span class="mi">Z＝0</span> 时，加号这一步仍是 <span class="mi">X</span>（但不保证任意增量都不抵消，<span class="mi">Z＝−X</span> 的反例还在第 13 篇折叠里）。</p>
-<p>本篇补另一半：残差保住的共同大小，可能在减均值时被洗掉——一行若全相等，归一化后只剩 <span class="mi">β</span>。残差管“别被这一层直接顶替”，层归一化管“行内的尺度和起伏”，各管一段，不矛盾。</p>
+<p>残差让原行直达加号。层归一化会继续整理这个结果。比如一行四格相等，无论加号留下的是全 1 还是全 2，整理后都只剩 <span class="mi">β</span>。</p>
 </aside>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：编码器一层的完整结构，以及堆叠起来的编码器。</p><p>下一篇接着看：给回答侧加因果掩码。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>编码器可以看完原句再逐行取线索。下一篇开始接答案，先定一条新规则：轮到某一格时，后面还没接出来的词不能参与计算。</p></div><nav class="nav-bar">
 <a href="chapter-14.html">← 第 14 篇</a>
 <a href="chapter-16.html">第 16 篇 →</a>
 </nav>

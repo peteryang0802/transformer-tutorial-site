@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 10 篇　把算 <span class="mi">K</span> 写成系数矩阵</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前面拆 Token、做成“内容两格＋座位号”的资料卡，用 <span class="mi">QK</span> 打分、softmax 换比例、<span class="mi">V</span> 取回；为了手算，匹配时先只取内容两格。之前试过统一转 90°，三道新题过了，可回头一查，“她”本来该多用“妹妹”，却偏向了“封面”。这一篇找一条能兼顾新旧要求的规矩，也把第三格座位号怎样进矩阵算清楚。</p>
+<p>第 8 篇的固定转法能过三道新题。拿回第 6 篇一试，“她”却更偏向“封面”。能不能换一条共用的规矩，让新题和旧题都过？</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>找出能同时满足五道题的 <span class="mi">W<sub>K</sub></span>，候选矩阵共 81 个。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 12–16 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -28,7 +28,7 @@
 <li>新题 3 道：第 8 篇的“小明”“借给”“妹妹”。</li>
 </ul>
 <p>每试一个新办法，就拿这五道一起查。</p>
-<p class="tip-text">先说清这场考试的性质：第 6 篇和第 8 篇各用了一套人工坐标，所以“妹妹”在两组里的数不同。这里是把来自不同题目的大小关系，送进同一张系数矩阵 <span class="mi">W<sub>K</sub></span> 检验，属于跨坐标的合成压力测试；它还不是一张固定词向量表训出来的同一个模型。“81 个里唯一通过”这句话的范围，第 3 节会展开。</p>
+<p class="tip-text">第 6、8 篇各用一套人工坐标。同一个词的数可以不同，这次只问同一张 <span class="mi">W<sub>K</sub></span> 能否通过这五道数值题。</p>
 <p>这次只换 <span class="mi">K</span> 的生成办法。每道题的输入数字和要满足的大小关系都不变。</p>
 <figure class="tutorial-figure">
 <img alt="第6篇两道旧题和第8篇三道新题摆在一起，每次试新办法看能不能一起过" class="zoomable" height="619" loading="lazy" src="../assets/images/img-33.webp" width="1100"/>
@@ -38,32 +38,30 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 除了转 90°，还能怎么加工</h2>
-<p>把 90° 转法写成矩阵乘法，中间那四个数就是一张系数矩阵，记作 <span class="mi">W<sub>K</sub></span>。把这四个数想成四个可调旋钮：换一组系数，既可以改箭头朝向，也可以改长度。无论哪个位置、哪次查询，用的都是同一张 <span class="mi">W<sub>K</sub></span>。</p>
-<p>写成公式 <span class="mi">K＝CW<sub>K</sub></span>：<span class="mi">C</span> 放各位置查到的内容（也就是资料卡的前两格；第 5–9 篇打分公式里常把这部分直接简写为 <span class="mi">X</span>），<span class="mi">W<sub>K</sub></span> 放共用系数，<span class="mi">K</span> 里是算出的结果。在这组只取内容两格的教学数里，<span class="mi">C</span> 是 31×2，<span class="mi">W<sub>K</sub></span> 是 2 行 2 列。真实资料卡有三格，三格一起交给线性层时怎么算，下面单独把第 3 篇那笔账接上。</p>
+<p>把 90° 转法写成矩阵乘法，四个系数排成一张 <span class="mi">W<sub>K</sub></span>。各位置用同一张表，改系数就能改箭头的方向或长度。</p>
+<p>内容表 <span class="mi">C＝E[ids]</span> 有 31 行、每行两格。把 <span class="mi">C</span> 右乘 <span class="mi">2×2</span> 的 <span class="mi">W<sub>K</sub></span>，得到 <span class="mi">K＝CW<sub>K</sub></span>，结果仍是 <span class="mi">31×2</span>。</p>
 <aside class="bridge-card">
 <h3>三格资料卡进同一张矩阵：内容和位置分块</h3>
-<p>第 3 篇的资料卡是 <span class="mi">[a,b,p]</span>：<span class="mi">a,b</span> 是两格内容，<span class="mi">p</span> 是一个座位号。注意 <span class="mi">p</span> 是一个数，和两格内容维度不同，不能直接逐格相加，所以当时用拼接把三格排成一行。</p>
+<p>第 3 篇选 <span class="mi">[a,b,p]</span> 时，只多用一格，内容和座位就能分别直接取出。座位号 <span class="mi">p</span> 还能直接比先后、算距离。现在试着把三格都交给同一张矩阵。</p>
 <p>三格都交给线性层时，把系数矩阵按“两格内容、一格位置”切成两块：内容块 <span class="mi">W<sub>E</sub></span> 和位置行 <span class="mi">w<sub>p</sub></span>。于是一行是</p>
 <div class="formula">[a,b,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ [a,b]W<sub>E</sub> ＋ p w<sub>p</sub></div>
 <p>按“一行乘一张表”的约定把形状对齐。一行 <span class="mi">[a,b,p]</span> 是 <strong>1×3</strong>；内容块 <span class="mi">W<sub>E</sub></span> 是 <strong>2×2</strong>，位置行 <span class="mi">w<sub>p</sub></span> 是 <strong>1×2</strong>，上下叠成的分块矩阵 <span class="mi">[W<sub>E</sub>;w<sub>p</sub>]</span> 是 <strong>3×2</strong>；乘完仍是一行两格，即 <strong>1×2</strong>。</p>
 <p>整句 31 行叠起来，<span class="mi">[C,p]</span> 是 <strong>31×3</strong>，结果 <span class="mi">CW<sub>E</sub>＋p w<sub>p</sub></span> 是 <strong>31×2</strong>。</p>
-<p>拿矩阵把一组数换算成另一组数（格数也可能跟着变），这个动作叫<strong>投影</strong>。这里先把三格投影回两格，是为了接前面的二维演示；第 12 篇进入完整向量后，输出宽度会变大，算法不变。</p>
-<p>整句把查到的内容行叠起来，记作 <span class="mi">C</span>（句中内容矩阵，<span class="mi">C＝E[ids]</span>，31×2；起始向量 <span class="mi">E</span> 是 27×2），座位号列记作 <span class="mi">p</span>（31×1）。系数下标 <span class="mi">W<sub>E</sub></span> 是“作用在嵌入内容上”的旧称，它乘的就是 <span class="mi">C</span>。</p>
+<p>拿矩阵把一组数换算成另一组数，这里叫<strong>投影</strong>。三格输入也能投成两格。若要更多输出，在矩阵里多放几列就行。</p>
 <div class="formula">[C,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ CW<sub>E</sub> ＋ p w<sub>p</sub></div>
-<p>再看第 3 篇没被淘汰的加法 <span class="mi">C＋P</span>。这里的 <span class="mi">P</span> 不是原始座位号 <span class="mi">p</span>，而是另外编码成和 <span class="mi">C</span> 同维的位置向量；只有 <span class="mi">C</span>、<span class="mi">P</span> 同维，并且共用同一张系数矩阵 <span class="mi">W</span>，才有</p>
+<p>第 3 篇还试过逐格加 <span class="mi">C＋P</span>。先把座位号 <span class="mi">p</span> 编成与 <span class="mi">C</span> 同维的 <span class="mi">P</span>，两张表相加，再用同一张 <span class="mi">W</span> 投影。按乘法分配律可得：</p>
 <div class="formula">(C＋P)W ＝ CW ＋ PW</div>
-<p>在“两边用的是同一批位置特征”这个前提下，拼接分块更灵活：<span class="mi">W<sub>E</sub></span> 和 <span class="mi">w<sub>p</sub></span> 可以取不同系数，内容和位置各走各的投影。固定的 <span class="mi">C＋P</span> 是否等价于学出来的分块投影，需要额外条件，第一册不替它证明，也不把两者直接画等号。</p>
-<p>还有一层边界要分清：系数能分别调，不等于位置特征本身已经很丰富。现在只拼了一个原始座位号 <span class="mi">p</span>，它经过一次线性计算，对结果的贡献只能写成 <span class="mi">p w<sub>p</sub></span>，和座位号成正比。</p>
+<p>给定相同的内容和位置特征，分开投影可以各用一套系数，先相加再投影则共用一套。上面两条等式各自成立，具体算出的数还要看特征和系数。</p>
+<p>只接座位号 <span class="mi">p</span> 时，一次线性投影给出的位置项是 <span class="mi">p w<sub>p</sub></span>，只能随座位号成正比。</p>
 <p>假设另一个平行世界想让第 1、2、3 个位置分别带上 <span class="mi">[1,0]、[4,0]、[9,0]</span> 这样的平方特征。单个 <span class="mi">p</span> 乘一个固定系数生不出 <span class="mi">p²</span>；得先把 <span class="mi">p²</span> 算出来，作为额外特征拼进去（比如拼成 <span class="mi">[p,p²]</span>）。</p>
-<p>怎样构造更有用的位置特征——绝对座位、相对距离、方向，还是别的——是独立于矩阵乘法的另一个问题。后面会一直研究，第 18 篇也把几条位置路线摆在一起对照。</p>
+<p>数值打包也能接进线性计算。比如第 3 篇把第一格写成 <span class="mi">a＋100r</span>，直接乘权重时，<span class="mi">a</span> 和 <span class="mi">100r</span> 共用这一格的系数。要给它们各配一套系数，可以按原来的取整规则拆回再乘，前提是打包时规定的范围和精度仍成立。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学边界</span> 加了非线性，这个等式还成立吗？</summary>
 <div class="collapse-content">
-<p>只要两笔输入在进同一个函数之前已经相等，即 <span class="mi">A＝B</span>，那么经过同一个函数 <span class="mi">f</span>（哪怕是非线性函数或层归一化）之后仍然相等：<span class="mi">f(A)＝f(B)</span>。这一点不会因为函数变复杂而失效。</p>
-<p>真正会变的是运算顺序。比较下面两个：</p>
+<p>相同的完整输入交给同一个函数，输出仍相同。下面比较的是两种运算顺序。</p>
 <div class="formula">f( CW<sub>E</sub> ＋ p w<sub>p</sub> )</div>
 <div class="formula">f(CW<sub>E</sub>) ＋ f(p w<sub>p</sub>)</div>
-<p>前者先把内容和位置加起来、再过 <span class="mi">f</span>；后者先分别过 <span class="mi">f</span>、再相加。当 <span class="mi">f</span> 不是线性函数时，这两个结果通常不相等。这不是“相等的东西过函数后不相等”，而是本来就换成了两道不同的计算顺序。</p>
+<p>上式先加再做 <span class="mi">f</span>，下式分别做 <span class="mi">f</span> 再加。线性运算可以交换这两步，一般的非线性运算没有这个保证。</p>
 </div>
 </details>
 </aside>
@@ -74,14 +72,7 @@
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 81 个候选，谁能五道全过</h2>
 <p>先规定每个系数只试 -1、0、1。四个旋钮，每个旋钮有三种拧法，合起来 <span class="mi">3<sup>4</sup></span>＝81 个候选。原样通过、90° 转法都在里面。</p>
-<p>电脑会按同一个顺序逐个查：</p>
-<ul class="bullet-list">
-<li>拿一个候选算出 <span class="mi">K</span>。</li>
-<li>检查五条大小关系。</li>
-<li>记下这一组能过几道。</li>
-<li>换下一个候选，直到 81 个全查完。</li>
-</ul>
-<p>这种重复计算，正是电脑擅长的。</p>
+<p>逐一用候选矩阵算 <span class="mi">K</span>，再数五道题能过几道。</p>
 <p>结果，五道全过的只有一个。</p>
 <p>办法很简单：<strong>第一格照旧，第二格减去原来的第一格</strong>。</p>
 <p>三种办法对照看：</p>
@@ -102,7 +93,7 @@
 <li>问“她”：妹妹 4、小明 -4、封面 0，妹妹严格最高，过。</li>
 <li>问“蓝色”：封面 4、小明也是 4，<strong>平局</strong>，没有唯一最高，这一关不过。</li>
 </ul>
-<p>所以“81 个里唯一五道全过”这句话有个没说出口的范围：它只对缩小后的两道两两比较、两个候选负责。考题一扩大，原来的解就得重考。</p>
+<p>原来的矩阵通过了五道两两比较。把候选放全后，“蓝色”这道就过不了。</p>
 <p>再把第 6 篇三道三选一和第 8 篇三道互查合成 6 道严格关系，扩大系数范围重新逐个搜：</p>
 <div class="table-scroll">
 <table>
@@ -114,13 +105,13 @@
 </tbody>
 </table>
 </div>
-<p><span class="mi">±3</span> 这一档的第一个解是 <span class="mi">W<sub>K</sub>＝[[1,-2],[0,3]]</span>。前两档一个都没搜到，只能说明“在这个范围、这 6 道题下没有”，不能证明更大范围或实数里不存在；这 7 个解也还要继续接受新候选、新句子的检验。</p>
-<p>这一组“第 6 篇三选一＋第 8 篇三题”的合并枚举（把规定范围内的可能逐个试一遍），和下面研究台里那道自定义第六题（<span class="mi">Q=[1,2]</span>、<span class="mi">A=[3,1]</span>、<span class="mi">B=[2,4]</span>）是<strong>两套不同的要求</strong>：题目、坐标、候选数都不一样，结果分开记录，别把这边的 7 个和那边的 1 个当成同一场考试。</p>
+<p><span class="mi">±3</span> 这档找到的第一组是 <span class="mi">W<sub>K</sub>＝[[1,-2],[0,3]]</span>。前两档在指定整数范围内无解，更大的范围已经有解。</p>
+<p>页面下方的研究台用的是另一道自定义题，默认 <span class="mi">Q=[1,2]</span>、<span class="mi">A=[3,1]</span>、<span class="mi">B=[2,4]</span>。它在 <span class="mi">±3</span> 内找到的 1 个解，和这里的 7 个属于不同题组。</p>
 
 <details class="collapse math-card">
 <summary><span class="math-tag">先猜后看</span>如果把正在查的这一行自己也放回候选，谁的分最高？</summary>
-<p>前面几道题，候选写的都是“别人”：妹妹、封面、小明。可在真实的自注意力里，当前这个位置自己也在候选名单中，它的 <span class="mi">Q</span> 会和自己的 <span class="mi">K</span> 打一次分。先猜：沿用第 8 篇三行，取上面搜到的 <span class="mi">W<sub>K</sub>＝[[1,-2],[0,3]]</span>，三行同时对包括自己在内的三个 <span class="mi">K</span> 打分，最高分会落在别人那列，还是对角的自己？</p>
-<p>三行输入是 <span class="mi">[1,0]、[0,1]、[-1,-1]</span>（前两行就是第 8 篇的小明、借给；这里只按行号看数）。先算出 <span class="mi">K＝XW<sub>K</sub></span> 三行：<span class="mi">[1,-2]、[0,3]、[-1,-1]</span>。下表是 <span class="mi">Q<sub>i</sub>·K<sub>j</sub></span>，每行最高分用绿底标出：</p>
+<p>第 8 篇每道题只比另外两行。现在把查询者自己加回来。沿用第 8 篇三行和上面的 <span class="mi">W<sub>K</sub>＝[[1,-2],[0,3]]</span>，猜谁会拿到每行最高分。</p>
+<p>三行输入是 <span class="mi">[1,0]、[0,1]、[-1,-1]</span>（前两行就是第 8 篇的小明、借给；这里只按行号看数）。先算出 <span class="mi">K＝CW<sub>K</sub></span> 的三行：<span class="mi">[1,-2]、[0,3]、[-1,-1]</span>。下表是 <span class="mi">Q<sub>i</sub>·K<sub>j</sub></span>，每行最高分用绿底标出：</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>当前查询行</th><th>对第 1 行 K<br>[1,-2]</th><th>对第 2 行 K<br>[0,3]</th><th>对第 3 行 K<br>[-1,-1]</th></tr></thead>
@@ -131,31 +122,21 @@
 </tbody>
 </table>
 </div>
-<p>三行的最高分都在对角，也就是每行最愿意看自己。这不是算错：自己本来就是合法候选，这组 <span class="mi">W<sub>K</sub></span> 也确实是 <span class="mi">±3</span> 范围内能过前面六题的解之一。</p>
-<p>但要注意任务目标。第 8 篇练的是“小明查借给”这种跨词取回；如果题目要求答案必须来自另一个词，“每行都看自己”反而说明当前投影还没把查询导向该去的位置。要不要在生成时挡住某些位置（第 16 篇的因果掩码挡的是未来词，不是自己），取决于要解决的事，不能一见“自己分高”就判错。</p>
-<p>还有一件事别混：在 <span class="mi">±2</span> 网格里没搜到解，不等于这些要求互相矛盾；扩大到 <span class="mi">±3</span> 就有解，说明那首先是搜索范围问题。只有把同一组 <span class="mi">Q</span>、候选行和“谁严格最高”原样固定，推出方向相反的不等式（例如同一个 <span class="mi">K</span> 分量既要 <span class="mi">a&gt;c</span>、换一道题又要 <span class="mi">c&gt;a</span>），才是线性打分下的绝对矛盾。范围不够、题目打架、形式装不下，是三种不同的“没找到”，下面的折叠接着拆。</p>
+<p>三行都是自己得分最高。这张 <span class="mi">W<sub>K</sub></span> 能过原先的六题。但如果另加一条要求，指定的另一行必须比自己分高，这张表就过不了。</p>
 </details>
 </div>
 </details>
 <details class="collapse math-card">
-<summary><span class="math-tag">数学边界</span>把第 6 篇和第 8 篇的考题合到同一张 W 上：为什么会既要 a&gt;c 又要 c&gt;a？</summary>
+<summary><span class="math-tag">数学边界</span>要求“借给”胜过小明自己后，为什么会无解？</summary>
 <div class="collapse-content">
-<p>先把前提说死，免得误会：下面是<strong>假设两篇共用同一张 <span class="mi">W<sub>K</sub></span>、同一套二维坐标和同一个线性点积</strong>，把它们的要求当成一场联合考试。实际上第 6 篇和第 8 篇为了手算方便，人物的局部坐标并不完全一样；所以这<strong>不是说真实词典天生自相矛盾</strong>，也不是说模型没救。它只回答一个很窄的问题：在固定表示、固定线性打分、又要求严格分出高低时，有没有一张 <span class="mi">W</span> 能同时满足这两组关系。</p>
-<p>设</p>
+<p>沿用第 6、8 篇的教学坐标，规定两组题共用一张 <span class="mi">W<sub>K</sub></span>。再给第 8 篇额外加一道比较：“小明”查时，“借给”要胜过小明自己。</p>
 <div class="formula">W<sub>K</sub>＝[[a,b],[c,d]]，查询 q＝[1,0]</div>
 <p>候选 <span class="mi">x＝[x₀,x₁]</span> 投影后，第一格是 <span class="mi">a x₀＋c x₁</span>；因为 <span class="mi">q＝[1,0]</span>，点积正好只取这第一格。</p>
 <p><strong>第 6 篇那道三选一</strong>：妹妹 <span class="mi">[4,0]</span> 的分应高于封面 <span class="mi">[0,4]</span>。</p>
 <div class="formula">妹妹：4a＋0＝4a；封面：0＋4c＝4c；要求 4a&gt;4c，即 a&gt;c</div>
-<p><strong>第 8 篇“小明查借给”那道</strong>：查询仍是 <span class="mi">[1,0]</span>，“借给” <span class="mi">[0,1]</span> 的分要高于小明自己 <span class="mi">[1,0]</span>。</p>
+<p><strong>第 8 篇追加的比较</strong>：查询也是 <span class="mi">[1,0]</span>，“借给” <span class="mi">[0,1]</span> 的分要高于小明自己 <span class="mi">[1,0]</span>。</p>
 <div class="formula">借给：c；小明自己：a；要求 c&gt;a</div>
-<p>一道要 <span class="mi">a&gt;c</span>，另一道要 <span class="mi">c&gt;a</span>，方向正好相反。任何实数 <span class="mi">a、c</span> 都没法同时满足，更不用说整数网格。这不是“范围没搜够”：把 <span class="mi">±1</span> 扩到 <span class="mi">±3</span>、甚至放进实数，矛盾都还在；在当前形式下加维度也解不开，因为卡住的是要求本身。</p>
-<p>想重新开题，得改前提，而不是硬凑系数：换一组候选或坐标（两篇的局部坐标本来就不同）、让上下文改变每个词的表示、换一种打分函数（比如第 6 篇提过的距离分），或者放宽“必须严格最高”“答案必须来自另一个词”这类要求。这对应前面说的第三种失败——<strong>约束在当前表示和打分下互相打架</strong>；而“网格里没枚举到”通常只是第一种：搜索范围太小。</p>
-<p>最后把这一篇三个容易混的实验分清楚，它们回答的不是同一个问题：</p>
-<ul class="bullet-list">
-<li>上面“<strong>把自己放回候选</strong>”的 3×3 折叠：允许看自己时，确实存在 <span class="mi">W＝[[1,−2],[0,3]]</span> 让三行的最高分都落在对角，这是一个<strong>可行例</strong>。</li>
-<li>本折叠：再叠加“跨词取回必须赢过自己”和第 6 篇关系后，固定条件下推出 <span class="mi">a&gt;c</span> 与 <span class="mi">c&gt;a</span>，是<strong>联合要求无解</strong>。</li>
-<li>研究台里的<strong>自定义第六题</strong>：你自己改 <span class="mi">Q、A、B</span> 和偏好，系统检测的是“同一道题被要求相反顺序”的直接反序。</li>
-</ul>
+<p>一道要 <span class="mi">a&gt;c</span>，另一道要 <span class="mi">c&gt;a</span>，换成实数也无解。两组候选分别是同一对方向的 4 倍和 1 倍，用同一个查询做线性打分，大小顺序得一样。若只是给现有向量补零，结论也一样。若换表示，让不同上下文提供不同输入，就得重新比过。</p>
 </div>
 </details>
 <p>筛完之后，先把选中的矩阵代回三行，看它是不是真的算对。</p>
@@ -182,16 +163,14 @@
 <li>“她”的 <span class="mi">Q</span>[1,0] 点积：妹妹 4 分，封面 0 分。</li>
 <li>“蓝色”的 <span class="mi">Q</span>[0,1] 点积：妹妹 -4 分，封面 4 分。</li>
 </ul>
-<p>这就像同一把尺子量不同的人。尺子没换，量出的身高不同。</p>
-<p>共用的是计算规则。每次取谁、取多少，仍由当时输入算出来。</p>
-<p><span class="mi">Q</span> 和 <span class="mi">V</span> 也可以各给一张系数矩阵 <span class="mi">W<sub>Q</sub></span>、<span class="mi">W<sub>V</sub></span>。在当前“只取两格内容”的输入下，它们和 <span class="mi">W<sub>K</sub></span> 一样都是 <strong>2×2</strong>，算出的 <span class="mi">Q</span>、<span class="mi">V</span> 各是 <strong>31×2</strong>。若改成从三格资料卡 <span class="mi">[a,b,p]</span> 一起投影，这三张表就都变成 <strong>3×2</strong>；输出几格由投影列数决定，和输入有几格分开看。</p>
-<p>这些 <span class="mi">W</span> 就是常说的<strong>权重矩阵</strong>。里面的系数是模型参数的一部分；这一册先由人指定，将来怎样根据错误调整，第二册再讲。</p>
+<p>共用的是系数矩阵。同一组键遇到不同的查询，得分和取用比例可以不同。</p>
+<p><span class="mi">Q</span> 和 <span class="mi">V</span> 也可各用一张矩阵 <span class="mi">W<sub>Q</sub></span>、<span class="mi">W<sub>V</sub></span>。两格进、两格出，三张系数矩阵都是 <strong>2×2</strong>。改用三格资料卡，矩阵变成 <strong>3×2</strong>，算出的 <span class="mi">Q、K、V</span> 仍各有 <strong>31×2</strong>。这里都选两格输出来手算。</p>
+<p>这些 <span class="mi">W</span> 叫<strong>权重矩阵</strong>。系数怎么让电脑自己调，第二册再讲。</p>
 <p>这里有两个“权重”，别混在一起：</p>
 <ul class="bullet-list">
 <li>权重矩阵里的权重：将来可以根据错误调整的系数，这一册先人为给定。</li>
 <li>注意力权重：每次查询时，各份资料分到的比例。</li>
 </ul>
-<p>这些系数到底怎么一点点调出来的，这一篇先不展开。先把它们当成可以试的旋钮，看它们怎么用。</p>
 <div class="demo-card" data-chapter="10" data-station="3" id="switchQDemo"></div>
 <p>先看换 <span class="mi">Q</span> 后分数怎么变。再把三张矩阵的来路放在一起整理。</p>
 <div class="demo-card" data-chapter="10" data-station="3" id="threeMatrixDemo"></div>
@@ -202,9 +181,8 @@
   <p>研究台现在可以把四个整数系数的搜索范围从 <span class="mi">[-1,1]</span> 扩到 <span class="mi">[-2,2]</span>、<span class="mi">[-3,3]</span>。候选总数分别是 81、625、2401。</p>
   <p>默认第六题用 <span class="mi">Q=[1,2]</span>、<span class="mi">A=[3,1]</span>、<span class="mi">B=[2,4]</span>，要求 A 更高。前两个范围没有解；在 <span class="mi">[-3,3]</span> 里能找到：</p>
   <div class="formula">W<sub>K</sub> = [[1, -3], [0, -1]]</div>
-  <p>六道题的分数差依次约为 4、8、1、7、1、1，都为正。这个“唯一”只表示：在这六道题、二维输入、整数范围 <span class="mi">[-3,3]</span> 内只有一个。它没有排除实数解，也没有排除更大范围里的其他整数解。</p>
-  <p>如果第六题和某道原题使用完全相同的 Q、A、B，却要求相反的严格顺序，那不是“系数还没搜够”。只要仍是同一个线性打分公式，扩大范围或增加维度都不能让 <span class="mi">s<sub>A</sub>&gt;s<sub>B</sub></span> 和 <span class="mi">s<sub>B</sub>&gt;s<sub>A</sub></span> 同时成立。</p>
-  <p>还有一种情况：题目不矛盾，但当前二维线性形式装不下。这时才谈得上换表示、加维度或改模型。三种失败要分开记：搜索空间太小、约束自己打架、模型形式不够。</p>
+  <p>六道题的分数差是 4、8、1、7、1、1，都为正。这是这六道题在 <span class="mi">[-3,3]</span> 整数范围内唯一通过的矩阵。</p>
+  <p>没找到解时，先区分三种情况。可以扩大搜索范围再试。如果同一组输入被要求给出相反的严格排名，得改题。若要求彼此相容，但当前表示或打分公式表达不了，再考虑加维度或换公式。</p>
   <div class="proof-grid">
     <div class="proved"><b>这一轮能说</b><ul><li>指定整数范围内有多少候选、几个通过。</li><li>默认第六题在 <span class="mi">[-3,3]</span> 内有一个整数解。</li><li>严格相反的同组约束在线性打分下不可能同时成立。</li></ul></div>
     <div class="unproved"><b>不能顺手说满</b><ul><li>这个矩阵在所有实数范围里唯一。</li><li>将来真去调整这些系数，也不一定得到同一个整数矩阵。</li><li>扩大维度能解决所有“没找到”。</li></ul></div>
@@ -216,16 +194,15 @@
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>内容输入 C（第 5–9 篇简写为 X）</b><span>31×2；每行是两格内容 [a,b]，即资料卡 <span class="mi">[C,p]</span> 的内容部分</span></li>
     <li class="ml-item ml-e"><b>W<sub>K</sub></b><span>2×2；所有位置共用的键系数，本篇筛选出的那张</span></li>
-    <li class="ml-item ml-v"><b>K＝XW<sub>K</sub></b><span>31×2；每行算出一个键</span></li>
+    <li class="ml-item ml-v"><b>K＝CW<sub>K</sub></b><span>31×2；每行算出一个键</span></li>
     <li class="ml-item ml-e"><b>W<sub>Q</sub>、W<sub>V</sub></b><span>各 2×2；Q、V 也各是 31×2</span></li>
     <li class="ml-item ml-v"><b>[C,p]</b><span>31×3；C 是本句内容 31×2（C＝E[ids]），p 是座位号列 31×1，第 3 篇的资料卡；起始向量 E 为 27×2</span></li>
     <li class="ml-item ml-e"><b>[W<sub>E</sub>; w<sub>p</sub>]</b><span>3×2；W<sub>E</sub> 为 2×2 内容块，w<sub>p</sub> 为 1×2 位置行</span></li>
     <li class="ml-item ml-v"><b>CW<sub>E</sub>＋p w<sub>p</sub></b><span>31×2；三格一起投影后的结果（W<sub>E</sub> 是内容块系数）</span></li>
     <li class="ml-item ml-v"><b>C、P（加法路线）</b><span>各 31×d，本篇 d＝2；P 是编码后的位置向量，不是原始座位号 p</span></li>
   </ol>
-  <p class="ml-foot">两个 p 别混：小写 p 是一列原始座位号（31×1）；大写 P 是另外编码、和 C 同维的位置向量。E 是 27 行的起始向量表，C 是查出的 31 行内容（C＝E[ids]）。上面的输出宽度按二维教学写，第 12 篇起升到四格。</p>
 </aside>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到的是几场范围不同的搜索：81 个候选、最初五道题时，唯一全过的 <span class="mi">W<sub>K</sub></span>；扩成六道严格关系、范围放到 ±3（2401 个候选）后，找到 7 个解。“唯一”只属于前面那场小考。研究台的自定义第六题是另一套坐标和要求，±3 内有 1 个解，别和这 7 个混在一起。</p><p>共用系数仍能产生不同查询结果；也把第 3 篇的三格资料卡接进了矩阵——<span class="mi">[C,p][W<sub>E</sub>;w<sub>p</sub>]＝CW<sub>E</sub>＋p w<sub>p</sub></span>，而 <span class="mi">C＋P</span> 只有在同维、共用 <span class="mi">W</span> 时才能用乘法分配律展开。</p><p>下一篇接着看：研究分数差距怎样影响 softmax 比例，以及维度变大后尺度怎么办。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>固定转法能写成一张矩阵。逐个试系数后，五道小题找到一组，补齐候选扩大范围后又找到七组。每个结果只对参加检验的题目和范围负责。</p><p>这些题只问谁分高。若分差很大，取回比例会怎样变？</p></div><nav class="nav-bar">
 <a href="chapter-09.html">← 第 9 篇</a>
 <a href="chapter-11.html">第 11 篇 →</a>
 </nav>

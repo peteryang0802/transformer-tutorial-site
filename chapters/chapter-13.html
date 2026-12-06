@@ -17,41 +17,17 @@
 <h1 class="chapter-title">第 13 篇　线索要加回自己：残差连接</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>从一句长话出发，我们已经做了这些事：</p>
-<ul class="bullet-list">
-<li>拆 Token，配位置。</li>
-<li>扩到整句检索。</li>
-<li><span class="mi">QK</span> 打分，softmax 混 <span class="mi">V</span>。</li>
-<li>分两路，再拼接。</li>
-</ul>
-<p>上一篇，“书”从两路取回了四格。</p>
-<p>现在它手上有两组数字：</p>
-<ul class="bullet-list">
-<li>一开始自带的原始四格。</li>
-<li>这一轮检索回来的四格。</li>
-</ul>
-<p>这一篇决定该怎么合。</p>
+<p>第 12 篇让“书”分两路查，再用矩阵合成四格。现在“书”有原来的四格，也有刚算出的四格。两份数该怎么合？</p>
 <figure class="tutorial-figure">
 <img alt="前情回顾：同一位置分两路检索，拿到不一样的信息" class="zoomable" height="733" loading="lazy" src="../assets/images/img-55.webp" width="1100"/>
 <figcaption>第 13 篇前情回顾。</figcaption>
 </figure>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用残差连接把新线索加回原输入，不顶替原来的信息。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>把查回来的数加进原行，看看加完还保留了什么。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 能直接用检索回来的覆盖吗</h2>
-<p>想想银行卡。</p>
-<p>卡里原本有 100 元，今天入账 20 元。</p>
-<p>如果银行不做加法，直接删掉原来的 100，填上 20，余额就从 100 变成 20。</p>
-<p>它把“本次新增”错当成了“当前余额”。</p>
-<p id="book-residual">还记得<a href="chapter-12.html#book-update">“书”的两个头</a>吗？两头都接通时，沿用那张手选的输出矩阵，它们合起来给出 [0, 0, 1, 1]。这一篇就来看：为什么要把它加回原来的 [1, 1, 0, 0]，而不是直接替换。</p>
-<p>拿简单数字看：</p>
-<ul class="bullet-list">
-<li>原来：[1,1,0,0]。</li>
-<li>这轮改动量：[0,0,1,1]，后两格各补 1。</li>
-</ul>
-<p>如果直接填进去，整行变成 [0,0,1,1]，前两个 1 当场变成 0。</p>
-<p>改动量里的 0，意思是“这里不需要改”。</p>
-<p>一旦顶替原值，0 就变成了“这个位置本身就是 0”。</p>
+<p>银行卡原有 100 元，今天进账 20 元。把原余额直接换成 20，相当于把“本次新增”当成了余额。</p>
+<p id="book-residual"><a href="chapter-12.html#book-update">“书”的两个头</a>都接通时，合起来给出 <span class="mi">[0,0,1,1]</span>。这份改动的前两格是 0。直接覆盖 <span class="mi">[1,1,0,0]</span>，就把前两个 1 抹掉了。</p>
 <p>下面这张图，把银行卡和“书”的错误摆在一起看。</p>
 <figure class="tutorial-figure">
 <img alt="银行卡把新增20元误当余额，和“书”把改动量0误当原值的错误对照" class="zoomable" height="733" loading="lazy" src="../assets/images/img-56.webp" width="1100"/>
@@ -61,63 +37,35 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 不要顶替，加回去</h2>
-<p>回到银行卡：100 加 20，得 120。没有新增，就加 0，维持 100。</p>
-<p>“书”也一样：</p>
-<ul class="bullet-list">
-<li>[1,1,0,0] 加 [0,0,1,1]。</li>
-<li>等于 [1,1,1,1]。</li>
-</ul>
-<p>前两格加 0，在<strong>加号这一步的输出</strong>里和原来一样；后两格加 1，线索补进来。</p>
-<p>这个整齐的 <span class="mi">[1,1,1,1]</span> 是我们特意选的测试输入，不是训练出来的真实向量。先把它记住，第 15 篇给它做层归一化时，会出现一个看似反常的现象：刚补齐的四格，可能又被拉成同一个结果。</p>
+<p>银行卡把进账加回去，得到 120。“书”也把这轮的改动逐格加回：</p>
+<div class="formula">[1,1,0,0]＋[0,0,1,1]＝[1,1,1,1]</div>
+<p>到加号这一步，前两格加 0，后两格各补 1。记下这组四个 1，第 15 篇还会用它。</p>
 <p>给“书”做两组对照：</p>
 <ul class="bullet-list">
 <li>第 1 回输入 [1,1,0,0]。</li>
 <li>第 2 回只把第二格改成 0，输入 [1,0,0,0]。</li>
 </ul>
-<p>假设这一轮计算，两回都算出第二格的新值是 1。</p>
-<p>如果直接顶替，两回交出去的第二格都是 1。原来 1 和 0 的差别没了。</p>
-<p>如果加回：</p>
-<ul class="bullet-list">
-<li>第 1 回 <span class="mi">1+1＝2</span>。</li>
-<li>第 2 回 <span class="mi">0+1＝1</span>。</li>
-</ul>
-<p>原本的差异继续维持。</p>
+<p>假设这两回都算出第二格的增量是 1。直接顶替，两回都留下 1；加回去，两回分别得到 <span class="mi">1＋1＝2</span> 和 <span class="mi">0＋1＝1</span>。这组对照里，原来的差别保留到了加号的输出。</p>
 <div class="demo-card" data-chapter="13" data-station="1" id="residualAddDemo"></div>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 残差连接：给原输入留一条直达加号的路</h2>
-<p class="tip-text"><strong>一句话分清：第 4 篇是“自己＋邻居的内容”，加进来的是新资料；这一篇是“原输入＋本轮算出的增量”，专门给原信息留一条绕开本层计算的直通路。</strong></p>
-<p>具体说，输入表 <span class="mi">X</span> 走一条不经过本轮计算的直通线，本轮算出的结果 <span class="mi">Z</span> 走另一条，两份在同一位置、同一格对齐相加，<span class="mi">Y＝X+Z</span>。第 4 篇那笔加法里没有这条原输入近路。</p>
-<p>这种让原数绕开本层计算、直接走到加号的接法，叫<strong>残差连接</strong>。这不是说“以前从没加过”，而是专门给原信息留一条近路。</p>
-<p>哪怕这一轮什么新资料都没取到、<span class="mi">Z</span> 是 0，原来那格在<strong>加号的输出</strong> <span class="mi">Y＝X+Z</span> 里也不变。</p>
-<p>但这个保证只到加号为止。第 15 篇会看到，加号后面常接着层归一化，整行可能再被平移、缩放。所以“在加号这一步逐格相等”，不等于经过后面所有处理后仍原样不变。</p>
-<p>这里的 <span class="mi">Z</span>，可以看成在原数之上改动的那一份：</p>
-<ul class="bullet-list">
-<li>这一份是正的，就把原来的数往上抬。</li>
-<li>是负的，就往下压。</li>
-<li>是 0，这一格就保持不变。</li>
-</ul>
-<p>为什么非要留这条近路？因为新一轮计算本身会改数，取回来的东西可能把旧信息盖住，甚至正好抵消。有了直通线，旧信息至少还有一条不经过本轮计算的路可走。</p>
-<p>机器以后怎样根据错误自动调这些系数、这条近路为什么让“要改哪里”的信息更好传，是第二册的话题。现在还没有自动调参，不用“好不好训练”来证明它，先把它看成一条保留原信息的通道。</p>
-<p>好比一句话层层转述容易走样；留一条直达的路，原话更不容易在半路被磨掉。</p>
-<p>下面这张图，看这条近路怎么留出来。</p>
+<p>第 4 篇已经做过“原行＋邻居资料”。现在把它写成一条通用的接法：输入 <span class="mi">X</span> 直达加号，另一条路从 <span class="mi">X</span> 算出这一轮的增量 <span class="mi">Z</span>。两份数按行、按格对齐，得到 <span class="mi">Y＝X+Z</span>。</p>
+<p>原数绕开这轮计算、直接走到加号，这条路叫<strong>残差连接</strong>。某格的增量是 0，这一格在加号处就不变。增量可以抵消原数，后面的整理也可以改变结果，第 15 篇会实际算一遍。</p>
 <figure class="tutorial-figure">
 <img alt="图分上下两半。上半“向前算”：原来的四格进入注意力计算，另有一条旁路把原数直接送到加号；下半“训练时往回传”是第二册内容：调整信号沿旁路绕过本轮注意力。" class="zoomable" height="733" loading="lazy" src="../assets/images/img-58.webp" width="1100"/>
 <figcaption>上半是现在要懂的前向直通：原数绕开计算，直接到加号。下半“往回传”等第二册再看。</figcaption>
 </figure>
-<p>图先看清近路。下面这个电路板，可以自己点一点，看原数怎么绕回来。</p>
 <div class="demo-card" data-chapter="13" data-station="2" id="residualDemo"></div>
 <details class="collapse math-card">
 <summary><span class="math-tag">反例</span> 加了残差，原信息就一定丢不了吗？</summary>
 <div class="collapse-content">
-<p>不是。残差给原信息留了路，但加号仍允许本轮增量正好把它抵消。</p>
-<p>最简单的一格：若 <span class="mi">x=2</span>，而本轮算出的增量 <span class="mi">z=-2</span>，那么</p>
-<div class="formula">y=x+z=2+(-2)=0</div>
-<p>原数在输出这一格里还是变成了 0。残差连接能降低“信息经过很多层后无路可走”的风险，却不能保证任何系数组合下都不丢信息，也不能保证这套结构在任意系数下都等于什么都没改的恒等映射。</p>
+<p>让本轮对每个输入都算出 <span class="mi">z＝−x</span>。同一条规则下，原数是 2 或 3，输出都成了 0：</p>
+<div class="formula">2＋(−2)＝0，　3＋(−3)＝0</div>
+<p>只拿到加号后的 0，就无从区分原来是 2 还是 3。</p>
 </div>
 </details>
-<p>主线到这儿就够了。要是还想顺着宝宝照片再看一遍，再打开下面的折叠区。</p>
 <details class="collapse">
 <summary>可选：把这套流程在宝宝照片上再看一遍（4 张图）</summary>
 <p>这部分只是补一条照片线。按切块、检索、分头、加回的顺序看。</p>
@@ -125,17 +73,14 @@
 <img alt="先把照片切成小块，每块配一行数字、记下位置，和拆分长句对应" class="zoomable" height="550" loading="lazy" src="../assets/images/img-59.webp" width="1100"/>
 <figcaption>回头看，第一步是切块。</figcaption>
 </figure>
-<p>先切块。接着带着问题去检索。</p>
 <figure class="tutorial-figure">
 <img alt="带眼睛是什么颜色这个问题去检索，先打分再照比例取，和句子流程相同" class="zoomable" height="550" loading="lazy" src="../assets/images/img-60.webp" width="1100"/>
 <figcaption>同样的流程，搬到照片上。</figcaption>
 </figure>
-<p>检索流程对上以后，再看两个头怎么分头查。</p>
 <figure class="tutorial-figure">
 <img alt="看眼睛颜色和大小的两个查询分两路检索，分别拿到颜色、大小信息" class="zoomable" height="550" loading="lazy" src="../assets/images/img-61.webp" width="1100"/>
 <figcaption>两路各查各的。</figcaption>
 </figure>
-<p>两路信息都拿到，最后合起来加回去。</p>
 <figure class="tutorial-figure">
 <img alt="把查到的眼睛颜色和大小线索合起来，补充到原来对宝宝眼睛的认识" class="zoomable" height="550" loading="lazy" src="../assets/images/img-62.webp" width="1100"/>
 <figcaption>合起来，再加回去。</figcaption>
@@ -144,7 +89,7 @@
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：残差连接，原输入和新改动可以一起往后传。</p><p>下一篇接着看：用 FFN 处理更复杂的组合判断。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>残差把本轮算出的改动加回原行。“书”的一行现在有了两条线索，下一篇试着算出它们是否同时满足。</p></div><nav class="nav-bar">
 <a href="chapter-12.html">← 第 12 篇</a>
 <a href="chapter-14.html">第 14 篇 →</a>
 </nav>

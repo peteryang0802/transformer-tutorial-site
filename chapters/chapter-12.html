@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 12 篇　分两路查，再拼起来：多头</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前面拆 Token、做 <span class="mi">QKV</span>、缩放 softmax、<span class="mi">V</span> 取回。句中 31 个位置，各能查回一份结果。</p>
+<p>第 11 篇算出一套取用比例，再按比例把邻居的 <span class="mi">V</span> 混成一份结果。</p>
 <p>可看“书”时，我们想问两件事：</p>
 <ul class="bullet-list">
 <li>是谁买的？</li>
@@ -28,25 +28,8 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 想分别保留两种结果</h2>
-<p>两个问题，想取的线索不一样：</p>
-<ul class="bullet-list">
-<li>查谁买的：希望多取“妈妈”。</li>
-<li>查封面颜色：希望多取“蓝色”。</li>
-</ul>
-<p>可“书”拿自己的向量查一回，只能得到一套比例。“妈妈”分到 90%，其他就只剩 10%。</p>
-<p>我们想留下两份独立结果：</p>
-<ul class="bullet-list">
-<li>一份偏重妈妈。</li>
-<li>一份偏重蓝色。</li>
-</ul>
-<p>两份分开存，互不干扰。</p>
-<p>就像看宝宝照片：</p>
-<ul class="bullet-list">
-<li>想知道眼睛颜色，就看虹膜。</li>
-<li>想知道眼睛大不大，就看轮廓和比例。</li>
-</ul>
-<p>两路都在看眼睛附近，取回来的线索却不同。</p>
-<p>同一个宝宝、同一份资料，分两路各记一份。</p>
+<p>查谁买的，希望多取“妈妈”；查封面颜色，希望多取“蓝色”。一套比例会用在 <span class="mi">V</span> 的每一格。假如“妈妈”占了 90%，包括“蓝色”在内的其他词就只剩 10%。</p>
+<p>同一份资料能不能查两次，各用一套比例、各留一份结果？就像看同一张照片，查眼睛的颜色时看虹膜，查大小时看轮廓。</p>
 <figure class="tutorial-figure">
 <img alt="看颜色留意虹膜、看大小看眼睛轮廓比例，两次都在同一张照片上" class="zoomable" height="550" loading="lazy" src="../assets/images/img-49.webp" width="1100"/>
 <figcaption>两个问题，两种结果。</figcaption>
@@ -55,46 +38,30 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 同一个“书”，分两路</h2>
-<p>头多了，总格数不用跟着多。4 格分两路，每头管 2 格，拼回来还是 4 格。</p>
-<p>所以从这一篇开始，改用每行四格的输入：两路各取回两格，接回来正好一行四格。</p>
-<p>这四格是投影之后的模型维度 <span class="mi">d＝4</span>。第 3 篇那张“两格内容＋座位号”的三格资料卡，经第 10 篇的矩阵投影，可以变成任意格数。这里取 4，是为了两个头各分 2 格、拼回来仍是 4 格。它不是资料卡本来就有四格，座位等线索是在投影和加回中进入这些数的。真实模型常用几十、几百格。</p>
-<p>光说“可以投影成四格”还不够，亲手算一笔。取三格输入 <span class="mi">X＝[1,2,3]</span>，配一张 3 行 4 列的矩阵：前三列把三个数原样传到对应格，第四列把三格加起来。</p>
+<p>先把输入定成每行四格，记作模型宽度 <span class="mi">d＝4</span>。第 3 篇的三格资料卡可以用第 10 篇的矩阵转成四格。我们让两路各取回两格，接起来刚好也是四格。</p>
+<p>亲手算一笔。给三格输入 <span class="mi">X＝[1,2,3]</span> 配一张 3 行 4 列的矩阵。前三列原样传三个数，第四列把三格加起来。</p>
 <div class="formula">W ＝ [ 1 0 0 1 ；0 1 0 1 ；0 0 1 1 ]</div>
 <div class="formula">XW ＝ [1,2,3, 1＋2＋3] ＝ [1,2,3,6]</div>
-<p>三格就这样经一次矩阵乘法变成了四格。后面为了手算方便，演示用的输入直接写成 <span class="mi">[1,2,3,4]</span>；那是另一组独立选定的四格教学数，不是说上面这笔 <span class="mi">[1,2,3,6]</span> 又被偷偷改成了 <span class="mi">[1,2,3,4]</span>。</p>
+<p>后面的手算另取 <span class="mi">[1,2,3,4]</span> 当输入。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">想一想</span> 三格变成四格，信息真的增加了吗？</summary>
 <div class="collapse-content">
-<p>看第四格的 6，它就是前三格的和 <span class="mi">1＋2＋3</span>，没有提供任何独立的新信息；前三格也原样保留着，知道 <span class="mi">[1,2,3]</span> 就能算出 6。这一步改变的是格子的数量和摆放，方便分头计算，不等于凭空多了一份输入。</p>
-<p>更一般地，线性变换能把数据搬进更高或更低的维度，可如果新格子都是原来几格的线性组合，独立信息的条数（也就是矩阵的秩）不会因为格子变多而自动增加。维度、秩和表示能力，到第二册还会再遇到。</p>
+<p>第四格只是前三格的和。对这个线性变换，输出有四格，最多仍有三个能独立变化的方向。多出的格子改变了数字的摆法。</p>
 </div>
 </details>
-<p>把这两路想成两个负责查资料的小脑袋。同一份资料摆在面前，它们：</p>
-<ul class="bullet-list">
-<li>各用各的办法打分。</li>
-<li>各算各的比例。</li>
-<li>各拿回一份结果。</li>
-</ul>
-<p>这样一路注意力计算，叫一个<strong>注意力头</strong>。</p>
-<p>拿一行 [1,2,3,4]（<strong>1×4</strong>）演示怎么乘 <span class="mi">W<sub>Q</sub></span>。这一头的 <span class="mi">W<sub>Q</sub></span> 是 <strong>4 行 2 列</strong>，乘完得到两格的 <span class="mi">q</span>（<strong>1×2</strong>）；同一个头的 <span class="mi">W<sub>K</sub></span>、<span class="mi">W<sub>V</sub></span> 也是 4×2。两个头各有一套 <span class="mi">W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub></span>。不过下面的手算不展开这些矩阵乘法，而是直接指定两头的匹配分数和 <span class="mi">v</span>（相当于把 <span class="mi">q·k</span> 和取回内容先给定）；在真实模型里，这些分数要由上面的矩阵一步步乘出来。</p>
-<ul class="bullet-list">
-<li>第一列系数算第一格。</li>
-<li>第二列系数算第二格。</li>
-<li>每格都用到完整的四个输入。</li>
-</ul>
-<p>两个头都读同一张输入表。到同一位置时，它们用各自的 <span class="mi">W<sub>Q</sub></span>、<span class="mi">W<sub>K</sub></span>、<span class="mi">W<sub>V</sub></span>。</p>
+<p>一路各自打分、算比例、取回内容，叫一个<strong>注意力头</strong>。两个头都读同一张输入表，可以各用一套矩阵。</p>
+<p>拿一行 <span class="mi">[1,2,3,4]</span>（<strong>1×4</strong>）演示。<span class="mi">W<sub>Q</sub></span>、<span class="mi">W<sub>K</sub></span> 都是 <strong>4×2</strong>，各得到两格的 <span class="mi">q</span>、<span class="mi">k</span>。这里也选两格的 <span class="mi">v</span>，所以 <span class="mi">W<sub>V</sub></span> 也是 <strong>4×2</strong>。每一列的四个系数决定从整行四格各取多少。</p>
+<p>下面先给出两头算出的分数和 <span class="mi">v</span>，直接看两套比例怎样取回不同的结果。</p>
 <div id="soft-2"></div>
 <p class="pause-point">这里可以先歇一下，下次从这一站接着读。</p></section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 两路怎么算出不同配方</h2>
-<p>让两个头的 <span class="mi">W<sub>Q</sub></span>、<span class="mi">W<sub>V</sub></span> 相同，只换 <span class="mi">W<sub>K</sub></span>。</p>
-<p>演示分数是：</p>
+<p>想看键的影响，可以让两头用相同的查询和值，只换 <span class="mi">W<sub>K</sub></span>。先用两组手设分数算一遍：</p>
 <ul class="bullet-list">
 <li>第一路：4 和 0。</li>
 <li>第二路：0 和 4。</li>
 </ul>
-<p>先除以 <span class="mi">√2</span>，再 softmax。每个头的 <span class="mi">q</span>、<span class="mi">k</span> 是两格，也就是每头维度 <span class="mi">d<sub>k</sub>＝2</span>，所以缩放因子是 <span class="mi">√d<sub>k</sub>＝√2</span>。注意前面的 <span class="mi">d＝4</span> 是两个头拼回来的模型总宽度；<span class="mi">d<sub>k</sub></span> 是每个头自己的维度，两个记号别混。</p>
-<p>结果，第一路多取“妈妈”，第二路多取“蓝色”。</p>
+<p>两个头的 <span class="mi">q</span>、<span class="mi">k</span> 都是两格，<span class="mi">d<sub>k</sub>＝2</span>。沿用第 11 篇的做法，各自先除以 <span class="mi">√d<sub>k</sub>＝√2</span>，再算 softmax。这里的 <span class="mi">d<sub>v</sub>＝2</span> 是值的宽度，决定每头<strong>取回几格</strong>；两者可以分别选。</p>
 <p>再给两个词设 <span class="mi">v</span>：</p>
 <ul class="bullet-list">
 <li>“妈妈”的 <span class="mi">v</span>：[1,0]。</li>
@@ -110,13 +77,11 @@
 <aside class="route-card">
 <span class="route-label">正式主线 · 分工是人为安排的教学道具</span>
 <h3>“妈妈路”和“蓝色路”是我们故意分开的</h3>
-<p>这一篇哪个头偏重谁，是靠人为选定的 <span class="mi">W<sub>K</sub></span> 和示例分数安排出来的，为的是看清“多路并行、再拼回”这套机制确实能同时留住两种结果。</p>
-<p>真实模型里每个头负责什么，不是人事先指定的，是训练中按误差逐渐分化出来的；也未必正好分成“指人”“看颜色”这样干净的两路。</p>
-<p>这一册还没有自动训练，结论只能说到：这套结构<strong>留得出</strong>多条独立查找通道。不能证明多头一定比单头强，也不能指定每个头的语义。想要两份不同结果，也可以让一个头顺序算两次、把两次结果分别存下来；多头的特点是多路并行、各有独立的投影矩阵，并不是得到多份结果的唯一办法。</p>
-<p class="route-boundary">训练怎样让分工长出来、怎样公平比较头数和格数，属于第二册和真实实验。第一册只确认机制算得通、两路结果拼得回。</p>
+<p>分数是手设的。例子只验证两套比例可以各取一份结果。也可以换个问题再查一遍，分别存下两份结果；这里选两头，可以同时算。</p>
+<p class="route-boundary">头会不会在训练中形成分工、两头会不会比单头表现好，要等第二册有了任务和数据再比。</p>
 </aside>
 <figure class="tutorial-figure">
-<img alt="按妈妈蓝色的顺序，第一路4和0、第二路另两个，两路算出不同配方" class="zoomable" height="611" loading="lazy" src="../assets/images/img-50.webp" width="1100"/>
+<img alt="按妈妈蓝色的顺序，第一路分数为 4、0，第二路为 0、4，两路各算各的比例" class="zoomable" height="611" loading="lazy" src="../assets/images/img-50.webp" width="1100"/>
 <figcaption>两路配方，刻意分开。</figcaption>
 </figure>
 <div id="soft-3"></div>
@@ -125,27 +90,18 @@
 <h2>4. 先拼接，再用 <span class="mi">W<sub>O</sub></span> 组合</h2>
 <p>两个头各取回两格。</p>
 <p>把第一头的两格放前面，第二头接后面，就得到一行四格。这一步叫<strong>拼接</strong>，四个数都不改。</p>
-<p>再给这四个数分别乘系数，加起来算一个输出格。</p>
-<p>这些系数排成 4 行 4 列的 <span class="mi">W<sub>O</sub></span>，共 16 个系数。每个位置都用同一张。</p>
-<p>31 个位置都照这套做：</p>
-<ul class="bullet-list">
-<li>分两路，各查整句 31 处，自己也算。</li>
-<li>拼接。</li>
-<li>用 <span class="mi">W<sub>O</sub></span> 组合。</li>
-</ul>
-<p>最后仍是 31 行，每行四格，留给下一步。</p>
+<p>接完还要决定两头的数怎样混。用一张 <strong>4×4</strong> 的 <span class="mi">W<sub>O</sub></span>，每列算一个输出格，31 行共用这张表。一般地，矩阵的行数跟着拼接宽度走，列数对齐原行。这里输出四格，下一篇就能加回原行。</p>
 <div class="demo-card" data-chapter="12" data-station="3" id="twoHeadsDemo"></div>
-<p>动手走完两个头，再看静态图：拼接只是把四格按顺序接起来，数本身不改。</p>
 <figure class="tutorial-figure">
 <img alt="把两个头各取回的两格按顺序接起来，四个数都不改" class="zoomable" height="733" loading="lazy" src="../assets/images/img-52.webp" width="1100"/>
 <figcaption>拼接就是按顺序接，不改数。</figcaption>
 </figure>
 <aside id="book-update">
 <p><strong>盯住“书”这一行。两路各给它添了什么？</strong></p>
-<p>沿用刚才的配方，第一头取回 [0.94, 0.06]，第二头取回 [0.06, 0.94]。原来的 [1, 1, 0, 0] 先放在一边，这一轮取回的数先放进后两格。能不能让两路合起来，正好给出 [1, 1] 的新增信息？</p>
+<p>“书”原有 <span class="mi">[1,1,0,0]</span>。第一头取回 <span class="mi">[0.94,0.06]</span>，第二头取回 <span class="mi">[0.06,0.94]</span>。试试让两头合起来，给后两格各补一个 1。</p>
 <div class="book-control core-control">
 <p class="core-control-title"><strong>动手接通、切断第二头，看看哪几格会变。</strong></p>
-<p>下面这张输出矩阵是<strong>人为选定</strong>的教学道具，不是训练出来的真实参数。选它，是为了让每一步都能手算。</p>
+<p>选一张方便手算的输出矩阵，让新数字只写进后两格。</p>
 <div class="mtx-block">
   <span class="mtx-name">W<sub>O</sub> =</span>
   <span class="mtx"><span class="mtx-numgrid" style="grid-template-columns:repeat(4,auto)">
@@ -163,7 +119,7 @@
 <p>第一头贡献　[0, 0, 0.94, 0.06]<br>第二头贡献　<span id="book-part">[0, 0, 0.06, 0.94]</span><br>这轮改动量　<strong id="book-delta">[0, 0, 1, 1]</strong></p>
 <p>“书”原有 [1, 1, 0, 0]。把改动加回去，得到 <strong id="book-after">[1, 1, 1, 1]</strong>。</p>
 </div>
-<p>这张 W<sub>O</sub> 特意把前两格的改动设成 0。换一张表，四格都可能变。还要记住，这里算出来的是“要加回去的改动”，不是新的整行。要是直接拿它覆盖原行，前面的两个 1 就被 0 抹掉了。</p>
+<p>换一张 <span class="mi">W<sub>O</sub></span>，四格的改动都可能非零。这张表算的是增量。直接覆盖原行，会把前两个 1 换成 0。</p>
 <details class="collapse math-card">
 <summary>再追一步：两头换了数，为什么结果还可能一样？</summary>
 <div class="collapse-content">
@@ -171,9 +127,7 @@
 <p>换成第一头 [0.5, 0.5]、第二头 [0.5, 0.5]，经过同一张矩阵，结果还是 [0, 0, 1, 1]。</p>
 <p>因为这张矩阵只留下两个合计：</p>
 <div class="formula">a+c=1，b+d=1</div>
-<p>至于 1 是由 0.94+0.06 来的，还是 0.5+0.5 来的，最终这一步看不出来。</p>
-<p>这张 4×4 矩阵的秩只有 2。说大白话，它像只告诉你两个人的工资合计是 3 万，却没说每人各拿多少。分头信息在这一步被压掉了一部分。</p>
-<p>前面的 A/B 实验是说，同一个拼接结果可能来自不同机制；这里再进一步：不同的拼接结果，经过 W<sub>O</sub> 也可能得到相同改动。</p>
+<p>只看这两个合计，分不出 1 是 <span class="mi">0.94＋0.06</span> 还是 <span class="mi">0.5＋0.5</span>。下面用三个例子找一找，两路的区别最早在哪一步消失。</p>
 <details class="collapse math-card" id="r18-c12">
 <summary><span class="math-tag">动手对照 · 可选</span> A/B/C 三组，从哪一步开始已经看不出差别？</summary>
 <div class="collapse-content">
@@ -187,7 +141,7 @@
 <details class="collapse">
 <summary>先自己说两个发现，再点开对答案</summary>
 <div class="collapse-content">
-<p><b style="color:#0e7490">A 对 B：</b>注意力看谁并不一样。A 两头分工，B 两头都偏向妈妈；可 B 的第二头换过交出的资料值 <span class="mi">V</span>，加权以后取回的数恰好和 A 相同。只看“每头取回了什么”，反推不出它到底盯着谁。</p>
+<p><b style="color:#0e7490">A 对 B：</b>A 的第二头给“妈妈”约 6%、给“蓝色”约 94%，取回 <span class="mi">[0.06,0.94]</span>。B 把这两个比例反过来，也把两个词交出的 <span class="mi">V</span>（<span class="mi">[1,0]</span>、<span class="mi">[0,1]</span>）对调，仍取回同一组数。只看结果分不清第二头主要查了谁。</p>
 <p><b style="color:#6d28d9">A 对 C：</b>拼接向量明明不同，一个是 <span class="mi">[0.94, 0.06, 0.06, 0.94]</span>，一个是 <span class="mi">[0.50, 0.50, 0.50, 0.50]</span>；可这张 <span class="mi">W<sub>O</sub></span> 只保留两个合计，最终都得到 <span class="mi">[0, 0, 1, 1]</span>。中间过程不同，最后结果也可能一样。</p>
 </div>
 </details>
@@ -223,11 +177,10 @@
 })();
 </script>
 </details>
-<p>留个问题：如果要求 W<sub>O</sub> 对任意四维输入都能唯一恢复原来的四个数，它得满足什么数学条件？</p>
+<p>想一想：如果要求从输出恢复任意一组四格输入，<span class="mi">W<sub>O</sub></span> 要满足什么条件？</p>
 <div class="sub-answer">
-<p><strong>数学条件：</strong>这张 4×4 矩阵得保证不会把不同的四维输入压成同一个输出。这个性质叫<strong>满秩</strong>，写成 rank(W<sub>O</sub>)=4，等价于行列式不等于 0。</p>
-<p>若只需区分少数几组特定输入，条件可以更弱，不必满秩。</p>
-<p>再往前想一步：既然 W<sub>O</sub> 可能合并、压缩信息，为什么还要有残差连接？下一篇的加法先给原向量留一条近路。不过残差能保留原始输入走过的路径，却不能保证整个多层计算过程处处可逆。</p>
+<p>这张 4×4 矩阵必须满秩，也就是 <span class="mi">rank(W<sub>O</sub>)＝4</span>，等价于行列式非零。上面的教学矩阵只有秩 2。若任务只要求区分几组特定输入，直接检查那几组的输出就够了。</p>
+<p>下一篇会给<strong>进入注意力之前</strong>的原行留一条路，让它也能走到结果里。</p>
 </div>
 </div>
 </details>
@@ -276,13 +229,8 @@
 <div id="soft-4"></div>
 </section>
 <aside class="math-boundary violet">
-  <h3>边界：输出相近，不等于内部过程相同</h3>
-  <p>A、B 两组在固定教学设置下可以得到相近的拼接向量，但一组的差别在注意力权重，另一组的差别在第二头的 V 投影。这个结论只覆盖当前输入、头数、矩阵和观察到的输出坐标。</p>
-  <p>它不是一个普遍定理，说“任何模型都无法从输出反推内部”。如果允许查看每头注意力矩阵、Q/K/V，或者给多次受控输入，可区分的信息会变多。</p>
-  <div class="proof-grid">
-    <div class="proved"><b>这组实验说明</b><ul><li>同一个输出位置可以由不同内部组合得到。</li><li>只看最终拼接向量，不能唯一反推注意力看向谁。</li></ul></div>
-    <div class="unproved"><b>不能顺手推广</b><ul><li>所有输出等价的模型在任何检查手段下都不可区分。</li><li>将来自动调整参数时，也可能出现别的等价写法，不能说 V 交换是唯一的一种。</li></ul></div>
-  </div>
+  <h3>只看拼接向量，能看出两头查了谁吗？</h3>
+  <p>A、B 的注意力权重不同，第二头交出的 <span class="mi">V</span> 也不同，取回的两份数却恰好一样。只看这一组拼接结果，分不清 A 和 B。要继续找差别，可以打开每头的权重和 <span class="mi">V</span>，也可以换输入再看。</p>
 </aside>
 <aside class="transfer-card">
   <span class="qlabel">迁移题</span>
@@ -293,7 +241,7 @@
   <details><summary>思考方向</summary><p>注意力矩阵能直接显示权重分布；V 投影能解释“即使权重相同，取回的坐标也可能被换过”。只存最终输出，最容易把两条路径压成同一个数字。</p></details>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：两头的独立结果、拼接结果，以及 <span class="mi">W<sub>O</sub></span> 组合后的四格向量。</p><p>下一篇接着看：把新线索加回原输入，不顶替原信息。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：两头的独立结果、拼接结果，以及 <span class="mi">W<sub>O</sub></span> 组合后的四格向量。</p><p>下一篇把这四格新数加回原行，看看加法能留下什么。</p></div><nav class="nav-bar">
 <a href="chapter-11.html">← 第 11 篇</a>
 <a href="chapter-13.html">第 13 篇 →</a>
 </nav>
@@ -302,7 +250,7 @@
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/step-interact.js?v=20261206-r19"></script>
+<script src="../js/step-interact.js?v=20261207-ch09-ch12"></script>
 <script>
         (function () {
             var chapterId = '12';

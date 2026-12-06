@@ -27,40 +27,26 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 分数有了，接下来取哪组</h2>
-<p class="tip-text">这一篇补最后一块：分数不直接改输入，要按比例乘到 <span class="mi">V</span> 上取回。</p>
 <p>拿“小明”这次查询：“借给”得 1 分，“妹妹”得 -1 分。交给 softmax 后，“借给”约 88.1%，“妹妹”约 11.9%。</p>
 <p>这 88.1% 该乘哪组数？是“借给”原来的 [0,1]，还是刚才转出来、拿去打分的 [1,0]？</p>
-<p>我们本来只想改打分的办法，难道连要取回的资料，也得跟着变？</p>
-<p>再想宝宝照片：靠眼睛的形状和位置认出眼睛，找到以后，想看的却是眼睛的颜色。</p>
-<p>帮我们找到的线索，和想知道的东西，原来是两回事。</p>
-<p>转箭头，是为了让 <span class="mi">K</span> 更适合打分；取回的，应该是另一组数。</p>
+<p>看照片时，可以靠眼睛的形状找到眼睛，再去看颜色。这里也一样，拿来打分的线索和要取回的资料可以分开。</p>
 <figure class="tutorial-figure">
 <img alt="暂时拿各处原来的输入向量当V，借给的V是[0,1]" class="zoomable" height="688" loading="lazy" src="../assets/images/img-28.webp" width="1100"/>
-<figcaption>先拿输入向量本身当 <span class="mi">V</span>。</figcaption>
+<figcaption>先拿内容两格当 <span class="mi">V</span>。</figcaption>
 </figure>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 值向量 Value，QKV 怎么分工</h2>
-<p>这组被取回、作为结果值的，叫<strong>值向量</strong>（Value，记作 <span class="mi">V</span>）。</p>
-<p>哪一处的 <span class="mi">K</span> 帮我们算出比例，就照这个比例，去取同一处的 <span class="mi">V</span>。</p>
-<p>目前暂时拿各处原来的输入当 <span class="mi">V</span>。</p>
+<p>被取回的这组数叫<strong>值向量</strong>（Value，记作 <span class="mi">V</span>）。某处的 <span class="mi">K</span> 算出多少比例，就用这份比例乘同一处的 <span class="mi">V</span>。这次先拿内容两格当 <span class="mi">V</span>。</p>
 <ul class="bullet-list">
 <li>“借给”的 <span class="mi">V</span> [0,1]，乘 88.1%。</li>
 <li>“妹妹”的 <span class="mi">V</span> [-1,-1]，乘 11.9%。</li>
 <li>加起来，约 [-0.119, 0.762]。</li>
 </ul>
 <p>这就是“小明”取回的向量。</p>
-<p>在第 8 篇的二维手算里，输入按 <span class="mi">[a,b]→[b,−a]</span> 顺时针转 90° 得到 <span class="mi">K</span>（比如 <span class="mi">[1,2]</span> 转成 <span class="mi">[2,−1]</span>），<span class="mi">Q</span> 和 <span class="mi">V</span> 直接用内容两格。所以同一位置的 <span class="mi">Q</span> 和 <span class="mi">V</span> 数值一样，干的活却不同。</p>
-<p>下面的切换小演示为了先讲清“三种用途”，<span class="mi">Q/K/V</span> 暂时显示同一组示意数 <span class="mi">[1,2]</span>，点到 <span class="mi">K</span> 时会再提醒这个旋转约定；它和第 8 篇手算不冲突。真实做法里，<span class="mi">Q、K、V</span> 各自由整张资料卡投影得到，矩阵写法在第 10 篇。</p>
-<p>借宝宝照片记分工：</p>
-<ul class="bullet-list">
-<li><span class="mi">Q</span> 像带去的问题。</li>
-<li><span class="mi">K</span> 像照片上供辨认的线索。</li>
-<li><span class="mi">V</span> 像找到那一块后，能用上的资料。</li>
-</ul>
+<p>刚才的手算沿用第 8 篇：<span class="mi">K</span> 从内容转 90° 得到，<span class="mi">Q</span> 和 <span class="mi">V</span> 直接取内容。下面的卡片用同一组示意数 <span class="mi">[1,2]</span> 对比分工。到第 10 篇，再让三组数各用自己的矩阵从资料卡取数。</p>
 <div class="demo-card" data-chapter="09" data-station="1" id="qkvDemo"></div>
-<p>点完演示，再用这张宝宝照片把三个角色记牢。</p>
 <figure class="tutorial-figure">
 <img alt="宝宝照片理解QKV分工：Q像要查什么、K像去哪找、V像找到后能用的资料" class="zoomable" height="550" loading="lazy" src="../assets/images/img-29.webp" width="1100"/>
 <figcaption><span class="mi">Q</span> 管问什么，<span class="mi">K</span> 管去哪找，<span class="mi">V</span> 管拿回什么。</figcaption>
@@ -69,7 +55,7 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 回到长句：自注意力和并行</h2>
-<p>矩阵 <span class="mi">X</span> 有 31 行。从每个位置的内容格分别得到 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，按句子顺序排成三张表，各 31 行；这组教学数里每行两格，真实维度由投影矩阵的输出列数决定。</p>
+<p>每行取内容两格，分别算出 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，排成三张 31 行的表。这次三张表都用两格。点积只要求 <span class="mi">Q</span> 和 <span class="mi">K</span> 等宽，取回向量有几格则取决于 <span class="mi">V</span>。</p>
 <p>跟着“妹妹”查一次：</p>
 <ul class="bullet-list">
 <li>拿她的 <span class="mi">Q</span>，跟 31 处 <span class="mi">K</span>（含她自己）点积。</li>
@@ -77,19 +63,16 @@
 <li>再按比例乘各处 <span class="mi">V</span>。</li>
 <li>合成一个向量，记在“妹妹”那行。</li>
 </ul>
-<p>31 个位置各查一次，就有 31 份结果。</p>
+<p>31 个位置各查一次，就有 31 份结果。两行的内容格若相同，查询也相同，查整句时会取回同一份结果。第 10 篇试着用矩阵投影，让座位也参与打分。</p>
 <p>发起查询的 <span class="mi">Q</span> 和供查找的 <span class="mi">K</span>、<span class="mi">V</span> 都来自同一句话，这叫<strong>自注意力</strong>。“自”说的是，从自己的各处找线索。</p>
-<p>在当前“内容两格＋座位号”的简化模型里，取回的内容只加回内容格；座位号不参与加权平均，留在自己的位置上。第 4 篇的事故，正是把座位格也拿去平均了。</p>
-<p>等第 10 篇把三格一起投影、第 12 篇进入完整向量表示，加回的两份结果维度对齐，会逐格相加。那是另一套表示，和这里不矛盾。</p>
-<p class="tip-text">这里先记住一个代价：每个位置都要和所有位置算一次，所以注意力很灵活，但句子越长，计算和显存压力越大。</p>
-<p>各处用自己的输入，就能算出 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，不用等别人先算完，可以同时开工、同时查找，这叫<strong>并行计算</strong>。</p>
-<p>位置越多，这种“不用排队”的好处越明显：不用等前一个位置算完，整句的 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 和分数可以一起铺开算完。</p>
-<p class="tip-text">这个“不用等”有个前提：一整句已经摆在面前，每个位置的 <span class="mi">Q、K、V</span> 能一次算齐，比如读完一句话再做理解。逐词接龙生成时，下一个词还不存在，得等前一个词被选出来、接回输入，才能算下一步；能一起并行的，只是当前这批已经写出的位置。</p>
+<p>这里仍按第 4 篇的规矩，取回的数只加回内容格，座位号不参与。后面换成整行表示时，会先对齐宽度，再逐格相加。</p>
+<p>手里的句子齐了，每行可以同时算 <span class="mi">Q、K、V</span>。等键和值算齐，各处也能并行查询。31 个位置两两打分，一共算 <span class="mi">31×31</span> 个分，句子越长，分数表越大。</p>
+<p>逐词接龙时，这种并行适用于已经写出的词。新词要等上一步选出来，才能接着算。</p>
 <div class="demo-card" data-chapter="09" data-station="2" id="attentionStepsDemo"></div>
 <div class="formula">
-            Attention(<span class="mi">Q,K,V</span>) = softmax(<span class="mi">QK<sup>T</sup></span>/<span class="mi">√d</span>)<span class="mi">V</span>
+            各查询取回的向量表 = softmax(<span class="mi">QK<sup>T</sup></span>)<span class="mi">V</span>
 </div>
-<p class="tip-text">公式里先写完整版本；这里的 <span class="mi">d</span> 指当前这一路匹配的宽度，到第 12 篇分成多个头以后，每头宽度记作 <span class="mi">d<sub>k</sub></span>，完整模型的总维度和每头维度不是同一个数。除以 <span class="mi">√d</span> 这一步为什么要做，第 11 篇会细讲。</p>
+<p class="tip-text">上标 <span class="mi">T</span> 表示把 <span class="mi">K</span> 的行改摆成列。这样 <span class="mi">QK<sup>T</sup></span> 就把每次查询的点积分数排成一行。各行分别用 softmax 换比例，再按比例加权合成 <span class="mi">V</span>。</p>
 <div class="demo-card" data-chapter="09" data-station="2" id="dataFlowDemo"></div>
 <p class="tip-text">课堂示例数值：这里的数字用来讲清数据流向，不承接前面每一组手算值。</p>
 <figure class="tutorial-figure">
@@ -99,11 +82,9 @@
 <div id="soft-3"></div>
 </section>
 <aside class="math-boundary green">
-  <h3>已证明的是这组线性关系，不是“注意力等于解释”</h3>
-  <p>在固定权重 <span class="mi">0.8/0.2</span>、只有两个 <span class="mi">V</span> 的简化模型里，<span class="mi">0.8ΔV<sub>1</sub>+0.2ΔV<sub>2</sub>=0</span> 确实能让输出不变。这个结论有前提：加权求和、权重不变。</p>
-  <p>如果两组 <span class="mi">V</span> 算出的加权和本来就相等，即得到同一个向量 <span class="mi">z</span>，后面接的又是<strong>同一个确定性函数</strong>（比如 ReLU、层归一化），那么 <span class="mi">f(z)</span> 只有一个结果，不会因为两份输入“来历不同”就被重新拆开。</p>
-  <p>信息是在“求和抵消”这一步被抹平的。要重新分开，得靠后面新的、依赖其他位置的计算，而不是同一个函数把相等的输入变出两样。</p>
-  <p>它不能证明：多层计算里的某个注意力权重就是模型做决定的唯一原因。后面把多份结果合并、把原向量加回去、调整尺度，再进入下一层，都可能重新分配这条信息。</p>
+  <h3>取回的向量可能一样</h3>
+  <p>如果权重固定为 <span class="mi">0.8/0.2</span>，只要 <span class="mi">0.8ΔV<sub>1</sub>+0.2ΔV<sub>2</sub>=0</span>，两个值向量的改动就会抵消。比如一个加 <span class="mi">[1,0]</span>，另一个减 <span class="mi">[4,0]</span>。</p>
+  <p>如果后续只拿到相同的加权结果，就分不清它们的来历。若还能读取原输入或其他行，仍可能分清。所以只看注意力权重，无法判定哪处资料决定了最终结果。</p>
   <div class="proof-grid">
     <div class="proved"><b>这一篇能站住</b><ul><li>Q、K、V 在这版流程里的分工。</li><li>固定权重下，V 的变化可以在线性求和中抵消。</li></ul></div>
     <div class="unproved"><b>还不能外推</b><ul><li>注意力高权重一定代表因果上最重要。</li><li>换成最大值、门控或多层非线性后，抵消条件仍原样成立。</li></ul></div>
@@ -116,12 +97,7 @@
   <textarea data-save="ch09-max" placeholder="可以先写一个具体的 V 变化，再写什么时候结果会变。"></textarea>
   <div class="save-note"></div>
   <details><summary>思考方向</summary>
-  <p>先把“赢家固定”和“赢家可换”两种情况分开。</p>
-  <ul>
-  <li><strong>赢家固定（分数排名不变）</strong>：取最大值只保留被选中的那一个 <span class="mi">V</span>。没被选中的 <span class="mi">V<sub>2</sub></span> 怎么改，输出都不跟着变；可赢家 <span class="mi">V<sub>1</sub></span> 只要真的改成另一个向量，输出立刻就变。所以线性求和里“<span class="mi">V<sub>1</sub></span>、<span class="mi">V<sub>2</sub></span> 都改、靠两个变化量按权重抵消”的构造，在固定赢家的最大值法里做不到——除非赢家改完仍等于原来那个向量（等于没改）。</li>
-  <li><strong>赢家可换（第一名翻转）</strong>：一旦分数变化让赢家从 <span class="mi">V<sub>1</sub></span> 换成 <span class="mi">V<sub>2</sub></span>，输出直接跳到 <span class="mi">V<sub>2</sub></span>。想让翻转前后的结果仍然相同，只能要求 <span class="mi">V<sub>1</sub></span>、<span class="mi">V<sub>2</sub></span> 在被取到的分量上本来就相等，或经过同一个后续函数后落到同一个值。</li>
-  </ul>
-  <p>所以如果题目要求“两个 <span class="mi">V</span> 都发生非平凡改变、结果却不变”，固定赢家的最大值法给不出线性抵消那种一般解；能随便改的只有没被选中的那一项。这正是加权平均和只取最大在信息保留上的差别。</p>
+  <p>若第一名一直是 <span class="mi">V<sub>1</sub></span>，改它就会改输出，改第二名则没有影响。若第一名从 <span class="mi">V<sub>1</sub></span> 换到 <span class="mi">V<sub>2</sub></span>，比较的是旧赢家和新赢家的值，两者碰巧相等时输出才相同。</p>
   </details>
 </aside>
 <div id="researchLabMount"></div>
@@ -134,7 +110,7 @@
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
-<script src="../js/step-interact.js?v=20261206-r19"></script>
+<script src="../js/step-interact.js?v=20261207-ch09-ch12"></script>
 <script>
         (function () {
             var chapterId = '09';

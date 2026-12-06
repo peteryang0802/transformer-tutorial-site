@@ -939,11 +939,11 @@
     function renderDataFlow(container) {
         container.classList.add('demo-lab', 'sp-lab');
         container.appendChild(el('p', 'lab-hint',
-            '跟着妹妹的第 20 行走一遍：一个 X 怎么派三个用场，最后又怎么加回来。点下一步。'));
+            '跟着妹妹的第 20 行，看看两格内容怎么用来发问、打分和取资料。'));
 
         // 五个环节的彩色标签，顶部流水线随步骤高亮
         var stages = [
-            { key: 'x', name: '输入 X 分三路', cls: 'df-x' },
+            { key: 'x', name: '两格内容分三路', cls: 'df-x' },
             { key: 'dot', name: 'Q 点积 31 处 K', cls: 'df-dot' },
             { key: 'sm', name: 'softmax 出比例', cls: 'df-sm' },
             { key: 'v', name: '按比例合并 V', cls: 'df-v' },
@@ -962,7 +962,7 @@
         container.appendChild(wrap);
 
         function threeWay(body) {
-            body.appendChild(el('p', 'df-text', '妹妹这一行的输入 X，同时派三个用场：'));
+            body.appendChild(el('p', 'df-text', '妹妹这一行用前两格内容算 Q、K、V。'));
             var cards = el('div', 'df-cards');
             var items = [
                 { cls: 'q', tag: 'Q', desc: '直接用原数，带去发问' },
@@ -981,7 +981,7 @@
         var steps = [
             function (body) {
                 threeWay(body);
-                body.appendChild(el('p', 'df-note', '同一个 X，没动它，只是分了三条路。'));
+                body.appendChild(el('p', 'df-note', '三路都从相同的两格取数。'));
             },
             function (body) {
                 body.appendChild(el('p', 'df-text', '拿妹妹的 Q，跟 31 处 K 逐个点积：'));
@@ -999,9 +999,9 @@
                 body.appendChild(el('p', 'df-note', '这就是妹妹这一回查回来的数。'));
             },
             function (body) {
-                body.appendChild(el('p', 'df-text', '查回来的向量，加回妹妹原来的输入：'));
-                body.appendChild(el('div', 'df-flowline df-add', '原输入 X + 查回向量 → 更新第 20 行'));
-                body.appendChild(el('p', 'df-note', '这一步就是残差连接，原数没丢，新线索补进来。'));
+                body.appendChild(el('p', 'df-text', '查回两格，就加回内容两格。'));
+                body.appendChild(el('div', 'df-flowline df-add', '原内容 + 查回向量 → 第 20 行的新内容'));
+                body.appendChild(el('p', 'df-note', '座位号仍是 20。'));
             }
         ];
 
@@ -1027,7 +1027,7 @@
             { id: 'Cat', name: '[C,p]', shape: '31 × 3', stage: 1, desc: '第3篇主线资料卡：两格内容 C=E[ids]（31×2）加座位号 p（31×1）；起始向量 E 是 27 行，C 是本句 31 行' },
             { id: 'Wproj', name: 'W投影', nameHtml: 'W<sub>proj</sub>', shape: '3 × 4', stage: 1, desc: '三格一起线性投影到模型宽度 d=4，即第10篇的分块矩阵 [W_E; w_p]；[C,p]W投影 得 31×4' },
             { id: 'Add', name: 'C₄+P', shape: '31 × 4', stage: 1, desc: '另一条保留的加法线：内容先在四维，C₄=E[ids]（此维下起始向量 E 为 27×4）与同维位置向量 P（31×4）逐格相加' },
-            { id: 'X', name: 'X', shape: '31 × 4', stage: 1, desc: '两条路线在进多头前汇合到同一个四维句子矩阵：拼接后投影，或同维相加；每行四格' },
+            { id: 'X', name: 'X', shape: '31 × 4', stage: 1, desc: '拼接后投影与同维相加都能给多头送入每行四格的矩阵，具体数值取决于入口和系数' },
             { id: 'q1', name: 'Q', shape: '31 × 2', stage: 2, head: 1, desc: '头1 的问题，每行两格' },
             { id: 'k1', name: 'K', shape: '31 × 2', stage: 2, head: 1, desc: '头1 供辨认的线索' },
             { id: 'v1', name: 'V', shape: '31 × 2', stage: 2, head: 1, desc: '头1 被取回的资料' },

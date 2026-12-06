@@ -29,19 +29,13 @@
 <figcaption>第 17 篇前情回顾。</figcaption>
 </figure>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用交叉注意力，让回答带着问题回查原句。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 12–16 分钟；展开动手实验和选读内容会更久</p></div>
-<p class="tip-text">先记住角色：</p>
-<ul class="bullet-list">
-<li><span class="mi">Q</span> 来自回答。</li>
-<li><span class="mi">K</span> 和 <span class="mi">V</span> 来自原句。</li>
-</ul>
 <div id="stationProgress"></div>
-<p>先把原句的 31 个位置放在这儿，后面每一站都可以回头对照。这一条是<b>固定原句</b>：下面实验里点“对调人物”，改的是教学三词表和权重，这一条不会跟着换。</p>
+<p>下方是固定原句，供对照。实验里的“对调人物”只改三词小例。</p>
 <!-- 整章锚点：原句 31 个 Token -->
 <div id="topTokenStrip"></div>
 <!-- ===== 第 1 站 ===== -->
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 写回答前，为什么得先回头看</h2>
-<p>先看这张图。</p>
 <p>同样一句“宝宝的眼睛是……”，配蓝眼睛、棕眼睛两张照片，答案就不一样。</p>
 <p>把照片盖住，光看半句话，判断不了。</p>
 <figure class="tutorial-figure">
@@ -50,12 +44,11 @@
 </figure>
 <p>回到接龙也一样。</p>
 <p>给“书｜借给｜了”后面接什么，不能光盯着这几个字，得回原句里找。</p>
-<p>点一下按钮，只把下面三词小例里的小明和妹妹对调，看正确答案怎么变。上方那条 31 个 Token 的固定原句不会动。</p>
+<p>对调小明和妹妹，看看“了”后面该接谁。</p>
 <div class="demo-card">
 <button class="run-btn" id="s0Toggle">对调三词小例中的小明和妹妹</button>
 <div class="result-box" id="s0View" style="display:block;"></div>
 </div>
-<p>点完对调，再看静态图：资料一变，正确答案也跟着变。</p>
 <figure class="tutorial-figure">
 <img alt="换一张瞳色不同的照片，开头照旧、正确答案变了，写答案前得先看照片" class="zoomable" height="733" loading="lazy" src="../assets/images/img-82.webp" width="1100"/>
 <figcaption>资料变了，答案也变。</figcaption>
@@ -66,8 +59,7 @@
 <h2>2. 原句偷偷改了，电脑为什么会答错</h2>
 <p>我们来两回接龙，回答开头都是“书｜借给｜了”。</p>
 <p>第二回，在电脑回答前，偷偷把原句里的“小明”“妹妹”对调。</p>
-<p>可这时候原句还没接进计算。到现在为止，回答这边的电路，根本没接原句这根线。</p>
-<p>电脑给候选词算的分，两回一模一样。这里能严格推出来的，是<strong>两回的选择相同</strong>；至于第一回排第一的具体是不是“妹妹”，得看输出层当时的分数，不能从“没接原句”直接推出。下面先做一个假设：第一回确实把“妹妹”排在第一。</p>
+<p>原句还没接进计算。两回送给回答端的前缀相同，所以所有词的分数也相同。假设第一回按最高分选中了“妹妹”，猜猜第二回会怎样。</p>
 <div id="s1Guess"></div>
 <p>在这个假设下，第二回分数没变，它仍做同一个选择，把“妹妹”排第一。</p>
 <p>可这回收书的是小明，这就答错了。</p>
@@ -76,35 +68,22 @@
 <!-- ===== 第 3 站 ===== -->
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 怎样带着问题，回原句找线索</h2>
-<p>办法是让回答这一行用自己的数算出 <span class="mi">Q</span>，再拿 <span class="mi">Q</span> 去原句里查。</p>
+<p>让回答用自己的行算 <span class="mi">Q</span>。原句交给编码器，各层算完后留下的整张资料表叫 <span class="mi">memory</span>。回查时，从这张表算出 <span class="mi">K</span> 和 <span class="mi">V</span>。</p>
 <ul class="bullet-list">
-<li>跟原句各行的 <span class="mi">K</span> 打匹配分。</li>
+<li>拿 <span class="mi">Q</span> 跟各行 <span class="mi">K</span> 做缩放点积。</li>
 <li>用 softmax 算比例。</li>
 <li>按比例把各行的 <span class="mi">V</span> 取回来。</li>
 </ul>
-<p>角色分清楚：</p>
-<ul class="bullet-list">
-<li>发问的 <span class="mi">Q</span> 来自回答。</li>
-<li>供比对的 <span class="mi">K</span> 和供取用的 <span class="mi">V</span> 来自原句。</li>
-</ul>
-<p>这种从一份文字发问、到另一份文字里找线索的办法，叫<strong>交叉注意力</strong>。这里“发问的 Q”来自回答端，“被查的 K、V”来自原句端。</p>
-<p>先后顺序要分清。同一层里，回答端先做掩码自注意力、残差加回和层归一化，再用整理好的表示算这次交叉注意力的 <span class="mi">Q</span>。它<strong>还没经过本层后面的 FFN</strong>——FFN 排在交叉注意力之后。原句端的 <span class="mi">K、V</span> 来自编码器的最终输出。</p>
-<p>注意，不是“第 1 解码层只接第 1 编码层、第 2 解码层只接第 2 编码层”这种按层号一一接线。每个解码层的交叉注意力，都读同一份编码器最终结果——也就是读完整句话后留下的那份资料，常记作 memory——再用这一层自己的投影矩阵，从 memory 算出本层的 <span class="mi">K、V</span>。</p>
-<p>这组教学数为四格，独立于第 3 篇的原始三格。</p>
-<p>别和第 12 篇的多头搞混：</p>
-<ul class="bullet-list">
-<li>多头：同一份资料分几路看。</li>
-<li>交叉注意力：换一份资料，到那边去看。</li>
-</ul>
+<p>从一份文字发问、到另一份文字里找资料，叫<strong>交叉注意力</strong>。</p>
+<p>这一层先做带掩码的自注意力、加回、归一化，再从得到的回答表示算 <span class="mi">Q</span>。回查、加回并归一化后，再进本层的 FFN。回答堆成多层时，每层都用自己的矩阵从同一份 <span class="mi">memory</span> 算 <span class="mi">K</span> 和 <span class="mi">V</span>。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">接回第3篇</span> 原句行号换了，回查还认得出顺序吗？</summary>
 <div class="collapse-content">
-<p>交叉注意力最后也是按权重汇总原句的 <span class="mi">V</span>。如果原句各行没有位置向量，编码器也没有用其他方式保留行号，那么把“小明”和“妹妹”两行整体交换，只会改变资料摆放顺序；回答端的同一个 <span class="mi">Q</span> 对整组行做加权求和时，拿到的内容集合仍可能相同。</p>
-<p>所以，交叉注意力解决的是“回答端到原句找资料”，不会自动解决“谁在谁前面、谁是动作发出者”。顺序和所属关系，仍要靠前面的位置信息、因果结构或其他对应关系保留下来。第18篇会用完整小模型做一次拆掉原句位置的对照。</p>
+<p>如果编码器没有任何顺序线索，交换两个人名只会让整张资料表里的行跟着换位。对同一个 <span class="mi">Q</span>，分数、权重和对应的 <span class="mi">V</span> 一起换位。加权求和只换加法顺序，结果相同。</p>
+<p>回查能用多少顺序信息，要看原句留下了什么。第 18 篇会在整机上把原句的位置信息关掉，跑一次对照。</p>
 </div>
 </details>
-<p class="tip-text">先把这组简化数的规矩说在前面，再让你猜。</p>
-<p class="tip-text">三个词的内容各压成两格。位置造成的差别，这个演示里只加在第三行（“妹妹/小明”那一行）的第二格上，研究台写成 <span class="mi">V[2][1]＋p</span>。“哪一格会变”是这套教学坐标的设定，不是从真实模型推出来的普遍规律；在更完整的机器里，位置经投影后通常会分布到多个格子。</p>
+<p class="tip-text">下面只用三行、每行两格，数值由我们指定。匹配分跟着词走，座位提示只加到第 20 位的 <span class="mi">V</span> 的第二格。一般情况下，位置也可以经投影影响 <span class="mi">K</span> 和 <span class="mi">V</span> 的多个格子。</p>
 <div id="s2Guess"></div>
 <p>先猜一猜它会怎么回查。再打开下面的演示，亲手走一遍。</p>
 <div class="demo-card">
@@ -139,19 +118,13 @@
 <!-- ===== 第 4 站 ===== -->
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 换人后，变化真的传到回答了吗</h2>
-<p class="tip-text">再固定一次角色：</p>
-<ul class="bullet-list">
-<li><span class="mi">Q</span> 来自回答。</li>
-<li><span class="mi">K</span> 和 <span class="mi">V</span> 来自原句。</li>
-</ul>
-<p>这个简化对照里，我们人为让两回的“了”用同一个 <span class="mi">Q</span>，只换原句里的人名和座位，好把“座位变化怎样影响取回的数”单独拎出来看。</p>
-<p>这是本简例限定的控制条件。在更一般的机器里，原句一变，编码结果会变；回答端走到不同词、不同层时的 <span class="mi">Q</span> 也可能跟着变。不能默认两回的 <span class="mi">Q</span> 永远相同。</p>
-<p>在这个固定 <span class="mi">Q</span> 的简例里，“了”取回的第二格：</p>
+<p>第 18 篇会把回查接入每行四格的整机。这里仍只看两格，方便比较交换前后。</p>
+<p>两回固定同一个 <span class="mi">Q</span>，只换原句人物。读到的第二格跟着变：</p>
 <ul class="bullet-list">
 <li>换人前，约是 0.28。</li>
 <li>换人后，约是 0.72。</li>
 </ul>
-<p>原句换了人，变化就传到了回答这一行。</p>
+<p>现在，原句的变化能传到回答。若前一层已经回查过原句，后续层的 <span class="mi">Q</span> 也可能改变。</p>
 <!-- 多头分步播放器：手机上的主路径 -->
 <div class="demo-card">
 <div id="headWalk"></div>
@@ -174,12 +147,10 @@
 <div id="rowBars" style="margin-top:12px;"></div>
 </div>
 </details>
-<p>可选材料先放这儿。下面回到主例子，看原句变化怎样传到取回的数。</p>
 <figure class="tutorial-figure">
 <img alt="看「了」两回取回来的数会不会随原句变化" class="zoomable" height="733" loading="lazy" src="../assets/images/img-84.webp" width="1100"/>
 <figcaption>原句一变，取回的就变。</figcaption>
 </figure>
-<p>先看取回的数会变。再把整条回答侧的通路接起来。</p>
 <p>掩码自注意力、交叉注意力和 FFN 合在一起，这条回答侧的通路，就是<strong>解码器</strong>。</p>
 <figure class="tutorial-figure">
 <img alt="同一份资料送到右边两层，每层都回头查一次原句，这条组织回答的通路叫解码器" class="zoomable" height="688" loading="lazy" src="../assets/images/img-85.webp" width="1100"/>

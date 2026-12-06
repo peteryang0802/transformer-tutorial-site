@@ -17,9 +17,9 @@
 <h1 class="chapter-title">第 7 篇　把分数变成取用比例：softmax</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>我们把长句拆成 31 个 Token、配向量、加位置，电脑处理一个 Token 时能在整句话里找线索。上一篇用查询 <span class="mi">Q</span> 点积算出了匹配分。这一篇要解决：怎么把这些分数变成取用比例。</p>
+<p>上一篇用查询 <span class="mi">Q</span> 给候选算出了匹配分。现在要用这些分来决定每份内容取多少。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用 softmax 把匹配分转成总和为 1 的取用比例。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–13 分钟；展开动手实验和选读内容会更久</p></div>
-<p>先看一张宝宝照片。同一个问题关注点不同，取用的地方也会不同。</p>
+<p>同一张照片，问眼睛颜色和问有没有笑，要看的地方不同。</p>
 <figure class="tutorial-figure">
 <img alt="同一张宝宝照片，想知道眼睛颜色时圈出眼睛、想知道有没有笑时圈出嘴，查询不同关注位置不同" class="zoomable" height="550" loading="lazy" src="../assets/images/img-20.webp" width="1100"/>
 <figcaption>照片没换，问题不同，关注的地方就不一样。</figcaption>
@@ -33,15 +33,14 @@
 <li>所有比例加起来，得是 1。</li>
 <li>哪份得分高，就多参考一点。</li>
 </ul>
-<p>就从上一篇最后那组真实分数开始。问“她”时，三个候选的分是妹妹 4、小明 -4、封面 0，记作 <span class="mi">[4,-4,0]</span>。</p>
-<p>最直接的想法是各自除以总和。可总和 <span class="mi">4＋(-4)＋0＝0</span>，分母是 0，没法除。就算负分没有正好抵消，比如 -1 和 2，总和是 1，除完还是 -1 和 2，会出现 -100% 这种负比例——一份资料没法占负的份额。</p>
-<p>所以得先把每个分数变成非负数，再除以总和，而且原来得分高的，变完还得排在前面。就拿 <span class="mi">[4,-4,0]</span> 试几条最容易想到的路，它们会接连走不通：</p>
+<p>沿用上一篇的手工例子。“她”查妹妹、小明、封面，得到 <span class="mi">[4,-4,0]</span>。</p>
+<p>试着各除以总和。<span class="mi">4＋(-4)＋0＝0</span>，没法除。即使总和有 1，比如 −1 和 2，除完也会有 −100% 这样的负比例。</p>
+<p>试着先把分数变成非负数，保住分数的高低，再除以总和。</p>
 <ul class="bullet-list">
 <li>负数直接清零：变成 <span class="mi">[4,0,0]</span>，这一次能得到 100%、0、0；可要是所有候选都是负分，清零后总和还是 0，得另打补丁。</li>
-<li>平方：变成 <span class="mi">[16,16,0]</span>，本该最不匹配的小明，竟和妹妹拿到一样大的数。</li>
-<li>整体抬高：给每个数加同一个常数能避开负数。这里藏着两个要分开的要求——全体一起平移时比例稳不稳、加进新候选后原来两个候选的比值稳不稳；下面分开算。</li>
+<li>平方：<span class="mi">[4,-4,0]</span> 变成 <span class="mi">[16,16,0]</span>，最低分反而与最高分并列。</li>
+<li>整体抬高：把最低分提到 1，可以得到正比例。下面看看比例会受哪些影响。</li>
 </ul>
-<p>先从“没有负数、总和又大于 0”的简单情况看起：拿 4 和 0，总和是 4，各自除以 4，得到 1 和 0，“妹妹”占 100%，看似还行。这里的 0 不是正数，所以准确说法是“非负且总和为正”，不是“每个分都严格大于 0”。可一旦有负分，这条直接除的路就不稳。</p>
 <details class="collapse math-card competitor">
 <summary><span class="math-tag">竞争方案 · 清零</span> 负数直接当 0，行不行？</summary>
 <div class="collapse-content">
@@ -59,9 +58,9 @@
 <div class="collapse-content">
 <p>比如分数是 <span class="mi">[4,0]</span>，最低分是 0。给每个数都加 1，得到 <span class="mi">[5,1]</span>，再除以总和 6：</p>
 <div class="formula">[5/6, 1/6] ≈ [83.3%, 16.7%]</div>
-<p>没有负数，总和为 1，大小顺序也没变。眼前这道题，它能过。不过要看清：原来 <span class="mi">[4,0]</span> 直接按总和分是 <span class="mi">100%∶0%</span>，垫成 <span class="mi">[5,1]</span> 后变成 <span class="mi">83.3%∶16.7%</span>——“给最低分垫 1”是人为选的规则，它确实改变了两个候选之间的悬殊程度，不是什么都没动。</p>
-<p>先分清第一件事：<strong>全体加同一个常数（平移）</strong>。如果把抬高量固定写成“把最低分抬到 1”，即 <span class="mi">u<sub>i</sub>＝s<sub>i</sub>−min(s)＋1</span>，那么所有分数一起加 <span class="mi">c</span> 时，最小值也跟着加 <span class="mi">c</span>，代进去 <span class="mi">u<sub>i</sub></span> 并不变。所以平移不变这一关，抬高后的非负分数本身能过；后面的 softmax 也能过。真正对整体加常数敏感的，是“不先减最小值、直接拿原始分除以总和”，前面 +100 把比例摊平的例子就是那种做法。</p>
-<p>再看第二件事：<strong>候选集合扩大</strong>，它和全体平移不是同一回事。若分数变成 <span class="mi">[4,0,-4]</span>，为了让新来的最低分 -4 也抬到 1，要整体加 5，得到 <span class="mi">[9,5,1]</span>。原来前两名的比从 <span class="mi">5∶1</span> 变成 <span class="mi">9∶5</span>：新候选进了分母，最低分一变，抬高量也跟着变。</p>
+<p>这条规则得到了正比例，和为 1，且保持分数顺序。把最低分垫到 1 是这条路自己的选择。</p>
+<p><strong>所有分数一起加常数</strong>时，最小值也加同一个数，所以 <span class="mi">u<sub>i</sub>＝s<sub>i</sub>−min(s)＋1</span> 照旧，分出来的比例也照旧。</p>
+<p><strong>加进新候选</strong>，情况不同。[4,0,-4] 的最低分是 −4，抬到 1 后变成 [9,5,1]。前两项变了，权重比也从 5∶1 变成 9∶5。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>办法</th><th>只有 4、0</th><th>加入 -4 后</th><th>前两名的比值</th></tr></thead>
@@ -71,7 +70,7 @@
 </tbody>
 </table>
 </div>
-<p>指数函数有个有用的性质：只要原来两个分数没变，增加别的候选，不会改变这两个候选之间的权重比。注意，它们各自占总量的百分比仍可能下降；不变的是二者的比值。</p>
+<p>取指数时，只要原来两个分数不动，两者的权重比就不变。加入候选会让各自占总量的百分比变小。</p>
 </div>
 </details>
 <div id="soft-1"></div>
@@ -89,7 +88,7 @@
 </tbody>
 </table>
 </div>
-<p>-3 是最不该被参考的负分，平方归一后反而拿走 36%，比 0 分还高。平方把“是负的”和“数很大”混在了一起：负得越多，有时平方反而越大。它不能直接当成“变正、还保持原意”的办法。</p>
+<p>−3 原本排最后，平方后反而拿到 36%，比 0 分多。我们还需要一种能保留高低顺序的办法。</p>
 <p>再试试取指数：<span class="mi">e</span> 的任何次方都大于 0，而且分数越高，取指数的结果越大。</p>
 <p>算出指数后，再各自除以总和，这条路看起来可行。</p>
 <details class="collapse math-card">
@@ -127,7 +126,7 @@
 <p>其余 30 个候选每个分不到多少，可合起来仍拿走约 <span class="mi">35.46%</span>。所以在 softmax 里，0 分不等于从分母里消失；候选数量本身也会影响最高分的占比。</p>
 </div>
 </details>
-<p>比起直接除得 100%，这种“先指数、再除以总和”的比例柔和很多，会随分数缓缓变化，同时仍让最高分拿最大份额。</p>
+<p>在 [4,0] 这个例子里，直接按和分配是 100% 和 0%，取指数后两项都有份。</p>
 <p>这算法叫 <strong>softmax</strong>。</p>
 <div class="formula">
             softmax(<span class="mi">x<sub>i</sub></span>) = <span class="mi">e<sup>x<sub>i</sub></sup></span> ⁄ <span class="mi">Σ<sub>j</sub>e<sup>x<sub>j</sub></sup></span>
@@ -141,7 +140,7 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">反过来推</span> 指数不是凭空猜的：从“比值不变”一步步把它逼出来</summary>
 <div class="collapse-content">
-<p>先限定一个最简单的结构：每个分数都由<strong>同一个函数 <span class="mi">f</span> 逐项</strong>变换，<span class="mi">s<sub>i</sub></span> 变成 <span class="mi">f(s<sub>i</sub>)</span>；算某一项的分子时只看它自己的分数，不直接看别的候选。假设还不认识指数，只知道要找这样一个始终为正的函数。取两个分数 <span class="mi">x</span> 和 <span class="mi">0</span>，它们分到的量之比是 <span class="mi">f(x)/f(0)</span>。</p>
+<p>试一种结构：每个分数 <span class="mi">s<sub>i</sub></span> 先用同一个函数 <span class="mi">f</span> 单独变成正数，再按总和分配。这样，两个分数 <span class="mi">x</span> 和 <span class="mi">0</span> 分到的量之比是 <span class="mi">f(x)/f(0)</span>。</p>
 <p>现在把两个分数同时加上 <span class="mi">c</span>，变成 <span class="mi">x+c</span> 和 <span class="mi">c</span>。我们希望这个比值不变：</p>
 <div class="formula">f(x+c) / f(c) ＝ f(x) / f(0)</div>
 <p>整理一下：</p>
@@ -161,13 +160,12 @@
 </tbody>
 </table>
 </div>
-<p>在整数格点上，每多 1 格就乘一次 2，先得到 <span class="mi">2<sup>n</sup></span>。把步长不断细分，函数方程也能定出所有有理数位置上的值；再要求函数连续，才能从有理数填满整个实数轴，写成任意实数 <span class="mi">x</span> 的指数。把初值和底数一般化，在连续、正值、严格递增等条件下，这类函数可以写成：</p>
+<p>取整数 <span class="mi">n</span>，每多一格就乘 2，得 <span class="mi">2<sup>n</sup></span>。函数方程还能定出有理数上的值；再用连续性把这些值延伸到所有实数。允许选择不同的倍率，就得到一族指数函数：</p>
 <div class="formula">g(x) ＝ e<sup>kx</sup>，其中 k＞0</div>
 <p>（若固定 <span class="mi">g(1)＝2</span>，则 <span class="mi">k＝ln2</span>。）代回归一化，就得到带可调系数的形式：</p>
 <div class="formula">w<sub>i</sub> ＝ e<sup>k s<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>k s<sub>j</sub></sup></div>
 <p><span class="mi">k</span> 控制分数差距被放大多少：<span class="mi">k</span> 越大，高分越集中；<span class="mi">k＝1</span> 就是前面的标准写法。第 18 篇实验台上的“温度”是同一个旋钮的倒数写法：温度 <span class="mi">T</span> 对应 <span class="mi">k＝1/T</span>，温度越高，分布越平。</p>
-<p class="tip-text">这里是小写 <span class="mi">k</span>，管分数差距放多大；Key 向量写作大写 <span class="mi">K</span>，第 11 篇的 <span class="mi">d<sub>k</sub></span> 是“和 K 匹配的宽度”。两个 k 不是一回事。</p>
-<p>这不是说指数是唯一答案：初值可以不是 2，少了连续、严格递增这些前提，也还有别的正值函数。我们更在意的是这套走法：先提要求，再从要求把函数反推出来。</p>
+<p>这里用连续性从有理数推到了实数。只要求函数严格递增，也能用从左右逼近的有理数取值，把每个实数处的函数值夹出来。</p>
 </div>
 </details>
 <aside class="math-boundary">
@@ -175,15 +173,15 @@
   <p>“先变正，再归一化”这一步，不一定非要用指数。比如 <span class="mi">f(x)=x+√(x²+1)</span> 也始终为正，而且严格递增。</p>
   <p>指数的特别之处在平移。所有分数一起加 <span class="mi">c</span> 时：</p>
   <div class="formula">e<sup>x<sub>i</sub>+c</sup> ⁄ Σ<sub>j</sub>e<sup>x<sub>j</sub>+c</sup> = e<sup>x<sub>i</sub></sup> ⁄ Σ<sub>j</sub>e<sup>x<sub>j</sub></sup></div>
-  <p>上面的折叠把这条函数方程一步步推了出来：连续、正值、严格递增，再要求平移时比值不变，函数就落到指数这一类，还多出一个可调系数 <span class="mi">k</span>。少了这些前提，不能说“除了指数没有别的办法”。</p>
-  <p>还有一句容易记过头的话：softmax 不一定比直接按比例分更平均。<span class="mi">[4,0]</span> 直接归一化是 100%/0%，softmax 约 98.2%/1.8%，确实柔和；可换成 <span class="mi">[4,2]</span>，直接归一化约 66.7%/33.3%，softmax 约 88.1%/11.9%，反而更集中。</p>
+  <p>共同减去最高分也不改变比例。电脑可以先这样做，再取指数，避免指数值大到存不下。</p>
+  <p>分数换成 <span class="mi">[4,2]</span> 时，直接按和分是约 66.7%/33.3%，softmax 则是约 88.1%/11.9%。两种分法谁更集中，要看这次的分数。</p>
   <div class="proof-grid">
     <div class="proved"><b>这里已经摸到</b><ul><li>权重为正、总和为 1。</li><li>分数顺序不变。</li><li>共同平移不改变 softmax。</li><li>一组具体数字怎样算。</li></ul></div>
     <div class="unproved"><b>这里还没有证明</b><ul><li>指数是所有可能函数里唯一的选择。</li><li>完整模型一定使用这组教学数值。</li><li>softmax 在任何情况下都更平均。</li></ul></div>
   </div>
 </aside>
 <div class="demo-card" data-chapter="07" data-station="2" id="softmaxChainDemo"></div>
-<p class="tip-text">课堂示例数值：这里的 4 和 0，是为了看清计算链单独设的。</p>
+<p class="tip-text">这里先只算妹妹和封面两项。候选加进来时，要用新的总和重新算比例。</p>
 <p>代进向量：</p>
 <ul class="bullet-list">
 <li>“妹妹” [4, 0] 乘 0.982，得 [3.928, 0]。</li>
@@ -191,12 +189,12 @@
 <li>加起来，是 [3.928, 0.072]。</li>
 </ul>
 <p>这是第 23 处“她”查回来的，先另存，原来的输入照旧。换成“蓝色”来查，两格数字正好对调。</p>
-<p>这套按需取资料的办法，就叫<strong>“注意力”</strong>，各位置分到的比例叫<strong>注意力权重</strong>（attention weights）。真让“她”查整句，就把 31 个匹配分一起送进 softmax，轮到下一个 Token 再另算一份。</p>
+<p>先打匹配分，再按比例取回内容，这套办法叫<strong>注意力</strong>。查询一个位置，就在这个位置允许看的候选中算一组<strong>注意力权重</strong>。整句都可读时，“她”要把 31 个候选分一起送进 softmax；下一个词另算一组。</p>
 <div class="demo-card" data-chapter="07" data-station="2" id="attentionStageDemo"></div>
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：softmax 算出的取用比例，以及按比例取回的向量。一路上淘汰了几个天真办法——清零在全负时要补补丁，平方会让大负分反过来拿高权重，直接除以总和对“共同加 100”很敏感。指数满足平移不变和顺序不变，但它不是唯一可能的正值函数，softmax 也不保证在任何分数下都更平均。</p><p>下一篇接着看：用三道题检验这套打分是否可靠。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>softmax 先取指数，再除以所有候选的指数之和。它保留分数顺序，分数一起加同一个常数时比例不变。把最低分抬到 1 也能分出合法比例，两种办法对新增候选的反应不同。</p><p>下一篇用三道题检验：有了取用比例，我们能不能拿到真正需要的内容？</p></div><nav class="nav-bar">
 <a href="chapter-06.html">← 第 6 篇</a>
 <a href="chapter-08.html">第 8 篇 →</a>
 </nav>
