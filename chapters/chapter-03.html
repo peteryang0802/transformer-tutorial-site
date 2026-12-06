@@ -242,7 +242,7 @@
 </div></details>
 
 <p>经过上面的验证，要求 1 满足了：同一个人换个座位，数字会变。</p>
-<p>接下来验证要求 2：把词和座位遮住，看不同的人会不会算出同一行、能不能对回原来的词和座位。</p>
+<p>接下来验证要求 2：还是用逐格相加，把词和座位遮住，看不同的人会不会加出同一行、能不能对回原来的词和座位。</p>
 <p>比如只剩这一张卡片：</p>
 <div class="formula">[1,1]</div>
 <p>只拿到它，你能确定是谁、坐在哪儿吗？</p>
@@ -257,12 +257,12 @@
 
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 两张不同的卡片，怎么变成同一个数？</h2>
-<p>刚才那张 [1,1]，至少有两种来历。</p>
+<p>如果用的是逐格相加，这个 <span class="mi">[1,1]</span> 至少有两种来历。</p>
 <p>故事坐在第 3 位：</p>
 <div class="formula">[1,1]＋[0,0]＝[1,1]</div>
 <p>小明坐在第 20 位：</p>
 <div class="formula">[1,0]＋[0,1]＝[1,1]</div>
-<p>两张不同的卡片，最后算出同一行、数字重复了，电脑分不清谁是谁。这种情况有个专业名字叫碰撞（collision），就是结果重复，后面直接说重复。用原来的 <span class="mi">[0,1]</span>，要求 2 过不了：光看 <span class="mi">[1,1]</span>，分不清是故事在第 3 位，还是小明在第 20 位。</p>
+<p>两张不同的卡片，这样逐格加完得到同一行，数字重复了，电脑分不清谁是谁。这种情况有个专业名字叫碰撞（collision），就是结果重复，后面直接说重复。在原来的 <span class="mi">[0,1]</span> 这套加法里，要求 2 过不了：光看加出来的 <span class="mi">[1,1]</span>，分不清是故事在第 3 位，还是小明在第 20 位。</p>
 <p>能不能让六组结果都不同？先猜一猜，再展开下面的实验验证。</p>
 <details class="collapse math-card"><summary><span class="math-tag">动手实验</span>改 P₂₀，看六行还会不会撞（可选）</summary><div class="collapse-content">
 <div class="xe-lab" id="collisionLab">
