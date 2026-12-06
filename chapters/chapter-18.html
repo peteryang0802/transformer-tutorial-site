@@ -38,6 +38,7 @@
 <p>每一项还有一个偏置。28 个偏置合起来，记作 <span class="mi">b<sub>out</sub></span>；〈起〉也占一项，只是它是起始符号，不是要输出的词。</p>
 <p>这次先让程序随机填，填好后固定。</p>
 <p>再用 softmax，把 28 项分数一起转成 28 个概率，总和为 1；真正贪心选词时排除〈起〉，只在 27 个普通 Token 里选。</p>
+<p class="tip-text">如果页面把〈起〉拿掉、只列这 27 个普通词的概率，这些百分比仍是按全部 28 项归一化的，加起来可能不到 100%，不是算错。比高低、选最大词不受影响；若要让列出的 27 项合计为 100%，得先屏蔽〈起〉，再对这 27 项重新做一次 softmax。</p>
 <div class="formula">
 <span class="mi">p</span> = softmax(<span class="mi">yW<sub>out</sub></span> + <span class="mi">b<sub>out</sub></span>)
         </div>
@@ -52,6 +53,7 @@
 <p class="tip-text">起始向量矩阵 <span class="mi">E</span> 是 28×4（27 个普通 Token 加〈起〉）；按本句编号查出的内容 <span class="mi">C＝E[ids]</span> 是 31×4；入口相加的原句位置向量 <span class="mi">P<sub>source</sub></span> 也是 31×4。所以进入编码器的是 <span class="mi">x＝C＋P<sub>source</sub></span>（下面 Python 直接写成 <code>E[input_ids]＋P_source</code>，那里的 <code>E[input_ids]</code> 就是 <span class="mi">C</span>）。</p>
 <p class="tip-text">注意力有 2 个头，每头匹配宽度 <span class="mi">d<sub>k</sub>＝d÷头数＝2</span>，缩放因此是 <span class="mi">√d<sub>k</sub>＝√2</span>，不是 √4。一般地，<span class="mi">W<sub>out</sub></span> 是 <span class="mi">d</span> 行、<span class="mi">|𝒱|</span> 列。</p>
 <p class="tip-text">这里的 out 是它名字的一部分，和第 12 篇的 O 不是同一个矩阵。<span class="mi">W<sub>O</sub></span> 是 4×4，<span class="mi">W<sub>out</sub></span> 是 4×28。</p>
+<p class="tip-text">符号别串：本篇的小写 <span class="mi">p</span> 是 softmax 输出的概率向量；第 3、10 篇的小写 <span class="mi">p</span> 是原始座位号。同一个字母，按所在篇的上下文区分。</p>
 <p class="tip-text">这里只展开两项讲关键差别，其余候选先折叠；真实计算时 28 项会一起打分、一起 softmax。</p>
 <div class="demo-card" data-chapter="18" data-station="0" id="scoreColumnDemo"></div>
 <div id="soft-1"></div>
@@ -143,6 +145,7 @@
 <li>再用一套自动调整参数的方法，一点点改动全部系数。</li>
 </ul>
 <p class="tip-text">我们还没有在第一册推导“怎样根据误差自动改全部参数”。这里的最小二乘校准（把每道题的误差平方后加起来，找让总和最小的那组系数），只是用少量题目把三列输出系数反解出来，让你看清输入、参数和选词之间的关系；它不是完整训练过程。</p>
+<p class="tip-text">还有一层：每一列要反解 4 个系数加 1 个偏置，共 5 个未知数，练习题却只有 4 道，方程比未知数少，最小二乘的最优系数可能不止一组。这份离线 Python 用 <code>numpy.linalg.lstsq</code> 求解，遇到多组解时取范数最小的那一组（最小范数解）。换成另一组同样贴合的系数，练过的题可能照样全对，但没练过的位置一往外推，分数可以差很多。</p>
 <p class="tip-text">这几句是练过的例子。要判断模型会不会举一反三，还得拿没练过的句子测。</p>
 <p class="tip-text">先记住这个发现：在入口把原句端的位置向量清零后，A、B 两句交换人物得到完全相同的分数，机器又分不清小明和妹妹了。</p>
 <p class="tip-text">这里的位置用第 3 篇保留的“同维相加”写法：查出来的内容向量 <span class="mi">C＝E[ids]</span> 加上位置向量 <span class="mi">P<sub>source</sub></span>（<span class="mi">E</span> 是整张起始向量表，真正和位置相加的是按本句编号取出的 <span class="mi">C</span>），不是单独一个座位数字。</p>

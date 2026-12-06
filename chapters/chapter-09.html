@@ -84,6 +84,7 @@
 <p class="tip-text">这里先记住一个代价：每个位置都要和所有位置算一次，所以注意力很灵活，但句子越长，计算和显存压力越大。</p>
 <p>各处用自己的输入，就能算出 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，不用等别人先算完，可以同时开工、同时查找，这叫<strong>并行计算</strong>。</p>
 <p>位置越多，这种“不用排队”的好处越明显：不用等前一个位置算完，整句的 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 和分数可以一起铺开算完。</p>
+<p class="tip-text">这个“不用等”有个前提：一整句已经摆在面前，每个位置的 <span class="mi">Q、K、V</span> 能一次算齐，比如读完一句话再做理解。逐词接龙生成时，下一个词还不存在，得等前一个词被选出来、接回输入，才能算下一步；能一起并行的，只是当前这批已经写出的位置。</p>
 <div class="demo-card" data-chapter="09" data-station="2" id="attentionStepsDemo"></div>
 <div class="formula">
             Attention(<span class="mi">Q,K,V</span>) = softmax(<span class="mi">QK<sup>T</sup></span>/<span class="mi">√d</span>)<span class="mi">V</span>
