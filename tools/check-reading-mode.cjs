@@ -45,15 +45,19 @@ for (let n = 1; n <= 18; n += 1) {
   if (/<details\b[^>]*\bopen\b/i.test(html)) failures.push(`${n}: a details block is open on first load`);
 
   if (n === 3) {
+    // 写入验证必须在主线。
     if (!text.includes('同一个人换座位')) {
       failures.push('3: write check must stay on main path');
     }
-    // 碰撞、换码、范围反推与打包已降为选读：实验节点和计算要保留，但不要求放在主线。
-    if (!html.includes('id="collisionLab"')) {
-      failures.push('3: duplicate-result lab markup must be preserved (may be collapsed optional)');
-    }
+    // 碰撞不再设独立实验节；六组挑战不得作为主线问题回来。
     if (text.includes('能不能让六组结果都不同')) {
-      failures.push('3: six-row collision challenge should be optional, not a main-path question');
+      failures.push('3: six-row collision challenge should stay off the main path');
+    }
+    // 新标准：行号优先、只传向量先试加法；整题信息是底线，拆回只是一项属性。
+    for (const needle of ['先用行号', '先试方案4', '整道题', '能拆回']) {
+      if (!text.includes(needle)) {
+        failures.push(`3: main-path decision missing「${needle}」`);
+      }
     }
     if (text.includes('平方以后，交叉项出来了')) {
       failures.push('3: sum/square deep dive should be collapsed after the write-mainline');
