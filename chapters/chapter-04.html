@@ -32,19 +32,19 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇试着让座位影响当前词。这一篇让前面的词也影响当前这一行。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的 Token 把该传的内容传进来，合进当前这一行。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟，实验另计</p></div>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的词影响当前词，看看取法不同，结果怎样变。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟，实验另计</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. “讲”换成“读”，“故事”怎么没变</h2>
 <p>把句尾的“讲这个故事”改成“读这个故事”。“故事”仍在第 30 行，起始向量也一样。只看自己这一行，它怎么知道前面换了词？</p>
-<p>顺着行号往前取两个词，用它们的内容更新“故事”。</p>
+<p>这次整张表都在手上，可以按行号找前面的词。先试只取一个。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 先取前面两个，各参考一半</h2>
-<p>第 3 篇把座位码逐格加进词的向量。这里沿用这个办法：<strong>先把新线索算成一份改变量，再逐格加回当前词的向量。</strong> 这次有两个邻居，要先合成一份。</p>
-<p>只取最近的“这个”，会漏掉“讲”换成“读”的变化。两个都取，可以直接求和。这里先各取一半，也就是逐格相加再除以 2。这样，两份一样的内容合起来仍是原来的数。</p>
-<p>先取两个，方便手算。接龙时后面的词还没写出来，所以这里只往前看。</p>
+<p>只取最近的“这个”，会漏掉“讲”换成“读”。这道题只取前第二个词就能过。再试一道。“讲”不变，只把“这个”换成“那个”。这次只取前第二个词，就会漏掉最近的变化。</p>
+<p>要让这两个位置的变化都能影响“故事”，先把两个词都取来。我们沿用第 3 篇的做法，把新线索逐格加回当前词。</p>
+<p>两个词先合成一份。可以直接求和，也可以各取一半。这里先取平均，两份内容如果一样，合起来仍是原来的数。接龙时后面的词还没写出来，所以这里只往前看。</p>
 <ul class="bullet-list">
 <li>前面只有一个 Token，就直接加它。</li>
 <li>排在最前面的，就照抄自己。</li>
@@ -60,12 +60,12 @@
 </tbody>
 </table>
 </div>
-<h3>算内容：平均后加回当前行</h3>
+<h3>把邻居的内容平均，再加回“故事”</h3>
 <p>两个邻居的内容平均：</p>
 <div class="formula">([2, 0]＋[4, 0]) / 2 ＝ [3, 0]</div>
 <p>再加到“故事”自己的内容上，结果写回第 30 行：</p>
 <div class="formula">[1, 1]＋[3, 0]＝[4, 1]</div>
-<p><strong>把这三行重新编号为 7、8、9，“故事”还是算出 [4,1]。</strong> 因为它读到的仍是前面两个词，也仍然各取一半。下一节试试让近处和远处贡献不同的分量，看看结果会怎样变。</p>
+<p><strong>把这三行重新编号为 7、8、9，“故事”还是算出 [4,1]。</strong> 因为它读到的仍是前面两个词，也仍然各取一半。</p>
 <h3>换一个词，再算一遍</h3>
 <p>把第 28 行的“讲”换成“读”，行号不变，还是取前面两个词、各参考一半。</p>
 <div class="table-scroll">
@@ -83,18 +83,17 @@
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 换了顺序，怎样让结果跟着变？</h2>
 <p>把“讲”和“这个”对调，行号 28、29 保持不动。各取一半，就是两个词的权重相同。交换前后，两份内容的平均都是 [3,0]。</p>
-<p>要让远近起作用，先试远处取 30%、近处取 70%。比例跟着位置走：第 29 行不管坐着哪个词，都贡献 70%。</p>
+<p>先手工给离“故事”一格的词 70%，隔两格的词 30%。交换两个词以后，比例仍留在这两个位置。</p>
 <div class="formula">原句（28 是讲、29 是这个）：0.3[2,0]＋0.7[4,0]＝[3.4,0]</div>
 <div class="formula">交换后（28 是这个、29 是讲）：0.3[4,0]＋0.7[2,0]＝[2.6,0]</div>
-<p>点“按距离给比例”，试着让远邻贡献更多。再交换两个词，看看结果怎样变。</p>
+<p>加回“故事”原来的 [1,1]，交换前是 [4.4,1]，交换后是 [3.6,1]。点“手调远近比例”，看看有没有一种比例，交换后算出的数一样。</p>
 <div class="demo-card" data-chapter="04" data-station="2">
 <div id="ch04PassLab"></div>
 </div>
-<p>远近是给权重的一种办法。这里的 70% 和 30% 是人为试验值。</p>
-<p><strong>记下一个猜想。只要能在取词和分权重时用到先后、远近，就可以省掉第 3 篇专门存行号的那一格。</strong> 给当前词带来新线索的是它能读到的词。把这些词各自的内容按合适的比例合起来，再加回当前词。行号叫 7 还是 8，只要前后关系和距离照旧，就不会给这一步多带来一条线索。</p>
-<p>拿“小明｜借给｜妹妹”和“妹妹｜借给｜小明”来考。两人离“借给”都只隔一格，光看距离会给他们一样的权重。只留两格内容，再从表上读谁在左、谁在右，能不能分清这次是谁收书？</p>
+<p>70% 和 30% 是人为试验值。位置关系用来找词、分配比例。按比例加回去的，是这些词的内容。</p>
+<p><strong>留一个猜想。只要能从表上读到取词和分权重所需的先后、远近，内容向量就可以省掉第 3 篇专门存座位号的那一格。</strong></p>
 <details class="collapse math-card">
-<summary><span class="mk mk-calc" title="可以由前面的设定严格推导出来的结论">🧮 严格推导</span>我已经找到答案了，看看数学证明</summary>
+<summary><span class="mk mk-calc" title="可以由前面的设定严格推导出来的结论">🧮 严格推导</span>两个词换位，什么时候算出的数一样？</summary>
 <div class="collapse-content">
 <p>设远、近两个邻居的内容向量是 <span class="mi">A</span>、<span class="mi">B</span>，近邻权重为 <span class="mi">w</span>，远邻就是 <span class="mi">1−w</span>。</p>
 <p>交换前：<span class="mi">X<sub>1</sub>＝(1−w)A＋wB</span>；交换后：<span class="mi">X<sub>2</sub>＝(1−w)B＋wA</span>。两式相减：</p>
@@ -111,7 +110,7 @@
 <summary><span class="math-tag">选读 · 接回第 3 篇</span>已经把行号或位置码放进向量了，怎么取内容？</summary>
 <div class="collapse-content">
 <p>用 <span class="mi">[a,b,p]</span> 时，取前两格，第三格照旧。三格适合在传向量时顺便带上行号。这一篇可以直接查表，所以用两格就够了。</p>
-<p>用 <span class="mi">C＋P</span> 时，可以查位置码再减掉。只比较“讲”和“读”两次结果的差时，座位和比例相同，位置项会抵消。</p>
+<p>如果输入仍是 <span class="mi">C＋P</span>，可以查位置码 <span class="mi">P</span>，再从输入里减掉它。只比较本节“讲”和“读”两次结果的差时，座位和比例相同，位置项会抵消。</p>
 </div>
 </details>
 <aside id="apple-context">
@@ -128,7 +127,6 @@
 </div>
 </details>
 <p>能不能省掉接力，直接找到远处那条线索？</p>
-<p><a class="run-btn" href="chapter-05.html">带着这个问题读第 5 篇 →</a></p>
 </aside>
 <div id="soft-3"></div>
 </section>
@@ -142,7 +140,7 @@
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
-<script src="../js/chapter04-lab.js?v=20261207-content"></script>
+<script src="../js/chapter04-lab.js?v=20261207-neighbors"></script>
 <script>
         (function () {
             var chapterId = '04';

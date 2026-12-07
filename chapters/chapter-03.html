@@ -85,6 +85,8 @@
 .xe-counter h4{color:#991b1b}
 .challenge-card{border-color:#ddd6fe;background:#faf5ff}
 .challenge-card summary .math-tag{background:#7c3aed}
+/* 第 3 篇沿用页底导航，隐藏阅读模式复制的下一篇入口。 */
+.chapter-summary .reading-next-row{display:none}
 @media(max-width:600px){.xe-grid{grid-template-columns:1fr}.xe-lab{padding:13px 11px}.xe-btn{font-size:13px;padding:6px 9px}.matrix-ledger{padding:11px}.ml-items{grid-template-columns:1fr}}
 .result-cells{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;vertical-align:middle}
 .result-cells .cell{min-width:24px;height:25px;padding:0 5px;font-size:12.5px;border-radius:6px}
@@ -143,13 +145,13 @@
 
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑明明知道行号，为什么还要记位置？</h2>
-<p>如果下一步的算式能直接读到行号，行号本身就是一个数，直接取出来用就行。但很多时候往下传的只有这一行格子里的向量；不特意把行号取出来，它不会自己跑进算式。</p>
-<p>以“小明”为例。如果他坐在第 3 位和换到第 20 位时，手里都只有 [1,0] 这一行，两个位置看起来就一样。先做个小实验：只传这一行时，怎样让小明一换座位，送出去的数字就跟着变。座位不一定原样写成 3 或 20，也可以先换成约定好的记号，后面的 [0,0]、[0,1] 就是这种记号；要保证的只有一件事——换了位置，数字跟着变。</p>
+<p>下一步能读到行号，就直接用行号。如果只传这一行的向量，行号不会跟着过去。</p>
+<p>小明坐在第 3 位和第 20 位，原来的向量都是 [1,0]。如果只把这一行传下去，怎样让他换了位置，送出去的数就跟着变？</p>
 <div id="soft-1"></div>
 </section>
 
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 把行号“20”放入向量的 4 种办法</h2>
+<h2>2. 让座位影响向量的四种办法</h2>
 <p>妹妹的起始向量是 [1,2]，她坐在第 20 位。只允许加减乘除，或者在后面多写几格，你会怎么做？</p>
 <textarea data-save="ch03-position-idea" placeholder="先写你自己的办法。比如：能不能乘上去？能不能接在后面？写完再往下看。" style="width:100%;min-height:96px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
 <p>先想到四类写法。方案 3、4 里的 [0,1] 是座位记号，表后说明。</p>
@@ -165,8 +167,7 @@
 </table>
 </div>
 <p>这里 <span class="mi">p＝20</span> 是真实座位号，<span class="mi">P<sub>p</sub></span> 是第 <span class="mi">p</span> 个位置对应的向量。给每个位置安排的数字记号统称<strong>位置编码</strong>；写成一组向量 <span class="mi">P<sub>p</sub></span> 时，也叫<strong>位置向量</strong>。</p>
-<p>为什么 20 突然变成 [0,1]？因为眼下只想区分两个座位，不需要知道它们相隔多远。酒店房间可以叫 301、302，也可以叫两个代号。我们先约定 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。加的时候各格各加：<span class="mi">[1,2]＋[0,1]＝[1,3]</span>，第一格不变，第二格加 1。</p>
-<p>为什么要用一整组数，不直接写一个号？一组格子可以同时装好几样位置信息。眼前这组 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 只用来把两个座位区分开；先后和距离，要靠能看出顺序和间隔的编码。</p>
+<p>眼下只试第 3 位和第 20 位，先给它们两个不同的记号。逐格相加时，内容有两格，位置记号也写成两格。我们只让第二格变，约定 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。所以 <span class="mi">[1,2]＋[0,1]＝[1,3]</span>。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">抽象写法</span><span class="mi">X<sub>t,p</sub>＝f(E<sub>t</sub>,p)</span> 是什么意思？</summary>
 <div class="collapse-content">
@@ -196,11 +197,10 @@
 </tbody>
 </table>
 </div>
-<p>小明的 [1,0] 不是零向量。换成两个格子都是 0 的起始向量 [0,0]：乘法和相加，哪一个还能看出换座？先在心里算，再点开。</p>
+<p>这四种都能让小明的数跟着座位变。按第 2 篇的约定，一个词也可以从 [0,0] 开始。拿这组数再试一次。</p>
 
-<details class="collapse math-card"><summary><span class="math-tag">主线动手</span>起始向量是 [0,0]：乘法和相加，谁还能看出换座？先猜再点开</summary><div class="collapse-content">
+<details class="collapse math-card"><summary><span class="math-tag">主线动手</span>起始向量是 [0,0]，乘法和相加谁能过关？</summary><div class="collapse-content">
 <div class="xe-lab" id="zeroCheck">
-<h3>零向量换座：乘法对比相加</h3>
 <p class="xe-read-current">乘法用真实座位号 3、20；相加用 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。</p>
 <div class="xe-grid">
 <div class="xe-card"><h4>方案 1 · 乘座位号</h4><div class="xe-vec" id="zeroMul">先猜第 3 位、第 20 位两行</div></div>
@@ -245,12 +245,10 @@
 </script>
 </div></details>
 
-<p>小明从第 3 位换到第 20 位，向量从 <span class="mi">[1,0]</span> 变成 <span class="mi">[1,1]</span>，座位已经影响了这一行。再假设故事也坐在第 3 位：它的起始向量是 <span class="mi">[1,1]</span>，加上 <span class="mi">[0,0]</span>，得到的也是 <span class="mi">[1,1]</span>。就算认不回这组数的来历，也照样能确认小明换座时数字变了。</p>
-<p>在小明 <span class="mi">[1,0]</span> 这组数上，四种写法都通过了换座测试。哪种最省？</p>
 <details class="collapse math-card">
-<summary><span class="math-tag">选读 · 可跳过</span>既然可能算成同一个数，为什么还说“写进去了”：完整证明</summary>
+<summary><span class="math-tag">选读 · 可跳过</span>位置影响了向量，还能把座位拆回来吗？</summary>
 <div class="collapse-content">
-<p>这一篇的考题只看“同一个词换座位，数字变不变”。这里顺带回答一个更进一步的问题：如果只收到加完的一个数、词和座位都未知，能不能把两者都拆回来？答案是不一定；但它不影响眼前这道题。</p>
+<p>这一篇的考题只看“同一个词换座位，数字变不变”。这里顺带回答一个更进一步的问题：如果只收到加完的一组数，词和座位都未知，能不能把两者都拆回来？答案是不一定；但它不影响眼前这道题。</p>
 <p>用词的内容 <span class="mi">[a,b]</span>、座位号 <span class="mi">p</span>，只把座位号加到第二格：<span class="mi">X＝[a,b＋p]</span>。</p>
 <p>固定同一个词，<span class="mi">a、b</span> 不变；座位从 <span class="mi">p₁</span> 换到 <span class="mi">p₂</span>，第二格就变化 <span class="mi">p₂−p₁</span>。只要座位不同，向量就不同，“换座必变”对任意两个不同座位都成立。</p>
 <p>但词和座位都未知时，可能认不回。为了让两个结果正好相同，取小明在第 4 位、故事在第 3 位：</p>
@@ -271,7 +269,7 @@
 
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 四种写法比一比，先试最省的</h2>
-<p>在小明 <span class="mi">[1,0]</span> 这组数上，四种写法都通过了检查。这一步只比成本：占几格，计算时多做什么。</p>
+<p>能通过换座测试的写法，再比要占几格、要多做哪些计算。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>写法</th><th>这一步的取舍</th></tr></thead>
@@ -295,9 +293,8 @@
 </tbody>
 </table>
 </div>
-<p>我们的要求只有一条：<strong>换个位置，数字跟着变。</strong></p>
-<p>在小明这组数上，四种写法都满足它。再用全 0 的向量一试，乘法就分不出两个座位。先试方案 4「逐格相加」：给两个座位不同的码，整行全 0 也能分开，而且仍是两格。</p>
-<p>能读原行号时就先用行号，等用到位置再回表取，连这次加法都可以省。三格 <span class="mi">[a,b,p]</span> 多一格，换的是座位能直接取、单独传；眼前这道题用不上，先留作备选，不在这里判出局。</p>
+<p>能读到行号时，先用行号。只传向量时，<strong>先试方案 4「逐格相加」</strong>。它只占两格，内容全为 0 时，换座仍会改变结果。这里验了两个座位。要管整张表，就给每个座位不同的码。同一个词换座，向量的变化就是两个位置码的差。</p>
+<p>三格 <span class="mi">[a,b,p]</span> 能直接取出座位号，先留作备选。眼下只需让换座改变向量，多加一格用不上。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">选读 · 可跳过</span>数值打包的范围和间隔，是为以后拆回准备的</summary>
 <div class="collapse-content">
@@ -353,8 +350,13 @@
 <section class="station" data-station-index="4" id="station-4">
 <h2>5. 同一个“故事”，怎么知道前面是讲还是读？</h2>
 <p>回到句子。“小明讲这个故事”和“小明读这个故事”里，第 30 位的“故事”身份相同、座位相同，加完的数也一样。它要怎么拿到前面“讲”或“读”的信息？</p>
-<p>下一篇看邻居怎样把数传过来。先猜一件事：把前面几个邻居的数平均以后，它们带来的差别会留下来，还是被一起平均掉？</p>
-<textarea data-save="ch03-avg-guess" placeholder="先猜：平均以后，邻居之间的差别还在吗？第 4 篇会一步步算。" style="width:100%;min-height:72px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
+<details class="collapse math-card">
+<summary>选读 · 先猜邻居的数取平均后会怎样</summary>
+<div class="collapse-content">
+<p>如果取“故事”前面两个词的平均，换一个词和交换两个词的位置，这两种改动都会改变平均值吗？</p>
+<textarea data-save="ch03-avg-guess" placeholder="先写下你的猜想。第 4 篇会算一遍。" style="width:100%;min-height:72px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
+</div>
+</details>
 <aside class="transfer-card">
   <span class="qlabel">迁移题</span>
   <h3>什么时候非得分清先后</h3>
@@ -392,21 +394,18 @@
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只做一件事：让位置影响当前 Token 的向量。检验办法是把同一个 Token 换到另一个位置，逐格对比；数变了，就算写进去。</p>
-<p>一共试了 4 种办法。在小明 [1,0] 这组非零数上，四种都通过了这项检查。</p>
-<p>第 1 种用内容去乘座位编号：遇到整行都是 0 时，换座也仍是 0；座位号越大，原来的数还会被整体乘大。</p>
-<p>第 2、3 种都是在向量后面接格子的拼接法，都要增加格数；第 2 种更简单，座位还能直接取。这两种先留作备选。</p>
-<p>只传向量、不能查表时，先试第 4 种「逐格相加」：把这个词自己的位置码加进内容，仍是两格，不会把原来的数整体放大。</p>
-<p>座位变了，我们已经能让这一行的数字跟着变。现在座位没变，“故事”还是那个“故事”，只是前面的“讲”换成了“读”。它怎么知道？</p>
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p>
+<p>能读行号，就直接用。只传向量，就先把位置码逐格加进去。同一个词换座，向量就会变。</p>
+<p>下一篇换一道题。“故事”的词和座位都没变，前面的“讲”换成了“读”。怎样让它收到这条线索？</p>
 <details class="collapse">
 <summary><span class="math-tag">合起来自测</span>不看上面，能不能回答这三问（点开看要点）</summary>
 <div class="collapse-content">
 <ol class="bullet-list">
 <li>换个座位，数字有没有变？你是怎么查的？</li>
 <li>四种写法各占几格、有什么计算上的麻烦？为什么这一步先试相加？</li>
-<li>当前先试哪种写法？“先不写入、直接读行号”省了什么、代价是什么？三格是被排除了，还是留到哪一步再比？</li>
+<li>什么情况下可以直接用行号？三格多花一格，换来了什么？</li>
 </ol>
-<p>要点：同一个词在两个座位各算一遍，变了才算写进去。乘法仍是两格，但会放大原数，整行是零向量时换座也不变；拼座位号变成三格，座位能直接取；拼位置向量本例四格；相加仍是两格，不同座位用不同位置码，零向量加上非零位置码也会变。所以只传向量时先试方案 4；能直接读行号，就等用到位置再读。三格 <span class="mi">[a,b,p]</span> 多一格、便于直接读和逐格传，先留作备选；完整的同题读法和步骤账，等真要区分顺序时再算，不是被排除。</p>
+<p>同一个词换座后逐格比较。相加和乘法都占两格，乘法碰到全 0 会失效。拼座位号占三格，可以直接取座位。拼位置向量在本例占四格。能查表时，行号可以等用到再读。</p>
 </div>
 </details>
 </div>

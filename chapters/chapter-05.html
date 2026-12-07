@@ -6,7 +6,7 @@
 <meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>第 5 篇：让“她”找到远处的“妹妹”</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
+<title>第 5 篇：看得到远处，怎样找对人？</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261205-r13-1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
@@ -14,35 +14,33 @@
 <nav class="nav-bar">
 <a href="../index.html">← 返回目录</a><a href="../book2/index.html">第二册</a>
 </nav>
-<h1 class="chapter-title">第 5 篇　让“她”找到远处的“妹妹”</h1>
+<h1 class="chapter-title">第 5 篇　看得到远处，怎样找对人？</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇让当前位置从前面两个 Token 取内容。把“讲”换成“读”，“故事”的向量也跟着变。</p>
 <p>可这里碰到麻烦：句子后半段的“她”，真正要找的“妹妹”不在它前面紧邻的两个 Token 里。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>打通远距离查找思路，并看清权重不同会取回不同结果。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>先看得更远，再决定该取谁、各取多少。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="demo-card" id="recapTokenStrip"></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 往前多看一个，行不行</h2>
 <p>看“妹妹｜，｜因为｜她”：从“她”往前数，第一是“因为”，第二是逗号，目标“妹妹”落在第三，读三个刚好够到。</p>
-<p>可线索再远一点呢？把“下周”挪到“她”前面，变成“妹妹｜，｜因为｜下周｜她”，“妹妹”跑到第四了。</p>
-<p>扩大窗口能读得更远。要覆盖整句，窗口得能装下最远的候选。</p>
-<p>前两节继续模拟接龙，只往左看。第 3 节起，原句已经写完，可以看两侧。</p>
+<p>如果插进一个“听说”，变成“妹妹｜，｜因为｜听说｜她”，妹妹就隔了四格。线索的位置不固定时，还可以保留两格的窗口，试着让中间的词传过来。</p>
+<p>前两节继续模拟接龙，只往左看。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 想法一：找人接力传话</h2>
-<p>让中间的词接力。“因为”能直接读到“妹妹”，“她”又能直接读到“因为”。</p>
+<h2>2. 只看前两格，线索能传过来吗？</h2>
+<p>让中间的词接力。每轮都按第 4 篇的办法，读上一轮的表。</p>
 <ul class="bullet-list">
-<li>第一轮，第 22 行“因为”只在内容两格上参考“妹妹”和逗号，把它俩平均加回去（行号不参与平均，结果写回原来的行），“妹妹”的线索传到“因为”。</li>
-<li>第二轮，第 23 行“她”参考上一轮算完的“因为”和逗号，线索顺着“因为”传到“她”。</li>
+<li>第一轮，“妹妹”的线索传到逗号，也传到“因为”。</li>
+<li>第二轮，“她”从上一轮算好的逗号和“因为”各取一份，两条路的线索都到了。</li>
 </ul>
 <p>接力有两笔代价：</p>
 <ul class="bullet-list">
-<li>隔得越远，轮次越多。</li>
+<li>每轮最多传两格。再远一些，可能要多传一轮。</li>
 <li>沿路无关词语的信息也会混进来，容易走样。</li>
 </ul>
-<p>找前面两个词，直接用行号；取到内容以后，这一轮只平均内容两格。</p>
 <div class="demo-card" data-chapter="05" data-station="1" id="relayDemo"></div>
 <aside class="transfer-card">
   <span class="qlabel">迁移思考</span>
@@ -60,7 +58,7 @@
   <details class="collapse math-card" id="r18-c5">
   <summary><span class="math-tag">反事实动手 · 可选</span> 只让“因为”传话，她拿到的会是 1 吗？</summary>
   <div class="collapse-content">
-  <p>上面是逗号、因为两条路一起传。再做个故意不对称的对照：逗号这个邻居还在，平均的分母仍按两个算，但到“她”这一步，把逗号传来的那份数抹成 0。</p>
+  <p>对照一下。逗号和“因为”仍各占一半，只把逗号这一条路传来的差值记为 0。</p>
   <label style="display:flex;gap:8px;align-items:center;margin:10px 0;cursor:pointer">
     <input type="checkbox" id="r18-c5-comma" checked style="width:18px;height:18px;accent-color:#0f766e">
     <span>保留逗号传来的那一份（取消就是抹掉它）</span>
@@ -83,7 +81,7 @@
         note.textContent = '两条路都在，结果就是正文的 2。';
       } else {
         out.innerHTML = '到她这一步，逗号那份按 <b>0</b> 计，因为仍是 <b>2</b>，分母还是 2。<br>第二轮她：(0＋2)÷2＝<b style="color:#b45309">1</b>。';
-        note.textContent = '注意：这是“分子少一份、分母不变”的人为对照，不是合法的注意力规则。若真把逗号移出视野、只剩因为一个邻居，分母会一起变成 1，2÷1 仍是 2，那是第 4 篇讲过的邻居数边界。';
+        note.textContent = '这次两个候选仍各占一半。要是把逗号从候选中删掉，剩下的“因为”就占 100%，结果是 2。';
       }
     }
     box.addEventListener('change', render);
@@ -95,9 +93,9 @@
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 想法二：通讯录就在手上</h2>
-<p class="tip-text">从这里到第 15 篇，原句已经写完：第 23 行可以查看全部 31 行。第 16 篇开始写回答，那时每一步只看已经写出来的部分。</p>
-<p>如果已经知道要找的“妹妹”在第 20 行，直接从表 <span class="mi">X</span> 取这一行就行。现在多了一道题：电脑怎么从整张表里找出该取哪一行？</p>
+<h2>3. 能查整句，就能找对词吗？</h2>
+<p class="tip-text">从这里到第 15 篇，我们读的是已经写完的原句，可以看两侧。第 16 篇换成写回答，回答这边每一步只读已经写出的答词。</p>
+<p>如果已经知道“妹妹”在第 20 行，直接从表 <span class="mi">X</span> 取这一行就行。如果只拿到整张表，还得决定该从哪几行取内容。</p>
 <p>先试整句等权平均：每次都取 31 行的内容，各占 1/31。轮到“她”或“蓝色”，提取的这份资料会完全相同。</p>
 <p>“她”这里要找人，“蓝色”这里要找物品。能不能让取回的资料随问题变？</p>
 <p>为方便手算，先把候选从 <strong>31 个缩到 2 个</strong>：“妹妹”和“封面”各占一半，其余位置暂不参加。</p>
@@ -109,7 +107,7 @@
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 想法三：比例可以调</h2>
+<h2>4. 每个候选该取多少？</h2>
 <p>同样这两份内容，各取一半和多取一份，结果会差多少？</p>
 <ul class="bullet-list">
 <li>对半配比，得到 [2, 2]。</li>
@@ -124,9 +122,7 @@
 <img alt="妹妹封面按 3/4 与 1/4 两种比例混合，分别得到 [3,1] 和 [1,3]，候选不变比例变结果就变" class="zoomable" height="450" loading="lazy" src="../assets/images/img-15.webp" width="1100"/>
 <figcaption>候选不变，只改取用比例，混合结果就跟着变。</figcaption>
 </figure>
-<p>可配比写死，还是治标不治本。固定配方意味着“她”和“蓝色”依旧套同一套权重。</p>
-<p>试一条自动分比例的规则：按两个位置之间的距离给分。</p>
-<p>最朴素的一条：隔得越近，参考得越多，先给距离 <span class="mi">d</span> 记一个 <span class="mi">1/(1+d)</span>。拿第 4 篇句尾那两个邻居试，近邻 <span class="mi">d=1</span>、远邻 <span class="mi">d=2</span>：</p>
+<p>手调能试出不同比例的结果。要让电脑自己分比例，先试离得越近，取得越多。给距离 <span class="mi">d</span> 的候选打 <span class="mi">1/(1+d)</span> 分，再用每个分数除以总分。还是用第 4 篇那两个邻居，近邻隔一格，远邻隔两格。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>候选</th><th>距离 d</th><th>原始分 1/(1+d)</th><th>除以总和 5/6 后</th></tr></thead>
@@ -136,20 +132,14 @@
 </tbody>
 </table>
 </div>
-<p>第 4 篇的 70%/30% 来自手工设置。这里的 60%/40% 是用行号算出距离后定下的。两处的距离一变，比例也会重算。</p>
-<p>在同样两个人里选。把句尾的“他”换成“她”，两个人的资料、座位和距离都照旧，该选的人却变了。</p>
-<p>这条打分规则只读距离，所以两次给出同一组权重。能不能把当前词的内容也交给它？</p>
-<p>除了距离，我们还想要更灵活的效果：</p>
-<ul class="bullet-list">
-<li>处理“她”、需要找人时，自动给“妹妹”高权重。</li>
-<li>处理“蓝色”、需要找物品时，自动给“封面”高权重。</li>
-</ul>
-<p>电脑手上有当前位置的向量，还有整张矩阵 <span class="mi">X</span>。能不能用正在处理的这一行，跟 <span class="mi">X</span> 里每一行比一比，算出这一次每一行该分多大权重？</p>
+<p>第 4 篇的 70%/30% 是手设的。这里的 60%/40% 由距离算出。距离变了，这个公式会重算比例。</p>
+<p>再试一道题。候选固定为小明和妹妹，只把第 23 行的“他”换成“她”。小明隔 20 格，妹妹隔 3 格。按这条规则，两次都给小明 16%、妹妹 84%。这道小题里，“他”指小明，“她”指妹妹，按距离两次却会取回同一份内容。</p>
+<p>表 <span class="mi">X</span> 里也有当前词自己的向量。能不能让它参与给候选打分？先用下方滑杆手动试试，为“她”多取妹妹，为“蓝色”多取封面。第 6 篇再设计怎样自动打分。</p>
 <div class="demo-card" data-chapter="05" data-station="3" id="mixSliderDemo"></div>
 <div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：直接访问全句的思路；权重既可以手调，也可以先按距离规则 <span class="mi">1/(1+d)</span> 自动算。</p><p>但距离只看远近、不看内容；把“他”“她”两个句子并排看，距离排布完全相同，它就分不开谁是正确的人。下一篇就让这个跨句同距、指代翻转的问题把距离规则逼到墙角，再看电脑怎样按“当前要找什么”算匹配分。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>扩大窗口、接力、查整句，都能看到更远的线索。接下来还得决定各取多少。</p><p>只按远近，“他”和“她”会得到同一组比例。下一篇试着让当前词也参与打分。</p></div><nav class="nav-bar">
 <a href="chapter-04.html">← 第 4 篇</a>
 <a href="chapter-06.html">第 6 篇 →</a>
 </nav>
@@ -181,7 +171,7 @@
         })();
     </script>
 <script src="../js/research-lab.js?v=20261206-r15"></script>
-<script src="../js/research-lab-defs.js?v=20261206-r16"></script>
+<script src="../js/research-lab-defs.js?v=20261207-mix"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261207-line25"></script>

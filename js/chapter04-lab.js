@@ -293,7 +293,7 @@
         var modeBtns = {};
         var modes = [
             ['content', '只传内容两格'],
-            ['distance', '按距离给比例'],
+            ['distance', '手调远近比例'],
             ['all', '反例：把行号也平均']
         ];
         modes.forEach(function (m) {
