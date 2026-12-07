@@ -45,19 +45,28 @@ for (let n = 1; n <= 18; n += 1) {
   if (/<details\b[^>]*\bopen\b/i.test(html)) failures.push(`${n}: a details block is open on first load`);
 
   if (n === 3) {
-    // 写入验证必须在主线。
-    if (!text.includes('同一个人换座位')) {
-      failures.push('3: write check must stay on main path');
+    // 判定标准在主线：固定同一个 Token 换位置，数字要跟着变。
+    if (!text.includes('换了位置')) {
+      failures.push('3: write criterion (number changes after a move) must stay on main path');
+    }
+    // 妹妹的单一验证互动要在。
+    if (!html.includes('id="sisterReveal"')) {
+      failures.push('3: sister reveal check interaction is missing');
     }
     // 碰撞不再设独立实验节；六组挑战不得作为主线问题回来。
     if (text.includes('能不能让六组结果都不同')) {
       failures.push('3: six-row collision challenge should stay off the main path');
     }
-    // 新标准：行号优先、只传向量先试加法；整题信息是底线，拆回只是一项属性。
-    for (const needle of ['先用行号', '先试方案4', '整道题', '能拆回']) {
+    // 第3篇只做写入验证：行号优先、只传向量先试加法；
+    // 用最小构造说明“无法唯一拆回”不影响“换座必变”，并保留整题视角。
+    for (const needle of ['先用行号', '先试方案4', '唯一拆回', '整道题']) {
       if (!text.includes(needle)) {
         failures.push(`3: main-path decision missing「${needle}」`);
       }
+    }
+    // 还原/按格读取不再作为写入对照表的评分列。
+    if (text.includes('能还原吗')) {
+      failures.push('3: restore/read-by-cell score column should stay off the write table');
     }
     if (text.includes('平方以后，交叉项出来了')) {
       failures.push('3: sum/square deep dive should be collapsed after the write-mainline');
