@@ -65,7 +65,7 @@
 <div class="formula">([2, 0]＋[4, 0]) / 2 ＝ [3, 0]</div>
 <p>再加到“故事”自己的内容上，结果写回第 30 行：</p>
 <div class="formula">[1, 1]＋[3, 0]＝[4, 1]</div>
-<p>行号用来找邻居、算远近。把 28 和 29 的行号平均会得到 28.5，那是两个邻居的平均座位，“故事”仍在第 30 行。<strong>要让远近影响结果，可以按位置决定各取多少，再把合成的内容加回“故事”。</strong>下节的实验台可以对照把行号也拿去平均会怎样。</p>
+<p><strong>这三行就算改叫 7、8、9，“故事”也还是算出 [4,1]。</strong> 词的先后和远近都一样，取到的内容也一样。行号用来找词和算远近。</p>
 <h3>换一个词，再算一遍</h3>
 <p>把第 28 行的“讲”换成“读”，行号不变，还是取前面两个词、各参考一半。</p>
 <div class="table-scroll">
@@ -90,7 +90,7 @@
 <div class="demo-card" data-chapter="04" data-station="2">
 <div id="ch04PassLab"></div>
 </div>
-<p>70% 和 30% 都是人为试验值。换序会改变取回的数，哪个比例更适合理解句子还要再测。</p>
+<p>远近是给权重的一种办法。这里的 70% 和 30% 是人为试验值。</p>
 <details class="collapse math-card">
 <summary><span class="mk mk-calc" title="可以由前面的设定严格推导出来的结论">🧮 严格推导</span>我已经找到答案了，看看数学证明</summary>
 <div class="collapse-content">
@@ -106,12 +106,10 @@
 </div>
 </details>
 <details class="collapse math-card">
-<summary><span class="math-tag">选读 · 存法比较</span>位置还可以怎样保存？</summary>
+<summary><span class="math-tag">选读 · 接回第 3 篇</span>已经把行号或位置码放进向量了，怎么取内容？</summary>
 <div class="collapse-content">
-<ul class="bullet-list">
-<li>相加 <span class="mi">C＋P</span>：只取内容时，可以按行号查位置码，再把它减掉。单看“讲”和“读”的结果相差多少，两次的座位和比例相同，位置项在相减时抵消。</li>
-<li>拼接 <span class="mi">[a,b,p]</span>：座位单独占一格，能直接从向量取。这里可以读表上的行号，所以省下这一格。</li>
-</ul>
+<p>用 <span class="mi">[a,b,p]</span> 时，取前两格，第三格照旧。三格适合在传向量时顺便带上行号。这一篇可以直接查表，所以用两格就够了。</p>
+<p>用 <span class="mi">C＋P</span> 时，可以查位置码再减掉。只比较“讲”和“读”两次结果的差时，座位和比例相同，位置项会抵消。</p>
 </div>
 </details>
 <aside id="apple-context">
@@ -133,7 +131,7 @@
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>按行号找邻居，把取来的内容加回当前词。各取一半时，交换这两个邻居结果一样。按位置给不同的比例，结果就会随这次交换而变。</p><p>下一篇接着看：怎样找到更远、更有用的线索，比例又该怎样跟着问题变。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p><strong>当前词的新线索来自它能读到的词。</strong> 把这些词的内容按权重合成一份，再加回当前词。每个词的权重决定它贡献多少。这一篇先拿前两个词试。</p><p>下一篇看怎样找到更远、更有用的词，又该各取多少。</p></div><nav class="nav-bar">
 <a href="chapter-03.html">← 第 3 篇</a>
 <a href="chapter-05.html">第 5 篇 →</a>
 </nav>
@@ -142,7 +140,7 @@
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
-<script src="../js/chapter04-lab.js?v=20261205-dim3fix2"></script>
+<script src="../js/chapter04-lab.js?v=20261207-content"></script>
 <script>
         (function () {
             var chapterId = '04';

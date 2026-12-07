@@ -27,8 +27,9 @@ assert.deepStrictEqual(allPass.delta, [3, 0, 28.5]);
 assert.deepStrictEqual(allPass.result, [4, 1, 58.5]);
 assert.strictEqual(allPass.positionKept, false);
 
-// —— 发现二：只传内容，座位保住 ——
-const content = lab.compute({ mode: 'content', word: 'jiang' });
+// —— 默认只传内容，行号单独保留 ——
+assert.strictEqual(lab.defaults().mode, 'content');
+const content = lab.compute();
 assert.deepStrictEqual(content.delta, [3, 0, 0]);
 assert.deepStrictEqual(content.result, [4, 1, 30]);
 assert.strictEqual(content.positionKept, true);
@@ -149,7 +150,7 @@ function feedbackFor(w, swapped, word) {
 const fHalfSwapped = feedbackFor(0.5, true);
 assert(/完全相同/.test(fHalfSwapped), 'w=0.5 应告诉读者结果相同：' + fHalfSwapped);
 assert(!/跟着变|顺序重新变得重要/.test(fHalfSwapped), 'w=0.5 不得再说结果跟着变');
-assert(/\[4, 1, 30\]/.test(fHalfSwapped), 'w=0.5 应给出实际向量');
+assert(/\[4, 1\]/.test(fHalfSwapped), 'w=0.5 应只显示实际的两格内容');
 
 const fHalfOriginal = feedbackFor(0.5, false);
 assert(/完全相同/.test(fHalfOriginal));

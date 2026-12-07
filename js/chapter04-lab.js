@@ -1,6 +1,6 @@
 /* ============================================================
  * 第 4 篇：邻居怎样传给“故事”
- * 三维资料卡 [内容1, 内容2, 座位] 上的三种连续发现：
+ * 默认只传内容两格，行号单独标注。
  *   all      三格一起平均，座位被加坏（58.5）
  *   content  只传内容两格，自己的座位保留（30）
  *   distance 座位不直接传递，而是决定每个邻居占多少比例
@@ -39,7 +39,7 @@
         return {
             word: 'jiang',          // jiang | du
             swapped: false,         // “讲/这个”交换座位（只在 jiang 对照句里）
-            mode: 'all',            // all | content | distance
+            mode: 'content',        // content | distance | all
             wNear: DEFAULT_NEAR_WEIGHT,
             enabled: true           // 是否让前面邻居参与
         };
@@ -179,17 +179,17 @@
 
         if (nearly(w, 0.5) && sameAll) {
             return '你发现了吗？不管交不交换，两列故事新向量完全相同，都是 ' +
-                   fmtVec(after.result) + '。先自己想想这是为什么，再展开下面的数学证明。';
+                   fmtVec(after.result.slice(0, 2)) + '。先自己想想这是为什么，再展开下面的数学证明。';
         }
 
         var head;
         if (input.swapped) {
             head = '现在第 28 位是' + input.farToken + '、第 29 位是' + input.nearToken +
-                   '，故事新向量 ' + fmtVec(after.result) + '；交换前是 ' +
-                   fmtVec(before.result) + '，第一格相差 ' + fmtNum(diff) + '。';
+                   '，故事新向量 ' + fmtVec(after.result.slice(0, 2)) + '；交换前是 ' +
+                   fmtVec(before.result.slice(0, 2)) + '，第一格相差 ' + fmtNum(diff) + '。';
         } else {
-            head = '原句故事新向量 ' + fmtVec(before.result) +
-                   '；点“交换座位”后会变成 ' + fmtVec(after.result) +
+            head = '原句故事新向量 ' + fmtVec(before.result.slice(0, 2)) +
+                   '；点“交换座位”后会变成 ' + fmtVec(after.result.slice(0, 2)) +
                    '，第一格相差 ' + fmtNum(diff) + '。';
         }
 
@@ -208,8 +208,8 @@
         return head + tail;
     }
 
-    function slotCard(slot) {
-        return slot.token + ' ' + fmtVec(slot.e.concat([slot.p]));
+    function slotCard(slot, includePosition) {
+        return slot.token + ' ' + fmtVec(includePosition ? slot.e.concat([slot.p]) : slot.e);
     }
 
     // 交换前/后对照表：拖动滑杆时两列和差值一起更新，读者不用记上一次的数。
@@ -243,7 +243,8 @@
                slotCard(before.far), slotCard(after.far));
         addRow('第 29 位（近，' + Math.round(before.wNear * 100) + '%）',
                slotCard(before.near), slotCard(after.near));
-        addRow('故事的新向量', fmtVec(before.result), fmtVec(after.result));
+        addRow('第 ' + before.current.p + ' 行“故事”',
+               fmtVec(before.result.slice(0, 2)), fmtVec(after.result.slice(0, 2)));
 
         var diff = Math.abs(after.result[0] - before.result[0]);
         var diffTr = document.createElement('tr');
@@ -269,7 +270,7 @@
         container.innerHTML = '';
 
         container.appendChild(el('p', 'lab-hint',
-            '拿句尾“讲／这个／故事”动手：先让三格一起平均，再决定哪一格真正传给故事。'));
+            '换“讲”和“读”，看看第 30 行的“故事”怎样变。再试用不同的比例交换两个邻居。'));
 
         // 选词
         var wordRow = el('div', 'btn-group ch04-row');
@@ -291,9 +292,9 @@
         var modeRow = el('div', 'btn-group ch04-row');
         var modeBtns = {};
         var modes = [
-            ['all', '① 三格一起平均'],
-            ['content', '② 只传内容两格'],
-            ['distance', '③ 按距离给比例']
+            ['content', '只传内容两格'],
+            ['distance', '按距离给比例'],
+            ['all', '反例：把行号也平均']
         ];
         modes.forEach(function (m) {
             var b = el('button', 'run-btn btn-secondary group-btn', m[1]);
@@ -382,58 +383,56 @@
             view.innerHTML = '';
 
             var card = el('div', 'combine-card ch04-card');
+            var includePosition = r.passPosition;
+            var current = includePosition ? r.current.e.concat([r.current.p]) : r.current.e;
+            var result = includePosition ? r.result : r.result.slice(0, 2);
+            var delta = includePosition ? r.delta : r.delta.slice(0, 2);
             card.appendChild(el('p', 'combine-head',
-                '当前故事：' + r.current.token + ' ' + fmtVec(DATA.card(CURRENT_KEY))));
+                '第 ' + r.current.p + ' 行“' + r.current.token + '”原本是 ' + fmtVec(current)));
 
             if (!state.enabled) {
-                card.appendChild(el('p', 'combine-detail', '邻居贡献关闭，增量是 [0, 0, 0]。'));
                 card.appendChild(el('p', 'combine-result ch04-ok',
-                    '故事仍是 ' + fmtVec(r.result) + '，第三格座位没有动。'));
+                    '邻居贡献关闭。“故事”留在第 ' + r.current.p + ' 行，仍是 ' + fmtVec(result) + '。'));
                 view.appendChild(card);
                 return;
             }
 
             if (state.mode !== 'distance') {
                 card.appendChild(el('p', 'combine-detail',
-                    '远邻：' + r.far.token + ' ' + fmtVec(r.far.e.concat([r.far.p])) +
+                    '远邻在第 ' + r.far.p + ' 行：' + slotCard(r.far, includePosition) +
                     '（' + weightText(r, 'far') + '）'));
                 card.appendChild(el('p', 'combine-detail',
-                    '近邻：' + r.near.token + ' ' + fmtVec(r.near.e.concat([r.near.p])) +
+                    '近邻在第 ' + r.near.p + ' 行：' + slotCard(r.near, includePosition) +
                     '（' + weightText(r, 'near') + '）'));
             }
 
             if (state.mode === 'all') {
                 card.appendChild(el('p', 'combine-detail',
                     '三格一起平均：内容 ' + fmtVec(r.meanContent) +
-                    '，位置格 (' + r.far.p + '+' + r.near.p + ')/2 = ' + fmtNum(r.meanPosition)));
+                    '，行号 (' + r.far.p + '+' + r.near.p + ')/2 = ' + fmtNum(r.meanPosition)));
                 card.appendChild(el('p', 'combine-result ch04-bad',
-                    fmtVec(DATA.card(CURRENT_KEY)) + ' + ' + fmtVec(r.delta) +
-                    ' = ' + fmtVec(r.result)));
+                    fmtVec(current) + ' + ' + fmtVec(delta) + ' = ' + fmtVec(result)));
                 card.appendChild(el('p', 'ch04-note bad',
-                    '第三格变成 30 + 28.5 = 58.5。故事明明坐在第 30 位，加完却得到一个不是座位号的数。' +
-                    '邻居的座位被当成要传递的内容了。'));
+                    '第三格本来记录“故事”的行号 ' + r.current.p +
+                    '。加进邻居的平均行号以后，它变成了 ' + fmtNum(r.result[2]) +
+                    '，已经和“故事”所在的行对不上。'));
             } else if (state.mode === 'content') {
-                card.appendChild(el('p', 'combine-detail',
-                    '只平均前两格内容：' + fmtVec(r.meanContent) +
-                    '；位置格不传给故事，这一格增量记 0。'));
+                card.appendChild(el('p', 'combine-detail', '两份内容各取一半：' + fmtVec(r.meanContent)));
                 card.appendChild(el('p', 'combine-result ch04-ok',
-                    fmtVec(DATA.card(CURRENT_KEY)) + ' + ' + fmtVec(r.delta) +
-                    ' = ' + fmtVec(r.result)));
-                card.appendChild(el('p', 'ch04-note ok',
-                    '前两格收下邻居的话，第三格仍是 30。座位是故事自己的，不跟着邻居的平均走。'));
+                    fmtVec(current) + ' + ' + fmtVec(delta) + ' = ' + fmtVec(result)));
+                card.appendChild(el('p', 'ch04-note ok', '把新的两格内容写回第 ' + r.current.p + ' 行。'));
             } else {
                 // 距离模式：交换前/后两列同时摆出来，反馈由实际计算结果生成。
                 if (state.word === 'du') {
                     card.appendChild(el('p', 'combine-detail',
                         '第 ' + r.far.p + ' 位（远）现在是“' + r.far.token + '” ' +
-                        fmtVec(r.far.e.concat([r.far.p])) +
+                        fmtVec(r.far.e) +
                         '，第 ' + r.near.p + ' 位（近）是“' + r.near.token + '” ' +
-                        fmtVec(r.near.e.concat([r.near.p])) + '。'));
+                        fmtVec(r.near.e) + '。'));
                     card.appendChild(el('p', 'combine-detail',
-                        '按距离加权的内容增量：' + fmtVec(r.meanContent) +
-                        '（位置格不直接传递）'));
+                        '按远近合成两格内容：' + fmtVec(delta)));
                     card.appendChild(el('p', 'combine-result ch04-ok',
-                        '加回故事：' + fmtVec(r.result) + '，第三格始终是 30。'));
+                        '加回“故事”：' + fmtVec(result) + '，写回第 ' + r.current.p + ' 行。'));
                     card.appendChild(el('p', 'ch04-note',
                         distanceFeedback({
                             word: 'du', wNear: state.wNear, swapped: false,
@@ -443,7 +442,7 @@
                     var before = compute(Object.assign({}, state, { swapped: false }));
                     var after = compute(Object.assign({}, state, { swapped: true }));
                     card.appendChild(el('p', 'combine-detail',
-                        '位置格不直接传给故事，第三格始终是 30；距离决定每个位置上的内容占多少。'));
+                        '按位置决定各取多少，再把合成的内容写回第 ' + r.current.p + ' 行。'));
                     card.appendChild(buildCompareTable(before, after));
                     var isHalf = nearly(state.wNear, 0.5) &&
                         nearly(before.result[0], after.result[0]);
