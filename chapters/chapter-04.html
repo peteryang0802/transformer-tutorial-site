@@ -31,7 +31,7 @@
 <h1 class="chapter-title">第 4 篇　让前面的词也参加计算</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>上一篇先试了把位置加进内容格，也留了一条不写入、直接读行号的路；把内容和座位分成三列的资料卡，留到要逐格传递时再摆。这一篇让前面的词传来线索，先看传递的时候会发生什么。</p>
+<p>上一篇把位置的几种放法都摆开了：能读行号就先不写入，只传一行向量时先试相加，拼座位的三列写法能直接按格取。这一篇让前面的词传来线索；为了看清每一格在传递时发生什么，先临时把内容和座位分成三列来算。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的 Token 把该传的内容传进来，同时保住当前座位。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -149,7 +149,7 @@
 </div>
 </details>
 <details class="collapse math-card">
-<summary><span class="math-tag">可以直接运行</span>这段 Python 用到第 3 篇的资料卡和加法线</summary>
+<summary><span class="math-tag">可以直接运行</span>这段 Python 用到本篇的三列资料卡和相加线</summary>
 <div class="collapse-content">
 <pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code># 两个人的内容起始向量（还不含位置）
 xiaoming = [1, 0]
@@ -243,7 +243,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">31 行 × 3 列</span></p>
 </div>
 </div>
-<p>上一篇把查到的内容 <span class="mi">C</span> 和座位 <span class="mi">p</span> 拼成三格资料卡 <span class="mi">X＝[C,p]</span>（31×3）；逐格相加的 <span class="mi">C＋P</span> 是另一条不增格子的备选线。这一篇更新 <span class="mi">X</span> 的内容两格，第三格座位保持不变，起始向量 <span class="mi">E</span>、查出的 <span class="mi">C</span> 和座位 <span class="mi">p</span> 的来历照旧。</p>
+<p>这一篇为了逐格传递，临时把查到的内容 <span class="mi">C</span> 和座位 <span class="mi">p</span> 分成三列 <span class="mi">X＝[C,p]</span>（31×3），只更新内容两格，第三格座位保持不变；不写入、直接读行号，以及逐格相加的 <span class="mi">C＋P</span>，是另外两条还没在同一道题上算总账的路线。起始向量 <span class="mi">E</span>、查出的 <span class="mi">C</span> 和座位 <span class="mi">p</span> 的来历照旧。</p>
 
 <h3>发现三：位置不被传递，却能决定“传多少”</h3>
 <p>先把规矩说在前头：交换的是<strong>谁坐到哪个位置上</strong>，第 28、29 这两个座位号本身不动。内容向量跟着词走，座位牌留在原地——这是第 3 篇就定下的。</p>
@@ -305,7 +305,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>在这套三格手算里，邻居只传内容两格，当前座位照旧。等权会抹平两位邻居的先后；给远近不同的比例，取回的内容就有机会跟着变。</p><p>下一篇接着看：各占多少比例怎样定，以及怎样找到更远的线索。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>在这套临时分三列的手算里，邻居只传内容两格，行号负责找到人，当前座位照旧。等权会抹平两位邻居的先后；给远近不同的比例，取回的内容就有机会跟着变。行号、相加、三格在同一道讲/读和换序题上各配读法、数格子和步骤的总账，还没有统一算，留到下一步比较。</p><p>下一篇接着看：各占多少比例怎样定，以及怎样找到更远的线索。</p></div><nav class="nav-bar">
 <a href="chapter-03.html">← 第 3 篇</a>
 <a href="chapter-05.html">第 5 篇 →</a>
 </nav>
@@ -337,7 +337,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261206-r19"></script>
+<script src="../js/chapter-lineage.js?v=20261207-r23"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>
