@@ -41,7 +41,7 @@ for (let n = 1; n <= 18; n += 1) {
   const text = plain(outside);
 
   if (!html.includes('reading-mode.js?v=')) failures.push(`${n}: missing reading-mode script`);
-  if (!html.includes('css/style.css?v=20261205-r13-1')) failures.push(`${n}: missing current style version`);
+  if (!html.includes('css/style.css?v=20261207-nav1')) failures.push(`${n}: missing current style version`);
   if (/<details\b[^>]*\bopen\b/i.test(html)) failures.push(`${n}: a details block is open on first load`);
 
   if (n === 3) {
@@ -72,8 +72,15 @@ for (let n = 1; n <= 18; n += 1) {
       failures.push('3: sum/square deep dive should be collapsed after the write-mainline');
     }
   }
-  if (n === 4 && !/href="chapter-05\.html"[^>]*>[^<]*第\s*5\s*篇/.test(outside)) {
-    failures.push('4: chapter 5 continuation must stay outside collapsed experiment');
+  if (n < 18) {
+    const nextFile = `chapter-${String(n + 1).padStart(2, '0')}.html`;
+    const nextLinks = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>/gi)]
+      .filter(([, href]) => href.split(/[?#]/)[0].replace(/^\.\//, '') === nextFile);
+    const navBars = html.match(/<nav\b[^>]*class="nav-bar"[^>]*>[\s\S]*?<\/nav>/gi) || [];
+    const footerNav = navBars[navBars.length - 1];
+    if (nextLinks.length !== 1 || !footerNav?.includes(nextLinks[0][0])) {
+      failures.push(`${n}: expected exactly one link to ${nextFile}, in the footer navigation`);
+    }
   }
   if (n === 6 && !text.includes('[1,0]·[4,0]=1×4+0×0=4')) {
     failures.push('6: dot-product motivation equation must stay on main path');
@@ -106,4 +113,4 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
-console.log('reading-mode static assertions passed: 18 chapters, main-path exceptions, persistence and anchor expansion');
+console.log('reading-mode static assertions passed: 18 chapters, main-path exceptions, single footer continuation, persistence and anchor expansion');

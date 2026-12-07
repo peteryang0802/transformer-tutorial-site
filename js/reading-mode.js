@@ -129,19 +129,6 @@
 
     var navBars = document.querySelectorAll('nav.nav-bar');
     var nav = navBars.length ? navBars[navBars.length - 1] : null;
-    var links = nav ? nav.querySelectorAll('a[href]') : [];
-    var next = links.length ? links[links.length - 1] : null;
-    if (next && !summary.querySelector('.reading-next-link')) {
-      var row = document.createElement('p');
-      row.className = 'reading-next-row';
-      var a = document.createElement('a');
-      a.className = 'run-btn reading-next-link';
-      a.href = next.getAttribute('href');
-      a.textContent = next.textContent.trim() || '继续';
-      row.appendChild(a);
-      summary.appendChild(row);
-    }
-
     if (nav) {
       var hasExploreContent = false;
       var node = summary.nextElementSibling;
