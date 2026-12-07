@@ -44,9 +44,9 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 先取前面两个，各参考一半</h2>
-<p>两个词取来的是两组数，得先合成一组，才能加进“故事”这一行。怎么合并不只有一种办法：直接相加、只取最近的一个、给两组数分个比例，都算得下去。</p>
-<p>上一篇结尾提到的“平均”，是最省事的一种分法：两个各占一半，逐格相加再除以 2。这样数值不会光因为相加的词变多就一直涨；不除 2、直接求和也成立，只是整体尺度不同，并不是非除不可。</p>
-<p>这一步先不分远近，也只取前面两个词，方便手算。往前只看已经写出的词，因为接着写一句话时，后面的词还看不到。</p>
+<p>第 3 篇给了我们一个办法：想让座位影响一个词，就把座位写成两格数，再逐格加到词的向量上。这次借用同一个办法。<strong>先算出新线索带来的改变量，再把它逐格加回当前词的向量。</strong> 这回线索来自两个邻居，要先把两份数合成一份。</p>
+<p>只取最近的“这个”，会漏掉“讲”换成“读”的变化。两个词都取，可以逐格相加。这里先让两个词各贡献一半，所以加完再除以 2。这样，两份一样的内容合起来，还是原来的数。直接求和也能试，算出的改变量会是平均值的两倍。</p>
+<p>先只取前面两个词，方便手算。接着写一句话时，后面的词还没写出来，所以这里只往前看。</p>
 <ul class="bullet-list">
 <li>前面只有一个 Token，就直接加它。</li>
 <li>排在最前面的，就照抄自己。</li>
@@ -340,7 +340,7 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-r23"></script>
+<script src="../js/chapter-lineage.js?v=20261207-line24"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>
