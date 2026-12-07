@@ -166,12 +166,6 @@
 </div>
 <p>这里 <span class="mi">p＝20</span> 是真实座位号，<span class="mi">P<sub>p</sub></span> 是第 <span class="mi">p</span> 个位置对应的向量。给每个位置安排的数字记号统称<strong>位置编码</strong>；写成一组向量 <span class="mi">P<sub>p</sub></span> 时，也叫<strong>位置向量</strong>。</p>
 <p>眼下只试第 3 位和第 20 位，先给它们两个不同的记号。逐格相加时，内容有两格，位置记号也写成两格。我们只让第二格变，约定 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。所以 <span class="mi">[1,2]＋[0,1]＝[1,3]</span>。</p>
-<details class="collapse math-card">
-<summary><span class="math-tag">抽象写法</span><span class="mi">X<sub>t,p</sub>＝f(E<sub>t</sub>,p)</span> 是什么意思？</summary>
-<div class="collapse-content">
-<p><span class="mi">E<sub>t</sub></span> 是 Token 原来的向量，<span class="mi">p</span> 是位置，<span class="mi">f</span> 是我们选的放法，<span class="mi">X<sub>t,p</sub></span> 是放完以后的结果。现在先有具体算法，这个式子只是把动作记下来。</p>
-</div>
-</details>
 <aside class="matrix-ledger" aria-label="新增位置记号">
   <p class="ml-title">这一步新增</p>
   <p class="ml-foot" style="margin:4px 0 0">位置记号 <b>P₃、P₂₀</b>：先定两个座位向量；完整位置表 P 还没排完。词表、E、C 还是开头那份，不重抄。</p>
@@ -243,25 +237,6 @@
 </script>
 </div></details>
 
-<details class="collapse math-card">
-<summary><span class="math-tag">选读 · 可跳过</span>位置影响了向量，还能把座位拆回来吗？</summary>
-<div class="collapse-content">
-<p>这一篇的考题只看“同一个词换座位，数字变不变”。这里顺带回答一个更进一步的问题：如果只收到加完的一组数，词和座位都未知，能不能把两者都拆回来？答案是不一定；但它不影响眼前这道题。</p>
-<p>用词的内容 <span class="mi">[a,b]</span>、座位号 <span class="mi">p</span>，只把座位号加到第二格：<span class="mi">X＝[a,b＋p]</span>。</p>
-<p>固定同一个词，<span class="mi">a、b</span> 不变；座位从 <span class="mi">p₁</span> 换到 <span class="mi">p₂</span>，第二格就变化 <span class="mi">p₂−p₁</span>。只要座位不同，向量就不同，“换座必变”对任意两个不同座位都成立。</p>
-<p>但词和座位都未知时，可能认不回。为了让两个结果正好相同，取小明在第 4 位、故事在第 3 位：</p>
-<div class="table-scroll"><table>
-<thead><tr><th>词</th><th>原向量</th><th>座位</th><th>加完</th></tr></thead>
-<tbody>
-<tr><td>小明</td><td>[1,0]</td><td>4</td><td>[1,4]</td></tr>
-<tr><td>故事</td><td>[1,1]</td><td>3</td><td>[1,4]</td></tr>
-</tbody>
-</table></div>
-<p>单看 <span class="mi">[1,4]</span>，无法知道是哪一个词坐在哪儿。可一旦知道原词的第二格 <span class="mi">b</span>，仍能用 <span class="mi">p＝X₂−b</span> 把座位读回来。</p>
-<p>所以“固定词、只换座位能不能看到变化”和“词、座都未知，只看结果能不能把两者都认回来”是两个不同的问题。同一个办法能通过第一问、通不过第二问。后一问要等真出现“只传一行、还要还原”的步骤时才需要专门处理；数值打包里的范围和间隔约定，就是为这种还原准备的。</p>
-</div>
-</details>
-
 <div id="soft-3"></div>
 </section>
 
@@ -294,13 +269,6 @@
 <p>能读到行号时，先用行号。只传向量时，<strong>先试方案 4「逐格相加」</strong>。它只占两格，内容全为 0 时，换座仍会改变结果。这里验了两个座位。要区分 31 个位置，就给每个位置一个不同的码。同一个词换座，向量的变化就是两个位置码的差。</p>
 <p>三格 <span class="mi">[a,b,p]</span> 能直接取出座位号，先留作备选。眼下只需让换座改变向量，多加一格用不上。</p>
 <details class="collapse math-card">
-<summary><span class="math-tag">选读 · 可跳过</span>数值打包的范围和间隔，是为以后拆回准备的</summary>
-<div class="collapse-content">
-<p>还有一种把座位压进第一格的写法 <span class="mi">X₁＝a＋Kp</span>，每个词仍按两格算。只要内容 <span class="mi">a</span> 是整数、<span class="mi">0≤a&lt;K</span>、座位号 <span class="mi">p</span> 是整数、运算不丢精度，<span class="mi">a</span> 就是除以 <span class="mi">K</span> 的余数，再由 <span class="mi">p＝(X₁−a)/K</span> 拆回座位。这些约定主要服务于“以后要从一个数拆回座位”；当前这道只看换座变化的题用不上，所以不放进主对比。</p>
-</div>
-</details>
-
-<details class="collapse math-card">
 <summary><span class="math-tag">选读细账 · 可跳过</span>尺度、格数、零向量和高维向量</summary>
 <div class="collapse-content">
 <p>妹妹的起始向量是 [1,2]。直接乘真实编号时，位置越靠后，原数被放得越大：</p>
@@ -331,59 +299,14 @@
 </div>
 </details>
 
-<details class="collapse math-card">
-<summary><span class="math-tag">拓展 · 再往远想</span>三个还没有回答的位置问题</summary>
-<div class="collapse-content">
-<p><strong>1. 把位置编号除以句子长度，不就得到 0 到 1 之间的数吗？为什么还需要更复杂的位置表示？</strong></p>
-<p>同一个绝对位置在不同长度的句子里会得到不同比例；而且生成句子时，最终长度可能一开始并不知道。这个办法能用，但不是没有新问题。</p>
-<p><strong>2. 如果原始向量有几千维，多拼一个位置编号只增加很小的比例，还需要为了省格子选择相加吗？</strong></p>
-<p>这时存储和手算负担都会变化。工程选择要看真实维度、读取方式和任务效果，不能把两维玩具里的成本比例直接搬到大向量上。</p>
-<p><strong>3. 如果两个 Token 真正发生关系时，可以直接计算它们相隔多远，还需要提前把位置写进每一行吗？</strong></p>
-<p>这是另一条值得保留的路线：位置不一定在查词那会儿就加进每一行；也可以等后面真要计算两个词的关系时，再把它们之间的距离拿出来用。这个问题先留着，等后面要在两个词之间算距离时再回来。</p>
-</div>
-</details>
 <div id="soft-4"></div>
 </section>
 
 <section class="station" data-station-index="4" id="station-4">
 <h2>5. 什么题要分清先后？</h2>
 <p>只问一句话里有没有“书”，把词打乱也能找。要回答谁把书借出去，就得看两个名字在“借给”的哪一边。</p>
-<aside class="transfer-card">
-  <span class="qlabel">迁移题</span>
-  <h3>同一袋词，两种问法</h3>
-  <p>只问“这句话有没有提到书”，一袋打乱的词可能就够。换成“谁把书借出去了”，“小明把书借给妹妹”和“妹妹把书借给小明”用的是同一批词，打乱以后输入完全一样，正确答案却一个是小明、一个是妹妹。</p>
-  <p>要分辨谁借出、谁借到，可以读两个人的行号，判断谁在“借给”前面、谁在后面。也可以把顺序写进向量，等计算时再用。只数两个人相隔几格，换了先后仍可能得到同一个距离。</p>
-  <p>再一般化一点：如果所有位置都加同一个向量，后面只拿到一袋打乱的词，哪些任务还能完成？哪些必须知道谁在谁前面？各举一个句子。</p>
-  <textarea data-save="ch03-position" placeholder="先写你的判断，再各举一个句子例子。"></textarea>
-  <div class="save-note"></div>
-  <details><summary>卡住了，展开一个思考方向</summary><p>借书对照就是例子：词没有变，变的是先后和谁挨着谁。把同一袋词交给只数词的算法，两句话就成了同一份输入；“这句话在谈书还是谈颜色”这类题，词本身可能已经够用，不一定需要顺序。</p></details>
-</aside>
 <div id="soft-5"></div>
 </section>
-
-<details class="collapse challenge-card">
-<summary><span class="math-tag">课后挑战</span>三个可以继续推演的问题</summary>
-<div class="collapse-content">
-<ol class="bullet-list">
-<li>如果起始向量和位置向量都可以自由设计，能不能让加法达到和拼接一样的信息保留效果？需要满足什么条件？</li>
-<li>如果把所有位置向量都放大 100 倍，重复可能减少；模型就一定更容易理解句子吗？位置太醒目时，原来的内容会怎样？</li>
-<li>给相加路线自由选择读法，它会在哪道新题上真正输给拼接？比的时候条件要对等：向量换成相加的，后面的算法和读法也允许跟着重新设计；不能把专为三格资料卡写的算法照抄过去，再拿失败判它出局。</li>
-</ol>
-<p>先把猜想和反例写下来。第二题可以先记着这个疑问：位置放得太大，会不会把词本身的内容盖住。等后面算到“该重点看哪个词”（也就是注意力）时，再回来验证。</p>
-<textarea data-save="ch03-three-challenges" placeholder="任选一题，写下你的猜想、例子或还卡在哪里。" style="width:100%;min-height:96px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
-<details class="collapse math-card">
-<summary><span class="math-tag">自评清单</span>写完对照：你的答案有没有这三样</summary>
-<div class="collapse-content">
-<ul class="bullet-list">
-<li>有没有举出具体的词和位置，而不是只说“会重复”？</li>
-<li>有没有说清要区分的是哪两种组合，或者要保留的是什么信息？</li>
-<li>有没有写出这条规则成立的条件（比如范围、间隔、精度），以及不满足时会怎样？</li>
-</ul>
-<p>三条都有，猜想才算落到了可以检验的程度；缺哪一条，就补一个具体例子。</p>
-</div>
-</details>
-</div>
-</details>
 
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p>
 <p>能查到行号，就直接用。只传向量，又想让位置跟着走，可以先把位置码逐格加进去。位置码一变，同一个词的向量也会跟着变。</p>
