@@ -57,9 +57,9 @@ for (let n = 1; n <= 18; n += 1) {
     if (text.includes('能不能让六组结果都不同')) {
       failures.push('3: six-row collision challenge should stay off the main path');
     }
-    // 第3篇只做写入验证：行号优先、只传向量先试加法；
-    // 用最小构造说明“无法唯一拆回”不影响“换座必变”，并保留整题视角。
-    for (const needle of ['先用行号', '先试方案4', '唯一拆回', '整道题']) {
+    // 第3篇节奏：第2节出办法、第3节检查、第4节一张取舍表当场选型；
+    // 行号优先、只传向量先试加法。反推完整证明在选读折叠，不占主线。
+    for (const needle of ['先用行号', '先试方案4', '这一步的取舍']) {
       if (!text.includes(needle)) {
         failures.push(`3: main-path decision missing「${needle}」`);
       }
