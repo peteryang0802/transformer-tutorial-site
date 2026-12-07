@@ -63,7 +63,7 @@
 <div id="s1Guess"></div>
 <p>在这个假设下，第二回分数没变，它仍做同一个选择，把“妹妹”排第一。</p>
 <p>可这回收书的是小明，这就答错了。</p>
-<p>这就是第 3 篇说的底线。在还没接原句、也没有别的顺序线索时，两句只给同一个回答前缀，就分不开。得让原句里的区别进入回答的计算。</p>
+<p>这里也能用第 3 篇的检查办法：先看两回实际拿到的数能不能区分。在还没接原句、也没有别的顺序线索时，两句只给同一个回答前缀，就分不开。得让原句里的区别进入回答的计算。</p>
 </section>
 <!-- ===== 第 3 站 ===== -->
 <section class="station" data-station-index="2" id="station-2">
@@ -76,11 +76,13 @@
 </ul>
 <p>从一份文字发问、到另一份文字里找资料，叫<strong>交叉注意力</strong>。</p>
 <p>这一层先做带掩码的自注意力、加回、归一化，再从得到的回答表示算 <span class="mi">Q</span>。回查、加回并归一化后，再进本层的 FFN。回答堆成多层时，每层都用自己的矩阵从同一份 <span class="mi">memory</span> 算 <span class="mi">K</span> 和 <span class="mi">V</span>。</p>
-<details class="collapse math-card">
-<summary><span class="math-tag">接回第3篇</span> 原句行号换了，回查还认得出顺序吗？</summary>
+<details class="collapse math-card" id="order-without-extra-slot">
+<summary><span class="math-tag">接回第 4 篇</span>不把行号写进向量，还能分清换序吗？</summary>
 <div class="collapse-content">
 <p>如果编码器没有顺序线索，对调两个人名，资料表只会把相应的行换位。回查如果也不用源行号或相对位置，同一个 <span class="mi">Q</span> 算出的分数、权重就会与对应的 <span class="mi">V</span> 一起换位。两张表的行序不同，加权求和却相同。</p>
 <p>这一次，原句已经接进来了，区别消失在回查的汇总里。第 18 篇会在整机上把原句的位置提示关掉，看看下一步收到的数会怎样。</p>
+<p>再试第 4 篇那两句。两个人的内容向量仍是两格。从表上看“借给”的左右，右边的人给 1 分，左边的人给 −1 分。换成比例，右边约占 88%。原句右边是妹妹，对调后右边是小明。把整张表的行号一起加 100，两回选的人照旧。</p>
+<p>这两道题，只在取用时看前后就够了。换成更复杂的句子，还要检验这条办法能不能找准人。</p>
 </div>
 </details>
 <p class="tip-text">下面只用三行、每行两格，数值由我们指定。匹配分跟着词走，座位提示只加到第 20 位的 <span class="mi">V</span> 的第二格。一般情况下，位置也可以经投影影响 <span class="mi">K</span> 和 <span class="mi">V</span> 的多个格子。</p>
@@ -479,7 +481,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-line24"></script>
+<script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

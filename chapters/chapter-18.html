@@ -24,12 +24,12 @@
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 四个数，怎么给词表打分</h2>
 <p>词表有 27 个普通 Token 和一个起始符〈起〉。给每项分配一列系数。“了”的四个数跟这一列做点积，再加上该项的偏置，就得到它的分数。</p>
-<p>这台模型每行 <span class="mi">d＝4</span>，词表 <span class="mi">|𝒱|＝28</span>。打分矩阵 <span class="mi">W<sub>out</sub></span> 是 4×28，偏置 <span class="mi">b<sub>out</sub></span> 有 28 项。先随机填好这两张系数表，固定下来跑一回。</p>
+<p>这台模型每行 <span class="mi">d＝4</span>，词表 <span class="mi">|𝒱|＝28</span>。打分矩阵 <span class="mi">W<sub>out</sub></span> 是 4×28，偏置 <span class="mi">b<sub>out</sub></span> 有 28 项。先随机填好打分矩阵，偏置从 0 开始。固定它们跑一回。</p>
 <div class="formula">
 <span class="mi">p</span> = softmax(<span class="mi">yW<sub>out</sub></span> + <span class="mi">b<sub>out</sub></span>)
         </div>
 <p>公式里的 <span class="mi">y</span> 是回答最后一行，<span class="mi">p</span> 是 softmax 算出的概率。28 项概率合计为 100%。实验台只列能选的普通 Token，〈起〉那份概率没有列出来，所以这 27 项可能加不到 100%。</p>
-<p class="tip-text"><strong>这台实验机用哪个入口？</strong>前面逐格传递的手算用三列资料卡，可以按格取数。这台整机走第 3 篇保留的同维相加路线。后面的矩阵直接用相加得到的整行。毕业实验室会把两个入口都跑一遍。</p>
+<p class="tip-text"><strong>这台实验机用哪个入口？</strong>第 4 篇先用两格内容，从表上读行号。这台整机试第 3 篇的另一条路线，同维相加。后面的矩阵直接用相加得到的整行。毕业实验室还会试三格拼接的思路和关闭位置提示的对照。</p>
 <details class="collapse math-card">
 <summary>对照代码 · 整机的形状和符号</summary>
 <div class="collapse-content">
@@ -144,7 +144,7 @@
 <p>清零后，这台机器没有其他读取原句顺序的地方。交换人物只让资料行和对应权重一起换位，回查的加权和相同。同一段回答前缀走到底，输出表收到的是同一个向量。两句会选同一个词，具体选谁还得用这张输出表来算。</p>
 </div>
 </details>
-<p>清零后，两句分数相同，机器又分不清小明和妹妹。</p>
+<p>清零后，两句分数相同，机器又分不清小明和妹妹谁是这次的收书人。<a href="chapter-17.html#order-without-extra-slot">第 17 篇的小题</a>展示了另一条路。词向量里省去行号，取用时仍从表上分清谁在前、谁在后。本篇整机还没跑这条路线。</p>
 <div class="bridge-card" style="margin:18px 0">
 <p class="bridge-title">毕业实验室：把这台机器放到六条岔路上</p>
 <p>清零实验只是第一站。独立毕业页《如果我们当初走了另一条路？》把拼接、相加、无位置三个入口摆到一起。</p>
@@ -154,7 +154,7 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">毕业对照二</span> 删掉“蓝色”后，答错是因为颜色，还是因为座位移动？</summary>
 <div class="collapse-content">
-<p>四个入口使用同一套校准参数，回答前缀都是“书借给了”。编号和下方完整生成实验台的 A/B/C 按钮一致；D 是“删词但保留原座位”的对照，数值来自同参数的离线复算。</p>
+<p>四个入口使用同一套校准参数，回答前缀都是“书借给了”。下方完整生成实验台可以切换 A、B、C、D。D 删掉同一个词，其余词沿用原座位。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>入口</th><th>怎样处理原句</th><th>妹妹得分</th><th>小明得分</th><th>首选</th></tr></thead>
@@ -231,7 +231,7 @@
 <table class="card-table compare-table">
 <thead><tr><th>要解决的事</th><th>我们在平行世界的办法</th><th>2017 原版</th><th>后来的其他办法（举例）</th></tr></thead>
 <tbody>
-<tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇并列了几种放法：能读行号就先不写入，只传一行向量时先试逐格相加 <span class="mi">C＋P</span>，拼座位 <span class="mi">[a,b,p]</span> 是能直接按格取的备选；第 4 篇起的手算为逐格传递常用三列。本篇完整实验机走同维相加 <span class="mi">C＋P</span>（代码写作 <code>E[ids]＋P</code>）。几种入口都能提供位置信息。要比谁更合适，得允许各自用合适的读法和参数，再在相同任务上检验。</td><td data-label="🔵 2017 原版">用同维的正弦、余弦位置编码与词向量相加。论文也对照了可学习的位置编码；训练目标在输出端</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
+<tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇并列了几种放法：能读行号就先不写入，只传一行向量时先试逐格相加 <span class="mi">C＋P</span>，拼座位 <span class="mi">[a,b,p]</span> 是能直接按格取的备选；第 4 篇的手算只用两格内容，行号从表上读取。本篇完整实验机走同维相加 <span class="mi">C＋P</span>（代码写作 <code>E[ids]＋P</code>）。几种入口都能提供位置信息。要比谁更合适，得允许各自用合适的读法和参数，再在相同任务上检验。</td><td data-label="🔵 2017 原版">用同维的正弦、余弦位置编码与词向量相加。论文也对照了可学习的位置编码；训练目标在输出端</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
 <tr><td>去哪找资料</td><td data-label="🟢 我们的平行世界">内容点积加 softmax；也试过只看距离的 <span class="mi">1/(1+|i-j|)</span> 和距离偏置，作为正式竞争路线</td><td data-label="🔵 2017 原版">缩放点积 <span class="mi">Q/K/V</span>，多头并行</td><td data-label="🟣 后来的办法">稀疏注意力、分组查询、线性注意力等，为长句和成本做取舍</td></tr>
 <tr><td>旧信息要不要留</td><td data-label="🟢 我们的平行世界">先把加回当成“不被本轮覆盖”的保留通道；训练上的好处留到第二册</td><td data-label="🔵 2017 原版">残差连接加层归一化</td><td data-label="🟣 后来的办法">Pre-Norm、Post-Norm 等不同摆放，以及别的归一化方式</td></tr>
 <tr><td>尺度怎么稳</td><td data-label="🟢 我们的平行世界">用独立波动相加解释 <span class="mi">√d<sub>k</sub></span>，配合层归一化；承认这是工程选择、不是唯一解</td><td data-label="🔵 2017 原版">除以 <span class="mi">√d<sub>k</sub></span>，使用 LayerNorm</td><td data-label="🟣 后来的办法">RMSNorm 等更省的归一化和不同缩放做法</td></tr>
@@ -251,6 +251,7 @@
 </ul>
 <p>我们在平行世界里沿这条路线搭出的各个部件，能在这张图上一一找到对应。</p>
 <p>最后，用“了”的四个数让电脑接出“书借给了妹妹。”，从数字到词，每一步都能翻回去重算。</p>
+<p class="tip-text">下面用四个候选和预设分数展示接词步骤。要核对上面的实际分数，用完整生成实验台。</p>
 <div class="demo-card" data-chapter="18" data-station="3" id="autoregressiveDemo"></div>
 <p>动手接完，再看静态图：同一张表怎么把两句都接完。</p>
 <figure class="tutorial-figure">
@@ -350,7 +351,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-line24"></script>
+<script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

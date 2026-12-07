@@ -27,7 +27,7 @@
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 一条乘加，能算对四种情况吗</h2>
 <p>电脑要写“妈妈买的蓝封面书”，得说的是同一本书。</p>
-<p>先把两条线索分开：</p>
+<p>先另给两条线索各填一格，单独试这道判断题：</p>
 <ul class="bullet-list">
 <li><span class="mi">a</span>：是不是妈妈买的。</li>
 <li><span class="mi">b</span>：是不是蓝封面。</li>
@@ -133,7 +133,7 @@
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 回到整句：这就是 FFN</h2>
-<p>取“书”更新后的四格做输入。第一次乘加算出 <span class="mi">m</span> 个中间数，再逐格过 ReLU。第二次乘加算回四格，给原行的每一格一个改变量。这套接法叫<strong>前馈网络</strong>（FFN）。</p>
+<p>上面的两个 0/1 是为判断题另设的数字。整机里，先把“书”更新后的四格做一次整理，下一篇会算这一步。FFN 取整理后的四格做输入。第一次乘加算出 <span class="mi">m</span> 个中间数，再逐格过 ReLU。第二次乘加算回四格，给原行的每一格一个改变量。这套接法叫<strong>前馈网络</strong>（FFN）。</p>
 <p>31 个位置各算自己那一行，共用同一套参数。<span class="mi">W<sub>1</sub></span> 是 <strong>4×m</strong>，把 <strong>1×4</strong> 变成 <strong>1×m</strong>；<span class="mi">W<sub>2</sub></span> 是 <strong>m×4</strong>，把结果变回 <strong>1×4</strong>。偏置 <span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span> 是乘完后逐格加上的一行数，分别是 <strong>1×m</strong> 和 <strong>1×4</strong>。第 18 篇取 <span class="mi">m＝8</span>，也可以试别的中间宽度。</p>
 <p>照上一篇的办法，FFN 算出的改变量再逐格加回它收到的那一行。加完仍四格，交给下一轮。</p>
 <div class="formula">
@@ -189,7 +189,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-line24"></script>
+<script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

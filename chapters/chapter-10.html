@@ -22,9 +22,9 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 新题旧题，能不能一起过</h2>
-<p>先把五道题摆在一起：</p>
+<p>先用五道小题试算。第 6 篇先只留“妹妹”和“封面”两个候选，完整题组随后再验。</p>
 <ul class="bullet-list">
-<li>旧题 2 道：第 6 篇的“她”“蓝色”。</li>
+<li>旧题 2 道：在这两个候选里给“她”和“蓝色”找答案。</li>
 <li>新题 3 道：第 8 篇的“小明”“借给”“妹妹”。</li>
 </ul>
 <p>每试一个新办法，就拿这五道一起查。</p>
@@ -42,19 +42,20 @@
 <p>内容表 <span class="mi">C＝E[ids]</span> 有 31 行、每行两格。把 <span class="mi">C</span> 右乘 <span class="mi">2×2</span> 的 <span class="mi">W<sub>K</sub></span>，得到 <span class="mi">K＝CW<sub>K</sub></span>，结果仍是 <span class="mi">31×2</span>。</p>
 <aside class="bridge-card">
 <h3>三格资料卡进同一张矩阵：内容和位置分块</h3>
-<p>前面逐格传递的手算用三列 <span class="mi">[a,b,p]</span>，可以直接取内容和座位。现在把这三格送进同一张矩阵，看看能不能既用内容，也用座位。</p>
+<p>第 4 篇用两格内容，另从表上读行号。这里试第 3 篇留下的备选 <span class="mi">[a,b,p]</span>，把内容和座位送进同一张矩阵。</p>
 <p>三格都交给线性层时，把系数矩阵按“两格内容、一格位置”切成两块：内容块 <span class="mi">W<sub>E</sub></span> 和位置行 <span class="mi">w<sub>p</sub></span>。于是一行是</p>
 <div class="formula">[a,b,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ [a,b]W<sub>E</sub> ＋ p w<sub>p</sub></div>
 <p>按“一行乘一张表”的约定把形状对齐。一行 <span class="mi">[a,b,p]</span> 是 <strong>1×3</strong>；内容块 <span class="mi">W<sub>E</sub></span> 是 <strong>2×2</strong>，位置行 <span class="mi">w<sub>p</sub></span> 是 <strong>1×2</strong>，上下叠成的分块矩阵 <span class="mi">[W<sub>E</sub>;w<sub>p</sub>]</span> 是 <strong>3×2</strong>；乘完仍是一行两格，即 <strong>1×2</strong>。</p>
 <p>整句 31 行叠起来，<span class="mi">[C,p]</span> 是 <strong>31×3</strong>，结果 <span class="mi">CW<sub>E</sub>＋p w<sub>p</sub></span> 是 <strong>31×2</strong>。</p>
 <p>拿矩阵把一组数换算成另一组数，这里叫<strong>投影</strong>。三格投成两格时，每个结果格都可以同时用到内容和座位。若要更多输出，在矩阵里多放几列就行。</p>
 <div class="formula">[C,p][ W<sub>E</sub> ; w<sub>p</sub> ] ＝ CW<sub>E</sub> ＋ p w<sub>p</sub></div>
+<p>右边也能直接算。先投影两格内容，再从表上另取行号 <span class="mi">p</span>，算出它的贡献后加进去。两边结果一样，所以这一步也可以省掉输入向量的第三格。</p>
 <p>第 3 篇还试过逐格加 <span class="mi">C＋P</span>。先把座位号 <span class="mi">p</span> 编成与 <span class="mi">C</span> 同维的 <span class="mi">P</span>，两张表相加，再用同一张 <span class="mi">W</span> 投影。按乘法分配律可得：</p>
 <div class="formula">(C＋P)W ＝ CW ＋ PW</div>
 <p>若两条路用同样的内容和位置特征，分开投影可以各用一套系数，先相加再投影则共用一套。具体算出的数要看特征和系数。</p>
 <p>只接座位号 <span class="mi">p</span> 时，一次线性投影给出的位置项是 <span class="mi">p w<sub>p</sub></span>，只能随座位号成正比。</p>
 <p>假设另一个平行世界想让第 1、2、3 个位置分别带上 <span class="mi">[1,0]、[4,0]、[9,0]</span> 这样的平方特征。单个 <span class="mi">p</span> 乘一个固定系数生不出 <span class="mi">p²</span>；得先把 <span class="mi">p²</span> 算出来，作为额外特征拼进去（比如拼成 <span class="mi">[p,p²]</span>）。</p>
-<p>数值打包也能接进线性计算。比如第 3 篇把第一格写成 <span class="mi">a＋100r</span>，直接乘权重时，<span class="mi">a</span> 和 <span class="mi">100r</span> 共用这一格的系数。若这道题确实需要分开调，可以按原来的取整规则拆回再乘，前提是打包的范围和精度仍成立。</p>
+<p>数值打包也能接进线性计算。第 3 篇用 <span class="mi">a＋Kp</span> 把内容和行号压进第一格。这里把打包间隔改记为 <span class="mi">M</span>，避免和键 <span class="mi">K</span> 混淆。直接投影时，<span class="mi">a</span> 和 <span class="mi">Mp</span> 共用这一格的系数。若这道题确实需要分开调，可以按原来的取整规则拆回再乘，前提是打包的范围和精度仍成立。</p>
 <p>拿第 4 篇的“只传内容”做同一小题。拼接直接取内容格。打包在约定范围内先拆包，再取内容。相加也可以做：如果允许按行号查位置表，就用 <span class="mi">(C＋P)−P</span> 取回内容。比较开销时，要把查表和拆包也算进去。</p>
 <p>这一步比的是各条路怎样拿到内容。若要比谁更会答新题，再给各条路同一批题、同样的可用线索，让它们用各自合适的读法。</p>
 <details class="collapse math-card">
@@ -96,7 +97,7 @@
 <li>问“蓝色”：封面 4、小明也是 4，<strong>平局</strong>，没有唯一最高，这一关不过。</li>
 </ul>
 <p>原来的矩阵通过了五道两两比较。把候选放全后，“蓝色”这道就过不了。</p>
-<p>再把第 6 篇三道三选一和第 8 篇三道互查合成 6 道严格关系，扩大系数范围重新逐个搜：</p>
+<p>再把第 6 篇三道三选一和第 8 篇三道互查合成六题。每题都要求正确候选独占第一。扩大系数范围再搜：</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>系数范围</th><th>候选总数</th><th>6 道全过的个数</th></tr></thead>
@@ -198,7 +199,7 @@
     <li class="ml-item ml-e"><b>W<sub>K</sub></b><span>2×2；所有位置共用的键系数，本篇筛选出的那张</span></li>
     <li class="ml-item ml-v"><b>K＝CW<sub>K</sub></b><span>31×2；每行算出一个键</span></li>
     <li class="ml-item ml-e"><b>W<sub>Q</sub>、W<sub>V</sub></b><span>各 2×2；Q、V 也各是 31×2</span></li>
-    <li class="ml-item ml-v"><b>[C,p]</b><span>31×3；C 是本句内容 31×2（C＝E[ids]），p 是座位号列 31×1，第 4 篇起逐格传递用的资料卡；起始向量 E 为 27×2</span></li>
+    <li class="ml-item ml-v"><b>[C,p]</b><span>31×3；C 是本句内容 31×2（C＝E[ids]），p 是座位号列 31×1，这里把第 3 篇的拼接备选拿来投影；起始向量 E 为 27×2</span></li>
     <li class="ml-item ml-e"><b>[W<sub>E</sub>; w<sub>p</sub>]</b><span>3×2；W<sub>E</sub> 为 2×2 内容块，w<sub>p</sub> 为 1×2 位置行</span></li>
     <li class="ml-item ml-v"><b>CW<sub>E</sub>＋p w<sub>p</sub></b><span>31×2；三格一起投影后的结果（W<sub>E</sub> 是内容块系数）</span></li>
     <li class="ml-item ml-v"><b>C、P（加法路线）</b><span>各 31×d，本篇 d＝2；P 是编码后的位置向量，不是原始座位号 p</span></li>
@@ -235,7 +236,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-line24"></script>
+<script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

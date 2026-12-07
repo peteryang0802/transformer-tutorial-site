@@ -41,9 +41,9 @@
 </table>
 </div>
 <p>在同一批候选里，只看距离，两次排名也一样。要让排名跟着问题变，可以把“他”或“她”的内容也交给打分规则。</p>
-<p>先试一个能手算的办法：让当前词带一组查询数字，与候选的对应内容格相乘，再把乘积加起来。位置号暂时留在第三格。</p>
+<p>先试一个能手算的办法：让当前词带一组查询数字，与候选的对应内容格相乘，再把乘积加起来。行号留在表上。这次只拿两格内容来打分。</p>
 <details class="collapse math-card">
-<summary><span class="math-tag">为什么先不把座位号乘进去</span> 第三格的数太大，会把内容淹没</summary>
+<summary><span class="math-tag">如果把座位号也乘进去</span> 看看大行号怎样盖过内容分</summary>
 <div class="collapse-content">
 <p>假设当前查询的位置格是 10，封面的资料卡是 <span class="mi">[0,4,11]</span>、小明是 <span class="mi">[-4,0,20]</span>（这里的座位是为看尺度问题设的示意值）。如果三格原样相乘再相加：</p>
 <div class="formula">[0,1,10]·[0,4,11] ＝ 0＋4＋110 ＝ 114</div>
@@ -313,7 +313,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-line24"></script>
+<script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>

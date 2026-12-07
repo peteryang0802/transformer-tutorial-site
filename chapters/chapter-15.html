@@ -25,8 +25,8 @@
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用层归一化稳住数值尺度，并搭出编码器一层。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 12–15 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 数的大小，会让比例变多少</h2>
-<p>第 11 篇只把 <span class="mi">K</span> 放大 10 倍，“妹妹”的取用比例就从近三成降到几乎为零，名次却没变。现在先处理进投影前的向量：每一行的共同高低和起伏大小，能不能用同一把尺来读？</p>
+<h2>1. 两行的高低顺序一样，能不能用同一把尺？</h2>
+<p>注意力和 FFN 都会加回新数字。一行每格可能一起抬高，起伏也可能变大。如果这一步只想看哪几格高、哪几格低，能不能先把中心和尺度统一？</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -42,7 +42,7 @@
 <p>这两步叫<strong>标准化</strong>。手算时直接除以标准差，A、B 都得到 <span class="mi">[−1,−1,1,1]</span>。<span class="mi">C＝[0,2,0,2]</span> 的平均数、标准差和 A 一样，高低排得不同，标准化后仍分得开。</p>
 <p>实际计算时，在方差上加一个很小的正数 <span class="mi">ε</span> 再开根号，避免除以 0。</p>
 <p>回看第 13 篇的 <span class="mi">[1,1,1,1]</span>。一行全是同一个数，减完均值，每一格都是 0：</p>
-<div class="formula">标准化([c,c,c,c]) ＝ [0,0,0,0]</div>
+<div class="formula">标准化([c,c,c,c]) ＝ [0,0,0,0]（分母使用方差＋ε，再开根号）</div>
 <p>所以全 1、全 2、全 100 在这一步都会重合。改成 <span class="mi">[1,1,1,0]</span>，减完均值是 <span class="mi">[0.25,0.25,0.25,−0.75]</span>，能留下各格的差别。用下面的实验切换比较。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>动手复习：方差和标准差怎么算</summary>
@@ -71,13 +71,13 @@
 
 <details class="collapse math-card">
 <summary><span class="math-tag">先猜后看</span>LN 把输入整理好了，再把 W<sub>K</sub> 放大 10 倍，K 还会不会跟着大？</summary>
-<p>单看投影这一步。把进来的两格固定成 <span class="mi">X＝[1,1]</span>，初始 <span class="mi">W<sub>K</sub>＝[[1,0],[0,1]]</span>。只把这张矩阵放大 10 倍，先猜输出会怎样。</p>
+<p>单看投影这一步。把整理后送来的两格固定成 <span class="mi">X＝[−1,1]</span>，初始 <span class="mi">W<sub>K</sub>＝[[1,0],[0,1]]</span>。只把这张矩阵放大 10 倍，先猜输出会怎样。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>做法</th><th>W<sub>K</sub></th><th>K＝XW<sub>K</sub></th></tr></thead>
 <tbody>
-<tr><td>原样</td><td>[[1,0],[0,1]]</td><td>[1,1]</td></tr>
-<tr><td>W<sub>K</sub> 整体乘 10</td><td>[[10,0],[0,10]]</td><td>[10,10]</td></tr>
+<tr><td>原样</td><td>[[1,0],[0,1]]</td><td>[−1,1]</td></tr>
+<tr><td>W<sub>K</sub> 整体乘 10</td><td>[[10,0],[0,10]]</td><td>[−10,10]</td></tr>
 </tbody>
 </table>
 </div>
@@ -145,7 +145,7 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-line24"></script>
+<script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261205-read4"></script>
 </body>
 </html>
