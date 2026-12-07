@@ -165,8 +165,12 @@
 <p>对于一个句子、段落或者一大篇文章来说，某个 Token 所处的位置数字本身的价值，远不如这个句子、段落或者文章里所有其他 Token 的值。</p>
 </div>
 </details>
+<div id="soft-3"></div>
+</section>
+<section class="station" data-station-index="3" id="station-3">
+<h2>4. 如果有用的词离得更远呢？</h2>
+<p>我们目前只考虑了前面两个 Token。但是，如果有用的词在后面怎么办？比如“我爱你”和“我爱她”，这两个句子的差别海了去了，可差别全在“我”身后的“你”和“她”；对句首的“我”来说，它前面没有词，只往前看，就收不到身后的变化。再比如，有用的信息在前面更远的地方，又怎么办？</p>
 <aside id="apple-context">
-<p><strong>如果有用的词离得更远呢？</strong></p>
 <p>果篮｜里｜的｜<strong>苹果</strong><br>手机店｜里｜的｜<strong>苹果</strong></p>
 <p>回到各取一半的规则。每一轮所有词都读旧表，算完再一起换表。先猜第一轮两句的“苹果”会不会算出不同的数。</p>
 <details class="collapse math-card">
@@ -180,7 +184,7 @@
 </details>
 <p>能不能省掉接力，直接找到远处那条线索？</p>
 </aside>
-<div id="soft-3"></div>
+<div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p>
@@ -199,7 +203,7 @@
 <script>
         (function () {
             var chapterId = '04';
-            var totalStations = 3;
+            var totalStations = 4;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
             Chapter04Lab.mount(document.getElementById('ch04PassLab'));
             for (var i = 1; i <= totalStations; i++) {
