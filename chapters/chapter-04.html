@@ -31,7 +31,7 @@
 <h1 class="chapter-title">第 4 篇　让前面的词也参加计算</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>上一篇为了方便手算，先给每个位置做了一张三格资料卡。现在让前面的词传来线索，试试邻居的哪几格该传。</p>
+<p>上一篇先试了把位置加进内容格，也留了一条不写入、直接读行号的路；把内容和座位分成三列的资料卡，留到要逐格传递时再摆。这一篇让前面的词传来线索，先看传递的时候会发生什么。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的 Token 把该传的内容传进来，同时保住当前座位。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -39,7 +39,7 @@
 <p>只看句尾，把“讲”换成“读”。</p>
 <p>第 30 处还是“故事”。它查到的起始向量一样，位置也没变，所以只看自己这一行时，“故事”的向量纹丝不动。</p>
 <p>可前面都从讲故事改成读故事了，它还像戴着耳机，什么也没听见。</p>
-<p>按句子表的行号，取“故事”前面两张资料卡。找谁用的是行号，找到后传哪几格还没定。三格都传，会怎样？</p>
+<p>按句子表的行号，取“故事”前面两个词的数。找人这一步用的是行号；找到以后传哪些数、座位要不要跟着传，还没定。先把内容和座位分开摆，看看一起传会怎样。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -50,7 +50,7 @@
 <li>前面只有一个 Token，就直接加它。</li>
 <li>排在最前面的，就照抄自己。</li>
 </ul>
-<p>用“讲｜这个｜故事”算一次。它们在第 28、29、30 位，资料卡是：</p>
+<p>用“讲｜这个｜故事”算一次。为了看清每一格在传递时发生什么，这里把内容两格和座位分开列；座位也可以加在内容里，或者只留在行号上，先看分开摆时的算法。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Token</th><th>内容两格</th><th>座位</th><th>完整资料卡</th></tr></thead>
