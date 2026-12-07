@@ -22,6 +22,14 @@
 .ch04-note.ok{color:#15803d}
 .ch04-note.bad{color:#b91c1c}
 #ch04PassLab{margin:18px 0}
+.ch04-seat-note{font-size:13.5px;color:#64748b;margin:10px 0 0}
+.ch04-seats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.ch04-seat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:33px;padding:3px 7px 4px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;line-height:1.25}
+.ch04-seat .no{font-size:10.5px;color:#94a3b8;font-variant-numeric:tabular-nums}
+.ch04-seat .w{font-size:14px;color:#0f172a;white-space:nowrap}
+.ch04-seat.is-focus{border-color:#93c5fd;background:#eff6ff}
+.ch04-seat.is-focus .no{color:#2563eb}
+.ch04-seat.is-focus .w{font-weight:700;color:#1d4ed8}
 </style>
 </head>
 <body>
@@ -37,6 +45,38 @@
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. “讲”换成“读”，“故事”怎么没变</h2>
 <p>把句尾的“讲这个故事”改成“读这个故事”。“故事”仍在第 30 行，起始向量也一样。只看自己这一行，它怎么知道前面换了词？</p>
+<p class="ch04-seat-note">这句话后面会反复引用。完整的 31 个座位先放在这儿，蓝色的 28–30 是这一篇先算的三格。</p>
+<div class="ch04-seats" role="img" aria-label="全句 31 个 Token 及座位号：1 昨天，2 逗号，3 小明……30 故事，31 句号；28 讲、29 这个、30 故事高亮"><div class="ch04-seat"><span class="no">1</span><span class="w">昨天</span></div>
+<div class="ch04-seat"><span class="no">2</span><span class="w">，</span></div>
+<div class="ch04-seat"><span class="no">3</span><span class="w">小明</span></div>
+<div class="ch04-seat"><span class="no">4</span><span class="w">把</span></div>
+<div class="ch04-seat"><span class="no">5</span><span class="w">妈妈</span></div>
+<div class="ch04-seat"><span class="no">6</span><span class="w">买</span></div>
+<div class="ch04-seat"><span class="no">7</span><span class="w">的</span></div>
+<div class="ch04-seat"><span class="no">8</span><span class="w">那</span></div>
+<div class="ch04-seat"><span class="no">9</span><span class="w">本</span></div>
+<div class="ch04-seat"><span class="no">10</span><span class="w">蓝色</span></div>
+<div class="ch04-seat"><span class="no">11</span><span class="w">封面</span></div>
+<div class="ch04-seat"><span class="no">12</span><span class="w">的</span></div>
+<div class="ch04-seat"><span class="no">13</span><span class="w">故事</span></div>
+<div class="ch04-seat"><span class="no">14</span><span class="w">书</span></div>
+<div class="ch04-seat"><span class="no">15</span><span class="w">借给</span></div>
+<div class="ch04-seat"><span class="no">16</span><span class="w">了</span></div>
+<div class="ch04-seat"><span class="no">17</span><span class="w">住在</span></div>
+<div class="ch04-seat"><span class="no">18</span><span class="w">上海</span></div>
+<div class="ch04-seat"><span class="no">19</span><span class="w">的</span></div>
+<div class="ch04-seat"><span class="no">20</span><span class="w">妹妹</span></div>
+<div class="ch04-seat"><span class="no">21</span><span class="w">，</span></div>
+<div class="ch04-seat"><span class="no">22</span><span class="w">因为</span></div>
+<div class="ch04-seat"><span class="no">23</span><span class="w">她</span></div>
+<div class="ch04-seat"><span class="no">24</span><span class="w">下周</span></div>
+<div class="ch04-seat"><span class="no">25</span><span class="w">要</span></div>
+<div class="ch04-seat"><span class="no">26</span><span class="w">给</span></div>
+<div class="ch04-seat"><span class="no">27</span><span class="w">孩子</span></div>
+<div class="ch04-seat is-focus"><span class="no">28</span><span class="w">讲</span></div>
+<div class="ch04-seat is-focus"><span class="no">29</span><span class="w">这个</span></div>
+<div class="ch04-seat is-focus"><span class="no">30</span><span class="w">故事</span></div>
+<div class="ch04-seat"><span class="no">31</span><span class="w">。</span></div></div>
 <p>整张表都在手上，可以按行号找前面的词。只看前面一个词，“故事”能察觉哪儿变了吗？</p>
 <div id="soft-1"></div>
 </section>
