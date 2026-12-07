@@ -31,7 +31,7 @@
 <h1 class="chapter-title">第 4 篇　让前面的词也参加计算</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>上一篇摸索了怎么把位置信息放进当前 Token 的向量数字里，一共试了 4 种办法。要把向量直接往下传、又不增加格数，优先用逐格相加；行号能直接读时，连这次相加都可以先省掉。多开一格、把座位号放进第三格的写法，也还留作备选。这一篇行号一直能读，就走最省的：用行号找到前面的词，只把内容两格取来汇总；座位标在表上，不跟着内容一起平均。</p>
+<p>上一篇摸索了怎么把位置信息放进当前 Token 的向量数字里，一共试了 4 种办法。要把向量直接往下传、又不增加格数，优先用逐格相加。多开一格、把座位号放进第三格的写法，也还留作备选。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的 Token 把该传的内容传进来，合进当前这一行。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -72,6 +72,18 @@
 <img alt="先把讲[2,0]和这个[4,0]求平均得[3,0]，再加回故事[1,1]，得到新结果[4,1]" class="zoomable" height="519" loading="lazy" src="../assets/images/img-09.webp" width="1100"/>
 <figcaption>只平均内容两格：[2,0] 和 [4,0] 得 [3,0]，加回故事 [1,1] 得 [4,1]，写回第 30 行。</figcaption>
 </figure>
+<h3>换一个词，再算一遍</h3>
+<p>把第 28 行的“讲”换成“读”，行号不变，还是取前面两个词、各参考一半。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>前面的词</th><th>邻居两格平均</th><th>加回“故事”的 [1,1]</th></tr></thead>
+<tbody>
+<tr><td>讲、这个</td><td>[3, 0]</td><td>[4, 1]</td></tr>
+<tr><td>读、这个</td><td>[2, 1]</td><td>[3, 2]</td></tr>
+</tbody>
+</table>
+</div>
+<p>“故事”自己的内容和第 30 行都没动；前面取来的词一变，结果就从 [4,1] 变成 [3,2]。</p>
 <p>如果只是这两个邻居调换先后，取到的还是 [2,0] 和 [4,0]，平均仍是 [3,0]。等权平均不看顺序；想让远近起作用，第 3 节再来调比例。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>“求平均”到底在求什么？</summary>
@@ -198,15 +210,8 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 换成“读”再算，故事拿到 [3,2]</h2>
-<p>这回只换第 28 行的词，把“讲”换成“读”。行号不变，平均的还是内容两格：</p>
-<ul class="bullet-list">
-<li>“读”的内容是 [0, 2]，在第 28 行。</li>
-<li>“这个”的内容照旧是 [4, 0]，在第 29 行。</li>
-<li>内容平均是 [(0＋4)/2, (2＋0)/2]＝[2, 1]。</li>
-<li>故事 [1, 1] 加上 [2, 1]，得到 [3, 2]，写回第 30 行。</li>
-</ul>
-<p>只换一个词，取来的内容就不同，故事这一行从 [4,1] 变成 [3,2]。这两个数具体对应什么意思，后面再研究。</p>
+<h2>3. 写回原行，再看交换先后</h2>
+<p>上一节对照表第二行的逐格过程是：读 [0,2] 和这个 [4,0] 平均得 [2,1]，再加回故事的 [1,1]，得到 [3,2]，写回第 30 行。这两个数具体对应什么意思，后面再研究。</p>
 <figure class="tutorial-figure">
 <img alt="原句讲这个故事结果[4,1]与改词读这个故事结果[3,2]对照，故事自己输入没变，变的是邻居取来的数" class="zoomable" height="497" loading="lazy" src="../assets/images/img-10.webp" width="1100"/>
 <figcaption>只换一个词，“故事”的结果就不同；它自己没变，变的是邻居。</figcaption>
@@ -231,11 +236,16 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">31 行，每行一个行号、两格内容</span></p>
 </div>
 </div>
-<p>这一篇能直接读行号，汇总的又是邻居内容，所以位置只用来找人和定远近，没有混进被平均的数。第 3 篇另外两条写法在这道题上也成立，只是读法和代价不同：</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">选读 · 存法比较</span>相加 <span class="mi">C＋P</span> 和三格 <span class="mi">[a,b,p]</span>，在这道题上差在哪？</summary>
+<div class="collapse-content">
+<p>这一篇能直接读行号，汇总的又是邻居内容，位置只用来找人和定远近，没有混进被平均的数。第 3 篇另外两条写法在这道题上也成立，只是读法和代价不同：</p>
 <ul class="bullet-list">
 <li>逐格相加 <span class="mi">C＋P</span>：位置码和内容在同一格。要只平均内容，得先把位置码分出来；讲、读这两组的邻居座位相同，位置项是共同的一份，对比时相消，不改变 <span class="mi">[4,1]</span> 和 <span class="mi">[3,2]</span> 的差。它不增格，单行传走时自带位置。</li>
 <li>三格 <span class="mi">[a,b,p]</span>：座位单独一格，直接取、单独传都方便，代价是多一格。当前在原表上原地更新，用不上这一格；留作备选，不判出局。</li>
 </ul>
+</div>
+</details>
 <p>起始向量 <span class="mi">E</span>、查出的内容 <span class="mi">C</span> 和行号 <span class="mi">p</span> 的来历照旧。</p>
 
 <h3>发现三：位置不被传递，却能决定“传多少”</h3>
