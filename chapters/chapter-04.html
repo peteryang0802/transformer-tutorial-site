@@ -31,22 +31,20 @@
 <h1 class="chapter-title">第 4 篇　让前面的词也参加计算</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>上一篇摸索了怎么把位置信息放进当前 Token 的向量数字里，一共试了 4 种办法。要把向量直接往下传、又不增加格数，优先用逐格相加。多开一格、把座位号放进第三格的写法，也还留作备选。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的 Token 把该传的内容传进来，合进当前这一行。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟；展开动手实验和选读内容会更久</p></div>
+<p>上一篇试着让座位影响当前词。这一篇让前面的词也影响当前这一行。</p>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让前面的 Token 把该传的内容传进来，合进当前这一行。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟，实验另计</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. “讲”换成“读”，“故事”怎么没变</h2>
-<p>只看句尾，把“讲”换成“读”。</p>
-<p>第 30 处还是“故事”。它查到的起始向量一样，位置也没变，所以只看自己这一行时，“故事”的向量纹丝不动。</p>
-<p>可前面都从讲故事改成读故事了，它还像戴着耳机，什么也没听见。</p>
-<p>顺着行号往前找到两个词，只把内容两格取出来。行号用来判断远近，不参与平均，在表里单独占一列。</p>
+<p>把句尾的“讲这个故事”改成“读这个故事”。“故事”仍在第 30 行，起始向量也一样。只看自己这一行，它怎么知道前面换了词？</p>
+<p>顺着行号往前取两个词，用它们的内容更新“故事”。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 先取前面两个，各参考一半</h2>
-<p>第 3 篇给了我们一个办法：想让座位影响一个词，就把座位写成两格数，再逐格加到词的向量上。这次借用同一个办法。<strong>先算出新线索带来的改变量，再把它逐格加回当前词的向量。</strong> 这回线索来自两个邻居，要先把两份数合成一份。</p>
-<p>只取最近的“这个”，会漏掉“讲”换成“读”的变化。两个词都取，可以逐格相加。这里先让两个词各贡献一半，所以加完再除以 2。这样，两份一样的内容合起来，还是原来的数。直接求和也能试，算出的改变量会是平均值的两倍。</p>
-<p>先只取前面两个词，方便手算。接着写一句话时，后面的词还没写出来，所以这里只往前看。</p>
+<p>第 3 篇把座位码逐格加进词的向量。这里沿用这个办法：<strong>先把新线索算成一份改变量，再逐格加回当前词的向量。</strong> 这次有两个邻居，要先合成一份。</p>
+<p>只取最近的“这个”，会漏掉“讲”换成“读”的变化。两个都取，可以直接求和。这里先各取一半，也就是逐格相加再除以 2。这样，两份一样的内容合起来仍是原来的数。</p>
+<p>先取两个，方便手算。接龙时后面的词还没写出来，所以这里只往前看。</p>
 <ul class="bullet-list">
 <li>前面只有一个 Token，就直接加它。</li>
 <li>排在最前面的，就照抄自己。</li>
@@ -67,11 +65,7 @@
 <div class="formula">([2, 0]＋[4, 0]) / 2 ＝ [3, 0]</div>
 <p>再加到“故事”自己的内容上，结果写回第 30 行：</p>
 <div class="formula">[1, 1]＋[3, 0]＝[4, 1]</div>
-<p>行号不参加这一步。要是把 28、29 也拿去平均，会得到 28.5——没有哪个词坐在 28.5，座位号不是要汇总的内容。下方实验台保留了这个错误示范，可以点开对照。</p>
-<figure class="tutorial-figure">
-<img alt="先把讲[2,0]和这个[4,0]求平均得[3,0]，再加回故事[1,1]，得到新结果[4,1]" class="zoomable" height="519" loading="lazy" src="../assets/images/img-09.webp" width="1100"/>
-<figcaption>只平均内容两格：[2,0] 和 [4,0] 得 [3,0]，加回故事 [1,1] 得 [4,1]，写回第 30 行。</figcaption>
-</figure>
+<p>行号用来找邻居、算远近。把 28 和 29 的行号平均会得到 28.5，那是两个邻居的平均座位，“故事”仍在第 30 行。<strong>要让远近影响结果，可以按位置决定各取多少，再把合成的内容加回“故事”。</strong>下节的实验台可以对照把行号也拿去平均会怎样。</p>
 <h3>换一个词，再算一遍</h3>
 <p>把第 28 行的“讲”换成“读”，行号不变，还是取前面两个词、各参考一半。</p>
 <div class="table-scroll">
@@ -83,192 +77,20 @@
 </tbody>
 </table>
 </div>
-<p>“故事”自己的内容和第 30 行都没动；前面取来的词一变，结果就从 [4,1] 变成 [3,2]。</p>
-<p>如果只是这两个邻居调换先后，取到的还是 [2,0] 和 [4,0]，平均仍是 [3,0]。等权平均不看顺序；想让远近起作用，第 3 节再来调比例。</p>
-<details class="collapse math-card">
-<summary><span class="math-tag">数学小卡片</span>“求平均”到底在求什么？</summary>
-<div class="collapse-content">
-<p>两个数各参考一半，就是把它俩加起来除以 2，得到的数正好在中间。向量求平均也一样，每一格分开算，再拼回一个向量。</p>
-<div id="meanLab"></div>
-</div>
-</details>
-<details class="collapse math-card reading-advanced-sum">
-<summary><span class="math-tag">汇总深挖</span>求和把配对抹平了，平方为什么能找回来？（可选）</summary>
-<div class="collapse-content">
-<p>换到第 3 篇的相加路线 <span class="mi">C＋P</span>，再给它试一种读法。小明和妹妹的内容是 <span class="mi">[1,0]</span>、<span class="mi">[1,2]</span>，两个座位各加 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span>。只看两行的第二格，能分清谁在前吗？</p>
-<h3>直接求和、乘法和平方</h3>
-<p>相加以后的第二格是这样的：</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>句子</th><th>第 3 位</th><th>第 20 位</th></tr></thead>
-<tbody>
-<tr><td>小明借给妹妹</td><td>[1, 0]，第二格 0</td><td>[1, 3]，第二格 3</td></tr>
-<tr><td>妹妹借给小明</td><td>[1, 2]，第二格 2</td><td>[1, 1]，第二格 1</td></tr>
-</tbody>
-</table>
-</div>
-<p>直接把第二格加起来，原句是 0＋3＝3，交换后是 2＋1＝3，还是一样。</p>
-<p>等一下。乘法里每个词自己的数乘上自己的位置，会留下 <span class="mi">ep</span> 这一项。把内容数字叫作 <span class="mi">e</span>，位置数字叫作 <span class="mi">p</span>，乘法就是这样。可现在手里只有 <span class="mi">e＋p</span>，能不能让已经加在一起的两个数，在后面的计算里重新出现彼此相乘的那一项？</p>
-<p>翻一翻初中的完全平方公式：</p>
-<div class="formula">(e＋p)²＝e²＋2ep＋p²</div>
-<p>中间的 <span class="mi">2ep</span>，正是我们想找的东西。那就先试平方，再求和。</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>是否加位置</th><th>读法</th><th>原句</th><th>交换后</th><th>能区分吗</th></tr></thead>
-<tbody>
-<tr><td>不加</td><td>第二格直接求和</td><td>0＋2＝2</td><td>2＋0＝2</td><td>不能</td></tr>
-<tr><td>加</td><td>第二格直接求和</td><td>0＋3＝3</td><td>2＋1＝3</td><td>不能</td></tr>
-<tr><td>不加</td><td>平方后求和</td><td>0²＋2²＝4</td><td>2²＋0²＝4</td><td>不能</td></tr>
-<tr><td>加</td><td>平方后求和</td><td>0²＋3²＝9</td><td>2²＋1²＝5</td><td><strong>能</strong></td></tr>
-</tbody>
-</table>
-</div>
-<p>交换座位后，内容与位置的乘积 <span class="mi">2ep</span> 随配对改变。平方求和因此给这两种排列算出了不同的数。至于哪个数字表示“谁借给谁”，还需要下一步判断。</p>
-<div class="tip-text">两组数送进来时有区别，第二格分别是 0、3 和 2、1；直接求和把它们加成了同一个 3。所以这次只换读法：改成先平方再求和，原来混在一起的两种配对就能分开，编码不用动。</div>
-<details class="collapse math-card">
-<summary><span class="math-tag">数学番外</span>为什么乘法和平方都能认出配对</summary>
-<div class="collapse-content">
-<p>只看一个内容格。设小明和妹妹的数字分别是 <span class="mi">a、b</span>，两个座位的位置数字是 <span class="mi">p、q</span>。</p>
-<p>直接相乘再相加，原句是 <span class="mi">ap＋bq</span>，交换后是 <span class="mi">bp＋aq</span>。两者的差可以整理成：</p>
-<div class="formula">ap＋bq−(bp＋aq)＝(a−b)(p−q)</div>
-<p>相加以后再平方，原句是 <span class="mi">(a＋p)²＋(b＋q)²</span>，交换后是 <span class="mi">(b＋p)²＋(a＋q)²</span>。展开后平方项抵消，剩下：</p>
-<div class="formula">T₁−T₂＝2(a−b)(p−q)</div>
-<div class="table-scroll">
-<table>
-<thead><tr><th>读法</th><th>交换前后的差</th></tr></thead>
-<tbody>
-<tr><td>直接相加后求和</td><td>0</td></tr>
-<tr><td>相乘后求和</td><td>(a−b)(p−q)</td></tr>
-<tr><td>相加后平方求和</td><td>2(a−b)(p−q)</td></tr>
-</tbody>
-</table>
-</div>
-<p>所以，在这个标量实验里，乘法和平方检测到的是同一种配对关系，只差一个常数倍。若 <span class="mi">a＝b</span>，交换相同内容没有变化；若 <span class="mi">p＝q</span>，两个座位没有区别；若内容和位置都不同，这个差值就不为 0。</p>
-<p>再把第二个座位的编码从 1 改成 2。两处的第二格原来是 0、4，交换后是 2、2。单看数值 2，分不清是谁坐在哪。把两行的第二格分别平方再加，却得到 16 和 8。这道题用两行合起来就分得开。换词、换题还要再查。</p>
-<p>这两个数只说明这一组标量、这种读法在等权求和下分得开；换成多维向量、别的汇总或非线性计算，得重新算，不能直接推广到完整语言任务。</p>
-</div>
-</details>
-<details class="collapse math-card">
-<summary><span class="math-tag">可以直接运行</span>这段 Python 用到本篇的三列资料卡和相加线</summary>
-<div class="collapse-content">
-<pre style="white-space:pre;overflow:auto;background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;font-size:13px;line-height:1.65;"><code># 两个人的内容起始向量（还不含位置）
-xiaoming = [1, 0]
-meimei = [1, 2]
-
-# 行号与内容两格（行号单独保存，不参与内容平均）
-def card(e, p):
-    return e + [p]
-
-print(card(xiaoming, 3))    # [1, 0, 3]
-print(card(meimei, 20))    # [1, 2, 20]
-
-# 下面是另一条“共享格子”的加法备选线：
-# 用位置向量 [0, 1]，把位置加进原来的第二格。
-P3 = [0, 0]
-P20 = [0, 1]
-
-def add_position(word, position):
-    return [
-        word[0] + position[0],
-        word[1] + position[1]
-    ]
-
-def second_sum(rows):
-    return rows[0][1] + rows[1][1]
-
-def square_sum(rows):
-    return rows[0][1] ** 2 + rows[1][1] ** 2
-
-def experiment(first, second, title):
-    rows = [
-        add_position(first, P3),
-        add_position(second, P20)
-    ]
-    print(title)
-    print("两个位置的向量", rows)
-    print("直接求和", second_sum(rows))
-    print("平方求和", square_sum(rows))
-
-experiment(xiaoming, meimei, "小明借给妹妹")
-experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
-<p>运行结果：</p>
-<pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid #dbe4ef;padding:12px;border-radius:10px;font-size:13px;line-height:1.7;"><code>[1, 0, 3]
-[1, 2, 20]
-小明借给妹妹
-两个位置的向量 [[1, 0], [1, 3]]
-直接求和 3
-平方求和 9
-妹妹借给小明
-两个位置的向量 [[1, 2], [1, 1]]
-直接求和 3
-平方求和 5</code></pre>
-<p>还可以把 P₂₀ 分别改成 [0, 0]、[0, 2]、[1, 0]，看哪一次是位置没变，哪一次是数字进了第一格、第二格的算法却没读到。</p>
-</div>
-</details>
-</div>
-</details>
+<p>“故事”自己没变，变的是邻居给它的数字。如果只把“讲”和“这个”调换顺序，各取一半还能看出区别吗？</p>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 写回原行，再看交换先后</h2>
-<p>上一节对照表第二行的逐格过程是：读 [0,2] 和这个 [4,0] 平均得 [2,1]，再加回故事的 [1,1]，得到 [3,2]，写回第 30 行。这两个数具体对应什么意思，后面再研究。</p>
-<figure class="tutorial-figure">
-<img alt="原句讲这个故事结果[4,1]与改词读这个故事结果[3,2]对照，故事自己输入没变，变的是邻居取来的数" class="zoomable" height="497" loading="lazy" src="../assets/images/img-10.webp" width="1100"/>
-<figcaption>只换一个词，“故事”的结果就不同；它自己没变，变的是邻居。</figcaption>
-</figure>
-<p>第 13 处的“故事”也照这样算，它的邻居是“封面”和“的”。这一轮所有位置都读旧表，算完再一起换表。</p>
-<div class="tbl-switch" id="epxSwitch">
-<div class="tbl-tabs">
-<button class="tbl-tab active" data-i="0">句中内容表 <span class="mi">C</span></button>
-<button class="tbl-tab" data-i="1">座位 <span class="mi">p</span></button>
-<button class="tbl-tab" data-i="2">资料卡表 <span class="mi">X</span></button>
-</div>
-<div class="tbl-panel active" data-i="0">
-<p class="tbl-row"><span class="tbl-k">存什么</span><span class="tbl-v">本句每个位置查到的两格内容，<span class="mi">C＝E[ids]</span>；起始向量 <span class="mi">E</span> 本身是 27×2</span></p>
-<p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">31 行 × 2 列</span></p>
-</div>
-<div class="tbl-panel" data-i="1">
-<p class="tbl-row"><span class="tbl-k">存什么</span><span class="tbl-v">每个位置的真实座位号；若用一组数表示，就是第3篇的位置向量 <span class="mi">P</span></span></p>
-<p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">共 31 个座位，从第 1 行排到第 31 行</span></p>
-</div>
-<div class="tbl-panel" data-i="2">
-<p class="tbl-row"><span class="tbl-k">存什么</span><span class="tbl-v">行号和内容两格排在同一张表里；本轮只更新内容，行号不动</span></p>
-<p class="tbl-row"><span class="tbl-k">多少行</span><span class="tbl-v">31 行，每行一个行号、两格内容</span></p>
-</div>
-</div>
-<details class="collapse math-card">
-<summary><span class="math-tag">选读 · 存法比较</span>相加 <span class="mi">C＋P</span> 和三格 <span class="mi">[a,b,p]</span>，在这道题上差在哪？</summary>
-<div class="collapse-content">
-<p>这一篇能直接读行号，汇总的又是邻居内容，位置只用来找人和定远近，没有混进被平均的数。第 3 篇另外两条写法在这道题上也成立，只是读法和代价不同：</p>
-<ul class="bullet-list">
-<li>逐格相加 <span class="mi">C＋P</span>：位置码和内容在同一格。要只平均内容，得先把位置码分出来；讲、读这两组的邻居座位相同，位置项是共同的一份，对比时相消，不改变 <span class="mi">[4,1]</span> 和 <span class="mi">[3,2]</span> 的差。它不增格，单行传走时自带位置。</li>
-<li>三格 <span class="mi">[a,b,p]</span>：座位单独一格，直接取、单独传都方便，代价是多一格。当前在原表上原地更新，用不上这一格；留作备选，不判出局。</li>
-</ul>
-</div>
-</details>
-<p>起始向量 <span class="mi">E</span>、查出的内容 <span class="mi">C</span> 和行号 <span class="mi">p</span> 的来历照旧。</p>
-
-<h3>发现三：位置不被传递，却能决定“传多少”</h3>
-<p>先把规矩说在前头：交换的是<strong>谁坐到哪个位置上</strong>，第 28、29 这两个座位号本身不动。内容向量跟着词走，座位牌留在原地——这是第 3 篇就定下的。</p>
-<p>等权平均时，把“讲”和“这个”对调，取到的还是同样两个内容，平均值不变：</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>排列</th><th>第 28 位（远）</th><th>第 29 位（近）</th><th>内容平均</th></tr></thead>
-<tbody>
-<tr><td>原句</td><td>讲 [2,0]</td><td>这个 [4,0]</td><td>[3,0]</td></tr>
-<tr><td>交换</td><td>这个 [4,0]</td><td>讲 [2,0]</td><td>[3,0]</td></tr>
-</tbody>
-</table>
-</div>
-<p>能不能让离“故事”更近的位置多贡献一点？先人为规定：坐在距离 1 位置上的邻居占 70%，距离 2 的占 30%。注意，70% 绑在“近”这个位置上，不绑在“这个”这个词上；换了人，比例仍留在第 29 位。</p>
+<h2>3. 换了顺序，怎样让结果跟着变？</h2>
+<p>把“讲”和“这个”对调，行号 28、29 保持不动。各取一半，就是两个词的权重相同。交换前后，两份内容的平均都是 [3,0]。</p>
+<p>要让远近起作用，先试远处取 30%、近处取 70%。比例跟着位置走：第 29 行不管坐着哪个词，都贡献 70%。</p>
 <div class="formula">原句（28 是讲、29 是这个）：0.3[2,0]＋0.7[4,0]＝[3.4,0]</div>
 <div class="formula">交换后（28 是这个、29 是讲）：0.3[4,0]＋0.7[2,0]＝[2.6,0]</div>
-<p>交换改变了取回的内容。座位号仍在原地，若也给它们做加权平均，前后都会是 <span class="mi">28×0.3＋29×0.7＝28.7</span>。“故事”只更新内容并写回第 30 行，行号不动。</p>
-<p><span class="mk mk-exp" title="先动手做实验，从观察到的现象里找规律">🔬 实验观察</span>现在，请你当一次算法设计师。随意调整两个邻居的贡献比例，再交换它们的座位。你能找到一个特殊的比例，让交换前后的计算结果完全相同吗？找到之后，试着自己解释为什么。</p>
+<p>点“按距离给比例”，试着让远邻贡献更多。再交换两个词，看看结果怎样变。</p>
 <div class="demo-card" data-chapter="04" data-station="2">
 <div id="ch04PassLab"></div>
 </div>
-<p>70% 和 30% 都是人为试验值。实验让我们看到，<strong>座位可以决定取多少，传过来的仍是内容。</strong>哪个比例更适合理解句子还要再测。</p>
+<p>70% 和 30% 都是人为试验值。换序会改变取回的数，哪个比例更适合理解句子还要再测。</p>
 <details class="collapse math-card">
 <summary><span class="mk mk-calc" title="可以由前面的设定严格推导出来的结论">🧮 严格推导</span>我已经找到答案了，看看数学证明</summary>
 <div class="collapse-content">
@@ -280,51 +102,50 @@ experiment(meimei, xiaoming, "妹妹借给小明")</code></pre>
 <li><span class="mi">A＝B</span> 时，不管怎么调权重都没差——两个邻居的内容本来就一样。</li>
 <li>只有 <span class="mi">A≠B</span> 且 <span class="mi">w≠0.5</span>，交换才会改变<strong>这一步线性平均的输出</strong>。</li>
 </ul>
-<p>它不是说“等权在任何地方都没用”，也不是说先平均完、再接一个非线性，就能把已经丢掉的差别找回来。就用前面小明、妹妹那组数 <span class="mi">0、3</span> 和 <span class="mi">2、1</span>，顺序是<strong>先逐格平方、再求和</strong>：<span class="mi">0²＋3²＝9</span>、<span class="mi">2²＋1²＝5</span>。</p>
-<p>要是反过来先平均，<span class="mi">(0＋3)/2＝1.5</span>、<span class="mi">(2＋1)/2＝1.5</span>，两行已经被压成同一个数。这时候再平方，两边都是 <span class="mi">1.5²＝2.25</span>，用同一个函数加工同一个输入，结果只能相同。想让非线性留下差异，它得发生在合并之前，或者像前面那样，先让位置和内容配成一对、再平方。</p>
-<p>这里的平方能区分配对，是因为每个内容数先加了它的座位码。沿用同一组内容、只换顺序而且位置未参与，先平方再相加仍会得到同一个结果：<span class="mi">0²＋2²＝2²＋0²＝4</span>。</p>
+<p>如果交换前后已经被平均成同一组数，后面只读这组数，就分不开了。</p>
+</div>
+</details>
+<details class="collapse math-card">
+<summary><span class="math-tag">选读 · 存法比较</span>位置还可以怎样保存？</summary>
+<div class="collapse-content">
+<ul class="bullet-list">
+<li>相加 <span class="mi">C＋P</span>：只取内容时，可以按行号查位置码，再把它减掉。单看“讲”和“读”的结果相差多少，两次的座位和比例相同，位置项在相减时抵消。</li>
+<li>拼接 <span class="mi">[a,b,p]</span>：座位单独占一格，能直接从向量取。这里可以读表上的行号，所以省下这一格。</li>
+</ul>
 </div>
 </details>
 <aside id="apple-context">
-<p><strong>换你来试。人一下就懂的“苹果”，电脑分得清吗？</strong></p>
+<p><strong>如果有用的词离得更远呢？</strong></p>
 <p>果篮｜里｜的｜<strong>苹果</strong><br>手机店｜里｜的｜<strong>苹果</strong></p>
-<p>每一格算一个 Token。按本篇的办法，每个位置只取前面两个 Token 的内容格做平均，行号不参与，所有位置一起更新。先遮住第一格想想：“苹果”这一轮能看到“果篮”或“手机店”吗？两处的数会不会不同？</p>
+<p>回到各取一半的规则。每一轮所有词都读旧表，算完再一起换表。先猜第一轮两句的“苹果”会不会算出不同的数。</p>
 <details class="collapse math-card">
-<summary>揭开第一格，追一追线索能走多远</summary>
+<summary>看线索要传几轮</summary>
 <div class="collapse-content">
-<p>看不见。“苹果”前面只有“的”和“里”。这两个词在两句里一样，“苹果”自己的起始向量也一样，所以第一轮算完，两边还是相同。</p>
-<p>“的”能往前看到“里”和第一格的“果篮”或“手机店”。只要第一格的向量不同，“的”这一轮就开始有了差别。</p>
-<p>下面只比内容两格，这些位置的座位相同，也不参与平均。假设“果篮”和“手机店”的起始向量差是 [4, 0]，其他三个位置一开始完全相同。所有位置同时更新后，“里”的差是 [4, 0]，“的”的差是 [2, 0]，“苹果”这一轮仍是 [0, 0]。</p>
-<p>第二轮，“苹果”读到上一轮更新过的“里”和“的”。邻居平均带来的差是：</p>
-<div class="formula">([4, 0] + [2, 0]) / 2 = [3, 0]</div>
-<p>到这儿，两句里的“苹果”才真正走出不同的新向量。</p>
-<p>但这只能说明远处的信息传过来了，不能证明电脑已经分清“水果苹果”和“手机品牌苹果”。向量出现差异，和我们说的“理解”还不能直接画等号。</p>
-<p>如果有用的词离得更远，只看前面两个词就要再多传几轮。</p>
+<p>第一轮，“苹果”只读到相同的“里”和“的”，所以结果一样。如果“果篮”和“手机店”的向量相差 [4,0]，“里”只有一个邻居，收到的差是 [4,0]。“的”有两个邻居，各取一半，收到的差是 [2,0]。</p>
+<p>第二轮，“苹果”才读到更新后的两个邻居，得到的差是：</p>
+<div class="formula">([4,0]＋[2,0]) / 2 ＝ [3,0]</div>
+<p>线索传过来了。它是否足以区分水果和手机品牌，还要另测。</p>
 </div>
 </details>
-<p>现在留下一个问题：能不能不让“苹果”等邻居一站站传话，而是直接去找最有用的资料？</p>
+<p>能不能省掉接力，直接找到远处那条线索？</p>
 <p><a class="run-btn" href="chapter-05.html">带着这个问题读第 5 篇 →</a></p>
 </aside>
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇用行号找人，只汇总内容两格。等权平均会抹平两位邻居的先后；按远近给不同比例，顺序才影响取回的数。比例现在靠人手定，也还不知道远处该找哪一行。</p><p>下一篇接着看：怎样找到更远、更有用的线索，比例又该怎样跟着问题变。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>按行号找邻居，把取来的内容加回当前词。各取一半时，交换这两个邻居结果一样。按位置给不同的比例，结果就会随这次交换而变。</p><p>下一篇接着看：怎样找到更远、更有用的线索，比例又该怎样跟着问题变。</p></div><nav class="nav-bar">
 <a href="chapter-03.html">← 第 3 篇</a>
 <a href="chapter-05.html">第 5 篇 →</a>
 </nav>
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
-<script src="../js/math-interact.js?v=20261114r3"></script>
-<script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/foundation-data.js?v=20261205-dim3"></script>
 <script src="../js/chapter04-lab.js?v=20261205-dim3fix2"></script>
 <script>
         (function () {
             var chapterId = '04';
-            renderMeanLab(document.getElementById('meanLab'));
-            bindTabSwitch(document.getElementById('epxSwitch'));
             var totalStations = 3;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
             Chapter04Lab.mount(document.getElementById('ch04PassLab'));
