@@ -143,8 +143,8 @@
 
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑明明知道行号，为什么还要记位置？</h2>
-<p>计算机能靠行号找到对应的 Token 向量，但真正参与计算的，只有向量格子里的数字。除非行号本身被写进向量、成为其中一个数，否则它只能告诉你档案放在哪，不能成为档案内容的一部分。</p>
-<p>以“小明”为例。不管他坐在第 3 位，还是被换到第 20 位，他的向量都是 [1,0]。这一篇的需求只有一条：把 3 或 20 放进这一行，并且保证他一换位置，向量里的数字一定跟着变。做到这一条，位置就算进了计算，这一步就完成；别的问题等真用到再谈。直接读行号也是一条路，第 4 节选型和第 4 篇算邻居时都会让它参加；这里先试把位置写进向量。</p>
+<p>如果下一步的算式能直接读到行号，行号本身就是一个数，直接取出来用就行。但很多时候往下传的只有这一行格子里的向量；不特意把行号取出来，它不会自己跑进算式。</p>
+<p>以“小明”为例。如果他坐在第 3 位和换到第 20 位时，手里都只有 [1,0] 这一行，两个位置看起来就一样。先做个小实验：只传这一行时，怎样让小明一换座位，送出去的数字就跟着变。座位不一定原样写成 3 或 20，也可以先换成约定好的记号，后面的 [0,0]、[0,1] 就是这种记号；要保证的只有一件事——换了位置，数字跟着变。</p>
 <div id="soft-1"></div>
 </section>
 
@@ -152,7 +152,7 @@
 <h2>2. 把行号“20”放入向量的 4 种办法</h2>
 <p>妹妹的起始向量是 [1,2]，她坐在第 20 位。只允许加减乘除，或者在后面多写几格，你会怎么做？</p>
 <textarea data-save="ch03-position-idea" placeholder="先写你自己的办法。比如：能不能乘上去？能不能接在后面？写完再往下看。" style="width:100%;min-height:96px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
-<p>我们先想到四类写法。方案 3、4 里的 [0,1] 先当作一个座位记号，看完表再解释。</p>
+<p>先想到四类写法。方案 3、4 里的 [0,1] 是座位记号，表后说明。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>办法</th><th>怎么算</th><th>得到的行</th></tr></thead>
@@ -164,9 +164,9 @@
 </tbody>
 </table>
 </div>
-<p>这里 <span class="mi">p＝20</span> 是真实编号，<span class="mi">P<sub>p</sub></span> 是第 <span class="mi">p</span> 个位置对应的向量。</p>
+<p>这里 <span class="mi">p＝20</span> 是真实座位号，<span class="mi">P<sub>p</sub></span> 是第 <span class="mi">p</span> 个位置对应的向量。给每个位置安排的数字记号统称<strong>位置编码</strong>；写成一组向量 <span class="mi">P<sub>p</sub></span> 时，也叫<strong>位置向量</strong>。</p>
 <p>为什么 20 突然变成 [0,1]？因为眼下只想区分两个座位，不需要知道它们相隔多远。酒店房间可以叫 301、302，也可以叫两个代号。我们先约定 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。加的时候各格各加：<span class="mi">[1,2]＋[0,1]＝[1,3]</span>，第一格不变，第二格加 1。</p>
-<p>为什么要用一整组数，不直接写一个号？一组格子可以同时装好几样位置信息，这是方案 3 留的余地。不过眼前这组 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 只做到把两个座位区分开，还没证明它比直接写 20 更好；先后和距离能不能看出来，第 5 节再谈。</p>
+<p>为什么要用一整组数，不直接写一个号？一组格子可以同时装好几样位置信息。眼前这组 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span> 只用来把两个座位区分开；先后和距离，要靠能看出顺序和间隔的编码。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">抽象写法</span><span class="mi">X<sub>t,p</sub>＝f(E<sub>t</sub>,p)</span> 是什么意思？</summary>
 <div class="collapse-content">
@@ -177,7 +177,7 @@
   <p class="ml-title">这一步新增</p>
   <p class="ml-foot" style="margin:4px 0 0">位置记号 <b>P₃、P₂₀</b>：先定两个座位向量；完整位置表 P 还没排完。词表、E、C 还是开头那份，不重抄。</p>
 </aside>
-<p>怎样才算把位置信息写进了向量数字里？得先有个判定标准。最直接的一条：同一个 Token 换了位置以后，向量里的数字也跟着变。下面先用小明的四种写法逐行看，再让妹妹动手验证一次。</p>
+<p>判定标准只有一条：同一个 Token 换了位置以后，向量数字跟着变。先用小明逐行算。</p>
 <div id="soft-2"></div>
 </section>
 
@@ -196,44 +196,47 @@
 </tbody>
 </table>
 </div>
-<p>四种办法都让小明的数字变了。换成妹妹 [1,2] 呢？先在心里猜一个数，再点开下面的卡片验证。</p>
+<p>小明的 [1,0] 不是零向量。换成两个格子都是 0 的起始向量 [0,0]：乘法和相加，哪一个还能看出换座？先在心里算，再点开。</p>
 
-<details class="collapse math-card"><summary><span class="math-tag">主线动手</span>妹妹换到第 20 位，相加后是多少？先猜再点开</summary><div class="collapse-content">
-<div class="xe-lab" id="sisterCheck">
-<h3>妹妹换座，数字跟着变吗</h3>
-<p class="xe-read-current">固定用逐格相加：<span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。先看左边，再猜右边。</p>
+<details class="collapse math-card"><summary><span class="math-tag">主线动手</span>起始向量是 [0,0]：乘法和相加，谁还能看出换座？先猜再点开</summary><div class="collapse-content">
+<div class="xe-lab" id="zeroCheck">
+<h3>零向量换座：乘法对比相加</h3>
+<p class="xe-read-current">乘法用真实座位号 3、20；相加用 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。</p>
 <div class="xe-grid">
-<div class="xe-card"><h4>第 3 位</h4><div class="xe-vec">[1,2]＋[0,0]＝[1,2]</div></div>
-<div class="xe-card"><h4>第 20 位</h4><div class="xe-vec" id="sisterVec">先猜一个数</div></div>
+<div class="xe-card"><h4>方案 1 · 乘座位号</h4><div class="xe-vec" id="zeroMul">先猜第 3 位、第 20 位两行</div></div>
+<div class="xe-card"><h4>方案 4 · 逐格相加</h4><div class="xe-vec" id="zeroAdd">先猜第 3 位、第 20 位两行</div></div>
 </div>
 <div class="xe-row xe-actions">
-<button class="xe-btn xe-green" id="sisterReveal" type="button" aria-pressed="false">揭晓妹妹在第 20 位的数</button>
-<span class="xe-inline-hint" id="sisterHint">点按钮之前，先自己算一遍。</span>
+<button class="xe-btn xe-green" id="zeroReveal" type="button" aria-pressed="false">揭晓结果</button>
+<span class="xe-inline-hint" id="zeroHint">点按钮之前，先自己算一遍。</span>
 </div>
-<div class="xe-verdict" id="sisterVerdict">右边还遮着。</div>
+<div class="xe-verdict" id="zeroVerdict">结果还遮着。</div>
 </div>
 <script>
 (function () {
-  var btn = document.getElementById('sisterReveal');
-  var vec = document.getElementById('sisterVec');
-  var verdict = document.getElementById('sisterVerdict');
-  var hint = document.getElementById('sisterHint');
-  if (!btn || !vec || !verdict) return;
+  var btn = document.getElementById('zeroReveal');
+  var mul = document.getElementById('zeroMul');
+  var add = document.getElementById('zeroAdd');
+  var verdict = document.getElementById('zeroVerdict');
+  var hint = document.getElementById('zeroHint');
+  if (!btn || !mul || !add || !verdict) return;
   var shown = false;
   btn.addEventListener('click', function () {
     shown = !shown;
     if (shown) {
-      vec.textContent = '[1,2]＋[0,1]＝[1,3]';
+      mul.textContent = '[0,0]×3＝[0,0]；[0,0]×20＝[0,0]';
+      add.textContent = '[0,0]＋[0,0]＝[0,0]；[0,0]＋[0,1]＝[0,1]';
       verdict.className = 'xe-verdict xe-pass';
-      verdict.textContent = '变了：第二格从 2 变成 3。妹妹和小明一样，换到另一个座位，这一行的数跟着变。';
+      verdict.textContent = '乘法两行都是 [0,0]，看不出换座；相加在第 20 位得到 [0,1]，两个座位不一样。只要不同座位给的位置码不同，起始数是 0，相加也能把座位分开。';
       btn.textContent = '遮住，再猜一次';
       btn.setAttribute('aria-pressed', 'true');
-      if (hint) hint.textContent = '第 3 位是 [1,2]，第 20 位是 [1,3]，两个位置的结果不一样。';
+      if (hint) hint.textContent = '同样只占两格：乘法有零向量死角，相加靠的是另外加上的位置码。';
     } else {
-      vec.textContent = '先猜一个数';
+      mul.textContent = '先猜第 3 位、第 20 位两行';
+      add.textContent = '先猜第 3 位、第 20 位两行';
       verdict.className = 'xe-verdict';
-      verdict.textContent = '右边还遮着。';
-      btn.textContent = '揭晓妹妹在第 20 位的数';
+      verdict.textContent = '结果还遮着。';
+      btn.textContent = '揭晓结果';
       btn.setAttribute('aria-pressed', 'false');
       if (hint) hint.textContent = '点按钮之前，先自己算一遍。';
     }
@@ -242,8 +245,8 @@
 </script>
 </div></details>
 
-<p>小明从第 3 位换到第 20 位，向量从 <span class="mi">[1,0]</span> 变成 <span class="mi">[1,1]</span>，座位已经影响了这一行。故事的起始向量是 <span class="mi">[1,1]</span>，坐在第 3 位、加上 <span class="mi">[0,0]</span>，得到的也是 <span class="mi">[1,1]</span>。就算认不回这组数的来历，也照样能确认小明换座时数字变了。</p>
-<p>四种写法都通过了眼前这组换座测试。哪种最省？下一节对着格子数和计算步骤比一比。</p>
+<p>小明从第 3 位换到第 20 位，向量从 <span class="mi">[1,0]</span> 变成 <span class="mi">[1,1]</span>，座位已经影响了这一行。再假设故事也坐在第 3 位：它的起始向量是 <span class="mi">[1,1]</span>，加上 <span class="mi">[0,0]</span>，得到的也是 <span class="mi">[1,1]</span>。就算认不回这组数的来历，也照样能确认小明换座时数字变了。</p>
+<p>在小明 <span class="mi">[1,0]</span> 这组数上，四种写法都通过了换座测试。哪种最省？</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">选读 · 可跳过</span>既然可能算成同一个数，为什么还说“写进去了”：完整证明</summary>
 <div class="collapse-content">
@@ -268,7 +271,7 @@
 
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 四种写法比一比，先试最省的</h2>
-<p>四种写法都通过了换座检查。这一步只比眼前的成本：占几格、计算时多做什么。</p>
+<p>在小明 <span class="mi">[1,0]</span> 这组数上，四种写法都通过了检查。这一步只比成本：占几格，计算时多做什么。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>写法</th><th>这一步的取舍</th></tr></thead>
@@ -282,7 +285,7 @@
 <td>从两格变三格；座位单独占一格，不用算就能直接取。</td>
 </tr>
 <tr>
-<td><b>3 拼位置向量</b><br><span class="mi">[a,b,P]</span> · 4 格起</td>
+<td><b>3 拼位置向量</b><br><span class="mi">[a,b,P]</span> · 4 格</td>
 <td>本例接两维位置码，从两格变四格。眼下只需把两个座位分开，一个位置数就够用；先后和远近要另外编码。</td>
 </tr>
 <tr>
@@ -292,12 +295,12 @@
 </tbody>
 </table>
 </div>
-<p>如果这一步只把向量往下传，就先试方案 4、<strong>逐格相加</strong>：它通过了换座检查，仍用原来的两格，也不会像乘法那样把原数整体放大。能读原行号时就先用行号：等用到位置再回表取，连这次加法也可以先省掉。</p>
-<p>拼座位号多花一格，换来座位直接读、直接传。等第 4 篇逐格传邻居、要把内容和座位分开算时，再让相加、三格 <span class="mi">[a,b,p]</span> 和行号各配自己的读法，做同一组讲/读与换序题，数格子也数步骤。在那之前，三格和数值打包都留作备选，不是被淘汰。</p>
+<p>如果这一步只把向量往下传，就先试方案 4、<strong>逐格相加</strong>：它在小明这组数上通过检查，仍用原来的两格，不会把原数整体放大；只要不同座位给的位置码不同，起始是零向量也会变。能读原行号时就先用行号：等用到位置再回表取，连这次加法也可以省掉。</p>
+<p>拼座位号多花一格，换来座位直接读、直接传。下一篇算邻居时，先用行号找到人、只平均内容两格，把“讲”和“读”的不同结果算出来。相加、三格 <span class="mi">[a,b,p]</span> 和行号要在同一道顺序题上各配读法、数格子也数步骤，完整总账留到那一步；在此之前，三格和数值打包都留作备选，不是被淘汰。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">选读 · 可跳过</span>数值打包的范围和间隔，是为以后拆回准备的</summary>
 <div class="collapse-content">
-<p>还有一种把座位压进第一格的写法 <span class="mi">X₁＝a＋Kp</span>，每个词仍按两格算。它要求内容是整数、<span class="mi">0≤a&lt;K</span>、座位间隔取 <span class="mi">K</span>、精确运算；当 <span class="mi">K≥A</span>（<span class="mi">A</span> 是内容的取值种数）时，取整、相减可以把座位和内容唯一拆回。这些约定主要服务于“以后要从一个数拆回座位”；当前这道只看换座变化的题用不上，所以不放进主对比。</p>
+<p>还有一种把座位压进第一格的写法 <span class="mi">X₁＝a＋Kp</span>，每个词仍按两格算。只要内容 <span class="mi">a</span> 是整数、<span class="mi">0≤a&lt;K</span>、座位号 <span class="mi">p</span> 是整数、运算不丢精度，<span class="mi">a</span> 就是除以 <span class="mi">K</span> 的余数，再由 <span class="mi">p＝(X₁−a)/K</span> 拆回座位。这些约定主要服务于“以后要从一个数拆回座位”；当前这道只看换座变化的题用不上，所以不放进主对比。</p>
 </div>
 </details>
 
@@ -348,19 +351,18 @@
 
 <section class="station" data-station-index="4" id="station-4">
 <h2>5. 同一个“故事”，怎么知道前面是讲还是读？</h2>
-<p>给每个位置安排的数字记号叫<strong>位置编码</strong>；写成一组向量 <span class="mi">P<sub>p</sub></span> 时，也叫<strong>位置向量</strong>。真实座位号是最简单的一种，能比先后、算距离；换成任意标签，“不同”不等于看得出顺序和远近，前面的座位代号只做到把两个位置分开。这一篇先试的是读行号、以及把位置加进内容格；后面的算法暂时没拿位置算距离。</p>
-<p>什么时候非用到位置不可，要看题目要什么答案。只问“这句话有没有提到书”，一袋打乱的词可能就够。换成“谁把书借出去了”，“小明把书借给妹妹”和“妹妹把书借给小明”用的是同一批词，打乱以后眼前的输入完全一样，正确答案却一个是小明、一个是妹妹。要给出不同答案，后面的计算必须拿得到能分清先后、谁挨着谁的线索。</p>
-<p>这条线索可以有不同来源：直接读行号、把位置写进向量，或者等两个词真正发生关系时再算它们的距离。判断到底需要哪一种，可以把某条要求先拿掉，让别的办法用尽手里的信息和工具，看哪道题仍然做不出来；哪道题都不受影响，它就不是非有不可的。</p>
-<p>还有一个更近的问题。“小明讲这个故事”和“小明读这个故事”里，第 30 位的“故事”身份相同、座位相同，加完的数也一样。它要怎么拿到前面“讲”或“读”的信息？</p>
-<p>下一篇就看邻居怎样把数传过来。先猜一件事：把前面几个邻居的数平均以后，位置带来的差别会留下来，还是会被一起平均抹掉？位置加在内容里、和单独放一格，结果会不会不同？</p>
-<textarea data-save="ch03-avg-guess" placeholder="先猜：平均以后，位置造成的差别还在吗？第 4 篇会一步步算。" style="width:100%;min-height:72px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
+<p>回到句子。“小明讲这个故事”和“小明读这个故事”里，第 30 位的“故事”身份相同、座位相同，加完的数也一样。它要怎么拿到前面“讲”或“读”的信息？</p>
+<p>下一篇看邻居怎样把数传过来。先猜一件事：把前面几个邻居的数平均以后，它们带来的差别会留下来，还是被一起平均掉？</p>
+<textarea data-save="ch03-avg-guess" placeholder="先猜：平均以后，邻居之间的差别还在吗？第 4 篇会一步步算。" style="width:100%;min-height:72px;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:inherit;line-height:1.7;resize:vertical;background:#fff;"></textarea>
 <aside class="transfer-card">
   <span class="qlabel">迁移题</span>
-  <h3>如果所有位置都加同一个向量</h3>
-  <p>假设第 1、2、3 个位置加的是同一组数字。哪些任务只看“出现过哪些词”还可能完成？哪些任务必须知道谁在谁前面？</p>
+  <h3>什么时候非得分清先后</h3>
+  <p>只问“这句话有没有提到书”，一袋打乱的词可能就够。换成“谁把书借出去了”，“小明把书借给妹妹”和“妹妹把书借给小明”用的是同一批词，打乱以后输入完全一样，正确答案却一个是小明、一个是妹妹。</p>
+  <p>这条先后线索可以直接读行号、可以写进向量，也可以等两个词真正发生关系时再算距离。把某条线索拿掉，让别的办法用尽手里的信息，看哪道题仍然做不出来；哪道题都不受影响，它就不是非有不可的。</p>
+  <p>再一般化一点：如果所有位置都加同一个向量、后面也不读行号，哪些任务只看“出现过哪些词”还能完成？哪些必须知道谁在谁前面？各举一个句子。</p>
   <textarea data-save="ch03-position" placeholder="先写你的判断，再各举一个句子例子。"></textarea>
   <div class="save-note"></div>
-  <details><summary>卡住了，展开一个思考方向</summary><p>正文的借书对照就是例子：词没有变，变的是先后和谁挨着谁。如果所有位置加的数都相同，后面又不读行号，这条语序线索就断了。而“这句话在谈书还是谈颜色”这类题，词本身可能已经够用，不一定需要顺序。</p></details>
+  <details><summary>卡住了，展开一个思考方向</summary><p>借书对照就是例子：词没有变，变的是先后和谁挨着谁。所有位置加的数都相同、又不读行号，这条语序线索就断了；“这句话在谈书还是谈颜色”这类题，词本身可能已经够用，不一定需要顺序。</p></details>
 </aside>
 <div id="soft-5"></div>
 </section>
@@ -389,11 +391,11 @@
 </div>
 </details>
 
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只做一件事：让位置影响当前这一行——同一个 Token 一换座位，向量数字就变。四种写法都通过检查；比格子和计算，先试相加；能直接读行号时，连加法也可以省。</p>
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇只做一件事：让位置影响当前这一行。在小明 [1,0] 这组数上，四种写法都通过了换座检查；乘法在零向量上看不出换座，相加没有这个死角。比格子和计算，先试相加；能直接读行号时，连加法也可以省。</p>
 <ul class="bullet-list">
-<li><b>通过了哪道题</b>　同一个词在两个座位各算一遍、逐格对比，数变了，就说明位置写了进去。乘法、拼格、相加都能做到，其中相加不增加格子。</li>
+<li><b>通过了哪道题</b>　同一个词在两个座位各算一遍、逐格对比，数变了，就说明位置写了进去。非零起始数上，乘法、拼格、相加都能做到；乘法在整行是 0 时例外，相加不增加格子、也没有这个死角。</li>
 <li><b>花了什么，省了什么</b>　能直接读行号时，等用到位置再回表，连写入都省；只传向量、不能查表时先试相加，仍是两格、不放大。拼座位号多一格，座位能直接取；打包的范围和间隔主要为以后拆回准备，当前用不上。</li>
-<li><b>什么时候回来比</b>　第 4 篇传邻居时，让相加、三格、行号配各自的读法，做同一组讲/读和换序题，数格子也数步骤。行号若一直够用，就不必提前写入。</li>
+<li><b>下一篇先算哪一步</b>　先用行号找到邻居、只平均内容两格，把“讲”和“读”的不同结果算出来。相加、三格、行号的完整同题比较，等真要区分顺序时，配各自的读法再算。</li>
 </ul>
 <p>写进去不等于后面读得到，也不代表现在就得单独占一格。下一篇看邻居汇总：如果两组数本来不同、求和后变一样，先看清区别是在哪一步丢的，再决定改读法还是换存法。</p>
 <details class="collapse">
@@ -404,7 +406,7 @@
 <li>四种写法各占几格、有什么计算上的麻烦？为什么这一步先试相加？</li>
 <li>当前先试哪种写法？“先不写入、直接读行号”省了什么、代价是什么？三格是被排除了，还是留到哪一步再比？</li>
 </ol>
-<p>要点：同一个词在两个座位各算一遍，变了才算写进去。乘法仍是两格，但会放大原数，整行是零向量时换座也不变；拼座位号变成三格，座位能直接取；拼位置向量本例四格起；相加仍是两格，不同座位用不同位置码，零向量加上非零位置码也会变。所以只传向量时先试方案 4；能直接读行号，就等用到位置再读。三格 <span class="mi">[a,b,p]</span> 多一格、便于直接读和逐格传，打包的范围间隔为拆回服务，都留到第 4 篇同题比较，不是被排除。</p>
+<p>要点：同一个词在两个座位各算一遍，变了才算写进去。乘法仍是两格，但会放大原数，整行是零向量时换座也不变；拼座位号变成三格，座位能直接取；拼位置向量本例四格；相加仍是两格，不同座位用不同位置码，零向量加上非零位置码也会变。所以只传向量时先试方案 4；能直接读行号，就等用到位置再读。三格 <span class="mi">[a,b,p]</span> 多一格、便于直接读和逐格传，打包的范围间隔为拆回服务，都先留作备选；完整的同题读法和步骤账，等真要区分顺序时再算，不是被排除。</p>
 </div>
 </details>
 </div>

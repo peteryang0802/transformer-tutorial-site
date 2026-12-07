@@ -50,7 +50,7 @@ for (let n = 1; n <= 18; n += 1) {
       failures.push('3: write criterion (number changes after a move) must stay on main path');
     }
     // 妹妹的单一验证互动要在。
-    if (!html.includes('id="sisterReveal"')) {
+    if (!html.includes('id="zeroReveal"')) {
       failures.push('3: sister reveal check interaction is missing');
     }
     // 碰撞不再设独立实验节；六组挑战不得作为主线问题回来。
