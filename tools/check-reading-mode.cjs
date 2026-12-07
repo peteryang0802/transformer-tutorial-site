@@ -45,8 +45,15 @@ for (let n = 1; n <= 18; n += 1) {
   if (/<details\b[^>]*\bopen\b/i.test(html)) failures.push(`${n}: a details block is open on first load`);
 
   if (n === 3) {
-    if (!text.includes('同一个人换座位') || !text.includes('能不能让六组结果都不同')) {
-      failures.push('3: write checks and duplicate-result lab must stay on main path');
+    if (!text.includes('同一个人换座位')) {
+      failures.push('3: write check must stay on main path');
+    }
+    // 碰撞、换码、范围反推与打包已降为选读：实验节点和计算要保留，但不要求放在主线。
+    if (!html.includes('id="collisionLab"')) {
+      failures.push('3: duplicate-result lab markup must be preserved (may be collapsed optional)');
+    }
+    if (text.includes('能不能让六组结果都不同')) {
+      failures.push('3: six-row collision challenge should be optional, not a main-path question');
     }
     if (text.includes('平方以后，交叉项出来了')) {
       failures.push('3: sum/square deep dive should be collapsed after the write-mainline');

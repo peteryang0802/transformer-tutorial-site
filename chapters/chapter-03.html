@@ -143,7 +143,7 @@
 
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑明明知道行号，为什么还要记位置？</h2>
-<p>先限定这一篇的算法怎么拿数：表格能按行号找到内容，可后面的算式只接收这一行格子里的向量，不接收行号。</p>
+<p>先说明这一轮怎么试。我们暂时规定：表格能用行号找人，但送进算式的只有这一行格子里的向量，不把行号本身算进去。这只是为了先试“把位置写进向量”这条路，不是说直接读行号不行；行号这条路一直留着，第 5 节的对照表和第 4 篇的同题计算都会让它参加。</p>
 <p>回到小明。他的起始向量是 [1,0]，坐第 3 位是它，换到第 20 位还是它。</p>
 <p>所以第 3 行、第 20 行的号虽然存在表里，你不特意取出来，它就不会自己跑进算式。位置存下了，还没进计算。</p>
 <p>行号本身就是个数，特意取出来算也行。后面的真实座位号、两个词隔多远，都是直接拿它算的。</p>
@@ -251,18 +251,18 @@
 </div>
 </div></details>
 
-<p>换个座位，数字会变，这一步先到这儿。可加完以后只剩一个数，有时认不出原来的词和座位。下一节看这个麻烦具体长什么样。</p>
+<p>换个座位，写进去的数跟着变了，这一步要查的就这些。至于不同的词会不会加成同一个数、能不能拆回原样，是更强的一层要求，放到下一节选读；不看也不影响后面。</p>
 <div id="soft-3"></div>
 </section>
 
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 两张不同的卡片，怎么变成同一个数？</h2>
-<p>小明坐在第 20 位，内容 <span class="mi">[1,0]</span> 加上位置 <span class="mi">[0,1]</span>，得到 <span class="mi">[1,1]</span>；“故事”坐在第 3 位，<span class="mi">[1,1]</span> 加 <span class="mi">[0,0]</span>，也是 <span class="mi">[1,1]</span>。</p>
+<h2>4. 选读：加完会不会和别人撞</h2>
+<p>这一节现在可以整节跳过。前面只查一件事：换个座位，写进去的数会变，这已经通过。不同的词、座位会不会加成同一个数，能不能从一行拆回原样，是更强的读取要求。眼下没有只凭一行就要分清两种来历的题，原行号也还留在表里。真正影响做题的，是传到下一步、多行汇总以后整题还能不能区分，那是第 4 篇要算的。</p>
+<details class="collapse math-card"><summary><span class="math-tag">选读</span>看一个撞行的例子，再改位置码试六行</summary><div class="collapse-content">
+<p>先看撞行长什么样。小明坐在第 20 位，内容 <span class="mi">[1,0]</span> 加上位置 <span class="mi">[0,1]</span>，得到 <span class="mi">[1,1]</span>；“故事”坐在第 3 位，<span class="mi">[1,1]</span> 加 <span class="mi">[0,0]</span>，也是 <span class="mi">[1,1]</span>。</p>
 <div class="formula">[1,0]＋[0,1]＝[1,1]＝[1,1]＋[0,0]</div>
-<p>两张不同的卡片，逐格加完得到同一个数。这种“结果重复”有个名字叫碰撞（collision），后面直接说重复。如果下一步只收到这一行，又恰好要分清这两种情况，它就没法判断。</p>
-<p>眼下还没遇到必须分清这两行的任务，先把这个风险记下来，不用急着给加法判死刑：后面也许读得到别的行，也许换一种读法就能把区别找回来。等第 4 篇做汇总，会亲眼看到区别是在哪一步被抹掉的。</p>
-<p>能不能让六组结果都不同？先猜一猜，再展开下面的实验验证。</p>
-<details class="collapse math-card"><summary><span class="math-tag">主线动手</span>改 P₂₀，看六行还会不会重复（建议展开）</summary><div class="collapse-content">
+<p>两张不同的卡片，逐格加完得到同一个数。这种“结果重复”有个名字叫碰撞（collision），后面直接说重复。只有下一步只收到这一行、又恰好要分清这两种情况时，它才会卡住；换个读法、读得到别的行，线索也可能回来。</p>
+<p>想动手可以改一改 <span class="mi">P₂₀</span>，看眼前六行能不能错开；不做不影响后面。</p>
 <div class="xe-lab" id="collisionLab">
 <p class="xe-read-current">刚才小明和故事在 [1,1] 上重合。这里把三个人在第 3 位、第 20 位的 6 行都摆出来，看还有哪些数相同。</p>
 <p>三个 Token 是小明 [1,0]、故事 [1,1]、妹妹 [1,2]，先取 <span class="mi">P₃＝[0,0]</span>、<span class="mi">P₂₀＝[0,1]</span>。先猜有没有相同的数，再点下面两个办法验证。</p>
@@ -488,67 +488,52 @@
 
 <section class="station" data-station-index="4" id="station-4">
 <h2>5. 写法都摆开：写进向量，或先留着行号</h2>
-<p>做法先列全。一类把位置写进每一行的数里，下面五张卡是具体写法。还有一类先不写入：内容向量保持原样，座位只留在句子表的行号里，等要比先后、算距离、查位置时，再按行号去取。</p>
-<p>五张卡主要看三件事：会不会重复、占几格、好不好读。数值打包说到底也是把位置那一项加到内容上，并没有用到一种新的加减乘除；它特别的地方，是提前规定好内容待在哪个范围、每个座位错开多大间隔。</p>
-<div class="route-legend">
-  <span><i class="lg lg-c"></i>内容</span>
-  <span><i class="lg lg-p"></i>位置</span>
-  <span><i class="lg lg-m"></i>内容和位置揉在同一格</span>
+<p>做法先列全。一类把位置写进每一行的数里；还有一类先不写入，内容向量照旧，座位留在句子表的行号里，等要比先后、算距离、查位置时再取。</p>
+<p>下表只看写进向量的这一行。第①列是这一步在查的：同一个词换个座位，写进去的数变不变。第②列是更强的读取性质：不查别处、不另做加减，能不能直接认出原来的词和座位。第②列是叉或三角，不等于这个方案被淘汰；眼下还没有必须从单行拆回词和座位的任务，整道题经后面的读法、汇总后能不能区分，跟着第 4 篇的实际计算看。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>写法</th><th>① 换座后，写入的数变吗</th><th>② 只看这一行，怎么拿回词和座位</th><th>前提和代价</th></tr></thead>
+<tbody>
+<tr>
+<td><b>不写入</b>，只留行号<br><span class="mi">C</span> · 0 额外格</td>
+<td><span style="color:#64748b;font-weight:700">—</span> 内容行不变；座位在线外的行号上</td>
+<td>词直接读；座位按行号查</td>
+<td>不占格；要比先后、传邻居、算距离时得回表，位置不会自己跟着数走</td>
+</tr>
+<tr>
+<td><b>1 乘编号</b><br><span class="mi">[a,b]×p</span> · 2 格</td>
+<td><span style="color:#15803d;font-weight:700">✓</span> 一般会变；内容是 0 时乘完仍是 0</td>
+<td><span style="color:#b91c1c;font-weight:700">✗</span> 数被放大，难直接还原，也可能撞（如 <span class="mi">[1,2]×2</span> 与 <span class="mi">[2,4]×1</span> 都得 <span class="mi">[2,4]</span>）</td>
+<td>位置越靠后，原数放得越大</td>
+</tr>
+<tr>
+<td><b>2 拼座位号</b><br><span class="mi">[a,b,p]</span> · 3 格</td>
+<td><span style="color:#15803d;font-weight:700">✓</span></td>
+<td><span style="color:#15803d;font-weight:700">✓</span> 前两格读词、第三格读座位，直接取</td>
+<td>多 1 格：31 个词从 62 个数变 93 个；传邻居时座位怎么处理，下一篇算</td>
+</tr>
+<tr>
+<td><b>3 拼位置向量</b><br><span class="mi">[a,b,P]</span> · 4 格起</td>
+<td><span style="color:#b45309;font-weight:700">△</span> 取决于 <span class="mi">P</span> 有没有给不同座位不同的数</td>
+<td><span style="color:#b45309;font-weight:700">△</span> 位置这组能读；先后、距离要看 <span class="mi">P</span> 怎么设计</td>
+<td>格更多；顺序和远近要另外编码</td>
+</tr>
+<tr>
+<td><b>4 逐格相加</b><br><span class="mi">C＋P</span> · 2 格</td>
+<td><span style="color:#15803d;font-weight:700">✓</span> 如小明第 3 位是 <span class="mi">[1,0]</span>、第 20 位是 <span class="mi">[1,1]</span></td>
+<td><span style="color:#b45309;font-weight:700">△</span> 词和座位揉在同一格，不能按格直接拆；默认 <span class="mi">[0,1]</span> 码下有 <span class="mi">[1,1]</span> 这种撞行，换码或限定范围可缓解</td>
+<td>要取回内容得减、要拆；取值范围和精度见前面的选读</td>
+</tr>
+<tr>
+<td><b>5 数值打包</b><br><span class="mi">X₁＝a＋Kp</span> · 2 格</td>
+<td><span style="color:#15803d;font-weight:700">✓</span> 间隔 <span class="mi">K</span> 足够大时</td>
+<td><span style="color:#b45309;font-weight:700">△</span> 约定范围内能拆回，但要取整、相减，不是直接读</td>
+<td>内容有界、<span class="mi">K≥A</span>、整数精确运算；否则可能撞</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="route-list">
-
-  <div class="route-card rc-mix">
-    <div class="rc-id">
-      <span class="rc-name">方案 1 · 乘编号</span>
-      <span class="rc-formula mi">[a,b]×p</span>
-      <span class="rc-count">2 格</span>
-    </div>
-    <div class="rc-demo"><span class="cell cell-m">20</span><span class="cell cell-m">40</span></div>
-    <p class="rc-note">位置被乘进内容，数会放大；还可能重复，比如 <span class="mi">[1,2]×2</span> 和 <span class="mi">[2,4]×1</span> 都得 <span class="mi">[2,4]</span>；内容是零向量时，乘任何座位号都仍是 0。</p>
-  </div>
-
-  <div class="route-card rc-pick">
-    <div class="rc-id">
-      <span class="rc-name">方案 2 · 拼座位号</span>
-      <span class="rc-formula mi">[a,b,p]</span>
-      <span class="rc-count">3 格</span>
-    </div>
-    <div class="rc-demo"><span class="cell cell-c">1</span><span class="cell cell-c">2</span><span class="rc-sep"></span><span class="cell cell-p">20</span></div>
-    <p class="rc-note">只要词向量和座位号各自能区分，这张表就不重复；位置单独占一格、直接读，还能比先后、算距离。</p>
-  </div>
-
-  <div class="route-card rc-split">
-    <div class="rc-id">
-      <span class="rc-name">方案 3 · 拼位置向量</span>
-      <span class="rc-formula mi">[a,b,P]</span>
-      <span class="rc-count">4 格*</span>
-    </div>
-    <div class="rc-demo"><span class="cell cell-c">1</span><span class="cell cell-c">2</span><span class="rc-sep"></span><span class="cell cell-p">0</span><span class="cell cell-p">1</span></div>
-    <p class="rc-note">位置单独成组，能区分；先后和距离要看 <span class="mi">P</span> 怎么设计。</p>
-  </div>
-
-  <div class="route-card rc-mix">
-    <div class="rc-id">
-      <span class="rc-name">方案 4 · 逐格相加</span>
-      <span class="rc-formula mi">C＋P</span>
-      <span class="rc-count">2 格</span>
-    </div>
-    <div class="rc-demo"><span class="cell cell-m">1</span><span class="cell cell-m">3</span></div>
-    <p class="rc-note">位置加进同一组格，按格不好拆；在 <span class="mi">[0,1]</span> 这组位置码下会撞，如 <span class="mi">[1,1]</span>，单看这一行认不出原来的词和座位。换一组码、或限定范围能缓解，具体过程在前面的选读里。</p>
-  </div>
-
-  <div class="route-card rc-pack">
-    <div class="rc-id">
-      <span class="rc-name">方案 5 · 数值打包</span>
-      <span class="rc-formula mi">X₁＝a＋100r</span>
-      <span class="rc-count">2 格</span>
-    </div>
-    <div class="rc-demo"><span class="cell cell-pack">a＋100r</span><span class="cell cell-c">b</span></div>
-    <p class="rc-note">内容和座位挤进同一格，要取整、相减才拆得回；范围、间隔、精度满足时不重复、可反推。</p>
-  </div>
-
-</div>
-<p class="xe-inline-hint">以妹妹 <span class="mi">[1,2]</span> 坐第 20 位为例。起始内容是 2 格；*方案 3 接两维 <span class="mi">P</span> 时为 4 格，更长则更多。打包要满足的范围、间隔和精度，见前面的折叠。</p>
+<p class="xe-inline-hint">以妹妹 <span class="mi">[1,2]</span> 坐第 20 位为例。起始内容是 2 格；方案 3 接两维 <span class="mi">P</span> 时为 4 格，更长则更多。打包的范围、间隔、精度，以及格数和放大的细账，见前面和下面的选读折叠。</p>
 <div class="xe-lab" style="background:#fffbeb;border-color:#fde68a;">
 <h3 style="color:#92400e;">看完五张卡，先自己选</h3>
 <p>如果眼下由你定，你会选哪一种？也可以选“先不写入、留着行号”。写下最看重的两点，比如少占格、好读取、能保留先后和距离。写完再看作者先试哪条。</p>
@@ -665,10 +650,10 @@
 <div class="collapse-content">
 <ol class="bullet-list">
 <li>换个座位，数字有没有变？你是怎么查的？</li>
-<li>什么是结果重复（碰撞）？数值打包要满足哪些条件，才能把内容和座位拆回来？</li>
+<li>什么是结果重复（碰撞）？为什么眼下单行撞了还不一定影响做题？打包怎么拆回是选读内容，没展开可以不答。</li>
 <li>当前先试哪种写法？“先不写入、直接读行号”省了什么、代价是什么？三格是被排除了，还是留到哪一步再比？</li>
 </ol>
-<p>要点：同一个词在两个座位各算一遍、逐格对比，变了才算写进去；单行可能撞、认不回原词和座位，但整题能不能分，要看下一步实际收到的信息和读法，不能凭一行就判死刑。打包拆回要内容有界、<span class="mi">K≥A</span>、整数精确运算、内容本身可区分。这一步先试相加，因为它不增格、也能让换座的数发生变化；行号是零写入对照；三格 <span class="mi">[a,b,p]</span> 留到逐格传递、要分别取回那一步，和相加、行号配各自读法做同一套题、数步骤，不是被排除。</p>
+<p>要点：同一个词在两个座位各算一遍、逐格对比，变了才算写进去；单行可能撞、认不回原词和座位，但整题能不能分，要看下一步实际收到的信息和读法，不能凭一行就判死刑。选读里的打包若要拆回，需要内容有界、<span class="mi">K≥A</span>、整数精确运算、内容本身可区分。这一步先试相加，因为它不增格、也能让换座的数发生变化；行号是零写入对照；三格 <span class="mi">[a,b,p]</span> 留到逐格传递、要分别取回那一步，和相加、行号配各自读法做同一套题、数步骤，不是被排除。</p>
 </div>
 </details>
 </div>
