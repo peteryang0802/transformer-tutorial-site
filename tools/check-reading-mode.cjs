@@ -58,8 +58,8 @@ for (let n = 1; n <= 18; n += 1) {
       failures.push('3: six-row collision challenge should stay off the main path');
     }
     // 第3篇节奏：第2节出办法、第3节检查、第4节一张取舍表当场选型；
-    // 行号优先、只传向量先试加法。反推完整证明在选读折叠，不占主线。
-    for (const needle of ['先用行号', '先试方案4', '这一步的取舍']) {
+    // 行号读法保留在第1节（能读行号就直接用），第4节按定稿先选方法4。
+    for (const needle of ['直接用行号', '先选择方法4', '这一步的取舍']) {
       if (!text.includes(needle)) {
         failures.push(`3: main-path decision missing「${needle}」`);
       }
