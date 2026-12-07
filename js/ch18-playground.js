@@ -109,7 +109,7 @@ final_scores = final['logits'][-1]
 final_probs = softmax(final_scores / float(temperature))
 print('最后一步回答末行', np.round(final['output'][-1], 6))
 print(f'终点概率使用当前温度 temperature={temperature}；若它与最后一步的历史温度不同，只改变展示概率，不改变已经发生的选词。')
-print('最后一步前五候选：')
+print('当前终点的前五项诊断分数：')
 for i in np.argsort(-final_scores)[:5]:
     print(vocab[i], round(float(final_scores[i]), 5), f'{final_probs[i]:.4%}')
 `;
@@ -169,8 +169,8 @@ for i in np.argsort(-final_scores)[:5]:
     const forcedCount=traceSteps.filter(x=>x.selection==='forced').length
     const selectionText=forcedCount ? `其中 ${greedyCount} 步接最高分、${forcedCount} 步强制选词` : (greedyCount ? '每一步都接最高分' : '还没有接词')
     const temps=traceSteps.map(x=>+x.temperature)
-    const sameTemp=temps.length===0 || temps.every(x=>Math.abs(x-temps[0])<1e-12)
-    const tempText=sameTemp ? (+$('temp').value).toFixed(1) : '分步温度 '+temps.map(x=>x.toFixed(1)).join('→')
+    const viewTemperature=(+$('temp').value).toFixed(1)
+    const tempText=(temps.length ? '接词时 ' + temps.map(x=>x.toFixed(1)).join('→') + '，' : '') + '查看时 ' + viewTemperature
     const stepText=traceSteps.map((x,i)=>`第${i+1}步${x.selection==='forced'?'强制选':'最高分'}“${x.chosen}”@${(+x.temperature).toFixed(1)}`).join('；')
     document.dispatchEvent(new CustomEvent('research-evidence',{detail:{
       chapter:'chapter-18',
@@ -218,10 +218,10 @@ for i in np.argsort(-final_scores)[:5]:
   function chooseBest(){operated=true;recordChoice(current.best,'greedy')}
   function chooseForced(id){operated=true;recordChoice(id,'forced')}
   $('case').onchange=()=>{operated=true;reset()};$('zeroSource').onchange=e=>{operated=true;zeroPos=e.target.checked;reset()};$('raw').onclick=()=>{operated=true;how='raw';$('w').value=P.W[3][J];reset()};$('edit').onclick=()=>{operated=true;how='edit';weight=-.4;$('w').value=weight;reset()};$('fit').onclick=()=>{operated=true;how='fit';reset()};$('w').oninput=()=>{operated=true;how='edit';weight=+$('w').value;reset()};$('temp').oninput=()=>{operated=true;paint()};$('all').onchange=paint;$('undo').onclick=()=>{operated=true;if(seq.length>initial.length){seq.pop();traceSteps.pop()}paint()};$('reset').onclick=reset;$('take').onclick=chooseBest;$('rows').onclick=e=>{if(e.target.dataset.id)chooseForced(+e.target.dataset.id)}
-  document.addEventListener('ch18:fit-state',function(e){
-    var want=e.detail&&e.detail.fit?'fit':'raw';
-    if(restoring||how===want) return;
-    if(want==='fit') $('fit').click(); else $('raw').click();
+  document.addEventListener('change',function(e){
+    if (restoring || !(e.target instanceof HTMLInputElement) || !e.target.matches('#researchLab input[type="checkbox"][data-key="fit"]')) return;
+    const want=e.target.checked?'fit':'raw';
+    if(how!==want) $(want).click();
   });
   const downloadButton=$('downloadPy');
   if(downloadButton) downloadButton.onclick=()=>savepy('py2','transformer_18_current.py');

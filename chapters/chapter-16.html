@@ -18,7 +18,7 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇搭好了读取原句的编码器。现在拿现成的句子出接龙题，看看怎样逐词写回答。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给回答加因果掩码，保证生成时只能看前面的内容。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–13 分钟；展开动手实验和选读内容会更久</p></div>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让四道接龙题一起算，每道只看自己的开头。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–13 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 用接龙练习写人话</h2>
@@ -33,7 +33,7 @@
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 一句话，一鱼四吃</h2>
+<h2>2. 从一句话出四道接龙题</h2>
 <p>同一句短话，可以从不同位置出题：</p>
 <ul class="bullet-list">
 <li>给“书｜借给”，能猜“了”。</li>
@@ -54,16 +54,15 @@
 <li>第二行的“书”要猜“借给”。</li>
 <li>可“借给”就摆在第三行。</li>
 </ul>
-<p>照旧查整张表，第二行就能提前读到紧跟的答案。要让四行一起算，就得给每行划出允许读取的范围。</p>
+<p>照旧查整张表，第二行就能提前读到答案。只算这一题，拿它当前的开头来算就够了。想让四行一起算，每一行都得有自己的读取范围。</p>
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 怎么“盖住”后文</h2>
 <p>像拿一张纸挡住。</p>
-<p>第 <span class="mi">i</span> 行只准看第 1 到第 <span class="mi">i</span> 行，包含自己。</p>
+<p>第 <span class="mi">i</span> 行只准看第 1 到第 <span class="mi">i</span> 行。当前词已经写在开头，这一行猜的是紧接着的下一个词。</p>
 <p>允许读取的位置，正好组成一个下三角。右上方全挡住。</p>
-<p>这套规则叫<strong>掩码</strong>。</p>
-<p>掩码按表上的行号决定“这回准看哪几行”。即使词向量没有单独的座位格，这道规则也照样能用。</p>
+<p>按先后挡住后文，这套规则叫<strong>因果掩码</strong>。只要表还保留行的顺序，就可以按这条规则读取。词向量可以省下座位格。</p>
 <p>填 0 仍会漏过去。softmax 会把 0 变成 <span class="mi">e<sup>0</sup>＝1</span>，那一格依然有权重。这台机器在 softmax 前把盖住的分数设成 <span class="mi">−∞</span>，让它的权重变成 0。</p>
 <div class="formula">
             盖住的位置 <span class="mi">x</span> ← <span class="mi">−∞</span>，于是 <span class="mi">e<sup>−∞</sup></span> = 0
@@ -79,13 +78,12 @@
 <p>实现时，大负数只是近似。权重是否在机器里舍成 0，取决于分差和数值精度。若整行都被挡住，就没有可分配权重的位置，程序要另作处理。</p>
 </div>
 </details>
-<p>这叫<strong>因果掩码</strong>。如果回答端只有自注意力能在各行之间传消息，让每层都守这条规则，后文就无法绕道传回前面。</p>
+<p>如果回答端只有自注意力能在各行之间传消息，每一层都要遵守这条规则。这样，后文就无法绕道传回前面。</p>
 <p>对照验证：</p>
 <ul class="bullet-list">
-<li>加上遮挡后，后面换一个词，前面取回的向量不变。</li>
+<li>保持原句和已给的开头不变，只换后面的词。遮挡开启时，前面的行取回同样的数。</li>
 <li>改前面的输入，后面仍能跟着变。</li>
 </ul>
-<p>这样练习和真写的规矩就对上了。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">动手篡改未来</span> 把后面的答案分数调到 100，会发生什么？</summary>
 <div class="collapse-content">
@@ -101,7 +99,7 @@
 <div class="demo-card" data-chapter="16" data-station="3" id="maskDemo"></div>
 <p>先在电路板上看遮挡怎么生效。再用下三角网格，逐行确认哪些位置能看。</p>
 <div class="demo-card" data-chapter="16" data-station="3" id="triangleDemo"></div>
-<p>网格确认后，再做前后对照：后面的内容变了，前面的结果不跟着变。</p>
+<p>图中示意两种情况。允许读取时，后文可以传来变化；禁止读取时，后文被隔开。</p>
 <figure class="tutorial-figure">
 <img alt="保持遮挡只改后面的内容，前面的结果不变，验证遮挡没误伤前面" class="zoomable" height="825" loading="lazy" src="../assets/images/img-80.webp" width="1100"/>
 <figcaption>改后面，前面不跟着变。</figcaption>
@@ -138,7 +136,7 @@
     </script>
 <script src="../js/research-lab.js?v=20261206-r15"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
-<script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
+<script src="../js/research-lab-defs-2.js?v=20261207-fix15-18"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261207-read5"></script>

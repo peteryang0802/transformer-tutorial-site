@@ -18,28 +18,24 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>注意力和 FFN 都会把新数字加回原行。等下一轮用这些行重算 <span class="mi">Q</span>、<span class="mi">K</span> 时，数的尺度也会影响取用比例。</p>
-<figure class="tutorial-figure">
-<img alt="前情回顾：数的大小会让取用比例变多少，第11篇试算过" class="zoomable" height="816" loading="lazy" src="../assets/images/img-72.webp" width="1100"/>
-<figcaption>第 15 篇前情回顾。</figcaption>
-</figure>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用层归一化稳住数值尺度，并搭出编码器一层。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 12–15 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 两行的高低顺序一样，能不能用同一把尺？</h2>
-<p>注意力和 FFN 都会加回新数字。一行每格可能一起抬高，起伏也可能变大。如果这一步只想看哪几格高、哪几格低，能不能先把中心和尺度统一？</p>
+<h2>1. 整排数放大了，格子之间的差别怎么留？</h2>
+<p>加回新数字后，每格可能一起抬高，格子之间的差距也可能按同一倍数放大。我们先试着去掉这两种变化，同时保留各格落差的比例。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 整体抬高、放大，怎么剔除</h2>
 <p>取 <span class="mi">A＝[0,0,2,2]</span>，每格乘 2 再加 10，得到 <span class="mi">B＝[10,10,14,14]</span>。高低放在同样的格，整体位置和落差变了。</p>
 <p>试试把 <span class="mi">B</span> 除以 10，得到 <span class="mi">[1,1,1.4,1.4]</span>。平均数是 1.2，没回到 1；最高和最低差 0.4，也没回到 2。0.4 是 2 的五分之一。</p>
-<p>平均数表示中心在哪，标准差表示每个数离中心有多散。下面的数学小卡片可以动手算。</p>
-<p>只除以一个数，中心和尺子顾不到两头。所以分两步：</p>
+<p>平均数给出这一排的中心。标准差概括这排数离中心有多散。</p>
+<p>要让 B 的平均数从 12 回到 1，得除以 12。要让最大落差从 4 回到 2，得除以 2。一个除数顾不了两头。</p>
 <ul class="bullet-list">
 <li>先把中心对齐：每格减去自己这一排的平均数（A 均 1，B 均 12），两排都围着 0。</li>
 <li>再把尺子对齐：除以自己这排的标准差（A 标准差 1，B 标准差 2），距离和尺子都翻倍，两倍就抵掉了。</li>
 </ul>
-<p>这两步叫<strong>标准化</strong>。手算时直接除以标准差，A、B 都得到 <span class="mi">[−1,−1,1,1]</span>。<span class="mi">C＝[0,2,0,2]</span> 的平均数、标准差和 A 一样，高低排得不同，标准化后仍分得开。</p>
+<p>这两步叫<strong>标准化</strong>。手算的目标是把每排的平均数调成 0、标准差调成 1。A、B 都得到 <span class="mi">[−1,−1,1,1]</span>。<span class="mi">C＝[0,2,0,2]</span> 的平均数和标准差也与 A 相同，整理后仍是另一种排列。</p>
 <p>实际计算时，在方差上加一个很小的正数 <span class="mi">ε</span> 再开根号，避免除以 0。</p>
 <p>回看第 13 篇的 <span class="mi">[1,1,1,1]</span>。一行全是同一个数，减完均值，每一格都是 0：</p>
 <div class="formula">标准化([c,c,c,c]) ＝ [0,0,0,0]（分母使用方差＋ε，再开根号）</div>
@@ -96,15 +92,11 @@
 <li>用进门时的 31 行算 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，各行取回结果，逐格加回并整理。</li>
 <li>每行再用 FFN 算一次改动，加回这一行，再整理一次。</li>
 </ol>
-<p>本轮查资料时，“她”看到的是进门时的“妹妹”。两步都走完，才把更新后的整张表交给下一层。每层各用一套参数，行数、行宽照旧。</p>
+<p>本层各行都从同一张旧表查。等全部行算完，再把新表交给下一层。每层各用一套参数，行数和行宽照旧。</p>
 <p>把这样的一层接着一层排起来，这条读原句的通路叫<strong>编码器</strong>。</p>
 <figure class="tutorial-figure">
 <img alt="这层算完把更新后的31行一起交下去，下一层拿这批数重算" class="zoomable" height="398" loading="lazy" src="../assets/images/img-75.webp" width="1100"/>
 <figcaption>算完一层，往下传。</figcaption>
-</figure>
-<figure class="tutorial-figure">
-<img alt="一层一层堆叠起来，这条专门编码解读原句的通路叫编码器" class="zoomable" height="733" loading="lazy" src="../assets/images/img-76.webp" width="1100"/>
-<figcaption>叠起来，就是编码器。</figcaption>
 </figure>
 <div id="soft-4"></div>
 </section>
@@ -121,7 +113,7 @@
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
-<script src="../js/math-interact.js?v=20261114r3"></script>
+<script src="../js/math-interact.js?v=20261207-fix15"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/step-interact.js?v=20261207-r23"></script>
 <script>
@@ -143,7 +135,7 @@
     </script>
 <script src="../js/research-lab.js?v=20261206-r15"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
-<script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
+<script src="../js/research-lab-defs-2.js?v=20261207-fix15-18"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261207-read5"></script>

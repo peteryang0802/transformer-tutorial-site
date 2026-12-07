@@ -146,7 +146,7 @@
             candCards.forEach(function (card, i) {
                 var wi = w[i];
                 card.querySelector('.as-vote').textContent =
-                    '得票 ' + Math.round(wi * 100) + '%';
+                    '比例 ' + (wi > 0 && wi < 0.0001 ? '<0.01%' : (wi * 100).toFixed(2) + '%');
                 // 卡片背景：权重越高，候选色越饱满，像被灯照亮
                 card.style.background = rgba(CANDS[i].color, 0.08 + wi * 0.85);
                 card.style.borderColor = CANDS[i].rgb;
@@ -168,7 +168,7 @@
             var mc = mix(CANDS[0].color, CANDS[1].color, w[0]);
             swatch.style.background = 'rgb(' + mc.join(',') + ')';
             rtext.innerHTML =
-                '<div class="as-rlabel">按权重加回来</div>' +
+                '<div class="as-rlabel">本次取回的内容</div>' +
                 '<div class="as-rvec">[' + fmt(r[0]) + ', ' + fmt(r[1]) + ']</div>';
         }
 

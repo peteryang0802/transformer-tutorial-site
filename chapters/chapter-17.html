@@ -49,10 +49,6 @@
 <button class="run-btn" id="s0Toggle">对调三词小例中的小明和妹妹</button>
 <div class="result-box" id="s0View" style="display:block;"></div>
 </div>
-<figure class="tutorial-figure">
-<img alt="换一张瞳色不同的照片，开头照旧、正确答案变了，写答案前得先看照片" class="zoomable" height="733" loading="lazy" src="../assets/images/img-82.webp" width="1100"/>
-<figcaption>资料变了，答案也变。</figcaption>
-</figure>
 </section>
 <!-- ===== 第 2 站 ===== -->
 <section class="station" data-station-index="1" id="station-1">
@@ -68,6 +64,7 @@
 <!-- ===== 第 3 站 ===== -->
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 怎样带着问题，回原句找线索</h2>
+<p>前面两句只问谁收书，直接找“借给”右边的人就够了。换一句“妹妹拿到借给她的那本书，小明也想借”，右边最近的人名变成了小明，收书的仍是妹妹。为了让不同问题都能回查原句，先把原句的整张表留下来。</p>
 <p>让回答用自己的行算 <span class="mi">Q</span>。原句交给编码器，各层算完后留下的整张资料表叫 <span class="mi">memory</span>。回查时，从这张表算出 <span class="mi">K</span> 和 <span class="mi">V</span>。</p>
 <ul class="bullet-list">
 <li>拿 <span class="mi">Q</span> 跟各行 <span class="mi">K</span> 做缩放点积。</li>
@@ -81,16 +78,16 @@
 <div class="collapse-content">
 <p>如果编码器没有顺序线索，对调两个人名，资料表只会把相应的行换位。回查如果也不用源行号或相对位置，同一个 <span class="mi">Q</span> 算出的分数、权重就会与对应的 <span class="mi">V</span> 一起换位。两张表的行序不同，加权求和却相同。</p>
 <p>这一次，原句已经接进来了，区别消失在回查的汇总里。第 18 篇会在整机上把原句的位置提示关掉，看看下一步收到的数会怎样。</p>
-<p>再试第 4 篇那两句。两个人的内容向量仍是两格。从表上看“借给”的左右，右边的人给 1 分，左边的人给 −1 分。换成比例，右边约占 88%。原句右边是妹妹，对调后右边是小明。把整张表的行号一起加 100，两回选的人照旧。</p>
+<p>沿用第 4 篇从表上读前后的办法，再试本篇这两句。只拿小明和妹妹作候选。把“借给”右边的人记 1 分，左边的人记 −1 分，直接送进 softmax，右边约占 88%。原句右边是妹妹，对调后右边是小明。整张表的行号一起加 100，取谁仍由前后关系决定。</p>
 <p>这两道题，只在取用时看前后就够了。换成更复杂的句子，还要检验这条办法能不能找准人。</p>
 </div>
 </details>
-<p class="tip-text">下面只用三行、每行两格，数值由我们指定。匹配分跟着词走，座位提示只加到第 20 位的 <span class="mi">V</span> 的第二格。一般情况下，位置也可以经投影影响 <span class="mi">K</span> 和 <span class="mi">V</span> 的多个格子。</p>
+<p class="tip-text">下面只用三行、每行两格，匹配分跟着词走。这组数里，小明和妹妹的匹配分不同，算出的权重也不同。谁坐第 20 位，谁的取回向量 <span class="mi">V</span> 的第二格就加 1。</p>
 <div id="s2Guess"></div>
 <p>先猜一猜它会怎么回查。再打开下面的演示，亲手走一遍。</p>
 <div class="demo-card">
 <h3>动手回查一次</h3>
-<p class="tip-text">“了”带着问题，在原句的小明、借给、妹妹三个词里找（“借给”是动作，不是人）。看谁的匹配分高，就多取谁。</p>
+<p class="tip-text">“了”带着问题，在原句的小明、借给、妹妹三个词里找（“借给”是动作，不是人）。给匹配分高的那一行更大的取用比例。</p>
 <!-- 高亮三个位置的原句 token 条 -->
 <div id="s2TokenStrip"></div>
 <!-- 发问方 -->
@@ -105,7 +102,7 @@
 <p class="tip-text" id="statusText">点上面按钮开始。</p>
 <!-- 抽象坐标折叠深究 -->
 <details class="collapse" id="coordCollapse" style="display:none;">
-<summary>深究：这三行的原始向量坐标</summary>
+<summary>展开这三行取回用的 V</summary>
 <div class="collapse-content">
 <div id="coordRows"></div>
 </div>
@@ -120,13 +117,14 @@
 <!-- ===== 第 4 站 ===== -->
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 换人后，变化真的传到回答了吗</h2>
-<p>第 18 篇会把回查接入每行四格的整机。这里仍只看两格，方便比较交换前后。</p>
+<p>先用同一个两格小例比较交换前后的结果。</p>
 <p>两回固定同一个 <span class="mi">Q</span>，只换原句人物。读到的第二格跟着变：</p>
 <ul class="bullet-list">
 <li>换人前，约是 0.28。</li>
 <li>换人后，约是 0.72。</li>
 </ul>
-<p>原句的变化传到了回答。这里只读加权后的数，已经能分清两回。若前一层已经回查过原句，后续层的 <span class="mi">Q</span> 也可能改变。</p>
+<p>回查传回的数已经不同。第 18 篇还要看候选词的分数是否也按题意变。若前一层已经回查过原句，后续层的 <span class="mi">Q</span> 也可能改变。</p>
+<p>上面的 0.28 和 0.72 来自三词两格小例。下面换一套四格数据，跟着“了”走一遍 31 处、两个头的回查。</p>
 <!-- 多头分步播放器：手机上的主路径 -->
 <div class="demo-card">
 <div id="headWalk"></div>
@@ -143,7 +141,7 @@
 <details class="collapse">
 <summary>可选：动手看完整 4×31 数据（逐行查看）</summary>
 <div class="collapse-content">
-<p class="tip-text">下面是完整规模的示意数据。选回答的某一行，看它对原句 31 个位置各取多少。</p>
+<p class="tip-text">这张表是另一组演示数据。选回答的某一行，看它对原句 31 个位置各取多少。</p>
 <button class="run-btn" id="loadHeatBtn">查看完整数据</button>
 <div class="row-tabs" id="rowTabs"></div>
 <div id="rowBars" style="margin-top:12px;"></div>
@@ -394,6 +392,12 @@
 
         function runRecall() {
             const data = window.CH17_DATA.small[swapped ? 'true' : 'false'];
+            const strip = document.getElementById('s2TokenStrip');
+            const { xiaoMing, jieGei, meiMei } = SentenceData.keyPositions;
+            [xiaoMing, jieGei, meiMei].forEach((seat, index) => {
+                const word = strip.querySelector('[data-pos="' + seat + '"] .ts-word');
+                if (word) word.textContent = NAMES[swapped][index];
+            });
             renderRecall(data);
             renderCoords(data.inputs);
             statusText.textContent = swapped ? '当前：人物已对调' : '当前：原例';
@@ -479,7 +483,7 @@
     </script>
 <script src="../js/research-lab.js?v=20261206-r15"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
-<script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
+<script src="../js/research-lab-defs-2.js?v=20261207-fix15-18"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261207-read5"></script>

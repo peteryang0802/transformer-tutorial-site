@@ -17,7 +17,7 @@
 <h1 class="chapter-title">第 14 篇　同一行里重新组合：FFN</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>“书”已经从两头拿到线索。这一篇只盯这一行，试试怎么判断两条线索是否同时成立。</p>
+<p>前几篇把邻居的线索加回“书”这一行。这一篇只读“书”这一行，试着用已经拿到的线索回答新问题。</p>
 <figure class="tutorial-figure">
 <img alt="前情回顾：句子拆成小单元，语言规律藏在大量实例里" class="zoomable" height="619" loading="lazy" src="../assets/images/img-63.webp" width="1100"/>
 <figcaption>第 14 篇前情回顾。</figcaption>
@@ -27,7 +27,7 @@
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 一条乘加，能算对四种情况吗</h2>
 <p>电脑要写“妈妈买的蓝封面书”，得说的是同一本书。</p>
-<p>先另给两条线索各填一格，单独试这道判断题：</p>
+<p>假定这两条线索都来自同一本书，各填一格。下面是独立的手算题，数字由我们指定：</p>
 <ul class="bullet-list">
 <li><span class="mi">a</span>：是不是妈妈买的。</li>
 <li><span class="mi">b</span>：是不是蓝封面。</li>
@@ -45,9 +45,9 @@
 <p>换买书人时，前后差恰好是 <span class="mi">w<sub>a</sub></span>。</p>
 <p>红封面这组的答案差为 0，要求 <span class="mi">w<sub>a</sub>＝0</span>；蓝封面那组的差为 1，要求 <span class="mi">w<sub>a</sub>＝1</span>。同一个系数做不到两件事。就算加上固定的偏置，换人前后的差也照旧。</p>
 <aside class="bridge-card">
-<h3>先分清：要“精确数值”，还是“过线判是/否”</h3>
-<p>如果只要判“是”或“否”，可以先算 <span class="mi">s＝a+b</span>。把门槛放在 1 和 2 之间，只有两条都满足才过线。</p>
-<p>接下来我们还想把这个答案放进下一道算式，所以要得到精确的数值 0 或 1。试试用 <span class="mi">s</span> 再做一步。</p>
+<h3>比较大小也能得出 0 或 1</h3>
+<p>先算 <span class="mi">s＝a+b</span>，超过 1.5 就给 1，否则给 0。这个办法已经能答对四种情况。</p>
+<p>接下来试另一条规则。它也算得出 0 和 1，在门槛以上还会保留超出多少。</p>
 </aside>
 <div class="demo-card" data-chapter="14" data-station="0" id="truthTableDemo"></div>
 <div id="soft-1"></div>
@@ -87,9 +87,9 @@
 <p>这两个专门公式在 0/1 输入下都正确。乘加和逐格拐弯也能组成一套可重复使用的结构，下一节就用它算第二问。</p>
 </div>
 </details>
-<p>动手点完，再看静态图：不够的部分都会被压到 0。</p>
+<p>这里只可能有 0、1 或 2 条线索。减 1 后是 −1、0、1，过 ReLU 后得到 0、0、1。</p>
 <figure class="tutorial-figure">
-<img alt="买2元抵完付1元，只值5毛抵完付0，不够的归零" class="zoomable" height="550" loading="lazy" src="../assets/images/img-66.webp" width="1100"/>
+<img alt="按对上的条数 0、1、2，分别图示经过门槛后剩下 0、0、1" class="zoomable" height="550" loading="lazy" src="../assets/images/img-66.webp" width="1100"/>
 <figcaption>不够的，归到 0。</figcaption>
 </figure>
 <div id="soft-2"></div>
@@ -102,26 +102,28 @@
 <li>一条没对上。</li>
 <li>刚好对上一条。</li>
 </ul>
-<p>第二问要分开这两种情况，光存 <span class="mi">f</span> 不够。再留一个总数 <span class="mi">a+b</span> 就够用。若换成问“是不是妈妈买的”，总数为 1 时可能是妈妈买的，也可能只是蓝封面，就得再留些线索。这里先把 <span class="mi">a</span>、<span class="mi">b</span> 分别留着。</p>
-<p>第一次乘加，算出 <span class="mi">a</span>、<span class="mi">b</span>、<span class="mi">a+b−1</span>。</p>
-<p>逐格过 ReLU 后，留下 <span class="mi">a</span>、<span class="mi">b</span>、<span class="mi">f</span>。其中：</p>
+<p>光存 <span class="mi">f</span> 不够。再留一个总数 <span class="mi">s＝a+b</span>，就能分清这两种情况。</p>
+<p>第一次乘加只算两格 <span class="mi">[s,s−1]</span>。</p>
+<p>总数 <span class="mi">s</span> 至少是 0，过 ReLU 后照旧。第二格过 ReLU 得到 <span class="mi">f</span>。两格现在是 <span class="mi">[s,f]</span>。</p>
 <div class="formula"><span class="mi">f</span> = ReLU(<span class="mi">a+b−1</span>)</div>
 <p>第二次乘加：</p>
 <ul class="bullet-list">
 <li>用 <span class="mi">f</span> 答第一问。</li>
-<li>用 <span class="mi">a+b−f</span> 答第二问。</li>
+<li>用 <span class="mi">s−f</span> 答第二问。</li>
 </ul>
-<p>为什么 <span class="mi">a+b−f</span> 能答第二问？看三种情况：</p>
+<p>看 <span class="mi">s−f</span> 在三种情况下各是多少：</p>
 <ul class="bullet-list">
 <li>两条都满足：<span class="mi">2−1＝1</span>。</li>
 <li>只满足一条：<span class="mi">1−0＝1</span>。</li>
 <li>都不满足：<span class="mi">0−0＝0</span>。</li>
 </ul>
 <p>拿掉中间的 ReLU，两次乘加就能合成一次，第一问仍算不出四种情况要求的精确 0/1。</p>
-<figure class="tutorial-figure">
-<img alt="第一问答f=0时可能没对上也可能刚好对上一条，第二问在这两种情况下不同" class="zoomable" height="578" loading="lazy" src="../assets/images/img-68.webp" width="1100"/>
-<figcaption>光看一个数，分不出。</figcaption>
-</figure>
+<details class="collapse math-card">
+<summary><span class="math-tag">想一想</span> 中间能不能只留一格？</summary>
+<div class="collapse-content">
+<p>如果第二次仍用固定系数乘加，从一个中间数算出的两个答案总在一条直线上。三组正确答案 <span class="mi">[0,0]</span>、<span class="mi">[0,1]</span>、<span class="mi">[1,1]</span> 不在一条直线上，所以这套接法至少要留两格。如果改问“是不是妈妈买的”，光用总数也不够。总数为 1 时，可能只有买书人对上，也可能只有颜色对上。</p>
+</div>
+</details>
 <details class="collapse math-card">
 <summary><span class="math-tag">反例</span> 前面把配对混丢了，FFN 还能找回来吗？</summary>
 <div class="collapse-content">
@@ -135,20 +137,11 @@
 <h2>4. 回到整句：这就是 FFN</h2>
 <p>上面的两个 0/1 是为判断题另设的数字。整机里，先把“书”更新后的四格做一次整理，下一篇会算这一步。FFN 取整理后的四格做输入。第一次乘加算出 <span class="mi">m</span> 个中间数，再逐格过 ReLU。第二次乘加算回四格，给原行的每一格一个改变量。这套接法叫<strong>前馈网络</strong>（FFN）。</p>
 <p>31 个位置各算自己那一行，共用同一套参数。<span class="mi">W<sub>1</sub></span> 是 <strong>4×m</strong>，把 <strong>1×4</strong> 变成 <strong>1×m</strong>；<span class="mi">W<sub>2</sub></span> 是 <strong>m×4</strong>，把结果变回 <strong>1×4</strong>。偏置 <span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span> 是乘完后逐格加上的一行数，分别是 <strong>1×m</strong> 和 <strong>1×4</strong>。第 18 篇取 <span class="mi">m＝8</span>，也可以试别的中间宽度。</p>
-<p>照上一篇的办法，FFN 算出的改变量再逐格加回它收到的那一行。加完仍四格，交给下一轮。</p>
+<p>用 <span class="mi">h<sub>i</sub></span> 表示整理后的第 <span class="mi">i</span> 行。照上一篇的方法，把 FFN 算出的改变量逐格加回 <span class="mi">h<sub>i</sub></span>，再整理一次才交给下一轮。两次整理都留到第 15 篇实算。</p>
 <div class="formula">
             FFN(<span class="mi">h<sub>i</sub></span>) = ReLU(<span class="mi">h<sub>i</sub>W<sub>1</sub></span> + <span class="mi">b<sub>1</sub></span>)<span class="mi">W<sub>2</sub></span> + <span class="mi">b<sub>2</sub></span>
 </div>
-<figure class="tutorial-figure">
-<img alt="整句31个位置各算自己那一行，共用同一套系数和偏置" class="zoomable" height="435" loading="lazy" src="../assets/images/img-69.webp" width="1100"/>
-<figcaption>各算各的，系数共用。</figcaption>
-</figure>
-<p>前面的 0/1 例子展示了怎样组合一行里的线索。放回整句，FFN 仍只读当前这一行，其他行的线索是在前面的注意力计算里带进来的。</p>
-<figure class="tutorial-figure">
-<img alt="照第13篇办法，先把注意力查回的数加进这一行，整理后再算FFN" class="zoomable" height="636" loading="lazy" src="../assets/images/img-70.webp" width="1100"/>
-<figcaption>先看两次“加回”。完整的一层是注意力 → 加回 → 整理 → FFN → 加回 → 再整理。第 15 篇再做两次整理。</figcaption>
-</figure>
-<div class="demo-card" data-chapter="14" data-station="3" id="encoderFlowDemo"></div>
+<p>这一轮只读这一行。别的词能影响它，是因为前面的注意力已把线索加回这一行。</p>
 <div id="soft-4"></div>
 </section>
 <aside class="transfer-card">
@@ -158,7 +151,7 @@
   <a class="run-btn" href="../why-high-dimensional.html#nonlinear">看一维反例</a>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：带 ReLU 的 FFN，能先算中间判断再输出改变量。</p><p>下一篇接着看：处理数值尺度越滚越大的问题。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：带 ReLU 的 FFN，能先算中间判断再输出改变量。</p><p>加回会改数的大小。下一篇试着整理这些数，再把结果交给后面的计算。</p></div><nav class="nav-bar">
 <a href="chapter-13.html">← 第 13 篇</a>
 <a href="chapter-15.html">第 15 篇 →</a>
 </nav>
@@ -176,7 +169,6 @@
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
             CircuitBoard.renderReLU(document.getElementById('reluDemo'));
             StepInteract.renderTruthTable(document.getElementById('truthTableDemo'));
-            StepInteract.renderEncoderFlow(document.getElementById('encoderFlowDemo'));
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);
                 if (m) makeSoftMark(m, chapterId, i - 1);

@@ -96,7 +96,7 @@
                 ? original.map(function (v, i) { return v + change[i]; })
                 : change.slice();
             out.innerHTML =
-                (addBack ? '两条线都通，原数保住：' : '直达线断了，原数被顶替：') +
+                (addBack ? '这回前两格没变，后两格各加 1：' : '只留下本轮增量，前两格变成 0：') +
                 '<b>[' + result.join(', ') + ']</b>';
         }
         paint();

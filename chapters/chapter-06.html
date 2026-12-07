@@ -21,8 +21,8 @@
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让电脑用当前位置的 <span class="mi">Q</span> 自动给候选资料打匹配分。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 电脑怎么自己确定配比</h2>
-<p>上一篇的 3/4、1/4 是手工定下的固定配方，不论处理哪个位置，都套同一套。</p>
+<h2>1. 电脑怎样给候选打分？</h2>
+<p>上一篇我们手动给“她”和“蓝色”调了不同的比例。现在试着让当前词自己给候选打分。</p>
 <p>可读“她”想知道她指谁，读“蓝色”想知道什么东西是蓝的，两套线索不一样。一套固定配比，怎么顾得过来？</p>
 <p>借鉴我们人读句子：</p>
 <ul class="bullet-list">
@@ -30,25 +30,25 @@
 <li>读“蓝色”，问题换成“什么东西是蓝的”，去关联“封面”。</li>
 </ul>
 <p>问题不一样，要找的线索就不一样。所以不能只看手上有什么素材，还得带上“我现在要找什么”。</p>
-<p>还有更难分的：就算都在找人，“他”和“她”要找的具体人也会整个翻转。看同一个因果句的两个版本，前面的词和座位完全一样，只有句尾一个字不同：</p>
+<p>还有更难分的：就算都在找人，“他”和“她”要找的具体人也会整个翻转。只把原句第 23 行的“他”换成“她”。两个候选的位置都没动。</p>
 <div class="table-scroll">
 <table>
-<thead><tr><th>句尾当前词</th><th>到小明、妹妹的距离</th><th>距离规则给出的权重</th><th>实际该找谁</th></tr></thead>
+<thead><tr><th>第 23 行当前词</th><th>到小明、妹妹的距离</th><th>距离规则给出的权重</th><th>实际该找谁</th></tr></thead>
 <tbody>
-<tr><td>“……因为<strong>他</strong>”</td><td>两句完全相同</td><td>同一组，不随句尾的字变</td><td>小明</td></tr>
+<tr><td>“……因为<strong>他</strong>”</td><td>两句完全相同</td><td>两次相同</td><td>小明</td></tr>
 <tr><td>“……因为<strong>她</strong>”</td><td>两句完全相同</td><td>和上一句完全相同</td><td>妹妹</td></tr>
 </tbody>
 </table>
 </div>
 <p>在同一批候选里，只看距离，两次排名也一样。要让排名跟着问题变，可以把“他”或“她”的内容也交给打分规则。</p>
-<p>先试一个能手算的办法：让当前词带一组查询数字，与候选的对应内容格相乘，再把乘积加起来。行号留在表上。这次只拿两格内容来打分。</p>
+<p>找人物时，可以只看候选的第一格。找颜色时，改看第二格。如果两条线索都想看，就让每格乘上这次想参考的份量，再把两项加成一个分数。这里调的是同一候选的两格。不同候选各取多少，留到下一篇再算。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">如果把座位号也乘进去</span> 看看大行号怎样盖过内容分</summary>
 <div class="collapse-content">
-<p>假设当前查询的位置格是 10，封面的资料卡是 <span class="mi">[0,4,11]</span>、小明是 <span class="mi">[-4,0,20]</span>（这里的座位是为看尺度问题设的示意值）。如果三格原样相乘再相加：</p>
+<p>蓝色在第 10 行，封面的资料卡是 <span class="mi">[0,4,11]</span>、妹妹是 <span class="mi">[4,0,20]</span>。如果三格原样相乘再相加：</p>
 <div class="formula">[0,1,10]·[0,4,11] ＝ 0＋4＋110 ＝ 114</div>
-<div class="formula">[0,1,10]·[-4,0,20] ＝ 0＋0＋200 ＝ 200</div>
-<p>单看内容两格，查询第二格是 1、封面第二格是 4，本该是封面更合拍，内容分是 4 对 0。可座位号是十几、二十的大数，光位置相乘就贡献 110、200，把内容的 4 整个盖过去，离得远的小明反而靠 200 赢了。</p>
+<div class="formula">[0,1,10]·[4,0,20] ＝ 0＋0＋200 ＝ 200</div>
+<p>单看内容两格，查询第二格是 1、封面第二格是 4，本该是封面更合拍，内容分是 4 对 0。可座位号是十几、二十的大数，光位置相乘就贡献 110、200，把内容的 4 整个盖过去，离得远的妹妹反而靠 200 得了更高分。</p>
 <p>位置号直接相乘，在这组数里盖过了内容分。第 10、11 篇会再看，进打分前可以怎样变换这些数字。</p>
 </div>
 </details>
@@ -97,8 +97,8 @@
 <p>用两格是为了把向量画成箭头。格子再多，仍能逐格相乘、全部相加。查询和候选的格数要相同。</p>
 <p>先用甜辣口味讲：用 [喜甜, 喜辣] 记口味。</p>
 <ul class="bullet-list">
-<li>江浙人偏甜，写成 [1, 0]。</li>
-<li>四川人偏辣，写成 [0, 1]。</li>
+<li>假设小明只爱甜，写成 [1, 0]。</li>
+<li>假设小张只爱辣，写成 [0, 1]。</li>
 </ul>
 <p>两支箭头长度一样、指向不同。都爱甜就重合，一甜一辣夹角就是 90 度。夹角大小，能看出合不合拍。</p>
 <figure class="tutorial-figure">
@@ -141,25 +141,25 @@
 <p class="guess-label">回到开头那道原题：他找小明，她找妹妹</p>
 <p>前面“妹妹 <span class="mi">[4,0]</span>、封面 <span class="mi">[0,4]</span>、她 <span class="mi">[1,0]</span>、蓝色 <span class="mi">[0,1]</span>”这组数不变。人物这根轴还能往负方向用：把小明放在另一头 <span class="mi">[-4,0]</span>，查询“他”用 <span class="mi">[-1,0]</span>。</p>
 <div class="formula">小明 ← 他 ── 0 ── 她 → 妹妹（都在第一格）；封面仍在第二格 [0,4]</div>
-<p>三个候选一起比。可以先盖住下面的结果，自己拿乘法算一遍，再点查询核对：</p>
+<p>选一个查询，先自己算三个候选各得几分，再点对应的按钮核对。</p>
 <div class="uniq-lab" id="personAxisLab">
 <div class="uniq-controls" role="group" aria-label="切换当前查询">
-<button type="button" class="uniq-btn active" data-q="he">问“他” [-1,0]</button>
-<button type="button" class="uniq-btn" data-q="she">问“她” [1,0]</button>
-<button type="button" class="uniq-btn" data-q="blue">问“蓝色” [0,1]</button>
+<button type="button" class="uniq-btn" data-q="he" aria-pressed="false">核对“他” [-1,0]</button>
+<button type="button" class="uniq-btn" data-q="she" aria-pressed="false">核对“她” [1,0]</button>
+<button type="button" class="uniq-btn" data-q="blue" aria-pressed="false">核对“蓝色” [0,1]</button>
 </div>
 <div class="table-scroll">
 <table class="uniq-table">
 <thead><tr><th>当前查询</th><th>小明 [-4,0]</th><th>妹妹 [4,0]</th><th>封面 [0,4]</th><th>分最高</th></tr></thead>
 <tbody>
-<tr data-row="he" class="active"><td>他 [-1,0]</td><td>4</td><td>-4</td><td>0</td><td>小明</td></tr>
-<tr data-row="she"><td>她 [1,0]</td><td>-4</td><td>4</td><td>0</td><td>妹妹</td></tr>
-<tr data-row="blue"><td>蓝色 [0,1]</td><td>0</td><td>0</td><td>4</td><td>封面</td></tr>
+<tr data-row="he" hidden><td>他 [-1,0]</td><td>4</td><td>-4</td><td>0</td><td>小明</td></tr>
+<tr data-row="she" hidden><td>她 [1,0]</td><td>-4</td><td>4</td><td>0</td><td>妹妹</td></tr>
+<tr data-row="blue" hidden><td>蓝色 [0,1]</td><td>0</td><td>0</td><td>4</td><td>封面</td></tr>
 </tbody>
 </table>
 </div>
 <p class="uniq-calc" id="paCalc"></p>
-<p class="uniq-answer" id="paAnswer"></p>
+<p class="uniq-answer" id="paAnswer" aria-live="polite">点一个查询，显示这一行的分数。</p>
 </div>
 <p>同一批候选，换成“他”时小明得分最高，换成“她”时妹妹最高。开头那两句在这组手工坐标里已经能分开。</p>
 <p>第一格的正负是人为约定的匹配方向。两格足够演示打分怎样随问题变化。怎样从大量句子里学出合用的数字，留到第二册。</p>
@@ -291,15 +291,20 @@
                 var btns = lab.querySelectorAll('.uniq-btn');
                 var rows = lab.querySelectorAll('tbody tr');
                 function show(q) {
-                    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-q') === q);
-                    for (var j = 0; j < rows.length; j++) rows[j].classList.toggle('active', rows[j].getAttribute('data-row') === q);
+                    for (var i = 0; i < btns.length; i++) {
+                        var selected = btns[i].getAttribute('data-q') === q;
+                        btns[i].classList.toggle('active', selected);
+                        btns[i].setAttribute('aria-pressed', String(selected));
+                    }
+                    for (var j = 0; j < rows.length; j++) {
+                        rows[j].hidden = rows[j].getAttribute('data-row') !== q;
+                    }
                     calc.textContent = data[q].calc;
                     answer.textContent = data[q].answer;
                 }
                 for (var k = 0; k < btns.length; k++) {
                     (function (btn) { btn.addEventListener('click', function () { show(btn.getAttribute('data-q')); }); })(btns[k]);
                 }
-                show('he');
             })();
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);

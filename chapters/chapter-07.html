@@ -14,31 +14,26 @@
 <nav class="nav-bar">
 <a href="../index.html">← 返回目录</a><a href="../book2/index.html">第二册</a>
 </nav>
-<h1 class="chapter-title">第 7 篇　把分数变成取用比例：softmax</h1>
+<h1 class="chapter-title">第 7 篇　怎么按分数取内容？</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇用查询 <span class="mi">Q</span> 给候选算出了匹配分。现在要用这些分来决定每份内容取多少。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用 softmax 把匹配分转成总和为 1 的取用比例。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–13 分钟；展开动手实验和选读内容会更久</p></div>
-<p>同一张照片，问眼睛颜色和问有没有笑，要看的地方不同。</p>
-<figure class="tutorial-figure">
-<img alt="同一张宝宝照片，想知道眼睛颜色时圈出眼睛、想知道有没有笑时圈出嘴，查询不同关注位置不同" class="zoomable" height="550" loading="lazy" src="../assets/images/img-20.webp" width="1100"/>
-<figcaption>照片没换，问题不同，关注的地方就不一样。</figcaption>
-</figure>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用匹配分决定每份内容取多少。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–13 分钟；展开动手实验和选读内容会更久</p></div>
+
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 每个数除以总和，行不行</h2>
-<p>合理的配方比例，要符合三条：</p>
+<p>第 4 篇已经把几份内容按比例混合。这次用分数定比例，先约定三条：</p>
 <ul class="bullet-list">
-<li>不能是负数，负数比例没意义。</li>
+<li>不能是负数，这里每份内容都按比例取用，比例至少是 0。</li>
 <li>所有比例加起来，得是 1。</li>
 <li>哪份得分高，就多参考一点。</li>
 </ul>
 <p>沿用上一篇的手工例子。“她”查妹妹、小明、封面，得到 <span class="mi">[4,-4,0]</span>。</p>
-<p>试着各除以总和。<span class="mi">4＋(-4)＋0＝0</span>，没法除。即使总和有 1，比如 −1 和 2，除完也会有 −100% 这样的负比例。</p>
+<p>试着各除以总和。<span class="mi">4＋(-4)＋0＝0</span>，没法除。再试全是负分的 <span class="mi">[-1,-2]</span>，除以 −3 得到 1/3 和 2/3。分低的反而分得更多。</p>
 <p>试着先把分数变成非负数，保住分数的高低，再除以总和。</p>
 <ul class="bullet-list">
 <li>负数直接清零：变成 <span class="mi">[4,0,0]</span>，这一次能得到 100%、0、0；可要是所有候选都是负分，清零后总和还是 0，得另打补丁。</li>
-<li>平方：<span class="mi">[4,-4,0]</span> 变成 <span class="mi">[16,16,0]</span>，最低分反而与最高分并列。</li>
 <li>整体抬高：把最低分提到 1，可以得到正比例。下面看看比例会受哪些影响。</li>
 </ul>
 <details class="collapse math-card competitor">
@@ -88,7 +83,15 @@
 </tbody>
 </table>
 </div>
-<p>−3 原本排最后，平方后反而拿到 36%。把最低分抬高已经能保住顺序。我们再试一条路：加进新候选时，只要原来两项的分数没变，它们的取用比例之比也不变。</p>
+<p>−3 原本排最后，平方后反而拿到 36%。把最低分抬到 1，已经能分出符合开头三条的比例。</p>
+<p>第 5 篇把距离分直接除以总分。多来一个候选，原来两项的份额可以一起变小，但它们的倍数不变。现在也想保留这个好处，可以先让每个分数独自变成正数，再一起分。</p>
+<details class="collapse math-card">
+<summary>先猜：4 分和 1 分都加 100，按总和分还能保持原来的倍数吗？</summary>
+<div class="collapse-content">
+<p>直接除以总和，原来是 80% 和 20%，相差四倍。改成 104 分和 101 分以后，两项约是 50.7% 和 49.3%。共同加分只改了计分起点，我们希望它不改变两项之间的倍数。</p>
+<p>如果多 1 分就让分到的量乘同一个倍数，那么两项各加 1 分，两份量就都乘了同一个数。分母也乘这个数，比例就照旧。</p>
+</div>
+</details>
 <p>再试试取指数：<span class="mi">e</span> 的任何次方都大于 0，而且分数越高，取指数的结果越大。</p>
 <p>算出指数后，再各自除以总和，这条路看起来可行。</p>
 <details class="collapse math-card">
@@ -131,14 +134,8 @@
 <div class="formula">
             softmax(<span class="mi">x<sub>i</sub></span>) = <span class="mi">e<sup>x<sub>i</sub></sup></span> ⁄ <span class="mi">Σ<sub>j</sub>e<sup>x<sub>j</sub></sup></span>
 </div>
-<div class="guess-card">
-  <p class="guess-label">先猜先试 · 所有分数一起加 100，比例该不该变？</p>
-  <p>先拿最朴素的“除以总和”试 <span class="mi">[3,2,-1]</span>。总和是 4，得到 75%、50%、-25%，还有负比例；每个数加 100 后变成 <span class="mi">[103,102,99]</span>，总和 304，约为 33.9%、33.6%、32.6%。</p>
-  <p>共同加一个数，比例却被整体摊平、几乎相等。可见“直接除以总和”不满足“平移不变”这个要求。</p>
-  <p>指数为什么能做到？因为 <span class="mi">e<sup>x+100</sup>＝e<sup>x</sup>·e<sup>100</sup></span>，分子分母里的 <span class="mi">e<sup>100</sup></span> 会整体约掉。先有“加共同常数不该改变相对比例”这个要求，再反过来找满足它的函数。</p>
-</div>
 <details class="collapse math-card">
-<summary><span class="math-tag">反过来推</span> 指数不是凭空猜的：从“比值不变”一步步把它逼出来</summary>
+<summary><span class="math-tag">反过来推</span> 每个分数单独变成正数，怎么让取用倍数不受共同加分影响？</summary>
 <div class="collapse-content">
 <p>试一种结构：每个分数 <span class="mi">s<sub>i</sub></span> 先用同一个函数 <span class="mi">f</span> 单独变成正数，再按总和分配。这样，两个分数 <span class="mi">x</span> 和 <span class="mi">0</span> 分到的量之比是 <span class="mi">f(x)/f(0)</span>。</p>
 <p>现在把两个分数同时加上 <span class="mi">c</span>，变成 <span class="mi">x+c</span> 和 <span class="mi">c</span>。我们希望这个比值不变：</p>
@@ -181,20 +178,19 @@
   </div>
 </aside>
 <div class="demo-card" data-chapter="07" data-station="2" id="softmaxChainDemo"></div>
-<p class="tip-text">这里先只算妹妹和封面两项。候选加进来时，要用新的总和重新算比例。</p>
-<p>代进向量：</p>
-<ul class="bullet-list">
-<li>“妹妹” [4, 0] 乘 0.982，得 [3.928, 0]。</li>
-<li>“封面” [0, 4] 乘 0.018，得 [0, 0.072]。</li>
-<li>加起来，是 [3.928, 0.072]。</li>
-</ul>
-<p>这是第 23 处“她”查回来的，先另存，原来的输入照旧。换成“蓝色”来查，两格数字正好对调。</p>
+<p>只比妹妹和封面时，“她”取回约 [3.928, 0.072]，换成“蓝色”恰好两格对调。把小明也加回来，三份内容一起算，“她”取回约 [3.925, 0.072]。换成“蓝色”时，三个分是 [0,0,4]，取回约 [0,3.859]。</p>
 <p>先打匹配分，再按比例取回内容，这套办法叫<strong>注意力</strong>。查询一个位置，就在这个位置允许看的候选中算一组<strong>注意力权重</strong>。整句都可读时，“她”要把 31 个候选分一起送进 softmax；下一个词另算一组。</p>
+<details class="collapse math-card">
+<summary>选读 · 固定妹妹、封面两个分数，调温度会怎样？</summary>
+<div class="collapse-content">
+<p>把两个分数各除以同一个温度，再取指数、除以总和。</p>
 <div class="demo-card" data-chapter="07" data-station="2" id="attentionStageDemo"></div>
+</div>
+</details>
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>softmax 先取指数，再除以所有候选的指数之和。它保留分数顺序，分数一起加同一个常数时比例不变。把最低分抬到 1 也能分出合法比例，两种办法对新增候选的反应不同。</p><p>下一篇用三道题检验：有了取用比例，我们能不能拿到真正需要的内容？</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>softmax 先取指数，再除以所有候选的指数之和。它保留分数顺序，分数一起加同一个常数时比例不变。把最低分抬到 1 也能分出合法比例，两种办法对新增候选的反应不同。</p><p>比例跟着分数排。如果分数本来就排错，换比例能补救吗？下一篇让三个词轮流来查。</p></div><nav class="nav-bar">
 <a href="chapter-06.html">← 第 6 篇</a>
 <a href="chapter-08.html">第 8 篇 →</a>
 </nav>

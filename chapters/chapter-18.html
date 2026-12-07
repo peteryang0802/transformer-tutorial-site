@@ -23,12 +23,12 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 四个数，怎么给词表打分</h2>
-<p>词表有 27 个普通 Token 和一个起始符〈起〉。给每项分配一列系数。“了”的四个数跟这一列做点积，再加上该项的偏置，就得到它的分数。</p>
+<p>词表有 27 个普通 Token 和一个起始符〈起〉。可以沿用第 6 篇的匹配办法，让末行和每个词的起始向量做点积。本机的起始向量固定，这样算没有选对四道校准题中的任何一道。我们给候选词各配一列独立的系数，用末行做点积再加偏置。这样能单独调分，不必改起始向量。</p>
 <p>这台模型每行 <span class="mi">d＝4</span>，词表 <span class="mi">|𝒱|＝28</span>。打分矩阵 <span class="mi">W<sub>out</sub></span> 是 4×28，偏置 <span class="mi">b<sub>out</sub></span> 有 28 项。先随机填好打分矩阵，偏置从 0 开始。固定它们跑一回。</p>
 <div class="formula">
 <span class="mi">p</span> = softmax(<span class="mi">yW<sub>out</sub></span> + <span class="mi">b<sub>out</sub></span>)
         </div>
-<p>公式里的 <span class="mi">y</span> 是回答最后一行，<span class="mi">p</span> 是 softmax 算出的概率。28 项概率合计为 100%。实验台只列能选的普通 Token，〈起〉那份概率没有列出来，所以这 27 项可能加不到 100%。</p>
+<p>公式里的 <span class="mi">y</span> 是回答最后一行，<span class="mi">p</span> 是 softmax 算出的概率。28 项概率合计为 100%。展开全部 28 项时能看到〈起〉的概率，但这个词不能接到答案里。只加 27 个可选项，合计可能低于 100%。</p>
 <p class="tip-text"><strong>这台实验机用哪个入口？</strong>第 4 篇先用两格内容，从表上读行号。这台整机试第 3 篇的另一条路线，同维相加。后面的矩阵直接用相加得到的整行。毕业实验室还会试三格拼接的思路和关闭位置提示的对照。</p>
 <details class="collapse math-card">
 <summary>对照代码 · 整机的形状和符号</summary>
@@ -105,7 +105,7 @@
 <p>试个省事办法：把“妹妹”那一列第 4 个系数，从 -0.048 改成 -0.4。</p>
 <p>两个负数相乘得正，贡献的分数变多。“妹妹”涨到约 0.98，超过“买”，这回接对了。</p>
 <p>可把原句里的“小明”“妹妹”对调，回答开头和打分表照旧，电脑仍接“妹妹”。</p>
-<p>刚才那一改，两回都给妹妹加了分。同一张表，得过两关。</p>
+<p>对调以后，原表的“小明”约 −0.165 分，“买”约 0.930 分。只改“妹妹”这一列，另外两列的分数照旧，小明就拿不到第一。再把小明的系数也纳入调整。</p>
 <div id="soft-3"></div>
 <p class="pause-point">这里可以先歇一下，下次从这一站接着读。</p></section>
 <section class="station" data-station-index="3" id="station-3">
@@ -116,12 +116,12 @@
 <li>原句 A：接人名、接句号。</li>
 <li>原句 B（人物对调）：接人名、接句号。</li>
 </ul>
-<p>只调输出表里“妹妹”“小明”“。”三列。每道题的正确词定为 2 分，另两项定为 0 分。程序把四道题的分数误差平方后相加，再找让总误差最小的系数。这叫<strong>最小二乘</strong>。</p>
+<p>先只调输出表里的“妹妹”“小明”“。”三列。我们人为定一个便于反解的目标：每道题的正确词给 2 分，另外两项给 0 分。程序把分数对不上目标的差各自平方、相加，再找总误差最小的系数。这叫<strong>最小二乘</strong>。</p>
 <p>同一张表现在能从“书借给了”接完两句。它只校准了这四道题，换个前缀还要另测。</p>
 <details class="collapse math-card">
 <summary>选读 · 四道题能把系数定死吗？</summary>
 <div class="collapse-content">
-<p>每列有 4 个系数加 1 个偏置，四道题约束不住全部 5 个未知数。离线 Python 用 <code>numpy.linalg.lstsq</code> 取长度最小的一组解。换一组同样贴合四道题的系数，没校准过的行可能得到很不同的分数。</p>
+<p>每列有 4 个系数和 1 个偏置。最后一次归一化让末行四格的和为 0，所以给四个系数同时加上相同的数，任何末行算出的分数都照旧。四道题给出了 4 个独立约束，只有这一个方向可以改。Python 用 <code>numpy.linalg.lstsq</code> 取长度最小的一组系数。后面外推出现的大分，与校准行彼此太接近有关。</p>
 </div>
 </details>
 <p>再沿第 17 篇的思路拆一次。固定回答前缀和参数，只在原句入口把位置表 <span class="mi">P<sub>source</sub></span> 清零。猜猜交换人物还能不能改变分数。</p>
@@ -146,7 +146,7 @@
 </details>
 <p>清零后，两句分数相同，机器又分不清小明和妹妹谁是这次的收书人。<a href="chapter-17.html#order-without-extra-slot">第 17 篇的小题</a>展示了另一条路。词向量里省去行号，取用时仍从表上分清谁在前、谁在后。本篇整机还没跑这条路线。</p>
 <div class="bridge-card" style="margin:18px 0">
-<p class="bridge-title">毕业实验室：把这台机器放到六条岔路上</p>
+<p class="bridge-title">毕业实验室：给同一道题试三种入口</p>
 <p>清零实验只是第一站。独立毕业页《如果我们当初走了另一条路？》把拼接、相加、无位置三个入口摆到一起。</p>
 <p>你可以拖位置强度找正确区间、看交换后分数是否相同、检验重新校准能不能挽救结构问题；还会遇到一道“四道校准题全对、换新人物却误判”的集合题，最后让一个简单计数器和神经网络同台比较。</p>
 <a class="run-btn" href="../graduation-c.html">进入毕业实验室（约六幕）</a>
@@ -166,7 +166,7 @@
 </tbody>
 </table>
 </div>
-<p>C 和 D 删的是同一个词，参数也一样。唯一改动是给剩余词配的位置。C 首选小明，D 首选妹妹。这一对已经说明，单独重排座位就能改变这道题的答案。</p>
+<p>C 和 D 删的是同一个词，参数一样。两边“封面”都排在新表第 10 行。C 给它查位置表第 10 行，D 仍查原来的第 11 行。“本”在两边都查第 9 行，所以从“本”到“封面”的位置编号之差分别为 1 和 2。只改位置表的取法，这台机器的首选就从小明变成妹妹。</p>
 </div>
 </details>
 <details class="collapse math-card">
@@ -250,7 +250,7 @@
 <li>图上的 <span class="mi">N×</span> 表示整套模块重复堆叠 <span class="mi">N</span> 层；这里的 <span class="mi">N</span> 是层数记号，和前面句长 <span class="mi">n＝31</span> 不是同一个数。</li>
 </ul>
 <p>我们在平行世界里沿这条路线搭出的各个部件，能在这张图上一一找到对应。</p>
-<p>最后，用“了”的四个数让电脑接出“书借给了妹妹。”，从数字到词，每一步都能翻回去重算。</p>
+<p>最后，给出“书借给了”，让电脑接出“妹妹。”。每一步的分数都可以回到生成实验台核算。</p>
 <p class="tip-text">下面用四个候选和预设分数展示接词步骤。要核对上面的实际分数，用完整生成实验台。</p>
 <div class="demo-card" data-chapter="18" data-station="3" id="autoregressiveDemo"></div>
 <p>动手接完，再看静态图：同一张表怎么把两句都接完。</p>
@@ -277,15 +277,15 @@
 <li>按比例把各处的 <span class="mi">V</span> 取回来。</li>
 </ul>
 <p>分差太大容易偏，就除以 <span class="mi">√d<sub>k</sub></span> 收一收。需要并排保留多套查法时，可以分头计算，把结果拼起来。</p>
-<p><span class="ep-group">查回来，再加工、稳住。</span>新线索加回自己身上，是残差；同一行用两层乘加重新组合，是 FFN；每过一轮用层归一化把尺度理整齐。编码器就一层层堆起来。</p>
+<p><span class="ep-group">查回来，再加工、稳住。</span>新线索加回自己身上，是残差；同一行先乘加，逐格做 ReLU，再乘加，是 FFN；每过一轮用层归一化把尺度理整齐。编码器就一层层堆起来。</p>
 <p><span class="ep-group">最后开口回答。</span></p>
 <ul class="bullet-list">
-<li>还没写出来的词，用掩码挡住，不许偷看。</li>
+<li>多道接龙题一起算时，用掩码让每道题只看自己的开头。</li>
 <li>回答时，拿交叉注意力回原句确认。</li>
 <li>给词表各项打分，再从 27 个可选词里挑最高分。</li>
 <li>再算下一个，一个词一个词接出整句。</li>
 </ul>
-<p>这些零件没有一个是凭空掉下来的，每一个都是为了解决前一步那个具体的麻烦，才被请进来的。</p>
+<p>这一路上，我们遇到一个麻烦，就试一个办法。换了任务或条件，也可以换办法。</p>
 <p class="ep-end">现在，2017 年那张架构图上的每一块，你都能说出它在干什么、在我们这条路线上为什么被需要。这就是我们从一句话出发，想摸到的东西。</p>
 <aside class="train-card">
 <p class="train-card-label">参数从哪来 · 交给第二册</p>
@@ -306,7 +306,7 @@
   <span class="qlabel">迁移题</span>
   <h3>设计三句对照，拆开删词、换词和词序</h3>
   <p>C 入口样本删掉了“蓝色”，但这一个变化同时动了词数、位置和语义。</p>
-  <p>请设计至少三句测试：一句只删颜色词，一句保留词数但换成没见过的词，一句打乱词序。你会记录哪些输出和分数？怎样判断失败更像来自哪一种变化？</p>
+  <p>请设计至少三句测试：一句只删颜色词，一句保留词数，用词表里已有的词组成没校准过的句子，一句打乱词序。你会记录哪些输出和分数？怎样判断失败更像来自哪一种变化？</p>
   <textarea data-save="ch18-controls" placeholder="写下句子、保持不变的量、要记录的指标，以及什么结果支持你的猜测。"></textarea>
   <div class="save-note"></div>
   <details><summary>思考方向</summary><p>尽量一次只动一个变量，并保留原句作为基线。除了生成词，还可以看每一步候选分数、停止位置和训练内外误差；一个失败样本只能提出假设，不能直接定因果。</p></details>
@@ -314,7 +314,7 @@
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p>
 <p><span class="mi">W<sub>out</sub></span> 给词表的 28 项打分。从 27 个可选词里选一个，接回前缀，再算下一步。</p>
 <p>试试只换一个条件，像是原句人物、位置或回答前缀。记录首选和原始分数，看看练过的题和新题各有什么变化。</p>
-<p>温度为正时只改变概率分配，保持分数排名。这台机器按最高分选词。如果改成按概率抽词，温度会改变抽到每个词的机会。</p></div>
+<p>温度为正时只改变概率分配，保持分数排名。这台机器按最高分选词。如果要按概率抽词，先排除〈起〉，给 27 个可选词重新分配 100% 的概率。温度会改变抽到各词的机会。</p></div>
 <section class="closing-words">
 <p>送一句里尔克的话：</p>
 <p class="quote-line"><em>Be patient toward all that is unsolved in your heart.</em> 请对你心中所有尚未解开的谜题，保持耐心。</p>
@@ -346,10 +346,10 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/ch18-playground.js?v=20261206-r16"></script>
+<script src="../js/ch18-playground.js?v=20261207-fix18"></script>
 <script src="../js/research-lab.js?v=20261206-r15"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
-<script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
+<script src="../js/research-lab-defs-2.js?v=20261207-fix15-18"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
 <script src="../js/chapter-lineage.js?v=20261207-line25"></script>
 <script src="../js/reading-mode.js?v=20261207-read5"></script>

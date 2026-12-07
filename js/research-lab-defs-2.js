@@ -36,7 +36,7 @@
       { label: '90° 转法', set: { w00: 0, w01: -1, w10: 1, w11: 0 }, abl: { noMatrix: false } },
       { label: '五题全过', set: { w00: 1, w01: -1, w10: 0, w11: 1 }, abl: { noMatrix: false } }
     ],
-    ablations: [{ key: 'noMatrix', label: '拆掉可学习矩阵，固定 K=X', help: '相当于单位矩阵，不能为不同查询调整匹配方向。' }],
+    ablations: [{ key: 'noMatrix', label: '拆掉可学习矩阵，固定 K=X', help: '相当于单位矩阵：K 原样通过。换 Q 时，分数仍然可能变。' }],
     research: {
       fields: [
         { key: 'q0', label: '我的第六题：Q 第一格', type: 'number', step: 1, value: 1 },
@@ -85,7 +85,7 @@
       var searchTotal = Math.pow(searchN * 2 + 1, 4);
       // 三件事分开：①五题的大小关系是否成立；②当前系数是否落在这次枚举的整数网格内；
       // ③网格里一共枚举到几个候选。范围外的倍数/实数解可以关系全过，但不会出现在枚举列表中。
-      var inGrid = w.every(function (v) { return Number.isFinite(v) && Math.abs(v) <= searchN; });
+      var inGrid = w.every(function (v) { return Number.isInteger(v) && Math.abs(v) <= searchN; });
       var allMatrices = [];
       var candidates = [];
       for (var w00 = -searchN; w00 <= searchN; w00++) for (var w01 = -searchN; w01 <= searchN; w01++)
@@ -101,7 +101,7 @@
       var A = [Number(c.a0) || 0, Number(c.a1) || 0];
       var B = [Number(c.b0) || 0, Number(c.b1) || 0];
       var scoreA = qk(q, A), scoreB = qk(q, B);
-      function sameVec(x, y) { return x.length === y.length && x.every(function (v, i) { return Math.abs(v - y[i]) < 1e-9; }); }
+      function sameVec(x, y) { return x.length === y.length && x.every(function (v, i) { return v === y[i]; }); }
       var directConflict = null;
       questions.forEach(function (item) {
         var sameQuery = sameVec(q, item.q);
@@ -142,10 +142,10 @@
       var prefText = c.pref === 'B' ? 'B 更高' : c.pref === 'EQ' ? '两者相等' : 'A 更高';
       var sixthMessage;
       if (count6 === 0 && directConflict) {
-        sixthMessage = '<p class="rl-warn">第六题和“' + directConflict + '”使用同一组 Q、A、B，却要求相反的严格顺序。这是题目本身严格矛盾：无论怎样扩大系数范围或矩阵维度，只要还是同一个线性打分公式，都不可能同时满足。先改 Q、候选向量或希望的顺序。</p>';
+        sixthMessage = '<p class="rl-warn">第六题和“' + directConflict + '”使用同一组 Q、A、B，两条要求却不能同时成立。一组完全相同的输入只能算出一对分数。若原题其实在说两种不同情况，先给输入补上能分开它们的线索。</p>';
       } else if (count6 === 0) {
         sixthMessage = '<p class="rl-warn">在当前整数网格里没有候选能同时满足六题。';
-        if (conflicts.length) sixthMessage += '逐题放开看：' + conflicts.join('；') + '。注意“放宽某一题后在当前范围找到候选”本身不能直接断定题目互相矛盾——也可能是系数格子太粗（例如实数解取整、整体缩放后落不进 [-' + searchN + ',' + searchN + ']）。只有两种情况才算严格的条件冲突：一是同一组 Q、同一对候选却要求相反顺序（上面已直接标出）；二是扩大到实数、或继续扩大整数搜索后仍然无解。若题面并不矛盾，再去考虑系数范围、矩阵维度或模型能力。';
+        if (conflicts.length) sixthMessage += '逐题放开看：' + conflicts.join('；') + '。放宽一题后找到候选，只说明这一档整数受它限制。要说在实数里也无解，需要另行证明。';
         else sixthMessage += '这可能是题面要求互相冲突，也可能是搜索范围或系数粒度不够；可以扩大整数范围，或在实数范围求解后再判断。';
         sixthMessage += '</p>';
       } else if (count6 === 1) {
@@ -158,11 +158,11 @@
       if (pass === 5 && inGrid) {
         gridNote = '<p class="rl-ok">关系判断：五题的大小关系全部成立。范围判断：四个系数都在当前整数网格 [-' + searchN + ',' + searchN + '] 内，所以它也会被下面的枚举数到。</p>';
       } else if (pass === 5 && !inGrid) {
-        gridNote = '<p style="color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px">关系判断：五题的大小关系全部成立。范围判断：当前系数 [' + w.join(', ') + '] 里有超出 [-' + searchN + ',' + searchN + '] 的数，<b>不在这次整数枚举网格内</b>（常见于扩大范围或整体乘倍数得到的同比例解）。把搜索范围扩大到能盖住它，或整体除以公因数，才能在枚举列表里找到同一个比例的矩阵。关系成立，不等于它在当前这个小网格里。</p>';
+        gridNote = '<p style="color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px">关系判断：五题的大小关系全部成立。范围判断：当前系数 [' + w.join(', ') + '] 里有小数或超出 [-' + searchN + ',' + searchN + '] 的数，<b>不在这次整数枚举网格内</b>。</p>';
       } else if (inGrid) {
         gridNote = '<p class="rl-note">范围判断：系数都在当前网格 [-' + searchN + ',' + searchN + '] 内；但还有大小关系没通过，见下表。</p>';
       } else {
-        gridNote = '<p class="rl-note">范围判断：当前有系数超出 [-' + searchN + ',' + searchN + ']，而且关系还没全过。下面的枚举只数这个网格内的整数矩阵。</p>';
+        gridNote = '<p class="rl-note">范围判断：当前有系数不属于 [-' + searchN + ',' + searchN + '] 内的整数，且还有题没过。下面的枚举只数这个网格内的整数矩阵。</p>';
       }
       var customHtml = '<div class="rl-custom-result"><p>第六题当前矩阵得分：A=<b>' + fmt(scoreA, 3) + '</b>，B=<b>' + fmt(scoreB, 3) + '</b>；你希望<b>' + prefText + '</b>。</p>' +
         '<p>在 [' + (-searchN) + ',' + searchN + '] 的 ' + rangeNote + ' 个整数矩阵里，原五题全过的有 <b>' + candidates.length + '</b> 个；同时满足第六题的有 <b>' + count6 + '</b> 个。</p>' +
@@ -181,7 +181,7 @@
         custom: { searchN: searchN, solutions: sixSolutions, scoreA: scoreA, scoreB: scoreB, count5: candidates.length, count6: count6, conflicts: conflicts, directConflict: directConflict },
         obs: [
           { label: '搜索范围', value: '[' + (-searchN) + ',' + searchN + ']' },
-          { label: '系数在网格内', value: inGrid ? '是' : '否（范围外）' },
+          { label: '系数在网格内', value: inGrid ? '是' : '否' },
           { label: '前五题通过数', value: pass + '/5' },
           { label: '原五题候选数', value: candidates.length },
           { label: '第六题 A 分', value: fmt(scoreA, 3) },
@@ -235,24 +235,24 @@
         var ok = !!(r && r.pass5);
         if (!ok) return { ok: false, text: '当前通过 ' + (r && typeof r.passCount === 'number' ? r.passCount : 0) + '/5。可以用“填入正文五题全过矩阵”，也可以自己调一组在当前范围全过的系数，逐行核对两个分数。' };
         var curW = (r && r.effective && r.effective.w) || [s.params.w00, s.params.w01, s.params.w10, s.params.w11];
-        var inGrid = (r && typeof r.inGrid === 'boolean') ? r.inGrid : curW.every(function (v) { return Math.abs(v) <= n; });
+        var inGrid = (r && typeof r.inGrid === 'boolean') ? r.inGrid : curW.every(function (v) { return Number.isInteger(v) && Math.abs(v) <= n; });
         return { ok: true, text: inGrid
           ? '五道题的大小关系全部成立，而且四个系数都在 [' + (-n) + ',' + n + '] 整数网格内，下面的枚举能数到它。它不必等于正文那一个 W；扩大范围或整体乘倍数得到的同比例矩阵，关系上同样成立。继续到研究区加第六题。'
-          : '五道题的大小关系全部成立，这一点先确认。不过当前系数 [' + curW.join(', ') + '] 有超出 [' + (-n) + ',' + n + '] 的数，不在这次整数枚举网格里：它常是扩大范围或整体乘倍数得到的同比例解。请注意“关系通过”“系数在指定网格内”“网格枚举到几个候选”是三件不同的事。你可以扩大搜索范围，或整体除以公因数，在枚举列表里找到同比例的整数矩阵；也可以直接继续第六题。' };
+          : '五道题的大小关系全部成立，这一点先确认。不过当前系数 [' + curW.join(', ') + '] 中有小数或超出 [' + (-n) + ',' + n + '] 的数，不在这次整数枚举网格里。你可以直接用它继续试自拟题，或另选一组符合当前网格的整数。' };
       }
     }
   };
 
   defs['chapter-11'] = {
-    title: '第 11 篇实验：格数变多，分数差怎样被放大',
-    intro: '用两个候选的简化分数 [gap,0] 观察 softmax。真实高维向量的分差起伏会随 √d 增大。',
+    title: '第 11 篇实验：给第二名留下多少权重？',
+    intro: '这里只给两个分数。原分差由你设置，格数只决定除数。',
     watch: '#spotlightScaleDemo',
     params: [
       { key: 'gap', label: '原始分差', min: 1, max: 40, step: 1, value: 4, digits: 0 },
       { key: 'd', label: '向量格数 d', options: [2, 8, 128], value: 8 }
     ],
     presets: [{ label: 'd=128，分差10', set: { d: 128, gap: 10 }, abl: { noScale: false } }, { label: '拆掉缩放对照', set: { d: 128, gap: 10 }, abl: { noScale: true } }],
-    ablations: [{ key: 'noScale', label: '拆掉除以 √d', help: '保留原始点积分差，高维时更容易把权重几乎全压到一处。' }],
+    ablations: [{ key: 'noScale', label: '拆掉除以 √d', help: '分数直接进 softmax，格数此时不影响比例。' }],
     compute: function (s) {
       var d = Number(s.params.d), gap = s.params.gap;
       var scaled = gap / Math.sqrt(d);
@@ -261,7 +261,7 @@
       var use = s.abl.noScale ? pOff : pOn;
       return {
         html: bars([{ label: '第一名', value: use[0], text: (use[0] * 100).toFixed(2) + '%' }, { label: '第二名', value: use[1], text: (use[1] * 100).toFixed(2) + '%', color: '#0f766e' }]) +
-          table(['算法', '送入 softmax 的分', '第一名概率'], [['缩放', vec([scaled, 0], 3), (pOn[0] * 100).toFixed(2) + '%'], ['不缩放', vec([gap, 0], 0), (pOff[0] * 100).toFixed(2) + '%']]),
+          table(['算法', '送入 softmax 的分', '第一名权重'], [['缩放', vec([scaled, 0], 3), (pOn[0] * 100).toFixed(2) + '%'], ['不缩放', vec([gap, 0], 0), (pOff[0] * 100).toFixed(2) + '%']]),
         obs: [{ label: 'd', value: d }, { label: '分差', value: gap }, { label: '缩放后第一名', value: (pOn[0] * 100).toFixed(2) + '%' }, { label: '不缩放第一名', value: (pOff[0] * 100).toFixed(2) + '%' }]
       };
     },
@@ -271,12 +271,18 @@
         'print("缩放：", [round(x, 6) for x in p([scaled, 0])])\nprint("不缩放：", [round(x, 6) for x in p([gap, 0])])';
     },
     goal: {
-      question: '把 d 调到 128、分差设为 10。先记录缩放后的第一名概率，再拆掉除以 √d，看差距怎样变化。',
-      applyLabel: '填入 d=128、分差10',
-      apply: function (s) { s.params.d = 128; s.params.gap = 10; s.abl.noScale = false; },
-      check: function (s, r) {
-        var correct = Number(s.params.d) === 128 && s.params.gap === 10;
-        return { ok: correct, text: correct ? (s.abl.noScale ? '不缩放时约为 100%。打开缩放可看到第一名约 ' + r.obs[2].value + '，差距被 √128 收窄。' : '当前缩放后第一名约 ' + r.obs[2].value + '。再勾选“拆掉除以 √d”做对照。') : '先把 d 和分差调到指定值。' };
+      question: '打开缩放，固定 128 格。要给第二名保留至少 30% 的权重，可以用多大的整数分差？',
+      check: function (s) {
+        if (Number(s.params.d) !== 128 || s.abl.noScale) {
+          return { ok: false, text: '先打开缩放，再选 128 格。' };
+        }
+        var gap = s.params.gap;
+        var secondShare = softmax([gap / Math.sqrt(128), 0])[1];
+        var nextShare = softmax([(gap + 1) / Math.sqrt(128), 0])[1];
+        var currentShare = '现在第二名是 ' + (100 * secondShare).toFixed(2) + '%。';
+        if (secondShare < 0.3) return { ok: false, text: currentShare + '分差需要小一点。' };
+        if (nextShare >= 0.3) return { ok: false, text: currentShare + '再试大一点的分差。' };
+        return { ok: true, text: currentShare + '再多 1 分就会降到 ' + (100 * nextShare).toFixed(2) + '%。' };
       }
     }
   };
@@ -287,10 +293,10 @@
     watch: '#twoHeadsDemo',
     params: [
       {
-        key: 'mode', label: '实验组', type: 'select', value: 'attention',
+        key: 'mode', label: '第二头的值 V', type: 'select', value: 'attention',
         options: [
-          { value: 'attention', label: 'A：注意力不同，V 相同' },
-          { value: 'value', label: 'B：注意力相同，V 坐标不同' }
+          { value: 'attention', label: '两头用同一组 V' },
+          { value: 'value', label: '交换第二头的 V' }
         ]
       },
       { key: 'm1', label: '第一头：妈妈原始分', min: 0, max: 8, step: 0.1, value: 4 },
@@ -499,7 +505,10 @@
       check: function (s, r) {
         var zero = Math.abs(s.params.z1) < .01 && Math.abs(s.params.z2) < .01;
         if (!zero) return { ok: false, text: '先把 Z 的两格都调成 0。' };
-        return { ok: true, text: s.abl.replace ? '如果覆盖，原向量会被 [0,0] 抹掉。' : '残差下 Y=X+0，原来的两格都保留。可以勾选覆盖做对照。' };
+        if (!s.abl.replace) return { ok: true, text: 'Y=X+0，加回后两格和输入相同。可以勾选覆盖做对照。' };
+        return { ok: true, text: s.params.x1 === 0 && s.params.x2 === 0
+          ? '这回输入也是 [0,0]，覆盖后数字相同。试着把输入一格改成非零。'
+          : '覆盖的输出只有 [0,0]，看不到输入原有的非零数。' };
       }
     }
   };
@@ -557,7 +566,7 @@
 
   defs['chapter-15'] = {
     title: '第 15 篇实验：一排完全相同的数会发生什么',
-    intro: '层归一化先减平均数，再除以标准差；实际分母还会加一个很小的 ε。',
+    intro: '先减平均数。计算除数时，先给方差加一个很小的 ε，再开根号。',
     watch: '#varianceLab',
     params: [
       { key: 'x1', label: '第一格', min: -100, max: 100, step: 0.5, value: 1 },
@@ -575,7 +584,7 @@
       { label: '1,1,1,0', set: { x1: 1, x2: 1, x3: 1, x4: 0, gamma: 1, beta: 0 }, abl: { noNorm: false } },
       { label: '1,2,3,4', set: { x1: 1, x2: 2, x3: 3, x4: 4, gamma: 1, beta: 0 }, abl: { noNorm: false } }
     ],
-    ablations: [{ key: 'noNorm', label: '拆掉均值和标准差整理', help: '整体放大、平移会继续带到 Q/K 点积里。' }],
+    ablations: [{ key: 'noNorm', label: '拆掉均值和标准差整理', help: '这一步会把原来的一行数直接交给后续计算。' }],
     compute: function (s) {
       var x = [s.params.x1, s.params.x2, s.params.x3, s.params.x4];
       var mu = x.reduce(function (a, b) { return a + b; }, 0) / x.length;
@@ -626,7 +635,7 @@
       check: function (s, r) {
         var allEqual = s.params.x1 === s.params.x2 && s.params.x2 === s.params.x3 && s.params.x3 === s.params.x4;
         var ok = allEqual && !s.abl.noNorm && r.obs[1].value === '0';
-        return { ok: ok, text: ok ? '对。方差为 0；ε 让分母不是严格的 0，但分子都是 0，归一化行是全 0；γ·0 仍是 0，最终只剩共同的 β。所以全 1、全 2、全 100 在这一步会落到同一行。把最后一格改成 0，行内有了起伏，就不会塌平。' : '先把四格设成相同的数，并恢复归一化（不要勾选拆掉整理）。' };
+        return { ok: ok, text: ok ? '对。方差为 0；ε 让分母不是严格的 0，但分子都是 0，归一化行是全 0；γ·0 仍是 0，最终只剩共同的 β。所以全 1、全 2、全 100 在这一步会落到同一行。把最后一格改成 0，标准化后的中间行就会保留起伏。若 γ 为 0，乘加之后仍是全 β。' : '先把四格设成相同的数，并恢复归一化（不要勾选拆掉整理）。' };
       }
     }
   };
@@ -663,8 +672,8 @@
       var maskLabel = mode === 'off' ? '完全允许（不遮）' : (mode === 'zero' ? '错误填 0（e⁰=1，仍参与）' : '正确遮住为 -∞');
       var scoreText = function (x) { return x === -Infinity ? '-∞' : String(x); };
       return {
-        html: '<p class="rl-note">原始分：〈起〉=' + scoreText(scores[0]) + '，书=' + scoreText(scores[1]) + '，借给=' + scoreText(scores[2]) + '</p>' +
-          table(['位置', '是否允许“书”看', '原始分', '权重'], [
+        html: '<p class="rl-note">送入 softmax 的分数：〈起〉=' + scoreText(scores[0]) + '，书=' + scoreText(scores[1]) + '，借给=' + scoreText(scores[2]) + '</p>' +
+          table(['位置', '是否允许“书”看', '送入 softmax 的分数', '权重'], [
             ['〈起〉', '允许', scoreText(scores[0]), (p[0] * 100).toFixed(1) + '%'],
             ['书', '允许', scoreText(scores[1]), (p[1] * 100).toFixed(1) + '%'],
             ['借给（未来答案）', maskLabel, scoreText(scores[2]), (p[2] * 100).toFixed(1) + '%']
@@ -683,7 +692,7 @@
         'if mask_mode == "correct":\n    scores[2] = float("-inf")\nelif mask_mode == "zero":\n    scores[2] = 0\n' +
         'ex = [0.0 if not isfinite(x) and x < 0 else exp(x) for x in scores]\n' +
         'total = sum(ex)\nweights = [x / total for x in ex]\n' +
-        'print("原始分：", scores)\nprint("三个位置的注意力比例：", [round(x, 6) for x in weights])';
+        'print("送入 softmax 的分数：", scores)\nprint("三个位置的注意力比例：", [round(x, 6) for x in weights])';
     },
     goal: {
       question: '先用正确掩码，把未来分数连续调到 8、100。前两个位置的权重变不变？再分别试“错误填 0”和“完全拆掉”。',
@@ -693,12 +702,18 @@
         var mode = s.params.maskMode || 'correct';
         if (mode === 'off') {
           var fw = parseFloat(r.obs[3].value);
-          if (s.params.future >= 8 || fw >= 50) return { ok: true, text: '完全拆掉掩码、未来分又足够高时，未来答案权重约为 ' + r.obs[3].value + '，几乎拿走全部份额。练习时这样偷看后文，真到自己写的时候，可没有答案摆在那儿。' };
-          return { ok: false, text: '现在掩码确实拆了，但未来分只有 ' + s.params.future + '，权重约 ' + r.obs[3].value + '，几乎拿不到。这是“分数低”，不是“被挡住”：把未来分调高到 100（至少 8 以上），才能看出不掩码时它会怎样抢走权重。' };
+          var note = '未来词得到约 ' + r.obs[3].value + ' 的权重。';
+          if (fw >= 50) {
+            return { ok: true, text: note + (fw >= 99 ? '它几乎拿走全部份额。' : '它至少占了一半。') };
+          }
+          return { ok: false, text: note + '把未来分调到 8 或 100，看看它能占多少。' };
         }
         if (mode === 'zero') return { ok: false, text: '现在是错误掩码：未来分被填成 0，但 e⁰=1，所以它仍参与归一化，当前约占 ' + r.obs[3].value + '。在合法分是 0、2 这组演示数下，它等于 1/(e²+2)≈10.65%，不是三分之一；只有另外两个分也恰好都是 0 时，三个 e⁰ 相等，才是三分之一。正确做法是 softmax 前填 -∞。' };
         var unchanged = Math.abs(parseFloat(r.obs[1].value) - 11.92) < .05 && Math.abs(parseFloat(r.obs[2].value) - 88.08) < .05 && r.obs[3].value === '0.00%';
-        return { ok: unchanged && s.params.future >= 8, text: unchanged ? '正确掩码下，未来格在 softmax 前是 -∞。无论未来分数是 4、8 还是 100，它的指数都是 0；两个合法位置固定为 0、2，权重保持约 11.92% 和 88.08%，不随未来分变化。' : '继续提高未来分数；只要正确掩码开着，前两格不应变化。' };
+        if (unchanged && s.params.future >= 8) {
+          return { ok: true, text: '未来格的权重为 0。两个可读位置的权重仍是约 11.92% 和 88.08%。' };
+        }
+        return { ok: false, text: '保持遮挡，把未来分调到 8 或 100，再看前两格的权重。' };
       }
     },
     research: {
@@ -709,7 +724,7 @@
   defs['chapter-17'] = {
     title: '第 17 篇实验：交换人物、关闭位置、断开回查',
     intro: '沿用三词二维简化例。Q 固定为 [1,0]，位置加在第二格；交叉注意力决定回答侧是否真的回查原句。',
-    prediction: { key: 'cross_off_cd', question: '先猜：断开回答端对原句的交叉注意力后，C、D 两个回答位置的向量还会随原句人物交换而变吗？', options: [{value:'no',label:'不会，C/D 会相同'},{value:'yes',label:'仍会随原句变'},{value:'unsure',label:'还不确定'}], after: '断开交叉注意力后，对照回答侧 C/D 的实际向量。' },
+    prediction: { key: 'cross_off_cd', question: '先猜：断开回答端对原句的交叉注意力后，同一个回答位置在 C、D 两种条件下的向量，还会随原句人物交换而变吗？', options: [{value:'no',label:'不会，C/D 会相同'},{value:'yes',label:'仍会随原句变'},{value:'unsure',label:'还不确定'}], after: '断开交叉注意力后，对照回答侧 C/D 的实际向量。' },
     watch: '#headWalk',
     params: [{ key: 'p', label: '位置提示', min: 0, max: 1, step: 0.05, value: 1 }],
     presets: [
@@ -798,7 +813,7 @@
           return { ok: true, text: '路径一：C 和 D 都是 ' + vec(r.answerA, 4) + '。交叉注意力断开后，固定回答前缀收不到原句交换的信息。' };
         }
         if (s.abl.positionOff || Math.abs(s.params.p) < 1e-9) {
-          return { ok: true, text: '路径二：位置提示为 0 时，交换前后送到交叉注意力的第二格都约为 ' + r.obs[1].value + '，所以回答向量也相同。它和“断开交叉注意力”得到同一个数学结果，但原因不同：一个是输入表示对齐，一个是传递路径被切断。' };
+          return { ok: true, text: '路径二：位置提示为 0 时，交换前后回查取回的第二格都约为 ' + r.obs[1].value + '，所以换人后回答向量照旧。断开回查时，换人也不影响回答，但那一次回答只保留了自己的前缀。' };
         }
         return { ok: false, text: '回答向量现在恰好相同，但位置仍开着、交叉注意力也通着。先确认是哪一步让它相同，别把数值巧合当成机制结论。' };
       }
@@ -820,7 +835,7 @@
 
   defs['chapter-18'] = {
     title: '第 18 篇实验：改输出系数，测一道没练过的新题',
-    intro: '这里先做正文单步分数的精调。完整两层模型、28 个候选、强制选词和 Python 导出，在下面的“完整生成实验台”里。',
+    intro: '这里先做正文单步分数的精调。完整两层模型、28 项打分、强制选词和 Python 导出，在下面的“完整生成实验台”里。',
     watch: '#scoreColumnDemo',
     params: [
       { key: 'x3', label: '“了”的第四个数（正文反推约 -1.521）', min: -3, max: 3, step: 0.001, value: -1.521, digits: 3 },
@@ -829,9 +844,6 @@
     presets: [{ label: '课文原值', set: { x3: -1.521, w4: -0.048 }, abl: { fit: false } }, { label: '手改成 -0.4', set: { x3: -1.521, w4: -0.4 }, abl: { fit: false } }],
     ablations: [{ key: 'fit', label: '换成四题最小二乘校准表', help: '这不是完整训练；只校准妹妹、小明、句号三列及偏置，部分系数绝对值接近 480。' }],
     compute: function (s) {
-      if (typeof document !== 'undefined') {
-        document.dispatchEvent(new CustomEvent('ch18:fit-state', { detail: { fit: !!s.abl.fit } }));
-      }
       var other = 0.374;
       var contribution = s.params.x3 * s.params.w4;
       var score = other + contribution;
@@ -873,7 +885,7 @@
       }
     },
     research: {
-      intro: '下面三格由完整生成实验台自动写入，不能手填。先选句子、温度和参数，再接词或强制选词；系统会保存真实轨迹、最后分数和停止原因。',
+      intro: '下面的记录由完整生成实验台自动写入。先选句子、温度和参数，再接词或强制选词；系统会保存真实轨迹、最后分数和停止原因。',
       requireExternal: true,
       externalMissing: '先在下方完整生成实验台里改一次参数、温度或选词。空着手填一段结论，不算真实实验。',
       fields: [
@@ -882,7 +894,8 @@
           options: [
             { value: 'A', label: 'A 原句' },
             { value: 'B', label: 'B 交换小明和妹妹' },
-            { value: 'C', label: 'C 删掉“蓝色”' }
+            { value: 'C', label: 'C 删“蓝色”并前移' },
+            { value: 'D', label: 'D 删“蓝色”但保留原座位' }
           ]
         },
         { key: 'temperatureText', label: '温度记录（自动同步）', type: 'text', value: '', readonly: true },
@@ -895,7 +908,7 @@
         var data = s.external && s.external.data ? s.external.data : {};
         var trajectory = Array.isArray(data.chosen) ? data.chosen.join(' ') : '';
         if (!s.external || !generated || generated !== trajectory) {
-          return { ok: false, text: '记录和实验台当前轨迹对不上。回到下方实验台实际接词，等三格自动更新后再封存。' };
+          return { ok: false, text: '记录和实验台当前轨迹对不上。回到下方实验台实际接词，等记录自动更新后再封存。' };
         }
         var traceSteps = data.trace && Array.isArray(data.trace.steps) ? data.trace.steps : [];
         var stepEvidence = traceSteps.map(function (x, i) {

@@ -593,8 +593,9 @@
             syncControls(); persist(); renderOutput(); markLayer(id, 4);
           }
         });
-        controlRefs[a.key] = { checkbox: input };
-        abBox.appendChild(h('label', { class: 'rl-check' }, [input, h('span', {}, [h('b', {}, a.label), h('small', {}, a.help || '')])]));
+        var row = h('label', { class: 'rl-check' }, [input, h('span', {}, [h('b', {}, a.label), h('small', {}, a.help || '')])]);
+        controlRefs[a.key] = { checkbox: input, row: row };
+        abBox.appendChild(row);
       });
       l4.appendChild(abBox);
       root.appendChild(l4);
@@ -785,8 +786,14 @@
       });
       (cfg.ablations || []).forEach(function (a) {
         var ref = controlRefs[a.key];
-        if (ref && ref.checkbox) ref.checkbox.checked = !!state.abl[a.key];
+        if (!ref) return;
+        ref.checkbox.checked = !!state.abl[a.key];
+        if (a.show) {
+          ref.row.hidden = String(state.params[a.show.key]) !== String(a.show.equals);
+          ref.row.style.display = ref.row.hidden ? 'none' : '';
+        }
       });
+      if (l4) l4.hidden = cfg.ablations.every(function (a) { return controlRefs[a.key].row.hidden; });
       ((cfg.research && cfg.research.fields) || []).forEach(function (f) {
         var input = customRefs[f.key];
         if (input && document.activeElement !== input) input.value = state.custom[f.key];

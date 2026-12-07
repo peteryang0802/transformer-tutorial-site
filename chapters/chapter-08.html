@@ -17,13 +17,13 @@
 <h1 class="chapter-title">第 8 篇　分开“我查”和“被查”：Key</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>我们已经能用查询向量比出先后，再用 softmax 把分数换成比例。现在让“小明”“借给”“妹妹”轮流来查，同一套打分还能过关吗？</p>
+<p>第 7 篇把分数换成取用比例。名次还是由原分数决定。现在让“小明”“借给”“妹妹”轮流来查，同一套打分还能过关吗？</p>
 <p>这次仍只取内容两格，另设一组容易手算的坐标。下面这组三行和第 6 篇使用不同的教学数。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>用三道互查题，暴露正反查同分时的矛盾。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 三道题，分别想找什么</h2>
-<p>轮流站在“小明”“借给”“妹妹”三个位置各问一次：</p>
+<p>从“小明把书借给妹妹”取这三个位置。假定整句已经写好，每个位置轮流问一次：</p>
 <ul class="bullet-list">
 <li>小明做了什么？</li>
 <li>书借给了谁？</li>
@@ -48,15 +48,15 @@
 </div>
 <div class="tbl-panel active" data-i="0">
 <p class="tbl-row"><span class="tbl-k">想弄清</span><span class="tbl-v">他做了什么</span></p>
-<p class="tbl-row"><span class="tbl-k">希望谁前</span><span class="tbl-v">借给 ＞ 妹妹</span></p>
+<p class="tbl-row"><span class="tbl-k">希望谁排第一</span><span class="tbl-v">借给 ＞ 妹妹</span></p>
 </div>
 <div class="tbl-panel" data-i="1">
 <p class="tbl-row"><span class="tbl-k">想弄清</span><span class="tbl-v">书借给谁</span></p>
-<p class="tbl-row"><span class="tbl-k">希望谁前</span><span class="tbl-v">妹妹 ＞ 小明</span></p>
+<p class="tbl-row"><span class="tbl-k">希望谁排第一</span><span class="tbl-v">妹妹 ＞ 小明</span></p>
 </div>
 <div class="tbl-panel" data-i="2">
 <p class="tbl-row"><span class="tbl-k">想弄清</span><span class="tbl-v">谁借给她</span></p>
-<p class="tbl-row"><span class="tbl-k">希望谁前</span><span class="tbl-v">小明 ＞ 借给</span></p>
+<p class="tbl-row"><span class="tbl-k">希望谁排第一</span><span class="tbl-v">小明 ＞ 借给</span></p>
 </div>
 </div>
 <p>用 <span class="mi">Q</span> 点积检查：</p>
@@ -82,7 +82,7 @@
 <img alt="小明借给妹妹三角互查，三个共同结果A、B、C连起来要求A大于C大于B大于A，绕一圈A比自己还大，不可能" class="zoomable" height="534" loading="lazy" src="../assets/images/img-23.webp" width="1100"/>
 <figcaption>三条要求连起来，竟要 A 比自己还大，三个分数没法同时成立。</figcaption>
 </figure>
-<p>试着让查找有方向。像看照片一样，把“我要找什么”和“我有什么可供辨认”各用一组数来写。</p>
+<p>得允许小明查“借给”和“借给”查小明得出不同的分。先保留“我要找什么”的 Q，试着只改供对方辨认的数。</p>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
@@ -92,7 +92,6 @@
 <p>“小明”查“借给”，用小明的 <span class="mi">Q</span> 和借给的 <span class="mi">K</span>。反过来“借给”查“小明”，用借给的 <span class="mi">Q</span> 和小明的 <span class="mi">K</span>。</p>
 <p>两次都是点积，可拿去相乘的是两套搭配，分数就有机会不一样了。</p>
 <p><span class="mi">K</span> 该怎么算？先拿刚才没过的第二题试。</p>
-<div class="demo-card" data-chapter="08" data-station="2" id="queryKeyDemo"></div>
 <p>图里先让 <span class="mi">K</span> 沿用原数。这时小明得 0 分，妹妹得 −1 分。要让妹妹排前，应该怎样改 <span class="mi">K</span>？</p>
 <figure class="tutorial-figure">
 <img alt="借给的Q[0,1]点积就是对方第二格，小明0分妹妹-1分，小明排前面" class="zoomable" height="688" loading="lazy" src="../assets/images/img-24.webp" width="1100"/>
@@ -101,17 +100,19 @@
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 从两道题把 K 的格子倒推出来</h2>
+<h2>4. 先改第二格，再看三道题</h2>
 <p>先看第二题。“借给”的 <span class="mi">Q</span> 是 <span class="mi">[0,1]</span>，点积时只读取对方 <span class="mi">K</span> 的第二格。若暂时让 <span class="mi">K</span> 等于原向量，小明第二格是 0，妹妹第二格是 -1，妹妹反而落后。</p>
-<p>我们希望妹妹的第二格更大。能不能不重新学一组数，只把原向量第一格 <span class="mi">a</span> 取反，放到第二格？</p>
+<p>第二题只看第二格。先留住第一格 <span class="mi">a</span>，把第二格换成 <span class="mi">−a</span> 试试。</p>
 <div class="formula">K<sub>2</sub> = -a</div>
 <p>这样小明的 <span class="mi">a=1</span>，第二格变成 -1；妹妹的 <span class="mi">a=-1</span>，第二格变成 1。第二题过了。</p>
-<p>再看第一题。小明的 <span class="mi">Q</span> 是 <span class="mi">[1,0]</span>，只读取 <span class="mi">K</span> 的第一格。要让“借给”排在妹妹前面，可以直接把原来的第二格 <span class="mi">b</span> 放到第一格：</p>
+<p>用 <span class="mi">K=[a,−a]</span> 先检查三题。第一、二题过了，第三题的两份分数却都是 0。妹妹的 <span class="mi">Q=[−1,−1]</span> 读两格，两格正好互相抵消。</p>
+<p>还可以怎么改？第一格先照旧，第二格改成 <span class="mi">b−a</span>，三题都能以 0 比 −1 通过。另一种写法是保留第二格 <span class="mi">−a</span>，把原来的 <span class="mi">b</span> 放到第一格。这一格的改动也让第一题继续通过：</p>
 <div class="formula">K<sub>1</sub> = b</div>
 <p>两条要求合起来，就得到：</p>
 <div class="formula"><span class="mi">[a,b] → K=[b,-a]</span></div>
 <p>还剩第三题。妹妹的 <span class="mi">Q=[-1,-1]</span>：小明的 <span class="mi">K=[0,-1]</span>，得分是 1；“借给”的 <span class="mi">K=[1,0]</span>，得分是 -1。小明排在前面，第三题也过了。</p>
-<p>从图上看，这恰好是顺时针转 90°。我们按题目挑了两个格子的写法，这组数恰好让三题都过。</p>
+<p>从图上看，这恰好是顺时针转 90°。两种写法都能过这三题。先用转法往下走。第 9 篇会把查询者自己也加进候选，那时要重算。</p>
+<div class="demo-card" data-chapter="08" data-station="3" id="queryKeyDemo"></div>
 <p>用自己的 <span class="mi">Q</span> 和对方的 <span class="mi">K</span> 点积，叫 <strong>QK 点积匹配法</strong>。换一组题，这个固定转法还管用吗？</p>
 <div class="demo-card" data-chapter="08" data-station="3" id="arrowRotateDemo"></div>
 <div id="soft-4"></div>
@@ -127,7 +128,7 @@
 <aside class="transfer-card">
   <span class="qlabel">额外阅读</span>
   <h3>匹配宽度只有一格，能打出怎样的分数表？</h3>
-  <p>如果 Q、K 只有一维，Softmax 前的分数矩阵是一次外积，秩最多为 1。数学番外里用单位矩阵的例子，说明了维度对分数矩阵表达能力的限制，也标清了 Softmax 和多头的边界。</p>
+  <p>这三道题如果都排除自己，单格点积也够。取 <span class="mi">q=a＋b、k=b−a</span>，三题的两份分数分别是 1 比 0、0 比 −1、2 比 −2。若所有查询都看同样三个候选，单格点积只能选到键最大的或最小的，选不出三个不同的唯一第一名。分数怎样排成矩阵，第 9 篇再看。</p>
   <a class="run-btn" href="../why-high-dimensional.html#attention-rank">看秩的推导</a>
 </aside>
 <div id="researchLabMount"></div>

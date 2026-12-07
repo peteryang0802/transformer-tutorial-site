@@ -19,11 +19,7 @@
 <p class="recap-label">我们在这儿</p>
 <p>上一篇筛矩阵时，只检查谁的分高。这一篇看分差有多大，以及向量多几格为什么会改变分差。</p>
 <div id="recapTokenStrip"></div>
-<p>先看原句的位置。再用下面这张图，看比例偏一点会带来多大差别。</p>
-<figure class="tutorial-figure">
-<img alt="眼睛占99%时肤色只混进一点，占51%时就明显，比例不同结果不同" class="zoomable" height="733" loading="lazy" src="../assets/images/img-42.webp" width="1100"/>
-<figcaption>比例偏一点，结果差很多。</figcaption>
-</figure>
+
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>看分数差距和格数怎样影响比例，并引入缩放。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 12–16 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
@@ -33,9 +29,9 @@
 <li>“借给”取 51%，“妹妹”取 49%。</li>
 <li>“借给”取 99%，“妹妹”取 1%。</li>
 </ul>
-<p>在照片里，99% 几乎只留眼睛，51% 则混进接近一半的脸颊颜色。两次都是眼睛占得多，结果却差很多。</p>
+<p>如果这次还想带回“妹妹”的线索，知道“借给”排第一还不够。下面只比较这两个候选。</p>
 <p>把上一篇的 <span class="mi">W<sub>K</sub></span> 整体乘 10，再算 <span class="mi">K</span>。</p>
-<p>“借给”仍排第一，领先却从 1 分变成 10 分。交给 softmax 后，几乎全用“借给”。现在看看，向量的格数会不会也把这份分差放大。</p>
+<p>“借给”仍排第一，领先却从 1 分变成 10 分。交给 softmax 后，“妹妹”的比例从约 27% 降到约 0.005%。只多加几格，分差也会变大吗？</p>
 <div class="demo-card" data-chapter="11" data-station="0" id="scale10Demo"></div>
 <div id="soft-1"></div>
 </section>
@@ -66,11 +62,11 @@
 <div id="soft-2"></div>
 <p class="pause-point">这里可以先歇一下，下次从这一站接着读。</p></section>
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 缩小差距，再跑通 31 个位置</h2>
-<p>把匹配分都除以同一个大于 1 的数。顺序不变，差距缩小。</p>
+<h2>3. 缩放接在点积后面</h2>
+<p>第 7 篇试过给分数乘倍率。这里想缩小分差，就把分数除以同一个大于 1 的数。候选的顺序照旧。如果有 2 格、8 格、128 格，能不能用同一条规则决定除多少？</p>
 <p>在刚才的随机实验里，格数从 2 增到 8，分差的起伏约变为 2 倍；从 2 增到 128，约变为 8 倍。格数分别变了 4 倍和 64 倍，起伏跟着它们的平方根走。</p>
 <p>试着把每个匹配分除以 <span class="mi">√d<sub>k</sub></span>。在这套实验条件下，它能把多出来的起伏压回去。这一步叫<strong>缩放</strong>。用同一批 128 格的数分别算缩放前后，看权重超过 95% 的次数差多少。</p>
-<p>回到 31 个位置，完整流程是：</p>
+<p>回到原句。31 个查询位置各走一遍这四步：</p>
 <ul class="bullet-list">
 <li><span class="mi">Q</span> 跟 <span class="mi">K</span> 点积。</li>
 <li>缩放。</li>
@@ -98,7 +94,7 @@
             缩放后的分 = <span class="mi">QK<sup>T</sup></span> ⁄ <span class="mi">√d<sub>k</sub></span>
 </div>
 <div class="demo-card" data-chapter="11" data-station="2" id="spreadScaleDemo"></div>
-<p>聚光灯先看缩放前后的比例。最后再把完整四步从头到尾走一遍。</p>
+<p>下面逐步点亮流程图，看每一步把什么交给下一步。</p>
 <div class="demo-card" data-chapter="11" data-station="2" id="fourStepsDemo"></div>
 <div id="soft-3"></div>
 </section>

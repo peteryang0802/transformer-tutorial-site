@@ -114,7 +114,7 @@ function renderVarianceLab(container) {
     render();
     makeLabTask(container,
         '把三个数调成一模一样（比如都变成 5），先猜标准差是多少？',
-        '标准差是 0。大家都一样就没有散开。这也解释了正文为什么要在分母上加个很小的正数，免得真的除以 0。');
+        '标准差是 0。大家都一样就没有散开。所以计算时，先给方差加一个很小的正数，再开根号，免得除以 0。');
 }
 
 // ===== 平均数小实验（两个数各占一半） =====
@@ -154,7 +154,7 @@ function renderDotLab(container) {
     appendStepperCells(container.querySelector('#aRow'), state.a, 'a');
     appendStepperCells(container.querySelector('#bRow'), state.b, 'b');
     var stepsEl = container.querySelector('.steps');
-    bindStepper(container, state, 0, 9, render);
+    bindStepper(container, state, -5, 9, render);
 
     function render() {
         syncNums(container, 'a', state.a);
@@ -188,7 +188,7 @@ function renderExpLab(container) {
         var x = state.x[0];
         stepsEl.innerHTML = '';
         addStepLine(stepsEl, 'e 的 ' + fmt(x) + ' 次方', fmt(Math.exp(x)), true);
-        if (x === 0) addStepLine(stepsEl, '提醒', '任何数的 0 次方都是 1');
+        if (x === 0) addStepLine(stepsEl, '提醒', '这里 e 的 0 次方是 1');
     }
     render();
     makeLabTask(container,

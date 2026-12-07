@@ -106,6 +106,12 @@ const oldArchive = {
   check('lightUp reads but not passes', api.readCount('03') === 1 && api.passedCount('03') === 0);
   api.markPassed('03', 2);
   check('numeric pass adds read and passed', api.readCount('03') === 2 && api.passedCount('03') === 1);
+  api.markRead('03', 0);
+  api.markRead('03', 3);
+  api.markRead('03', 5);
+  check('removed station cannot complete a five-station chapter', api.readCount('03', 5) === 4 && api.chapterStatus('03', 5) === 'in-progress');
+  api.markRead('03', 4);
+  check('removed station does not enlarge the displayed count', api.readCount('03', 5) === 5 && api.chapterStatus('03', 5) === 'done');
 }
 
 // 4) 导入非法 JSON 失败、缺 chapters 被拒；合法旧结构可导入。

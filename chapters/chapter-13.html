@@ -17,18 +17,18 @@
 <h1 class="chapter-title">第 13 篇　线索要加回自己：残差连接</h1>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>第 12 篇让“书”分两路查，再用矩阵合成四格。现在“书”有原来的四格，也有刚算出的四格。两份数该怎么合？</p>
+<p>第 12 篇让“书”分两路查，合成一份四格补充。现在要把补充写回去，原来四格里有用的数也要继续用。怎么合？</p>
 <figure class="tutorial-figure">
-<img alt="前情回顾：同一位置分两路检索，拿到不一样的信息" class="zoomable" height="733" loading="lazy" src="../assets/images/img-55.webp" width="1100"/>
+<img alt="回顾从数字表示到检索、分头和准备加回原行的几步" class="zoomable" height="733" loading="lazy" src="../assets/images/img-55.webp" width="1100"/>
 <figcaption>第 13 篇前情回顾。</figcaption>
 </figure>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>把查回来的数加进原行，看看加完还保留了什么。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 能直接用检索回来的覆盖吗</h2>
+<h2>1. 直接覆盖会发生什么？</h2>
 <p>银行卡原有 100 元，今天进账 20 元。把原余额直接换成 20，相当于把“本次新增”当成了余额。</p>
 <p id="book-residual"><a href="chapter-12.html#book-update">“书”的两个头</a>都接通时，合起来给出 <span class="mi">[0,0,1,1]</span>。这份改动的前两格是 0。直接覆盖 <span class="mi">[1,1,0,0]</span>，就把前两个 1 抹掉了。</p>
-<p>下面这张图，把银行卡和“书”的错误摆在一起看。</p>
+<p>这组数的后两格原本空着，直接填入就行。换一题：新旧两份线索都要用第二格，还能只填空格吗？</p>
 <figure class="tutorial-figure">
 <img alt="银行卡把新增20元误当余额，和“书”把改动量0误当原值的错误对照" class="zoomable" height="733" loading="lazy" src="../assets/images/img-56.webp" width="1100"/>
 <figcaption>直接顶替，会误伤。</figcaption>
@@ -36,11 +36,11 @@
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 不要顶替，加回去</h2>
+<h2>2. 新旧两份数用同一格，怎么合？</h2>
 <p>银行卡把进账加回去，得到 120。“书”也把这轮的改动逐格加回：</p>
 <div class="formula">[1,1,0,0]＋[0,0,1,1]＝[1,1,1,1]</div>
 <p>到加号这一步，前两格加 0，后两格各补 1。记下这组四个 1，第 15 篇还会用它。</p>
-<p>给“书”做两组对照：</p>
+<p>再单独做两次手算，只改变“书”的第二格：</p>
 <ul class="bullet-list">
 <li>第 1 回输入 [1,1,0,0]。</li>
 <li>第 2 回只把第二格改成 0，输入 [1,0,0,0]。</li>
@@ -53,10 +53,6 @@
 <h2>3. 残差连接：给原输入留一条直达加号的路</h2>
 <p>第 4 篇已经做过“原行＋邻居资料”。现在把它写成一条通用的接法：输入 <span class="mi">X</span> 直达加号，另一条路从 <span class="mi">X</span> 算出这一轮的增量 <span class="mi">Z</span>。两份数按行、按格对齐，得到 <span class="mi">Y＝X+Z</span>。直达加号的 <span class="mi">X</span> 是本轮收到的表示，内容和位置这时可能已经混在几格里。</p>
 <p>原数绕开这轮计算、直接走到加号，这条路叫<strong>残差连接</strong>。某格的增量是 0，这一格在加号处就不变。增量可以抵消原数，后面的整理也可以改变结果，第 15 篇会实际算一遍。</p>
-<figure class="tutorial-figure">
-<img alt="图分上下两半。上半“向前算”：原来的四格进入注意力计算，另有一条旁路把原数直接送到加号；下半“训练时往回传”是第二册内容：调整信号沿旁路绕过本轮注意力。" class="zoomable" height="733" loading="lazy" src="../assets/images/img-58.webp" width="1100"/>
-<figcaption>上半是现在要懂的前向直通：原数绕开计算，直接到加号。下半“往回传”等第二册再看。</figcaption>
-</figure>
 <div class="demo-card" data-chapter="13" data-station="2" id="residualDemo"></div>
 <details class="collapse math-card">
 <summary><span class="math-tag">反例</span> 加了残差，原信息就一定丢不了吗？</summary>
@@ -89,7 +85,7 @@
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>残差把本轮算出的改动加回原行。“书”的一行现在有了两条线索，下一篇试着算出它们是否同时满足。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>残差把本轮算出的改动加回原行。下一篇另给“书”的一行放入两条明确的是非线索，试试怎样用它们回答两个问题。</p></div><nav class="nav-bar">
 <a href="chapter-12.html">← 第 12 篇</a>
 <a href="chapter-14.html">第 14 篇 →</a>
 </nav>

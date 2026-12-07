@@ -25,6 +25,9 @@ const chapterNums = Array.from({ length: 18 }, (_, i) => String(i + 1).padStart(
 const htmlByCh = {};
 const textByCh = {};
 const styleVersions = new Set();
+const indexHtml = read(path.join(root, 'index.html'));
+const stationCounts = new Map([...indexHtml.matchAll(/chapter-(\d{2})\.html', stations: (\d+)/g)]
+  .map(([, chapter, count]) => [chapter, Number(count)]));
 
 for (const n of chapterNums) {
   const file = path.join(chaptersDir, `chapter-${n}.html`);
@@ -34,6 +37,10 @@ for (const n of chapterNums) {
   }
   const html = read(file);
   htmlByCh[n] = html;
+  const actualStations = (html.match(/<section\b[^>]*\bdata-station-index=/g) || []).length;
+  if (stationCounts.get(n) !== actualStations) {
+    failures.push(`ch${n}: 目录站数 ${stationCounts.get(n)} 与正文 ${actualStations} 不一致`);
+  }
   textByCh[n] = stripTags(html);
   const m = html.match(/style\.css\?v=([0-9a-z-]+)/);
   if (m) styleVersions.add(m[1]);
@@ -68,7 +75,7 @@ for (const n of chapterNums.slice(0, 17)) {
 const mustContain = {
   '02': ['C＝E[ids]', '27×2', '31×2'],
   '03': ['[a,b,p]', 'C＋P', '备选'],
-  '04': ['70%', '座位', '人为试验值'],
+  '04': ['70%', '座位', '是这次的试验值'],
   '05': ['1/(1+d)', '60%', '距离'],
   '06': ['距离偏置', '1/(1+', '正式竞争'],
   '07': ['清零', '平方', '平移'],

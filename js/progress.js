@@ -172,12 +172,13 @@ function getLastStation(chapterId) {
 }
 
 // 数字站阅读数（不含 guess-/goal 等考核键）。
-function readCount(chapterId) {
+function readCount(chapterId, totalStations) {
     const data = loadProgress();
     const ch = data.chapters[normalizeChapterId(chapterId)];
     if (!ch) return 0;
     const read = ch.read || ch.stations || {};
-    return Object.keys(read).filter((k) => isNumericStationKey(k) && read[k]).length;
+    return Object.keys(read).filter((k) => isNumericStationKey(k) && read[k] &&
+        (totalStations === undefined || Number(k) < totalStations)).length;
 }
 
 // 做对的考核项数（先猜测对、研究台目标等）。
@@ -194,7 +195,7 @@ function chapterStatus(chapterId, totalStations) {
     const data = loadProgress();
     const ch = data.chapters[normalizeChapterId(chapterId)];
     if (!ch) return 'not-started';
-    const count = readCount(chapterId);
+    const count = readCount(chapterId, totalStations);
     if (count === 0) return 'not-started';
     if (totalStations && count >= totalStations) return 'done';
     return 'in-progress';

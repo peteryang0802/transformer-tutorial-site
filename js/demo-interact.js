@@ -546,12 +546,12 @@
      * ============================================================ */
     function renderQAngle(container) {
         container.classList.add('demo-lab');
-        container.appendChild(el('p', 'lab-hint', '拖动滑块转动 Q 箭头，看它和横轴 K 的夹角怎么变，点积跟着变。夹角越小，点积越大。'));
+        container.appendChild(el('p', 'lab-hint', '拖动滑块转动 Q 箭头，看它和红色候选箭头的夹角。两支箭头都画成一格长，夹角越小，点积越大。'));
         var angle = 0;
         var canvas = el('canvas', 'arrow-canvas');
         canvas.width = 320; canvas.height = 320;
         var info = el('p', 'combine-result');
-        makeRange(container, 'Q 的角度（K 固定在横轴）', 0, 180, 5, 0, function (v) {
+        makeRange(container, 'Q 的角度（候选箭头固定）', 0, 180, 5, 0, function (v) {
             angle = v; paint(); markDone(container);
         });
         container.appendChild(canvas);
@@ -560,7 +560,7 @@
             var rad = angle * Math.PI / 180;
             var q = [Math.cos(rad), -Math.sin(rad)];
             drawAxes(canvas);
-            drawArrow(canvas, [1, 0], '#dc2626', 'K');
+            drawArrow(canvas, [1, 0], '#dc2626', '候选');
             drawArrow(canvas, q, '#2563eb', 'Q');
             info.textContent = '单位箭头夹角 ' + angle + '°，图上点积 = ' + fmt(Math.cos(rad)) + '；若候选仍是 [4,0]，还要乘回长度 4。';
         }
@@ -639,20 +639,16 @@
      * ============================================================ */
     function renderQKV(container) {
         container.classList.add('demo-lab');
-        container.appendChild(el('p', 'lab-hint', '点 Q、K、V 切，看“了”这同一行内容 [1,2]，在三件事里各管什么。这里先讲分工，三个角色暂时用同一组示意数。'));
+        container.appendChild(el('p', 'lab-hint', '点 Q、K、V，看看刚才“借给”的原数 [0,1] 怎样用在三件事里。'));
         var modeBox = el('div', 'btn-group');
         var view = el('div', 'combine-view');
         container.appendChild(modeBox);
         container.appendChild(view);
 
-        // 这里刻意让 Q/K/V 显示同一组内容向量，先讲“同一行的三种用途”。
-        // 第 8 篇手算的 K=[b,-a] 是另一套写死的旋转约定，必须在 K 卡片就地说明，
-        // 否则读者会拿 [2,-1] 来对这里的 [1,2]。第 10 篇起统一为可学习投影。
-        var BASE_VEC = [1, 2];
         var ROLES = [
-            { name: 'Q', vec: BASE_VEC, use: '拿这一行去问别人：我该找谁。' },
-            { name: 'K', vec: BASE_VEC, use: '别人拿这一行来对：我是不是你要找的。口径提醒：第 8 篇手算里 K 是把内容顺时针转 90° 得到的，[1,2] 对应 [2,-1]；本卡片为了突出“同一行的三种用途”，暂时显示原数 [1,2]。两套都是教学简化，第 10 篇起统一成可学习的投影矩阵。' },
-            { name: 'V', vec: BASE_VEC, use: '真对上了，最后交出去的内容是这一行。' }
+            { name: 'Q', vec: [0, 1], use: '这两格用来向其他词发问。' },
+            { name: 'K', vec: [1, 0], use: '把原数顺时针转 90°，供其他词拿来比较。' },
+            { name: 'V', vec: [0, 1], use: '分到多少比例，就按多少比例贡献原来的两格内容。' }
         ];
         ROLES.forEach(function (r, i) {
             var b = el('button', 'run-btn btn-secondary group-btn', r.name);
@@ -669,7 +665,7 @@
             var r = ROLES[i];
             view.innerHTML = '';
             var card = el('div', 'combine-card');
-            card.appendChild(el('p', 'combine-head', '“了”这一行作为 ' + r.name + '：[' + r.vec.join(', ') + ']'));
+            card.appendChild(el('p', 'combine-head', '“借给”这一行作为 ' + r.name + '：[' + r.vec.join(', ') + ']'));
             card.appendChild(el('p', 'combine-result', r.use));
             view.appendChild(card);
         }

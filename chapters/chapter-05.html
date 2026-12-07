@@ -24,7 +24,7 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 往前多看一个，行不行</h2>
-<p>看“妹妹｜，｜因为｜她”：从“她”往前数，第一是“因为”，第二是逗号，目标“妹妹”落在第三，读三个刚好够到。</p>
+<p>看“妹妹｜，｜因为｜她”：逗号也占一格。从“她”往前数是“因为”、逗号、“妹妹”。往前读三格刚好够。</p>
 <p>如果插进一个“听说”，变成“妹妹｜，｜因为｜听说｜她”，妹妹就隔了四格。线索的位置不固定时，还可以保留两格的窗口，试着让中间的词传过来。</p>
 <p>前两节继续模拟接龙，只往左看。</p>
 <div id="soft-1"></div>
@@ -81,7 +81,7 @@
         note.textContent = '两条路都在，结果就是正文的 2。';
       } else {
         out.innerHTML = '到她这一步，逗号那份按 <b>0</b> 计，因为仍是 <b>2</b>，分母还是 2。<br>第二轮她：(0＋2)÷2＝<b style="color:#b45309">1</b>。';
-        note.textContent = '这次两个候选仍各占一半。要是把逗号从候选中删掉，剩下的“因为”就占 100%，结果是 2。';
+        note.textContent = '这次两个候选仍各占一半。要是到第二轮才把逗号从“她”的候选中删掉，“因为”就占 100%，结果是 2。';
       }
     }
     box.addEventListener('change', render);
@@ -94,7 +94,8 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 能查整句，就能找对词吗？</h2>
-<p class="tip-text">从这里到第 15 篇，我们读的是已经写完的原句，可以看两侧。第 16 篇换成写回答，回答这边每一步只读已经写出的答词。</p>
+<p>“蓝色”想找的“封面”就在右边，只往左看会漏掉它。现在改成读已经写完的整句。</p>
+<p class="tip-text">从这里到第 15 篇，读原句时可以看两侧。第 16 篇换成写回答，回答这边每一步只读已经写出的答词。</p>
 <p>如果已经知道“妹妹”在第 20 行，直接从表 <span class="mi">X</span> 取这一行就行。如果只拿到整张表，还得决定该从哪几行取内容。</p>
 <p>先试整句等权平均：每次都取 31 行的内容，各占 1/31。轮到“她”或“蓝色”，提取的这份资料会完全相同。</p>
 <p>“她”这里要找人，“蓝色”这里要找物品。能不能让取回的资料随问题变？</p>
@@ -108,7 +109,7 @@
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 每个候选该取多少？</h2>
-<p>同样这两份内容，各取一半和多取一份，结果会差多少？</p>
+<p>同样合成一份内容。把其中一个词的占比调高，结果会差多少？</p>
 <ul class="bullet-list">
 <li>对半配比，得到 [2, 2]。</li>
 <li>把“妹妹”调到 3/4，得到 [3, 1]。</li>
@@ -118,10 +119,8 @@
 <img alt="奶茶类比：同样茶和奶，调成一半一半、茶多、奶多三种口味，每杯一样满" class="zoomable" height="486" loading="lazy" src="../assets/images/img-14.webp" width="1100"/>
 <figcaption>同样两样原料，比例不一样，调出的口味就不一样。</figcaption>
 </figure>
-<figure class="tutorial-figure">
-<img alt="妹妹封面按 3/4 与 1/4 两种比例混合，分别得到 [3,1] 和 [1,3]，候选不变比例变结果就变" class="zoomable" height="450" loading="lazy" src="../assets/images/img-15.webp" width="1100"/>
-<figcaption>候选不变，只改取用比例，混合结果就跟着变。</figcaption>
-</figure>
+<p>拖一拖。给“她”多取妹妹，给“蓝色”多取封面。如果结果两格都要至少为 1，妹妹最多能占几成？</p>
+<div class="demo-card" data-chapter="05" data-station="3" id="mixSliderDemo"></div>
 <p>手调能试出不同比例的结果。要让电脑自己分比例，先试离得越近，取得越多。给距离 <span class="mi">d</span> 的候选打 <span class="mi">1/(1+d)</span> 分，再用每个分数除以总分。还是用第 4 篇那两个邻居，近邻隔一格，远邻隔两格。</p>
 <div class="table-scroll">
 <table>
@@ -134,8 +133,7 @@
 </div>
 <p>第 4 篇的 70%/30% 是手设的。这里的 60%/40% 由距离算出。距离变了，这个公式会重算比例。</p>
 <p>再试一道题。候选固定为小明和妹妹，只把第 23 行的“他”换成“她”。小明隔 20 格，妹妹隔 3 格。按这条规则，两次都给小明 16%、妹妹 84%。这道小题里，“他”指小明，“她”指妹妹，按距离两次却会取回同一份内容。</p>
-<p>表 <span class="mi">X</span> 里也有当前词自己的向量。能不能让它参与给候选打分？先用下方滑杆手动试试，为“她”多取妹妹，为“蓝色”多取封面。第 6 篇再设计怎样自动打分。</p>
-<div class="demo-card" data-chapter="05" data-station="3" id="mixSliderDemo"></div>
+<p>表 <span class="mi">X</span> 里也有当前词自己的向量。能不能用它给候选打分？</p>
 <div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>

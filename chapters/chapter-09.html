@@ -19,17 +19,15 @@
 <p class="recap-label">我们在这儿</p>
 <p>前面把长句排成数字。上一篇把查找两头分开：谁来查，就用谁的 <span class="mi">Q</span> 跟对方的 <span class="mi">K</span> 算分，再照第 7 篇的办法换成比例。</p>
 <p>可这比例到底该乘在哪组数上？这一篇解决它。</p>
-<figure class="tutorial-figure">
-<img alt="前情回顾：长句已排成一行行数字，电脑试着用这些数找线索" class="zoomable" height="733" loading="lazy" src="../assets/images/img-27.webp" width="1100"/>
-<figcaption>第 9 篇前情回顾。</figcaption>
-</figure>
+
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>分开 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 的用途，搭出一版自注意力流程。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 10–13 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 分数有了，接下来取哪组</h2>
-<p>拿“小明”这次查询：“借给”得 1 分，“妹妹”得 -1 分。交给 softmax 后，“借给”约 88.1%，“妹妹”约 11.9%。</p>
+<p>沿用第 8 篇只看另外两处的题。“小明”来查：“借给”得 1 分，“妹妹”得 -1 分。交给 softmax 后，“借给”约 88.1%，“妹妹”约 11.9%。</p>
 <p>这 88.1% 该乘哪组数？是“借给”原来的 [0,1]，还是刚才转出来、拿去打分的 [1,0]？</p>
-<p>看照片时，可以靠眼睛的形状找到眼睛，再去看颜色。这里也一样，拿来打分的线索和要取回的资料可以分开。</p>
+<p>两条路都能试。直接按比例混合刚才转过的 K，得到约 [0.762, 0.119]。把这个结果转回原方向，和直接取原内容一样。我们还要把结果加到原向量上，直接取原内容省了一次转回。</p>
+<details class="collapse math-card"><summary>什么时候只靠 K 真的拿不回内容？</summary><div class="collapse-content"><p>假设 K 只记第一格。[1,0] 和 [1,7] 就会得到相同的 K。如果题目要读第二格，只凭 K 没法分清 0 和 7。原来的两格还在表里，就可以直接从原表取。</p></div></details>
 <figure class="tutorial-figure">
 <img alt="暂时拿各处原来的输入向量当V，借给的V是[0,1]" class="zoomable" height="688" loading="lazy" src="../assets/images/img-28.webp" width="1100"/>
 <figcaption>先拿内容两格当 <span class="mi">V</span>。</figcaption>
@@ -38,14 +36,14 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 值向量 Value，QKV 怎么分工</h2>
-<p>被取回的这组数叫<strong>值向量</strong>（Value，记作 <span class="mi">V</span>）。某处的 <span class="mi">K</span> 算出多少比例，就用这份比例乘同一处的 <span class="mi">V</span>。这次先拿内容两格当 <span class="mi">V</span>。</p>
+<p>被取回的这组数叫<strong>值向量</strong>（Value，记作 <span class="mi">V</span>）。先用当前的 Q 给各处的 K 打分，再把分数一起换成比例。每处的比例乘同一处的 V。这次先拿内容两格当 <span class="mi">V</span>。</p>
 <ul class="bullet-list">
 <li>“借给”的 <span class="mi">V</span> [0,1]，乘 88.1%。</li>
 <li>“妹妹”的 <span class="mi">V</span> [-1,-1]，乘 11.9%。</li>
 <li>加起来，约 [-0.119, 0.762]。</li>
 </ul>
 <p>这就是“小明”取回的向量。</p>
-<p>刚才的手算沿用第 8 篇：<span class="mi">K</span> 从内容转 90° 得到，<span class="mi">Q</span> 和 <span class="mi">V</span> 直接取内容。下面的卡片用同一组示意数 <span class="mi">[1,2]</span> 对比分工。到第 10 篇，再让三组数各用自己的矩阵从资料卡取数。</p>
+<p>刚才的手算沿用第 8 篇：<span class="mi">K</span> 从内容转 90° 得到，<span class="mi">Q</span> 和 <span class="mi">V</span> 直接取内容。下面仍拿刚才的“借给”看分工。Q 和 V 现在可以共用同一份内容。</p>
 <div class="demo-card" data-chapter="09" data-station="1" id="qkvDemo"></div>
 <figure class="tutorial-figure">
 <img alt="宝宝照片理解QKV分工：Q像要查什么、K像去哪找、V像找到后能用的资料" class="zoomable" height="550" loading="lazy" src="../assets/images/img-29.webp" width="1100"/>
@@ -58,23 +56,22 @@
 <p>每行取内容两格，分别算出 <span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span>，排成三张 31 行的表。这次三张表都用两格。点积只要求 <span class="mi">Q</span> 和 <span class="mi">K</span> 等宽，取回向量有几格则取决于 <span class="mi">V</span>。</p>
 <p>跟着“妹妹”查一次。这里演示整句，每行也可以查到自己。第 8 篇的题是在另外两行里找人，候选范围更小：</p>
 <ul class="bullet-list">
-<li>拿她的 <span class="mi">Q</span>，跟 31 处 <span class="mi">K</span>（含她自己）点积。</li>
+<li>拿第 20 处“妹妹”的 <span class="mi">Q</span>，跟 31 处 <span class="mi">K</span> 点积。第 20 处也算。</li>
 <li>31 个分数一起 softmax。</li>
 <li>再按比例乘各处 <span class="mi">V</span>。</li>
-<li>合成一个向量，记在“妹妹”那行。</li>
+<li>合成一个向量，先另存为“妹妹”这一行的取回结果。</li>
 </ul>
-<p>31 个位置各查一次，就有 31 份结果。这里两行若用同一个 <span class="mi">Q</span>，又查同一批 <span class="mi">K、V</span>，取回的数就相同。相同的是这次查回的数，两行自己的座位还各自留着。第 10 篇试着用矩阵投影，让座位也参与打分。</p>
+<p>31 个位置各查一次，就有 31 份结果。这里两行若用同一个 <span class="mi">Q</span>，又查同一批 <span class="mi">K、V</span>，取回的数就相同。例如第 13 处和第 30 处的“故事”用相同的 Q，又查同一批候选，取回的内容就相同。它们的行号还在表上。要让这两次查询有区别，可以让查找范围或打分跟着当前行号变。</p>
 <p>发起查询的 <span class="mi">Q</span> 和供查找的 <span class="mi">K</span>、<span class="mi">V</span> 都来自同一句话，这叫<strong>自注意力</strong>。“自”说的是，从自己的各处找线索。</p>
 <p>沿用第 4 篇的接法，把取回的两格加回原行的内容。座位号不参与这次加法，仍留在表上。以后向量变宽，先把两边的格数对齐，再逐格相加。</p>
 <p>手里的句子齐了，每行可以同时算 <span class="mi">Q、K、V</span>。等键和值算齐，各处也能并行查询。31 个位置两两打分，一共算 <span class="mi">31×31</span> 个分，句子越长，分数表越大。</p>
 <p>逐词接龙时，这种并行适用于已经写出的词。新词要等上一步选出来，才能接着算。</p>
-<div class="demo-card" data-chapter="09" data-station="2" id="attentionStepsDemo"></div>
 <div class="formula">
             各查询取回的向量表 = softmax(<span class="mi">QK<sup>T</sup></span>)<span class="mi">V</span>
 </div>
-<p class="tip-text">上标 <span class="mi">T</span> 表示把 <span class="mi">K</span> 的行改摆成列。这样 <span class="mi">QK<sup>T</sup></span> 就把每次查询的点积分数排成一行。各行分别用 softmax 换比例，再按比例加权合成 <span class="mi">V</span>。</p>
+<p class="tip-text">拿 Q 的一行，跟 K 的每一行各点积一次，就得到一排分数。写成矩阵乘法时，把 K 的行摆成列，记成 K<sup>T</sup>：<span class="mi">31×2 乘 2×31</span>，得到 <span class="mi">31×31</span> 的分数表。每行各算一次 softmax，再乘 <span class="mi">31×2</span> 的 V，得到 <span class="mi">31×2</span> 的取回结果。</p>
 <div class="demo-card" data-chapter="09" data-station="2" id="dataFlowDemo"></div>
-<p class="tip-text">课堂示例数值：这里的数字用来讲清数据流向，不承接前面每一组手算值。</p>
+
 <figure class="tutorial-figure">
 <img alt="各处QKV可以同时算、同时查找，各拿回一份" class="zoomable" height="688" loading="lazy" src="../assets/images/img-32.webp" width="1100"/>
 <figcaption>不用排队，各处能同时开工。</figcaption>
@@ -92,16 +89,16 @@
 </aside>
 <aside class="transfer-card">
   <span class="qlabel">迁移题</span>
-  <h3>把“加权平均”换成“取最大值”</h3>
-  <p>如果这一步不再做 <span class="mi">0.8V<sub>1</sub>+0.2V<sub>2</sub></span>，而是直接取分数最高的那个 <span class="mi">V</span>。还能不能找到“两个 V 都变了，结果却不变”的例子？条件和线性抵消有什么不同？</p>
+  <h3>只取最高分那一整份内容</h3>
+  <p>固定第一份的分数最高，比例也固定为 0.8 和 0.2。把两份内容从 1、6 改成 1.5、4。按比例混合的结果变了吗？只取第一名，结果又怎样？</p>
   <textarea data-save="ch09-max" placeholder="可以先写一个具体的 V 变化，再写什么时候结果会变。"></textarea>
   <div class="save-note"></div>
   <details><summary>思考方向</summary>
-  <p>若第一名一直是 <span class="mi">V<sub>1</sub></span>，改它就会改输出，改第二名则没有影响。若第一名从 <span class="mi">V<sub>1</sub></span> 换到 <span class="mi">V<sub>2</sub></span>，比较的是旧赢家和新赢家的值，两者碰巧相等时输出才相同。</p>
+  <p>按比例混合，两次都得 2。只取第一份，结果从 1 变成 1.5，另一份改多少都不会影响它。</p>
   </details>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：<span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 分工和一版自注意力流程。</p><p>下一篇接着看：找一张能同时满足新旧题的 <span class="mi">W<sub>K</sub></span>。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：<span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 分工和一版自注意力流程。</p><p>第 8 篇的转法过了三道题。拿回第 6 篇，它还能帮“她”找对人吗？第 10 篇试着用矩阵投影改这条规则。</p></div><nav class="nav-bar">
 <a href="chapter-08.html">← 第 8 篇</a>
 <a href="chapter-10.html">第 10 篇 →</a>
 </nav>
@@ -117,7 +114,6 @@
             var totalStations = 3;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
             DemoInteract.renderQKV(document.getElementById('qkvDemo'));
-            StepInteract.renderAttentionSteps(document.getElementById('attentionStepsDemo'));
             StepInteract.renderDataFlow(document.getElementById('dataFlowDemo'));
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);

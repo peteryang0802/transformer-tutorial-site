@@ -28,8 +28,8 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 想分别保留两种结果</h2>
-<p>查谁买的，希望多取“妈妈”；查封面颜色，希望多取“蓝色”。一套比例会用在 <span class="mi">V</span> 的每一格。假如“妈妈”占了 90%，包括“蓝色”在内的其他词就只剩 10%。</p>
-<p>同一份资料能不能查两次，各用一套比例、各留一份结果？就像看同一张照片，查眼睛的颜色时看虹膜，查大小时看轮廓。</p>
+<p>查谁买的，希望多取“妈妈”。查封面颜色，希望多取“蓝色”。只查一次也可能得到两条线索，但同一个词占多少，<span class="mi">V</span> 的每一格都按这个比例取。我们能不能让两次取用的比例各自变化？</p>
+<p>同一张照片就能问两次。查眼睛的颜色，主要看虹膜。查眼睛的大小，主要看轮廓。</p>
 <figure class="tutorial-figure">
 <img alt="看颜色留意虹膜、看大小看眼睛轮廓比例，两次都在同一张照片上" class="zoomable" height="550" loading="lazy" src="../assets/images/img-49.webp" width="1100"/>
 <figcaption>两个问题，两种结果。</figcaption>
@@ -38,7 +38,7 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 同一个“书”，分两路</h2>
-<p>先把输入定成每行四格，记作模型宽度 <span class="mi">d＝4</span>。第 10 篇试过的三格输入可以投成四格，同维相加也能得到四格。各头都能从整行四格里取数。这里让两路各取回两格，接起来刚好也是四格。</p>
+<p>这次让两路各取回两格，拼起来就是四格。为了便于跟着算，也把这次的输入设成四格，记作模型宽度 <span class="mi">d＝4</span>。第 10 篇的三格输入可以投成四格。两个头都能读整行，输入宽度也可以另选。</p>
 <p>亲手算一笔。给三格输入 <span class="mi">X＝[1,2,3]</span> 配一张 3 行 4 列的矩阵。前三列原样传三个数，第四列把三格加起来。</p>
 <div class="formula">W ＝ [ 1 0 0 1 ；0 1 0 1 ；0 0 1 1 ]</div>
 <div class="formula">XW ＝ [1,2,3, 1＋2＋3] ＝ [1,2,3,6]</div>
@@ -90,7 +90,7 @@
 <h2>4. 先拼接，再用 <span class="mi">W<sub>O</sub></span> 组合</h2>
 <p>两个头各取回两格。</p>
 <p>把第一头的两格放前面，第二头接后面，就得到一行四格。这一步叫<strong>拼接</strong>，四个数都不改。</p>
-<p>接完还要决定两头的数怎样混。用一张 <strong>4×4</strong> 的 <span class="mi">W<sub>O</sub></span>，每列算一个输出格，31 行共用这张表。一般地，矩阵的行数跟着拼接宽度走，列数对齐原行。这里输出四格，下一篇就能加回原行。</p>
+<p>如果只想把两份结果放在一起，到拼接就够了。这里还想指定两路的数怎样写回原行，于是用一张 <strong>4×4</strong> 的 <span class="mi">W<sub>O</sub></span>。一行系数对应一个拼接格，一列系数算一个输出格。31 个位置共用它，输出宽度对齐原行，就能逐格加回。</p>
 <div class="demo-card" data-chapter="12" data-station="3" id="twoHeadsDemo"></div>
 <figure class="tutorial-figure">
 <img alt="把两个头各取回的两格按顺序接起来，四个数都不改" class="zoomable" height="733" loading="lazy" src="../assets/images/img-52.webp" width="1100"/>
@@ -142,7 +142,7 @@
 <summary>先自己说两个发现，再点开对答案</summary>
 <div class="collapse-content">
 <p><b style="color:#0e7490">A 对 B：</b>A 的第二头给“妈妈”约 6%、给“蓝色”约 94%，取回 <span class="mi">[0.06,0.94]</span>。B 把这两个比例反过来，也把两个词交出的 <span class="mi">V</span>（<span class="mi">[1,0]</span>、<span class="mi">[0,1]</span>）对调，仍取回同一组数。只看结果分不清第二头主要查了谁。</p>
-<p><b style="color:#6d28d9">A 对 C：</b>拼接向量明明不同，一个是 <span class="mi">[0.94, 0.06, 0.06, 0.94]</span>，一个是 <span class="mi">[0.50, 0.50, 0.50, 0.50]</span>；可这张 <span class="mi">W<sub>O</sub></span> 只保留两个合计，最终都得到 <span class="mi">[0, 0, 1, 1]</span>。中间过程不同，最后结果也可能一样。</p>
+<p><b style="color:#6d28d9">A 对 C：</b>两组拼接数不同，经过 <span class="mi">W<sub>O</sub></span> 却都得到 <span class="mi">[0,0,1,1]</span>。在这道题里，查一次也能得到同样的输出：平分两份 <span class="mi">V</span>，得到 <span class="mi">[0.5,0.5]</span>，再乘 2 写进后两格。</p>
 </div>
 </details>
 </div>
@@ -225,6 +225,20 @@
 </aside>
 <p>拼接确认后，再用矩阵地图把这一篇出现的矩阵整理一遍。</p>
 <div class="demo-card" data-chapter="12" data-station="3" id="matrixMapDemo"></div>
+<details class="collapse math-card">
+<summary><span class="math-tag">比较</span> 怎样出题，才能看出两套比例的用处？</summary>
+<div class="collapse-content">
+<p>两份 <span class="mi">V</span> 仍固定为 <span class="mi">[1,0]</span> 和 <span class="mi">[0,1]</span>。这次要分别输出两路给“妈妈”的比例。每路给两词的原分可以是 <span class="mi">[0,4]</span> 或 <span class="mi">[4,0]</span>。沿用除以 <span class="mi">√2</span> 再算 softmax，各取回两个值中的第一格。</p>
+<div class="table-scroll"><table>
+<thead><tr><th>第一路原分</th><th>第二路原分</th><th>要交出的两个比例</th></tr></thead>
+<tbody>
+<tr><td>[0,4]</td><td>[0,4]</td><td>[0.06,0.06]</td></tr>
+<tr><td>[4,0]</td><td>[0,4]</td><td>[0.94,0.06]</td></tr>
+<tr><td>[0,4]</td><td>[4,0]</td><td>[0.06,0.94]</td></tr>
+</tbody></table></div>
+<p>只查一次，两个候选的比例加起来等于 1。只要两份资料固定，改变比例就像在两个端点之间滑动。再乘一张固定的输出矩阵，结果仍在同一条直线上。表里的三个结果拐了个直角，一条直线到不了三处。两次查询可以分别取到这些比例，顺次算或并排算都行。</p>
+</div>
+</details>
 <div id="soft-4"></div>
 </section>
 <aside class="math-boundary violet">

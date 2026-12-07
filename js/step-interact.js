@@ -355,10 +355,14 @@
         var reveal = el('p', 'tt-guess-ans');
         [0, 1, 2, 3].forEach(function (n) {
             var b = el('button', 'run-btn btn-secondary group-btn', String(n));
+            b.setAttribute('aria-pressed', 'false');
             b.addEventListener('click', function () {
-                gbtns.querySelectorAll('.group-btn').forEach(function (x) { x.classList.remove('active'); });
-                b.classList.add('active');
-                reveal.textContent = '只有 a=1、b=1 那一张答 1，其余三张都答 0。';
+                gbtns.querySelectorAll('.group-btn').forEach(function (x) {
+                    x.classList.toggle('active', x === b);
+                    x.setAttribute('aria-pressed', String(x === b));
+                });
+                reveal.textContent = (n === 1 ? '猜对了。' : '你猜了 ' + n + ' 张。') +
+                    '只有 a=1、b=1 那一张答 1，其余三张都答 0。';
                 markDone(container);
             });
             gbtns.appendChild(b);
@@ -366,54 +370,6 @@
         guess.appendChild(gbtns);
         guess.appendChild(reveal);
         container.appendChild(guess);
-    }
-
-    /* ============================================================
-     * 第 9 章 · 自注意力三步（31 处里展开 3 处，分步看）
-     * ============================================================ */
-    function renderAttentionSteps(container) {
-        container.classList.add('demo-lab', 'sp-lab');
-        container.appendChild(el('p', 'lab-hint',
-            '妹妹来查，31 处怎么算。点下一步，三步依次看，每步只看一件事。'));
-
-        var cols = [
-            { pos: '第 3 处', who: '小明', num: 3, cls: 'm' },
-            { pos: '第 15 处', who: '借给', num: 15, cls: 'j' },
-            { pos: '第 20 处', who: '妹妹', num: 20, cls: 's' }
-        ];
-
-        var wrap = el('div', 'sp-player-wrap');
-        container.appendChild(wrap);
-        makeStepPlayer(wrap, 3, function (body, step) {
-            if (step === 0) {
-                body.appendChild(el('p', 'at-lead', '拿第 20 处「妹妹」的 Q，跟各处的 K 点积'));
-                cols.forEach(function (c) {
-                    var row = el('div', 'at-row ' + c.cls);
-                    row.appendChild(el('span', 'at-pos', c.pos + ' ' + c.who));
-                    row.appendChild(el('span', 'at-what', '得到第 ' + c.num + ' 个分数'));
-                    body.appendChild(row);
-                });
-                body.appendChild(el('p', 'at-note', '31 个分数，一起交给 softmax'));
-            } else if (step === 1) {
-                body.appendChild(el('p', 'at-lead', 'softmax 后，每处分到一个比例'));
-                cols.forEach(function (c) {
-                    var row = el('div', 'at-row ' + c.cls);
-                    row.appendChild(el('span', 'at-pos', c.pos + ' ' + c.who));
-                    row.appendChild(el('span', 'at-what', '分到这处的比例'));
-                    body.appendChild(row);
-                });
-                body.appendChild(el('p', 'at-note', '所有比例加起来正好 1'));
-            } else {
-                body.appendChild(el('p', 'at-lead', '比例乘同一处的 V'));
-                cols.forEach(function (c) {
-                    var row = el('div', 'at-row ' + c.cls);
-                    row.appendChild(el('span', 'at-pos', c.pos + ' ' + c.who));
-                    row.appendChild(el('span', 'at-what', '比例 × ' + c.who + '的 V'));
-                    body.appendChild(row);
-                });
-                body.appendChild(el('p', 'at-result', '31 份加起来，记在「妹妹」的第 20 行'));
-            }
-        }, function () { markDone(container); });
     }
 
     /* ============================================================
@@ -933,84 +889,53 @@
             '在这套独立抽样里，未经缩放时，格数越多，“几乎全用一处”越常见。每种格数都用同一批 20,000 组点积比较缩放前后。理论概率来自逐维枚举与卷积（见上方折叠卡），换一批随机数会有小幅波动。这里的百分数是“某一处权重超过 95% 的查询占比”，不是某一处的具体取用比例。'));
     }
 
-    /* ============================================================
-     * 第 9 章 · X→QKV→加回 完整数据流（跟着妹妹第 20 行走，五步）
-     * ============================================================ */
+    /* 第 9 篇：沿用第 8 篇的三行，跑通打分、取回和加回。 */
     function renderDataFlow(container) {
         container.classList.add('demo-lab', 'sp-lab');
-        container.appendChild(el('p', 'lab-hint',
-            '跟着妹妹的第 20 行，看看两格内容怎么用来发问、打分和取资料。'));
-
-        // 五个环节的彩色标签，顶部流水线随步骤高亮
-        var stages = [
-            { key: 'x', name: '两格内容分三路', cls: 'df-x' },
-            { key: 'dot', name: 'Q 点积 31 处 K', cls: 'df-dot' },
-            { key: 'sm', name: 'softmax 出比例', cls: 'df-sm' },
-            { key: 'v', name: '按比例合并 V', cls: 'df-v' },
-            { key: 'add', name: '加回本行', cls: 'df-add' }
+        container.appendChild(el('p', 'lab-hint', '用第 8 篇的三行算一遍。这次把“小明”自己也放回候选。'));
+        var rows = [
+            { name: '小明', content: [1, 0] },
+            { name: '借给', content: [0, 1] },
+            { name: '妹妹', content: [-1, -1] }
         ];
-        var chain = el('div', 'df-chain');
-        stages.forEach(function (s, i) {
-            var node = el('div', 'df-node ' + s.cls, s.name);
-            node.dataset.idx = i;
-            chain.appendChild(node);
-            if (i < stages.length - 1) chain.appendChild(el('span', 'df-arrow', '→'));
+        var query = rows[0].content;
+        rows.forEach(function (row) {
+            row.key = [row.content[1], -row.content[0]];
+            row.score = query[0] * row.key[0] + query[1] * row.key[1];
         });
-        container.appendChild(chain);
-
+        var total = rows.reduce(function (sum, row) { return sum + Math.exp(row.score); }, 0);
+        var out = [0, 0];
+        rows.forEach(function (row) {
+            row.weight = Math.exp(row.score) / total;
+            row.contribution = row.content.map(function (v, i) {
+                var part = row.weight * v;
+                out[i] += part;
+                return part;
+            });
+        });
         var wrap = el('div', 'sp-player-wrap');
         container.appendChild(wrap);
-
-        function threeWay(body) {
-            body.appendChild(el('p', 'df-text', '妹妹这一行用前两格内容算 Q、K、V。'));
-            var cards = el('div', 'df-cards');
-            var items = [
-                { cls: 'q', tag: 'Q', desc: '直接用原数，带去发问' },
-                { cls: 'k', tag: 'K', desc: '另算：[a,b] → [b,−a]，供辨认' },
-                { cls: 'v', tag: 'V', desc: '直接用原数，留着被取回' }
-            ];
-            items.forEach(function (it) {
-                var c = el('div', 'df-card df-' + it.cls);
-                c.appendChild(el('span', 'df-card-tag', it.tag));
-                c.appendChild(el('p', 'df-card-desc', it.desc));
-                cards.appendChild(c);
-            });
-            body.appendChild(cards);
-        }
-
-        var steps = [
-            function (body) {
-                threeWay(body);
-                body.appendChild(el('p', 'df-note', '三路都从相同的两格取数。'));
-            },
-            function (body) {
-                body.appendChild(el('p', 'df-text', '拿妹妹的 Q，跟 31 处 K 逐个点积：'));
-                body.appendChild(el('div', 'df-flowline df-dot', 'Q（蓝） × 31 处 K（紫） → 31 个匹配分'));
-                body.appendChild(el('p', 'df-note', '含妹妹自己那一处，一共 31 个分。'));
-            },
-            function (body) {
-                body.appendChild(el('p', 'df-text', '31 个分一起送 softmax：'));
-                body.appendChild(el('div', 'df-flowline df-sm', '31 个分 → 31 个比例，全部加起来正好 1'));
-                body.appendChild(el('p', 'df-note', '分高的那处，分到的比例大。'));
-            },
-            function (body) {
-                body.appendChild(el('p', 'df-text', '每个比例乘同一处的 V，再全加起来：'));
-                body.appendChild(el('div', 'df-flowline df-v', '比例 × 各处 V（绿），31 份合并成一个向量'));
-                body.appendChild(el('p', 'df-note', '这就是妹妹这一回查回来的数。'));
-            },
-            function (body) {
-                body.appendChild(el('p', 'df-text', '查回两格，就加回内容两格。'));
-                body.appendChild(el('div', 'df-flowline df-add', '原内容 + 查回向量 → 第 20 行的新内容'));
-                body.appendChild(el('p', 'df-note', '座位号仍是 20。'));
+        function vec(xs) { return '[' + xs.map(function (x) { return Number(x.toFixed(4)); }).join(', ') + ']'; }
+        var titles = ['准备 Q、K、V', '给三个候选打分', '把三个分数一起换成比例', '按比例取回内容', '另存取回结果，再加回原内容'];
+        makeStepPlayer(wrap, titles.length, function (body, step) {
+            body.appendChild(el('p', 'df-text', titles[step]));
+            if (step === 0) body.appendChild(el('p', 'df-note', '小明的 Q 是 ' + vec(query) + '。各行的 K 由内容顺时针转 90°，V 直接用内容。'));
+            if (step < 4) {
+                rows.forEach(function (row) {
+                    var text = [
+                        'K ' + vec(row.key) + '，V ' + vec(row.content),
+                        'Q 和 K 点积得 ' + row.score + ' 分',
+                        '取用比例约 ' + (100 * row.weight).toFixed(2) + '%',
+                        '贡献 ' + vec(row.contribution)
+                    ];
+                    body.appendChild(el('p', 'df-flowline', row.name + '：' + text[step]));
+                });
             }
-        ];
-
-        makeStepPlayer(wrap, steps.length, function (body, step) {
-            // 顶部流水线高亮当前环节
-            chain.querySelectorAll('.df-node').forEach(function (n, i) {
-                n.classList.toggle('on', i === step);
-            });
-            steps[step](body);
+            if (step === 3) body.appendChild(el('p', 'df-note', '三份相加，取回 ' + vec(out) + '。'));
+            if (step === 4) {
+                body.appendChild(el('p', 'df-flowline df-add', vec(query) + ' ＋ ' + vec(out) + ' ＝ ' + vec(query.map(function (x, i) { return x + out[i]; }))));
+                body.appendChild(el('p', 'df-note', '长句的每一行都按这个顺序算。每行只写自己的结果，读取的 K 和 V 保持不变。'));
+            }
         }, function () { markDone(container); });
     }
 
@@ -1080,28 +1005,39 @@
      * ============================================================ */
     function renderSoftmaxChain(container) {
         container.classList.add('demo-lab', 'sp-lab');
-        container.appendChild(el('p', 'lab-hint',
-            '匹配值怎么一步步变成取回的数？点下一步，四步看全。'));
+        container.appendChild(el('p', 'lab-hint', '跟着“她”看三个候选的分数怎样变成取用比例。'));
 
         var rows = [
-            { who: '妹妹', cls: 'm', vals: ['4', '54.5982', '0.9820', '3.928'] },
-            { who: '封面', cls: 'c', vals: ['0', '1', '0.0180', '0.072'] }
+            { who: '妹妹', cls: 'm', s: 4, value: [4, 0] },
+            { who: '小明', cls: 'c', s: -4, value: [-4, 0] },
+            { who: '封面', cls: 'c', s: 0, value: [0, 4] }
         ];
-        var labels = ['匹配值', '取指数', '除以总和', '乘 V 后'];
+        var total = rows.reduce(function (sum, row) { return sum + Math.exp(row.s); }, 0);
+        var out = [0, 0];
+        function format(n) { return String(Number(n.toFixed(5))); }
+        function vector(xs) { return '[' + xs.map(format).join(', ') + ']'; }
+        rows.forEach(function (row) {
+            var exp = Math.exp(row.s);
+            var ratio = exp / total;
+            var take = row.value.map(function (v, i) {
+                var part = v * ratio;
+                out[i] += part;
+                return part;
+            });
+            row.vals = [String(row.s), format(exp), format(ratio * 100) + '%', vector(take)];
+        });
+        var labels = ['匹配分', '取指数', '除以总和', '按比例取内容'];
+        var notes = [
+            'Q 和三处的内容做点积，得到三个分数。',
+            '分别取指数，负分也会变成正数。',
+            '各自除以指数总和 ' + format(total) + '，三份比例加起来是 1。',
+            '用比例乘同一处的两格内容，把三份加起来，取回 ' + vector(out) + '。'
+        ];
         var wrap = el('div', 'sp-player-wrap');
         container.appendChild(wrap);
-
         makeStepPlayer(wrap, 4, function (body, step) {
             body.appendChild(el('p', 'sx-lead', labels[step]));
-            if (step === 0) {
-                body.appendChild(el('p', 'sx-note', 'Q 点积得到的两个匹配分，还不是比例。'));
-            } else if (step === 1) {
-                body.appendChild(el('p', 'sx-note', '各取指数：e⁴≈54.5982，e⁰＝1，都变成正数。'));
-            } else if (step === 2) {
-                body.appendChild(el('p', 'sx-note', '总和 55.5982，各自除以总和，两个比例加起来 1。'));
-            } else {
-                body.appendChild(el('p', 'sx-note', '比例乘同一处 V 的两格，再相加，取回 [3.928, 0.072]。'));
-            }
+            body.appendChild(el('p', 'sx-note', notes[step]));
             var table = el('div', 'sx-table');
             rows.forEach(function (r) {
                 var line = el('div', 'sx-row sx-' + r.cls);
@@ -1110,14 +1046,6 @@
                 table.appendChild(line);
             });
             body.appendChild(table);
-            // 最终步显示比例条
-            if (step === 2) {
-                var bar = el('div', 'sx-bars');
-                bar.innerHTML =
-                    '<div class="sx-barrow"><span class="sx-barwho m">妹妹</span><span class="sx-bartrack"><span class="sx-barfill m" style="width:98.2%"></span></span><b>98.2%</b></div>' +
-                    '<div class="sx-barrow"><span class="sx-barwho c">封面</span><span class="sx-bartrack"><span class="sx-barfill c" style="width:1.8%"></span></span><b>1.8%</b></div>';
-                body.appendChild(bar);
-            }
         }, function () { markDone(container); });
     }
 
@@ -1130,11 +1058,11 @@
             '先看格数多了分差怎么散开，再看缩放怎么把差距压下来。'));
 
         // 一、分差起伏
-        container.appendChild(el('h3', 'ss-part-title', '一、格数越多，分差起伏越大'));
+        container.appendChild(el('h3', 'ss-part-title', '一、这组随机实验：格数越多，分差起伏越大'));
         var spreads = [
-            { g: '2 格', mult: '1 倍', width: 18, cls: 'low' },
-            { g: '8 格', mult: '约 2 倍', width: 40, cls: 'mid' },
-            { g: '128 格', mult: '约 8 倍', width: 86, cls: 'high' }
+            { g: '2 格', mult: '1 倍', width: 12.5, cls: 'low' },
+            { g: '8 格', mult: '约 2 倍', width: 25, cls: 'mid' },
+            { g: '128 格', mult: '约 8 倍', width: 100, cls: 'high' }
         ];
         var pickerWrap = el('div', 'sp-picker-wrap');
         container.appendChild(pickerWrap);
@@ -1157,16 +1085,16 @@
         // 二、缩放前后理论概率对照（同批随机模拟见上一张统计卡的 128 格）
         container.appendChild(el('h3', 'ss-part-title', '二、128 格：缩放前后的理论概率'));
         var scaleNote = el('p', 'ss-note');
-        scaleNote.innerHTML = 'QK 数字不动，只把匹配分除以每个头的匹配宽度 <span class="mi">√d<sub>k</sub></span>（128 格时为 <span class="mi">√128</span>）。下面是逐维枚举/卷积的理论概率：';
+        scaleNote.innerHTML = '保持同样的点积分，只比较除以 <span class="mi">√128</span> 前后。下表是某一方权重超过 95% 的理论概率。';
         container.appendChild(scaleNote);
         var beforeAfter = el('div', 'ss-ba');
         beforeAfter.innerHTML =
-            '<div class="ss-ba-card before"><b>缩放前</b><p>分差大，容易全用一处</p><span class="ss-ba-num">约 81.456%</span></div>' +
+            '<div class="ss-ba-card before"><b>缩放前</b><p>某一方超过 95%</p><span class="ss-ba-num">约 81.456%</span></div>' +
             '<span class="ss-ba-arrow">→</span>' +
-            '<div class="ss-ba-card after"><b>缩放后</b><p>差距压下，配比回到柔和</p><span class="ss-ba-num">约 0.1694%</span></div>';
+            '<div class="ss-ba-card after"><b>缩放后</b><p>某一方超过 95%</p><span class="ss-ba-num">约 0.1694%</span></div>';
         container.appendChild(beforeAfter);
         container.appendChild(el('p', 'ss-note',
-            '这两个是理论值。把上一张统计卡切到“128 格”并运行，会在同一批 20,000 组随机点积上同时给出缩放前、后的模拟比例，随机结果会围绕理论值小幅波动，不是固定的 81.6%。'));
+            '上面的统计卡会用同一批随机数测出对应比例。切到 128 格再运行，模拟结果会在理论值附近波动。'));
     }
 
     /* ============================================================
@@ -1346,7 +1274,7 @@
         inCard.appendChild(inVec);
         flow.appendChild(inCard);
 
-        flow.appendChild(el('span', 'km-sign', '×'));
+        flow.appendChild(el('span', 'km-sign', '× Wₖ →'));
 
         var outCard = el('div', 'km-card km-out');
         outCard.appendChild(el('p', 'km-card-label', '输出 K（实时）'));
@@ -1442,7 +1370,8 @@
             return '<span class="mi">W<sub>' + sub + '</sub></span>';
         }
         var cards = mats.map(function (m) {
-            var c = el('div', 'tm-card tm-' + m.cls);
+            var c = el('button', 'tm-card tm-' + m.cls);
+            c.type = 'button';
             var name = el('b', 'tm-name');
             name.innerHTML = wHtml(m.sub);
             c.appendChild(name);
@@ -1496,11 +1425,11 @@
             body.innerHTML = '';
             body.appendChild(numLine('输入第二格', [r.before], 'in'));
             body.appendChild(numLine('本轮增量', [r.inc], 'delta'));
-            body.appendChild(numLine('顶替后第二格（错）', [r.inc], 'bad'));
-            body.appendChild(numLine('加回后第二格（对）', [r.before + r.inc], 'good'));
+            body.appendChild(numLine('直接覆盖后的第二格', [r.inc], 'bad'));
+            body.appendChild(numLine('逐格加回后的第二格', [r.before + r.inc], 'good'));
             body.appendChild(el('p', 'ra-flag',
-                '直接顶替，这一格交出去的是本轮增量 ' + r.inc + '，原来的输入 ' + r.before + ' 被盖掉，两回都变成 1，1 和 0 的差别没了；加回自己则是 ' +
-                r.before + '＋' + r.inc + '＝' + (r.before + r.inc) + '。'));
+                '直接覆盖，两回都变成 1。逐格加回，这一回得到 ' +
+                r.before + '＋' + r.inc + '＝' + (r.before + r.inc) + '，两回是 2 和 1。'));
             markDone(container);
         }
         makePicker(pickerWrap, rounds.map(function (x) { return x.label; }), 0, paint);
@@ -1511,7 +1440,6 @@
         renderPositionCode: renderPositionCode,
         renderArrowRotate: renderArrowRotate,
         renderTruthTable: renderTruthTable,
-        renderAttentionSteps: renderAttentionSteps,
         renderFourQuizzes: renderFourQuizzes,
         renderSwitchQ: renderSwitchQ,
         renderScale10: renderScale10,

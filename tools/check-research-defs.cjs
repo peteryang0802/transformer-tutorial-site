@@ -191,22 +191,27 @@ check('ch10 exports selected search range', r.code.includes('search_n = 3'));
 
 {
   const d5 = defs['chapter-05'];
-  for (const w of [0.7, 0.3]) {
+  for (const [w, expected] of [[.7, false], [.75, true], [.8, false]]) {
     const s5 = defaults(d5);
     s5.params.w = w;
-    check(`ch05 accepts boundary weight ${w}`, d5.goal.check(s5, d5.compute(s5)).ok === true);
+    check(`ch05 checks maximum feasible sister weight: ${w}`, d5.goal.check(s5, d5.compute(s5)).ok === expected);
+  }
+  const d6 = defs['chapter-06'];
+  for (const [y, expected] of [[1, false], [3, true]]) {
+    const s6 = defaults(d6);
+    Object.assign(s6.params, { x: 0, y });
+    check(`ch06 requires testing the scaled query: ${y}`, d6.goal.check(s6, d6.compute(s6)).ok === expected);
   }
 }
 
 {
   const d8 = defs['chapter-08'];
   const s8 = defaults(d8);
-  check('ch08 defaults to independent K', s8.abl.sharedK === false && Number(s8.params.splitK) === 1);
-  const shared = d8.ablations.find(a => a.key === 'sharedK');
-  shared.onChange(s8, true);
-  check('ch08 checking shared K selects K=X', s8.params.splitK === 0);
-  shared.onChange(s8, false);
-  check('ch08 unchecking shared K restores rotated K', s8.params.splitK === 1);
+  check('ch08 defaults to independent K', Number(s8.params.splitK) === 1);
+  s8.params.splitK = 0;
+  const sharedState = d8.compute(s8);
+  check('ch08 shared K uses the selected mode and records its failure', sharedState.visit.ch8SawSharedFail === true);
+  s8.params.splitK = 1;
   const out8 = d8.compute(s8);
   check('ch08 restored K passes all three questions', (out8.obs || []).every(x => String(x.value).startsWith('通过')));
 }
@@ -234,8 +239,7 @@ check('ch10 exports selected search range', r.code.includes('search_n = 3'));
     (r8.obs || []).every(x => String(x.value).startsWith('通过')) && d8.goal.check(s8, r8).ok === false);
   s8.flags = { ch8SawSharedFail: true };
   check('ch08 goal passes only after shared-fail visit flag', d8.goal.check(s8, r8).ok === true);
-  const sh = d8.ablations.find(a => a.key === 'sharedK');
-  sh.onChange(s8, true);
+  s8.params.splitK = 0;
   const r8shared = d8.compute(s8);
   check('ch08 shared-K state is rejected by goal', d8.goal.check(s8, r8shared).ok === false);
 }
@@ -261,6 +265,18 @@ check('ch10 exports selected search range', r.code.includes('search_n = 3'));
   const movedW = c9({ ceW1: 1, ceW2: 1, ceV1: 1.5, ceV2: 2.5 });
   check('ch09 changed weights cannot be relabeled fixed-weight cancellation',
     movedW.g.ok === false && movedW.v.ok === false);
+  const small = c9({ ceV1: 1.01, ceV2: 5.96 });
+  check('ch09 precise nonzero changes can cancel', small.g.ok === true && small.v.ok === true);
+  const precise = compute('chapter-09', { params: { v00: 0.004 } });
+  check('ch09 classic Python keeps exact manual inputs', precise.code.includes('V = [[0.004, 1]'));
+  const currentB = compute('chapter-09', { params: { v01: 2, v11: -1 } });
+  currentB.state.records = [{
+    params: { mode: 'cancel', v01: 2, v11: 2 },
+    abl: { useKAsV: false },
+    observations: [{ label: '输出第二格', value: '2' }]
+  }];
+  const incomplete = d9.research.validate(currentB.state, currentB.result);
+  check('ch09 cancellation records do not complete classic A/B', incomplete.ok === true && incomplete.complete === false);
 }
 
 {
@@ -284,6 +300,14 @@ check('ch10 exports selected search range', r.code.includes('search_n = 3'));
   check('ch10 relation-pass but coefficients outside current grid are flagged, not called enumerated',
     outGrid.r.pass5 === true && outGrid.r.inGrid === false && outGrid.g.ok === true &&
     /超出|不在这次整数枚举网格/.test(outGrid.g.text), outGrid.g.text);
+  const fractional = c10('1', [0.5, -0.5, 0, 0.5]);
+  check('ch10 small fractional coefficients pass comparisons but are not on the integer grid',
+    fractional.r.pass5 === true && fractional.r.inGrid === false && fractional.g.ok === true);
+  const almost = c10('1', [1, -1, 1 - 1e-11, 1]);
+  Object.assign(almost.s.custom, { q0: 1, q1: 0, a0: 4, a1: 0, b0: 5e-10, b1: 4, pref: 'B' });
+  const unequal = d10.compute(almost.s);
+  check('ch10 near-equal but different inputs are not declared contradictory',
+    unequal.pass5 && unequal.custom.scoreB > unequal.custom.scoreA && !unequal.custom.directConflict);
   const ident = c10('1', [1, 0, 0, 1]);
   check('ch10 identity matrix fails five questions', ident.r.pass5 === false && ident.g.ok === false);
 }
