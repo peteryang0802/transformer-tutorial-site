@@ -553,48 +553,87 @@
     }
 
     /* ============================================================
-     * 第 5 章 · 接力传话（想法一，两轮把妹妹的线索传到她）
+     * 第 5 章 · 接力传话（“我把爱/恨传给你”，两轮、可切换正负）
      * ============================================================ */
     function renderRelay(container) {
         container.classList.add('demo-lab', 'sp-lab');
         container.appendChild(el('p', 'lab-hint',
-            '点下一步，看妹妹的线索怎么靠接力，两轮传到“她”。'));
+            '点下一步，看“爱”或“恨”的线索怎样靠接力，两轮传到句尾的“你”。'));
 
-        var rows = [
-            { n: 20, who: '妹妹' }, { n: 21, who: '逗号' },
-            { n: 22, who: '因为' }, { n: 23, who: '她' }
-        ];
-        var litAt = [[0], [1, 2], [1, 2, 3]];
-        var gainAt = [{ 0: '+4' }, { 1: '+2', 2: '+2' }, { 3: '+2' }];
-        var titles = ['开始时', '第一轮后', '第二轮后'];
-        var notes = [
-            '妹妹这一维先多出 4，其他位置的变化都是 0。',
-            '逗号和因为同时读旧表：逗号 (0+4)÷2=2，因为 (4+0)÷2=2，两条路一起传。',
-            '她同时拿到逗号的 2 和因为的 2：(2+2)÷2=2，两条路在她这里汇合。'
-        ];
+        var bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px';
+        var wrap = document.createElement('div');
+        var sign = 1;
 
-        var wrap = el('div', 'sp-player-wrap');
-        container.appendChild(wrap);
-        makeStepPlayer(wrap, 3, function (body, step) {
-            body.appendChild(el('p', 'rl-title', titles[step]));
-            var grid = el('div', 'rl-grid');
-            rows.forEach(function (r, i) {
-                var on = litAt[step].indexOf(i) !== -1;
-                var row = el('div', 'rl-row' + (on ? ' lit' : ''));
-                row.appendChild(el('span', 'rl-n', '第 ' + r.n + ' 行'));
-                var who = el('span', 'rl-who', r.who);
-                var gain = gainAt[step][i];
-                if (gain) {
-                    var g = el('span', 'rl-gain', ' ' + gain);
-                    g.style.marginLeft = '8px';
-                    who.appendChild(g);
-                }
-                row.appendChild(who);
-                grid.appendChild(row);
+        function sourceWord() { return sign > 0 ? '爱' : '恨'; }
+        function fmt(x) { return (x > 0 ? '+' : '\u2212') + Math.abs(x); }
+
+        var btnLove = document.createElement('button');
+        btnLove.type = 'button';
+        btnLove.textContent = '爱 +4';
+        var btnHate = document.createElement('button');
+        btnHate.type = 'button';
+        btnHate.textContent = '恨 \u22124';
+        function paintBtns() {
+            [[btnLove, 1], [btnHate, -1]].forEach(function (pair) {
+                var b = pair[0], on = pair[1] === sign;
+                b.style.cssText = 'padding:6px 14px;border-radius:999px;border:1px solid #0f766e;cursor:pointer;font:inherit;font-size:14px;' +
+                    (on ? 'background:#0f766e;color:#fff' : 'background:#fff;color:#0f766e');
             });
-            body.appendChild(grid);
-            body.appendChild(el('p', 'rl-note', notes[step]));
-        }, function () { markDone(container); });
+        }
+        btnLove.addEventListener('click', function () { sign = 1; paintBtns(); build(); });
+        btnHate.addEventListener('click', function () { sign = -1; paintBtns(); build(); });
+        bar.appendChild(btnLove);
+        bar.appendChild(btnHate);
+        container.appendChild(bar);
+        container.appendChild(wrap);
+        paintBtns();
+
+        function build() {
+            wrap.innerHTML = '';
+            var src = sourceWord();
+            var s4 = 4 * sign, s2 = 2 * sign;
+            var rows = [
+                { n: 1, who: '我' }, { n: 2, who: '把' },
+                { n: 3, who: src }, { n: 4, who: '传' },
+                { n: 5, who: '给' }, { n: 6, who: '你' }
+            ];
+            var litAt = [[2], [2, 3, 4], [2, 3, 4, 5]];
+            var gainAt = [
+                { 2: s4 },
+                { 3: s2, 4: s2 },
+                { 5: s2 }
+            ];
+            var titles = ['开始时', '第一轮后', '第二轮后'];
+            var notes = [
+                '“' + src + '”这一维先设成 ' + fmt(s4) + '，其他词在这一维都是 0。',
+                '“传”读到“把”的 0 和“' + src + '”的 ' + fmt(s4) + '，平均得到 ' + fmt(s2) + '；“给”读到“' + src + '”的 ' + fmt(s4) + ' 和还没更新的“传”（0），也是 ' + fmt(s2) + '。',
+                '“你”同时拿到“传”和“给”的 ' + fmt(s2) + '：(' + fmt(s2) + '＋' + fmt(s2) + ')÷2＝' + fmt(s2) + '。方向没有反，第二轮也没有继续变小。'
+            ];
+
+            makeStepPlayer(wrap, 3, function (body, step) {
+                body.appendChild(el('p', 'rl-title', titles[step]));
+                var grid = el('div', 'rl-grid');
+                rows.forEach(function (r, idx) {
+                    var on = litAt[step].indexOf(idx) !== -1;
+                    var row = el('div', 'rl-row' + (on ? ' lit' : ''));
+                    row.appendChild(el('span', 'rl-n', '第 ' + r.n + ' 格'));
+                    var who = el('span', 'rl-who', r.who);
+                    var gain = gainAt[step][idx];
+                    if (gain !== undefined) {
+                        var g = el('span', 'rl-gain', ' ' + fmt(gain));
+                        g.style.marginLeft = '8px';
+                        g.style.color = gain < 0 ? '#b91c1c' : '#0f766e';
+                        who.appendChild(g);
+                    }
+                    row.appendChild(who);
+                    grid.appendChild(row);
+                });
+                body.appendChild(grid);
+                body.appendChild(el('p', 'rl-note', notes[step]));
+            }, function () { markDone(container); });
+        }
+        build();
     }
 
     /* ============================================================
