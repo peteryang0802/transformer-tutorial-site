@@ -15,23 +15,52 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 5 篇　看得到远处，怎样找对人？</h1>
+<figure class="tutorial-figure">
+<img alt="第 5 篇封面：够得着妹妹了，该参考谁、各取多少" class="zoomable" decoding="async" fetchpriority="high" height="728" src="../assets/images/ch05-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>第 4 篇一次只从前两个词取内容。现在看原句第 23 行的“她”：妹妹在第 20 行，隔了三格，前两格还差一格才够得到。最直接的想法是把读取范围开大。可开多大才够？</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>一次能读到多远？读到以后，各取多少？</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
+<p>在前面几篇中（第一篇、第二篇、第三篇、第四篇），我们把下面长句切出 31 个 Token，排成矩阵 X：一行放一个 Token。每一行向量里，我们已经加好了位置编码，也把前面两个 Token 的信息一并收进当前向量。当“讲”换成“读”的时候，“故事”的向量会发生变化。</p>
+<p>但这里碰到一个麻烦：句子后半段的“她”，真正要找的指代对象是“妹妹”，可“妹妹”却不在它前面紧邻的两个 Token 里。</p>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>一次能读到多远？读到以后，各取多少？</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 7–10 分钟；展开选读和动手实验会更久</p></div>
 <div class="demo-card" id="recapTokenStrip"></div>
 <div class="station-progress" id="stationProgress"></div>
+
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 往前多看一个，行不行</h2>
-<p>对于“妹妹｜，｜因为｜她”，请注意，逗号也是一个独立的 Token。从“她”往前数，分别是“因为”、逗号、“妹妹”，往前读三格刚好够。</p>
-<p>但是，假如我们加一个词，变成“妹妹｜，｜因为｜听说｜她”，“妹妹”和“她”就隔了四格。</p>
+<h2>1. 如果往前多看一个 Token，行不行？</h2>
+<p>我们看这部分：</p>
+<div class="formula">妹妹｜，｜因为｜她｜下周……</div>
+<p>从“她”往前数：第一是“因为”，第二是逗号，目标“妹妹”落在第三个位置。那我们扩大范围，读取前面三个 Token，这次刚好够到。</p>
+<p>可要是线索再远一点呢？比如，咱们把“下周”挪到“她”前面试试。</p>
+<div class="formula">妹妹｜，｜因为｜下周｜她……</div>
+<p>再从“她”往前数，前三个是“下周”、“因为”、逗号，“妹妹”跑到第四个位置了。线索每往后挪一步，我们就得不断扩大往前读取的窗口。这个办法很被动，有没有更稳的思路？</p>
+<p class="tip-text">我们现在暂时只看前面（句子左边）已经出现的词，借用接龙的玩法。</p>
+<aside class="transfer-card">
+<span class="qlabel">选读 · 另一种省事办法</span>
+<details><summary>如果事先知道最远隔几格，把读取窗口固定开够大呢？</summary>
 <p>这一句把范围开到四格，一轮就够到“妹妹”。要是事先知道最远会隔几格、句子也有长度上限，固定把范围开够，其实是最省事的办法。</p>
-<p>我们能不能就坚持每次只读前两格，通过前面的词，一轮一轮地把线索往后传，可不可以？</p>
-<p>请注意，我们现在暂时借用接龙的玩法，只看前面（句子左边）已经出现的词。</p>
+</details>
+</aside>
 <div id="soft-1"></div>
 </section>
+
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 只看前两格，线索能传过来吗？</h2>
+<h2>2. 想法 1：找人接力传话</h2>
+<p>想想排队隔太远，没法直接喊话，托中间的人一层层把信息递过去。</p>
+<p>我们还原回原句顺序：“她”往前两步只能读到“因为”；而“因为”往前两步，刚好能读到“妹妹”。“因为”就是中间传话的人。</p>
+<p>第一轮，第 22 行“因为”参考前两行“妹妹”和逗号，把它俩的向量求平均，再加回第 22 行。这样，“妹妹”的线索就传到了“因为”这一行。</p>
+<p>第二轮，第 23 行“她”参考上一轮算完的“因为”和逗号。“妹妹”的线索就能顺着“因为”传到“她”这一行。</p>
+<figure class="tutorial-figure">
+<img alt="妹妹的线索怎样经因为传到她：只画第20到23行，第一轮平均妹妹和逗号加到因为，第二轮再把因为和逗号加到她" class="zoomable" decoding="async" height="752" loading="lazy" src="../assets/images/ch05-relay.webp" width="1560"/>
+<figcaption>每轮都把前两行的向量求平均，再加到本行；第二轮用的是第一轮算完的向量。</figcaption>
+</figure>
+<p>等第一轮算完，“她”才能在第二轮用上“因为”的新向量。就像传话，得等中间的人先听到，才有话往下传。</p>
+<p>接力的方式走得通。但短板很明显：指代隔得越远，需要传递的轮次就越多，沿路无关词语的信息也会跟着混进来，信息容易走样。</p>
+<p><strong>我要停下来，强调一条与人类习惯相悖的认知：电脑只认得数字。</strong>位置、先后顺序、谁和谁关系更近、谁的信息更重要，所有这些信息，都必须变成数字，放进向量里面，靠计算来传递。人类靠文字理解意思，可机器全程只有数字和运算。</p>
+
+<details class="collapse" id="relayOptional">
+<summary><span class="math-tag">动手算一笔 · 可选</span>换个短句：“爱 / 恨”接力，4 会怎样一层层传下去？</summary>
+<div class="collapse-content">
 <p>能不能传过来，算一笔就清楚。沿用第 4 篇“苹果”的算法：每个词从旧表里取前两个词，各取一半，再把合成的数加回自己；前面只有一个词，就取那一个。等所有词都算完，再一起换表。</p>
 <p>为了把账算清楚，另写一个短句子，两版只有一个词不同：</p>
 <div class="formula">我 ｜ 把 ｜ 爱 ｜ 传 ｜ 给 ｜ 你<br>我 ｜ 把 ｜ 恨 ｜ 传 ｜ 给 ｜ 你</div>
@@ -45,54 +74,72 @@
 <p>这一句里，“传”的前两格是“把”和“爱”。“把”在这一维是 0，4 和 0 一平均，先少了一半。真实句子里，中间的词不会是 0，它们各自带着别的意思；线索每经过一个词，都要和这个词读到的其他内容混在一起。路上混进来的内容越多、本身的数越大，原来那个强烈的数在结果里占的份额就越小。要是同时有好几个来源，终点拿到的会是一份分不出主次的混合物。</p>
 <p>这一篇只实际算了两轮。这里说的摊薄，是指 4 第一次和 0 平均时，在这一份结果里占的份额少了一半；它不是每过一轮固定减半，我们也没有证明多算几轮以后，绝对值会一直变小或者变大。财富那个比方，比的也是单独算这一次平均：一位亿万富豪和 100 名普通人把财富放在一起，平均数落到百万级，单看这个数，贫富差距就不那么泾渭分明，像是大家都成了百万资产的中产。</p>
 <aside class="transfer-card">
-  <span class="qlabel">迁移思考</span>
-  <details><summary>展开逐格计算，以及和第 4 篇的差别</summary>
-    <p>第一轮同步更新（都先读旧表，等这一轮全部算完再一起换新数）。“传”的前两格是“把”和“爱”，这一维一个是 0、一个是 4，平均后得到 2。</p>
-    <p>“给”的前两格是“爱”和还没更新的“传”。旧的“传”在这一维还是 0，所以这一轮也得到 2。</p>
-    <p>第二轮，“你”同时读到上一轮的“传”和“给”：</p>
-    <div class="formula">(2 + 2) / 2 = 2</div>
-    <p>第 4 篇第一轮，“里”前面只有“果篮”，所以收到全部的 4。同一轮，“的”读到“果篮”和还没更新的“里”，两份是 4 和 0，平均后是 2；第二轮“苹果”各取一半，收到 (4＋2)÷2＝3。本篇的“传”和“给”第一轮都有两个前邻，其中一个在这一维还是 0，两条路在到“你”之前，都先把 4 分成了 2。</p>
-    <p>所以一个数能传多远、每轮剩多少，不只看距离，还看每个词有几个有效邻居、那些邻居当时是多少、更新用的是哪一轮的旧值。</p>
-  </details>
-  <details class="collapse math-card" id="r18-c5">
-  <summary><span class="math-tag">反事实动手 · 可选</span> 两个位置仍各占一半：把“传”传来的数记成 0，“你”会拿到多少？</summary>
-  <div class="collapse-content">
-  <p>“传”和“给”仍各占一半，这里只把“传”这一条路传来的数记为 0，候选名单和比例都不变。</p>
-  <label style="display:flex;gap:8px;align-items:center;margin:10px 0;cursor:pointer">
-    <input type="checkbox" id="r18-c5-comma" checked style="width:18px;height:18px;accent-color:#0f766e">
-    <span>保留“传”传来的数；取消后，这一份按 0 计算</span>
-  </label>
-  <div id="r18-c5-out" style="padding:12px 14px;border-radius:10px;background:#f8fafc;border-left:4px solid #0f766e;font-variant-numeric:tabular-nums"></div>
-  <p id="r18-c5-note" style="font-size:14px;color:#526367"></p>
-  </div>
-  <script>
-  (function () {
-    var root = document.getElementById('r18-c5');
-    if (!root) return;
-    var box = root.querySelector('#r18-c5-comma');
-    var out = root.querySelector('#r18-c5-out');
-    var note = root.querySelector('#r18-c5-note');
-    function render() {
-      var keep = box.checked;
-      out.style.borderLeftColor = keep ? '#0f766e' : '#b45309';
-      if (keep) {
-        out.innerHTML = '第一轮：传 <b>2</b>、给 <b>2</b>。<br>第二轮你：(2＋2)÷2＝<b style="color:#0f766e">2</b>。';
-        note.textContent = '两条路都在，结果就是正文的 2。';
-      } else {
-        out.innerHTML = '到“你”这一步，“传”那份按 <b>0</b> 计，“给”仍是 <b>2</b>，分母还是 2。<br>第二轮你：(0＋2)÷2＝<b style="color:#b45309">1</b>。';
-        note.textContent = '这是仍按两个位置、各占一半来算。要是到第二轮直接把“传”从“你”的候选里删掉、只剩“给”，“给”就占 100%，结果是 2，不是 1。';
-      }
+<span class="qlabel">迁移思考</span>
+<details><summary>展开逐格计算，以及和第 4 篇的差别</summary>
+<p>第一轮同步更新（都先读旧表，等这一轮全部算完再一起换新数）。“传”的前两格是“把”和“爱”，这一维一个是 0、一个是 4，平均后得到 2。</p>
+<p>“给”的前两格是“爱”和还没更新的“传”。旧的“传”在这一维还是 0，所以这一轮也得到 2。</p>
+<p>第二轮，“你”同时读到上一轮的“传”和“给”：</p>
+<div class="formula">(2 + 2) / 2 = 2</div>
+<p>第 4 篇第一轮，“里”前面只有“果篮”，所以收到全部的 4。同一轮，“的”读到“果篮”和还没更新的“里”，两份是 4 和 0，平均后是 2；第二轮“苹果”各取一半，收到 (4＋2)÷2＝3。本篇的“传”和“给”第一轮都有两个前邻，其中一个在这一维还是 0，两条路在到“你”之前，都先把 4 分成了 2。</p>
+<p>所以一个数能传多远、每轮剩多少，不只看距离，还看每个词有几个有效邻居、那些邻居当时是多少、更新用的是哪一轮的旧值。</p>
+</details>
+<details class="collapse math-card" id="r18-c5">
+<summary><span class="math-tag">反事实动手 · 可选</span> 两个位置仍各占一半：把“传”传来的数记成 0，“你”会拿到多少？</summary>
+<div class="collapse-content">
+<p>“传”和“给”仍各占一半，这里只把“传”这一条路传来的数记为 0，候选名单和比例都不变。</p>
+<label style="display:flex;gap:8px;align-items:center;margin:10px 0;cursor:pointer">
+<input type="checkbox" id="r18-c5-comma" checked style="width:18px;height:18px;accent-color:#0f766e">
+<span>保留“传”传来的数；取消后，这一份按 0 计算</span>
+</label>
+<div id="r18-c5-out" style="padding:12px 14px;border-radius:10px;background:#f8fafc;border-left:4px solid #0f766e;font-variant-numeric:tabular-nums"></div>
+<p id="r18-c5-note" style="font-size:14px;color:#526367"></p>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('r18-c5');
+  if (!root) return;
+  var box = root.querySelector('#r18-c5-comma');
+  var out = root.querySelector('#r18-c5-out');
+  var note = root.querySelector('#r18-c5-note');
+  function render() {
+    var keep = box.checked;
+    out.style.borderLeftColor = keep ? '#0f766e' : '#b45309';
+    if (keep) {
+      out.innerHTML = '第一轮：传 <b>2</b>、给 <b>2</b>。<br>第二轮你：(2＋2)÷2＝<b style="color:#0f766e">2</b>。';
+      note.textContent = '两条路都在，结果就是正文的 2。';
+    } else {
+      out.innerHTML = '到“你”这一步，“传”那份按 <b>0</b> 计，“给”仍是 <b>2</b>，分母还是 2。<br>第二轮你：(0＋2)÷2＝<b style="color:#b45309">1</b>。';
+      note.textContent = '这是仍按两个位置、各占一半来算。要是到第二轮直接把“传”从“你”的候选里删掉、只剩“给”，“给”就占 100%，结果是 2，不是 1。';
     }
-    box.addEventListener('change', render);
-    render();
-  })();
-  </script>
-  </details>
+  }
+  box.addEventListener('change', render);
+  render();
+})();
+</script>
+</details>
 </aside>
+</div>
+</details>
 <div id="soft-2"></div>
 </section>
+
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 能查整句，就能找对词吗？</h2>
+<h2>3. 想法 2：通讯录就在手上，何必托人传话？</h2>
+<p>咱们有一张现成的、包含 31 个 Token 向量的矩阵 X，“妹妹”的向量就在第 20 行，电脑完全可以直接调取这一行，不用中间人。</p>
+<p>既然所有 Token 都能直接访问，那该怎么提取信息？</p>
+<p>先试一个最简单的方案：全部一视同仁，把 31 行向量做平均。</p>
+<p>“她”也好，“蓝色”也好，拿到的都是同一个平均向量。</p>
+<figure class="tutorial-figure">
+<img alt="处理她和处理蓝色，两次都参考妹妹[4,0]和封面[0,4]、各取一半，都取回[2,2]；平均没算错，只是没用上这次在找什么" class="zoomable" decoding="async" height="600" loading="lazy" src="../assets/images/ch05-average-same.webp" width="1440"/>
+<figcaption>问题问得不同，平均取回的却一样：这套取法还没用上“这次在找什么”。</figcaption>
+</figure>
+<p>这就出问题了：读到“她”，我们想找指代的人；读到“蓝色”，我们想找被修饰的物品。两个需求完全不一样，可返回给它们的信息却一样。我们去奶茶店，不管点什么配方的奶茶，拿回来的都是配方一模一样的标准款，显然不合适。</p>
+<p>我们继续琢磨：同样一批素材，能不能调整配比，调出不一样的结果？</p>
+<p class="tip-text">这份教程里采用的所有向量、数字、配比，都只是举例。我们拿数字当试验工具，不断尝试，看想出的办法能不能制造出想要的差别、能不能解决当前遇到的麻烦。</p>
+
+<details class="collapse">
+<summary><span class="math-tag">另一个问题 · 选读</span>只把内容拿来平均，换了词序还分得清“谁把书借给谁”吗？</summary>
+<div class="collapse-content">
 <p>范围可以一次开大到读完左边，“她”一轮就能读到“妹妹”。如果读的是已经写完的整句，右边的词也在表里。把左右两边的词一次都取回来，会怎样？</p>
 <p>原句有 31 个 Token，一个个算太复杂。我们不妨假设下面两个短句子：</p>
 <div class="formula">小明 ｜ 把 ｜ 书 ｜ 借给 ｜ 妹妹<br>妹妹 ｜ 把 ｜ 书 ｜ 借给 ｜ 小明</div>
@@ -102,28 +149,51 @@
 <p>这两句话只有“小明”和“妹妹”换了位置，拿来求平均的五组数一个都没变，所以全句的平均值完全一样。“借给”原来的数也一样，又加上同一份平均值，两句算下来，“借给”得到的是同一个结果。</p>
 <p>显然，这个雨露均沾的办法，没能让“借给”知道到底是谁把书借了出去；谁是出借人，在平均的时候被抹掉了。</p>
 <figure class="tutorial-figure">
-<img alt="小明把书借给妹妹、妹妹把书借给小明：五个起始内容向量各取五分之一，平均值相同，更新后的借给也相同，无法区分谁是出借人" class="zoomable" height="458" loading="lazy" src="../assets/images/img-13.webp?v=20261208-r25" width="1100"/>
+<img alt="小明把书借给妹妹、妹妹把书借给小明：五个起始内容向量各取五分之一，平均值相同，更新后的借给也相同" class="zoomable" decoding="async" height="458" loading="lazy" src="../assets/images/img-13.webp?v=20261208-r25" width="1100"/>
 <figcaption>词的位置换了，参与平均的五组数没变；雨露均沾的平均分不出谁把书借出去。</figcaption>
 </figure>
+</div>
+</details>
 <div id="soft-3"></div>
 </section>
+
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 每个 Token 的权重是不一样的</h2>
-<p>平均把远近和主次都抹平了。对同一个词来说，句里每个 Token 传来的分量本来就不一样，有人该多取，有人该少取。我们先动手调调看。</p>
-<p>刚才每个词取一样多，换了词序，取回的数没变。下面单独做一道调比例的小题，看看比例一变，取回的数会怎么变。我们从原句挑两个词作候选，给它们定好数：“妹妹” <span class="mi">[4,0]</span>，“封面” <span class="mi">[0,4]</span>。权重说的就是每个词按多大比例参加相加；按比例合出来的这一组数，我们叫它一份资料，也就是一个向量。</p>
-<p>先对半分，再把其中一个的占比调高，结果会差多少？</p>
-<ul class="bullet-list">
-<li>对半配比，得到 [2, 2]。</li>
-<li>把“妹妹”调到 3/4，得到 [3, 1]。</li>
-<li>把“封面”调到 3/4，得到 [1, 3]。</li>
-</ul>
+<h2>4. 想法 3：比例可以根据需要调整，是不是就可以了？</h2>
+<p>还是拿奶茶举例。同样是茶和奶，有的人希望茶多，有的人希望奶多。我们也试试，同样的原材料，根据具体情况换配比，拿回来的向量会不会变？</p>
 <figure class="tutorial-figure">
-<img alt="奶茶类比：同样茶和奶，调成一半一半、茶多、奶多三种口味，每杯一样满" class="zoomable" height="486" loading="lazy" src="../assets/images/img-14.webp" width="1100"/>
+<img alt="奶茶类比：同样茶和奶，调成一半一半、茶多、奶多三种口味，每杯一样满" class="zoomable" decoding="async" height="486" loading="lazy" src="../assets/images/img-14.webp" width="1100"/>
 <figcaption>同样两样原料，比例不一样，调出的口味就不一样。</figcaption>
 </figure>
+<p>我们做一个简化小实验，假设只保留两个 Token：“妹妹”用 <span class="mi">[4, 0]</span>，“封面”用 <span class="mi">[0, 4]</span>。</p>
+<p>如果是对半配比：</p>
+<div class="formula">1/2 × [4, 0] ＋ 1/2 × [0, 4] ＝ [2, 2]</div>
+<p>再试试调高妹妹的配比到 3/4，或者调高封面的配比到 3/4，分别会怎么样？</p>
+<figure class="tutorial-figure">
+<img alt="多取妹妹：[4,0]乘3/4加[0,4]乘1/4得到[3,1]；多取封面：[4,0]乘1/4加[0,4]乘3/4得到[1,3]" class="zoomable" decoding="async" height="655" loading="lazy" src="../assets/images/ch05-ratio.webp" width="1600"/>
+<figcaption>候选不变，采用不同的取用比例，就得到不同的混合结果。</figcaption>
+</figure>
+<p>你看，数据源不变，只要改变两边占比，最后拿到的向量就完全不同。</p>
+
+<details class="collapse" id="sliderOptional">
+<summary><span class="math-tag">动手拖一拖 · 可选</span>改变“妹妹”的占比，看两格各是多少</summary>
+<div class="collapse-content">
 <p>滑块控制“妹妹”占多少，剩下的都给“封面”。先把妹妹调到 0.75，记下结果；再调到 0.25，看变大的是哪一格。“两格都至少为 1，妹妹最多占几成”这道判题放在页面下方的本章实验里。</p>
 <div class="demo-card" data-chapter="05" data-station="3" id="mixSliderDemo"></div>
-<p>手调能试出不同比例，可比例不能总靠人给。也可以先试只取最近的词，但第 4 篇算过：只取一个位置，会漏掉另一个位置的变化。于是试一种近处多给、远处也有份的分法——隔得越远，先给的分越小。</p>
+</div>
+</details>
+
+<p>但如果我们把配比写死，还是治标不治本。固定配方，意味着“她”和“蓝色”依旧只能套用同一套权重，还是匹配不上各自的需求。</p>
+<p>我们想要更灵活的效果：</p>
+<ul class="bullet-list">
+<li>当处理“她”、需要找人的时候，自动给“妹妹”更高权重；</li>
+<li>当处理“蓝色”、需要找物品的时候，自动给“封面”更高权重。</li>
+</ul>
+<p>电脑手上有正在处理的当前位置的向量，还有整张矩阵 X，里面有 31 行数据。能不能用正在处理的这一行向量，跟矩阵 X 里的每一行比一比，算出这一次每一行 Token 应该分配多大的权重？</p>
+
+<details class="collapse">
+<summary><span class="math-tag">另一条路线 · 选读</span>如果只按距离分配权重，会出现什么情况？</summary>
+<div class="collapse-content">
+<p>也可以先试只取最近的词，但第 4 篇算过：只取一个位置，会漏掉另一个位置的变化。于是试一种近处多给、远处也有份的分法——隔得越远，先给的分越小。</p>
 <p>做法是：隔 <span class="mi">d</span> 格，先给 <span class="mi">1/(1+d)</span> 分（白话写成 1÷(1＋d)）；再把所有候选的分加起来当总分，每个词用自己的分除以总分，就得到它的权重。</p>
 <p>拿“手机店｜里｜的｜苹果”算一次。“苹果”在最后，前面三个词一轮都能读到，距离依次是 3、2、1。三个原始分加起来 <span class="mi">1/4＋1/3＋1/2＝13/12</span>，再让每个词除以这个总分：</p>
 <div class="table-scroll">
@@ -153,18 +223,21 @@
 </div>
 <p>现在把“她”换成“他”，座位、距离、两个人的向量都不动，表里两行数字完全一样。当前词想找的人变了，这一步按权重取回来的混合资料却没变，还是 16% 的小明加 84% 的妹妹。当然，“她”和“他”自己这一行的起始向量不同；这里说的相同，只指从别人那里取回的这份混合资料。</p>
 <p>为什么换成“他”，比例一点没变？算权重用的是 <span class="mi">1÷(1＋d)</span>，式子里只有距离。座位没动，小明还是隔 20 格、妹妹还是隔 3 格，16% 和 84% 就不会变。当前词坐在哪儿，只用来量距离；它写的是“她”还是“他”，这个内容没有作为一个数进到这一步。</p>
-<p>我们能不能先看当前词和每个候选对不对得上，再决定怎么取？要比，两边都得先有数。当前词该拿出一组什么样的数、又怎么个比法，下一篇先把“打分”这一步做出来。</p>
+<p>我们能不能先看当前词和每个候选对不对得上，再决定怎么取？要比，两边都得先有数。当前词该拿出一组什么样的数、又怎么个比法，下一篇就从“打分”这一步开始。</p>
+</div>
+</details>
 <div id="soft-4"></div>
 </section>
+
 <div id="researchLabMount"></div>
 <div class="chapter-summary">
 <p><span class="summary-label">这一篇收个尾</span></p>
-<p>第 3 篇，我们用逐格相加，把位置的影响加进当前 Token 的数值；第 4 篇还是用相加，把前面两个 Token 的影响加进来；到这一篇，取数范围从前两个一路放大到整句，远处的词也能参加计算，不会因为隔得远就完全取不到。</p>
-<p>可整句要是每个词都取一样多，远近和主次就被抹平了。我们不再雨露均沾，改成按距离给原始分、再归一算出权重，近的多取、远的少取。但权重只由位置决定：把当前词从“她”换成“他”，要找的人从妹妹变成小明，16% 和 84% 一点没变。</p>
-<p>不过不管比例怎么调，回头看会发现，这几篇用的始终是同一个动作：把要参考的各行分别乘上权重，合成一份，再加回当前这一行。</p>
+<p>第 3 篇，我们用逐格相加，把位置的影响加进当前 Token 的数值；第 4 篇还是用相加，把前面两个 Token 的影响加进来；到这一篇，取数范围从前两个一路放大到整句，远处的词也能直接取到。</p>
+<p>这一篇打通了直接读取远距离 Token 向量的思路，并且通过配比实验验证：同一批素材，权重不同，拿到的信息就不一样。</p>
 <div class="formula">取回的内容 ＝ 参加计算的各行向量分别乘权重，再相加<br>更新后的向量 ＝ 当前词原来的向量 ＋ 取回的内容</div>
-<p>下一篇，我们继续摸索怎么改进这个算法：能不能让当前词要找的东西，也参与到打分里。</p>
-</div><nav class="nav-bar">
+<p>上面小实验里的权重，还是我们手动设定的。能不能让模型自己计算权重：轮到“她”和“蓝色”各自找线索时，让电脑自己算出这一次每一行该占多少？下一篇，我们就从“怎么比”开始摸索。</p>
+</div>
+<nav class="nav-bar">
 <a href="chapter-04.html">← 第 4 篇</a>
 <a href="chapter-06.html">第 6 篇 →</a>
 </nav>
@@ -185,8 +258,26 @@
                 title: '原句的 31 个位置（数字是位置号，不是 Token 编号）',
                 showNumbers: true
             });
-            DemoInteract.renderMixSlider(document.getElementById('mixSliderDemo'));
-            StepInteract.renderRelay(document.getElementById('relayDemo'));
+
+            // 折叠里的演示等首次展开再渲染，避免在 display:none 容器里量到 0 宽度
+            function mountWhenOpen(detailId, render) {
+                var d = document.getElementById(detailId);
+                var done = false;
+                function tryRender() {
+                    if (done || !d || !d.open) return;
+                    done = true;
+                    render();
+                }
+                if (d) { d.addEventListener('toggle', tryRender); }
+                tryRender();
+            }
+            mountWhenOpen('relayOptional', function () {
+                StepInteract.renderRelay(document.getElementById('relayDemo'));
+            });
+            mountWhenOpen('sliderOptional', function () {
+                DemoInteract.renderMixSlider(document.getElementById('mixSliderDemo'));
+            });
+
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);
                 if (m) makeSoftMark(m, chapterId, i - 1);

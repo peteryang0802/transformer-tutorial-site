@@ -233,10 +233,10 @@
 <tbody>
 <tr><td>身份和位置怎么放</td><td data-label="🟢 我们的平行世界">第 3 篇并列了几种放法：能读行号就先不写入，只传一行向量时先试逐格相加 <span class="mi">C＋P</span>，拼座位 <span class="mi">[a,b,p]</span> 是能直接按格取的备选；第 4 篇的手算只用两格内容，行号从表上读取。本篇完整实验机走同维相加 <span class="mi">C＋P</span>（代码写作 <code>E[ids]＋P</code>）。几种入口都能提供位置信息。要比谁更合适，得允许各自用合适的读法和参数，再在相同任务上检验。</td><td data-label="🔵 2017 原版">用同维的正弦、余弦位置编码与词向量相加。论文也对照了可学习的位置编码；训练目标在输出端</td><td data-label="🟣 后来的办法">相对位置、旋转位置编码等，把位置更多放进 <span class="mi">Q、K</span> 的关系里</td></tr>
 <tr><td>去哪找资料</td><td data-label="🟢 我们的平行世界">内容点积加 softmax；也试过只看距离的 <span class="mi">1/(1+|i-j|)</span> 和距离偏置，作为正式竞争路线</td><td data-label="🔵 2017 原版">缩放点积 <span class="mi">Q/K/V</span>，多头并行</td><td data-label="🟣 后来的办法">稀疏注意力、分组查询、线性注意力等，为长句和成本做取舍</td></tr>
-<tr><td>旧信息要不要留</td><td data-label="🟢 我们的平行世界">先把加回当成“不被本轮覆盖”的保留通道；训练上的好处留到第二册</td><td data-label="🔵 2017 原版">残差连接加层归一化</td><td data-label="🟣 后来的办法">Pre-Norm、Post-Norm 等不同摆放，以及别的归一化方式</td></tr>
+<tr><td>旧信息要不要留</td><td data-label="🟢 我们的平行世界">先把加回当成“不被本轮覆盖”的保留通道</td><td data-label="🔵 2017 原版">残差连接加层归一化</td><td data-label="🟣 后来的办法">Pre-Norm、Post-Norm 等不同摆放，以及别的归一化方式</td></tr>
 <tr><td>尺度怎么稳</td><td data-label="🟢 我们的平行世界">用独立波动相加解释 <span class="mi">√d<sub>k</sub></span>，配合层归一化；承认这是工程选择、不是唯一解</td><td data-label="🔵 2017 原版">除以 <span class="mi">√d<sub>k</sub></span>，使用 LayerNorm</td><td data-label="🟣 后来的办法">RMSNorm 等更省的归一化和不同缩放做法</td></tr>
 <tr><td>怎么一个词接一个词</td><td data-label="🟢 我们的平行世界"><span class="mi">W<sub>out</sub></span> 给 28 列打分再 softmax；少量最小二乘校准，只为看清关系</td><td data-label="🔵 2017 原版">在大规模语料上训练全部参数，解码器自回归生成</td><td data-label="🟣 后来的办法">新的训练目标、对齐和微调方法</td></tr>
-<tr><td>参数从哪来</td><td data-label="🟢 我们的平行世界">这一册主要由人指定，少量由题目反解；自动调参看第二册</td><td data-label="🔵 2017 原版">用梯度类优化方法在数据上训练</td><td data-label="🟣 后来的办法">新的优化器、正则化和训练流程</td></tr>
+<tr><td>参数从哪来</td><td data-label="🟢 我们的平行世界">这一册主要由人指定，少量由题目反解</td><td data-label="🔵 2017 原版">用梯度类优化方法在数据上训练</td><td data-label="🟣 后来的办法">新的优化器、正则化和训练流程</td></tr>
 </tbody>
 </table>
 </div>
@@ -287,11 +287,6 @@
 </ul>
 <p>这一路上，我们遇到一个麻烦，就试一个办法。换了任务或条件，也可以换办法。</p>
 <p class="ep-end">现在，2017 年那张架构图上的每一块，你都能说出它在干什么、在我们这条路线上为什么被需要。这就是我们从一句话出发，想摸到的东西。</p>
-<aside class="train-card">
-<p class="train-card-label">参数从哪来 · 交给第二册</p>
-<p>这一册的系数大多为手算人为给定，只有少量由几道题反解校准，并不是训练出来的。真实模型怎样靠海量文本和预测误差，把所有 <span class="mi">W</span> 一点点调出来，梯度和反向传播在里面怎么跑，是第二册的内容。</p>
-<p>到这里，你已经能看懂整机“向前计算”时每一块做什么；“它怎么学会”是下一段路。</p>
-</aside>
 </section>
 <div id="researchLabMount"></div>
 <p style="margin:18px 0;"><a href="#score-direction">↑ 返回前面的预测和复算表</a></p>

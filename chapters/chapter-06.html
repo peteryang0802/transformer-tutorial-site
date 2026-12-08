@@ -25,9 +25,9 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑怎么知道该多看哪个词</h2>
-<p>之前我们聚焦在位置和距离来决定每个词的权重，可是通过案例，我们知道，离得近的词，未必是这次最值得参考和关注的。</p>
+<p>之前我们聚焦在位置和距离，来决定每个词的权重。可是通过案例我们知道，离得近的词，未必是这次最值得参考和关注的。</p>
 <p>那么，电脑如何知道该多取哪一个词的内容？</p>
-<p>我们不妨停下来想想我们自己在读到一个词时，我们怎么知道该去看句子里的哪些词？</p>
+<p>我们不妨停下来想想，自己读到一个词时，怎么知道该去看句子里的哪些词？</p>
 <ul class="bullet-list">
 <li>读“她”，心里冒出“她指谁”，回头找人物。</li>
 <li>读“蓝色”，问题换成“什么东西是蓝的”，去关联“封面”。</li>
@@ -35,16 +35,6 @@
 <p>问题不一样，要找的线索就不一样。所以不能只看手上有什么素材，还得带上“我现在要找什么”。</p>
 <p>就像开头那道“她”换成“他”：座位、距离都没动，距离给的排名也没动，可这一问要找的人已经从妹妹变成小明。距离不知道当前词在找谁；要让排名跟着问题走，就得把“他”或“她”自己的内容放进打分。</p>
 <p>找人物时，可以只看候选的第一格。找颜色时，改看第二格。如果两条线索都想看，就让每格乘上这次想参考的份量，再把两项加成一个分数。这里调的是同一候选的两格。不同候选各取多少，留到下一篇再算。</p>
-<details class="collapse math-card">
-<summary><span class="math-tag">如果把座位号也乘进去</span> 看看大行号怎样盖过内容分</summary>
-<div class="collapse-content">
-<p>蓝色在第 10 行。把每个词的内容两格和座位号打进同一行，就得到一张三格资料卡：封面是 <span class="mi">[0,4,11]</span>、妹妹是 <span class="mi">[4,0,20]</span>；前两格是 C 里的内容，最后一格是座位。这样把内容和位置打包在同一行，只是为了手算方便，真实模型不一定存成这样三列。如果三格原样相乘再相加：</p>
-<div class="formula">[0,1,10]·[0,4,11] ＝ 0＋4＋110 ＝ 114</div>
-<div class="formula">[0,1,10]·[4,0,20] ＝ 0＋0＋200 ＝ 200</div>
-<p>单看内容两格，查询第二格是 1、封面第二格是 4，本该是封面更合拍，内容分是 4 对 0。可座位号是十几、二十的大数，光位置相乘就贡献 110、200，把内容的 4 整个盖过去，离得远的妹妹反而靠 200 得了更高分。</p>
-<p>位置号直接相乘，在这组数里盖过了内容分。第 10、11 篇会再看，进打分前可以怎样变换这些数字。</p>
-</div>
-</details>
 <p>人为约定两格的意思：第一格记人物线索，这根轴还能分正负方向（正向先放妹妹，负向留给小明，回到开头原题时会用上）；第二格记物品颜色。</p>
 <p>处理“她”时只想看人物这一格，我们手写 <span class="mi">[1,0]</span>，第一格乘 1、第二格乘 0。这组用来提问的数叫<strong>查询向量</strong>，记作 <span class="mi">Q</span>。这里的 1、0 是在挑候选的哪一格来看，不是候选之间的取用比例；妹妹、封面最后各占多少，要等分数换成权重（第 7 篇）。这一篇先看有了 Q 以后，怎样一个候选一个候选地算分；Q 怎样从当前词自己的向量算出来，留到后面。</p>
 
@@ -157,7 +147,7 @@
 <p>这不是说筛的办法不对。只问人物、性别又分得开时，它最简单、最省。我们往下试打分，是想让同一套算法换个问题就能用，也能同时看好几格、保留分数的大小。</p>
 </div>
 </details>
-<p>第一格的正负是人为约定的匹配方向。两格足够演示打分怎样随问题变化。怎样从大量句子里学出合用的数字，留到第二册。</p>
+<p>第一格的正负是人为约定的匹配方向。两格足够演示打分怎样随问题变化。</p>
 <p>把“她”这行按<strong>妹妹、小明、封面</strong>的顺序重排，得到 <span class="mi">[4,-4,0]</span>。下一篇沿用这个顺序。</p>
 <p>这组分数里有负数，总和又是 0。怎么把它们变成取用比例？</p>
 </div>
@@ -167,103 +157,20 @@
 <div class="collapse-content">
 <p>点积是每个候选各自和 Q 相乘，再把这些乘积加总。参加的词不变、Q 不变，只是排列顺序变了，加法的总和不会变：</p>
 <div class="formula">Q·x₁＋Q·x₂＋…＋Q·x₅ ＝ Q·(x₁＋x₂＋…＋x₅)</div>
-<p>所以在纯内容打分、等权取回这一步，词的先后不改变合出来的那份内容。位置要起作用，得在打分之前让位置进到 Q 或候选向量里，或者直接在分数中加一项和距离、方向有关的数；下面这条相对距离路线，先试后一种。</p>
-</div>
-</details>
-<aside class="route-card compete">
-<p class="route-label">正式竞争方案 · 相对距离与距离偏置</p>
-<h3>不看内容，把远近直接写进分数，行不行？</h3>
-<p>第 5 篇的 <span class="mi">1/(1+d)</span> 是一条能独立跑的路线：权重只由相对距离 <span class="mi">|i-j|</span> 决定，简单、可算，也不用等参数被调出来。</p>
-<details class="collapse math-card" id="r18-dist">
-<summary><span class="math-tag">动手验证 · 可选</span> 找最近的“故事”，距离规则能不能真的赢一次？</summary>
-<div class="collapse-content">
-<p>还是这句 31 个词。两个“故事”分别在第 <b>13</b>、第 <b>30</b> 个位置（座位号从 1 数）。任务很简单：站在当前位置，指出离你最近的那个“故事”。允许看左右两侧；先让两个“故事”的内容向量完全相同，不让它们读上下文。</p>
-<p>先猜：三种办法在第 12 个位置看，分别会选谁？再换几个位置试。</p>
-<div class="btn-group" id="r18-dist-tabs">
-<button type="button" class="run-btn btn-secondary group-btn" data-q="12">从第 12 位看</button>
-<button type="button" class="run-btn btn-secondary group-btn" data-q="31">从第 31 位看</button>
-<button type="button" class="run-btn btn-secondary group-btn" data-q="21">再试第 21 位</button>
-</div>
-<div id="r18-dist-out" style="margin:12px 0;padding:12px 14px;border-radius:10px;background:#f8fafc;border-left:4px solid #0f766e;"></div>
-<details class="collapse">
-<summary>这一局赢在哪、边界在哪（点开对答案）</summary>
-<div class="collapse-content">
-<p>两个“故事”的内容相同，纯内容匹配会平手。这里三个查询的座位号都是正数，直接相乘，每次都给第 30 位更高的分。按 <span class="mi">1/(1+距离)</span> 打分，则会选出三个查询位置各自的近邻。</p>
-<p>题目要报的是哪一处“故事”更近。两个“故事”传回的内容一样，光看这些内容仍答不出是第几位。还要把选中的行号或别的座位线索交给回答那一步。</p>
-</div>
-</details>
-</div>
-<script>
-(function () {
-  var root = document.getElementById('r18-dist');
-  if (!root) return;
-  var tabs = root.querySelectorAll('#r18-dist-tabs button');
-  var out = root.querySelector('#r18-dist-out');
-  var J = [13, 30];
-  function f1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
-  function pct(x) { return (x * 100).toFixed(1) + '%'; }
-  function row(color, title, calc, verdict, vcolor) {
-    return '<div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff;border-left:3px solid ' + color + '">' +
-      '<b style="color:' + color + '">' + title + '</b>　' + calc +
-      (verdict ? '　<span style="color:' + vcolor + ';font-weight:700">' + verdict + '</span>' : '') + '</div>';
-  }
-  function render(q) {
-    var d = J.map(function (j) { return Math.abs(q - j); });
-    var correct = d[0] === d[1] ? null : (d[0] < d[1] ? 13 : 30);
-    var prod = [q * J[0], q * J[1]];
-    var seatWin = 30;
-    var u = d.map(function (x) { return 1 / (1 + x); });
-    var usum = u[0] + u[1];
-    var w = u.map(function (x) { return x / usum; });
-    var distWin = d[0] < d[1] ? 13 : 30;
-    tabs.forEach(function (b) { b.classList.toggle('active', Number(b.dataset.q) === q); });
-    var html = '<p style="margin:0 0 6px">当前第 <b>' + q + '</b> 位；到两个“故事”的距离：第 13 位隔 <b>' + d[0] + '</b> 格，第 30 位隔 <b>' + d[1] + '</b> 格。' +
-      (correct ? '最近的是第 <b>' + correct + '</b> 位。' : '两处一样近。') + '</p>';
-    html += row('#64748b', '纯内容', '两个“故事”的内容向量相同，内容分打平。', '无法决定', '#64748b');
-    var seatOk = correct === seatWin;
-    html += row('#b45309', '座位号相乘', q + '×13＝' + prod[0] + '，' + q + '×30＝' + prod[1] + '，偏向第 30 位。',
-      correct == null ? '' : (seatOk ? '这一问碰巧选对' : '错，应选第 ' + correct + ' 位'), seatOk ? '#15803d' : '#b91c1c');
-    html += row('#0f766e', '相对距离', '权重约 ' + pct(w[0]) + ' / ' + pct(w[1]) + '（第13/第30），选第 ' + distWin + ' 位。',
-      correct == null ? '平局' : (distWin === correct ? '对' : '错'), distWin === correct ? '#15803d' : '#b91c1c');
-    out.innerHTML = html;
-  }
-  tabs.forEach(function (b) { b.addEventListener('click', function () { render(Number(b.dataset.q)); }); });
-  render(12);
-})();
-</script>
-</details>
-<p>刚才找最近的“故事”，距离够用。“他/她”那两句的距离不变，打分还得考虑当前词想找谁。</p>
-<p>也可以把两种分合起来。位置 <span class="mi">i</span> 查候选 <span class="mi">j</span> 时，用刚学到的内容点积，再扣掉距离分 <span class="mi">λ|i−j|</span>。每多隔一格就多扣 <span class="mi">λ</span>（<span class="mi">λ≥0</span>）。</p>
-<p class="route-boundary">想知道加入距离对更多句子有没有帮助，要让两种规则答同一批题，再比结果。</p>
-</aside>
-<details>
-<summary><span class="math-tag">先猜后证</span>如果每个候选只有一个数，中间那个能靠改查询单独赢一次吗？</summary>
-<div class="collapse-content">
-<p>第 2 篇留过一个问题：一维是不是天然不够？先猜一猜。把三个候选的坐标固定成一条线上的三个数，比如小明 <span class="mi">−4</span>、封面 <span class="mi">0</span>、妹妹 <span class="mi">4</span>；打分只用一维点积。一维点积说穿了就是两个数相乘：<span class="mi">s＝q·x</span>。我们能改的只有当前查询 <span class="mi">q</span>，还要求每次都有唯一一个最高分。那中间的封面 <span class="mi">x＝0</span>，能不能在某个 <span class="mi">q</span> 下单独拿第一？</p>
-<p>分三种情况算：</p>
-<ul class="bullet-list">
-<li><span class="mi">q&gt;0</span> 时，<span class="mi">qx</span> 随 <span class="mi">x</span> 变大而变大，最右边的 <span class="mi">4</span> 永远最高；</li>
-<li><span class="mi">q&lt;0</span> 时方向反过来，最左边的 <span class="mi">−4</span> 永远最高；</li>
-<li><span class="mi">q＝0</span> 时三个分都是 <span class="mi">0</span>，是平局，没有唯一赢家。</li>
-</ul>
-<p>所以在这组规矩下，中间那个数没有任何查询能让它独占第一。升到两格，三个候选分别放在 <span class="mi">[−4,0]</span>、<span class="mi">[4,0]</span>、<span class="mi">[0,4]</span>，查询取 <span class="mi">[−1,0]</span>、<span class="mi">[1,0]</span>、<span class="mi">[0,1]</span>，三者就能各赢一次，这正是上面算过的表。多出来的一格，给了“换个方向去问”的余地。</p>
-<p style="color:#92400d;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px">换个打分法，一维也能做到。比如用负的平方距离 <span class="mi">s＝−(q−x)²</span>，令 <span class="mi">q＝0</span>，封面就独占最高分。重排固定坐标只会换谁在中间。</p>
+<p>所以在纯内容打分、等权取回这一步，词的先后不改变合出来的那份内容。位置要起作用，得在打分之前让位置进到 Q 或候选向量里，或者直接在分数中加一项和距离、方向有关的数。这些办法后面再试。</p>
 </div>
 </details>
 <figure class="tutorial-figure">
 <img alt="她的Q[1,0]匹配妹妹4分封面0分，蓝色的Q[0,1]匹配妹妹0分封面4分，资料不变换Q结果就变" class="zoomable" height="477" loading="lazy" src="../assets/images/img-19.webp" width="1100"/>
 <figcaption>资料没换，只换“这次谁来问”，匹配结果就整个反过来。</figcaption>
 </figure>
-<p>静态图先把两次匹配摆出来。下面亲手拖一拖，只看哪边的匹配分高；这里“封面”是 0 分。0 分不等于最后取 0%，分数怎样换成取用比例，是下一篇的事。</p>
-<div class="demo-card" data-chapter="06" data-station="3" id="springPullDemo"></div>
-<div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
 <aside class="route-card">
 <p class="route-label">前面的问题，这里回收 · 第 2 篇的“一维够不够”</p>
 <p>作为固定候选，用一个数字配纯点积时，只有最小或最大的候选能独占第一。增加格数或换一种打分，都能改变这个结果。</p>
 </aside>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：距离只回答“谁近”，在“他/她”同距不同指的句子上不够用；让当前词的内容成为 <span class="mi">Q</span>、和候选内容格点积，分数才会跟着“这次找谁”变。在这组数里，座位号直接相乘盖过了内容分。读行号算相对距离，以及把距离加进打分，两条路都留着。</p><p>下一篇接着看：把有正有负的点积分，转成总和为 1 的比例。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：距离只回答“谁近”，在“他/她”同距不同指的句子上不够用；让当前词的内容成为 <span class="mi">Q</span>、和候选内容格点积，分数才会跟着“这次找谁”变。借书那两句当前词相同、只是候选换了座位，纯内容点积还是分不开；词的先后和位置怎样进打分，留到后面解决。</p><p>下一篇接着看：把有正有负的点积分，转成总和为 1 的比例。</p></div><nav class="nav-bar">
 <a href="chapter-05.html">← 第 5 篇</a>
 <a href="chapter-07.html">第 7 篇 →</a>
 </nav>
@@ -273,7 +180,6 @@
 <script src="../js/math-interact.js?v=20261114r3"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/spring-pull.js?v=20261205-r14"></script>
 <script>
         (function () {
             var chapterId = '06';
@@ -281,7 +187,6 @@
             var totalStations = 4;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
             DemoInteract.renderQAngle(document.getElementById('qAngleDemo'));
-            renderSpringPull(document.getElementById('springPullDemo'));
             (function () {
                 var lab = document.getElementById('personAxisLab');
                 if (!lab) return;

@@ -77,7 +77,7 @@ const mustContain = {
   '03': ['[a,b,p]', 'C＋P', '备选'],
   '04': ['座位', '一格的词 70%，隔两格的词 30%'],
   '05': ['1/(1+d)', '46%', '距离'],
-  '06': ['距离偏置', '1/(1+', '正式竞争'],
+  '06': ['查询向量', '点积', '[4,-4,0]'],
   '07': ['清零', '平方', '平移'],
   '08': ['内容两格'],
   '09': ['座位号不参与', '投影'],
@@ -86,7 +86,7 @@ const mustContain = {
   '12': ['多头', '人为', '训练中'],
   '15': ['不是唯一'],
   '17': ['交叉注意力', '四格'],
-  '18': ['我们的办法', '2017 原版', '后来的其他办法', '|𝒱|', '第二册', '入口', 'C＝E[ids]', 'dk', '27 个普通 Token'],
+  '18': ['我们的办法', '2017 原版', '后来的其他办法', '|𝒱|', '入口', 'C＝E[ids]', 'dk', '27 个普通 Token'],
 };
 for (const [n, needles] of Object.entries(mustContain)) {
   const text = textByCh[n] || '';
@@ -99,7 +99,6 @@ for (const [n, needles] of Object.entries(mustContain)) {
 
 // 3b. 必须存在的结构 class（在原始 HTML 上匹配）
 const mustIncludeRaw = {
-  '06': ['route-card compete'],
   '10': ['bridge-card'],
   '12': ['route-card'],
   '18': ['table-scroll'],
