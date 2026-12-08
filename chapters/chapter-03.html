@@ -134,7 +134,7 @@
   <div class="collapse-content">
   <ol class="ml-items">
     <li class="ml-item ml-v"><b>词表</b><span>27 个 Token 和编号，管“是几号”</span></li>
-    <li class="ml-item ml-e"><b>初始向量表 E</b><span>27 行×2 列，每个编号一行出发数字</span></li>
+    <li class="ml-item ml-e"><b>起始向量表 E</b><span>27 行×2 列，每个编号一行出发数字</span></li>
     <li class="ml-item ml-c"><b>内容表 C</b><span>31 行×2 列；按本句编号从 E 取行、按位置排好，<span class="mi">C＝E[ids]</span></span></li>
   </ol>
   <p class="ml-foot">实验里临时算出的一行结果，不单独算一张新表；后面还要继续使用、排成行列的表才登记。</p>
@@ -143,7 +143,7 @@
 
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑明明知道行号，为什么还要记位置？</h2>
-<p>下一步能读到行号，就直接用行号。如果只传这一行的向量，行号不会跟着过去。</p>
+<p>下一步能读到行号，就直接用行号。这里的行号就是词在句子里的位置（座位号），不是词表里的 Token 编号：E 按编号排行，C 按位置排行。如果只传这一行的向量，行号不会跟着过去。</p>
 <p>小明坐在第 3 位和第 20 位，原来的向量都是 [1,0]。如果只把这一行传下去，怎样让他换了位置，送出去的数就跟着变？</p>
 <div id="soft-1"></div>
 </section>
