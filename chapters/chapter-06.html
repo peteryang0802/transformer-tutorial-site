@@ -18,7 +18,7 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇试过给邻居固定比例，也试过按距离自动分配。现在让当前词带着问题给候选打分。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>让电脑用当前位置的 <span class="mi">Q</span> 自动给候选资料打匹配分。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
+</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给当前词一组用来提问的数，试着用它给候选资料打匹配分。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑怎样给候选打分？</h2>
@@ -41,7 +41,8 @@
 <p>位置号直接相乘，在这组数里盖过了内容分。第 10、11 篇会再看，进打分前可以怎样变换这些数字。</p>
 </div>
 </details>
-<p>人为约定两格的意思：第一格记人物线索，这根轴还能分正负方向（正向先放妹妹，负向留给小明，回到开头原题时会用上）；第二格记物品颜色。先看“她”找正向的人物：</p>
+<p>人为约定两格的意思：第一格记人物线索，这根轴还能分正负方向（正向先放妹妹，负向留给小明，回到开头原题时会用上）；第二格记物品颜色。</p>
+<p>处理“她”时只想看人物这一格，我们手写 <span class="mi">[1,0]</span>，第一格乘 1、第二格乘 0。这组用来提问的数叫<strong>查询向量</strong>，记作 <span class="mi">Q</span>。这里的 1、0 是在挑候选的哪一格来看，不是候选之间的取用比例；妹妹、封面最后各占多少，要等分数换成权重（第 7 篇）。这一篇先看有了 Q 怎么算分，Q 怎样从当前词自己的向量算出来，留到后面。先算“她”找正向人物的第一笔：</p>
 <div class="formula">[1,0]·[4,0]＝1×4＋0×0＝4</div>
 <div class="formula">[1,0]·[0,4]＝1×0＋0×4＝0</div>
 <details class="collapse math-card">
@@ -99,7 +100,7 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>点积怎么算？转置又是什么？</summary>
 <div class="collapse-content">
-<p><strong>转置</strong>就是把行和列对调：原来的横行变成竖列，记作 <span class="mi">b<sup>T</sup></span>。这样第一个向量横写、第二个竖摆，才能一格对一格。</p>
+<p><strong>转置</strong>就是把行和列对调：原来的横行变成竖列，记作 <span class="mi">b<sup>T</sup></span>。两个向量都横着写，也能对应格相乘再相加；只有把这笔点积写成矩阵乘法时，才把第二个转成一列，让尺寸对上：<span class="mi">1×d</span> 乘 <span class="mi">d×1</span>，得到一个数。</p>
 <p><strong>点积</strong>就是对应位置相乘、再把乘积全加起来，最后得到一个数。下面两个向量，初始正好是“她” [1, 0] 对“妹妹” [4, 0]，点积得 4。</p>
 <div id="dotLab"></div>
 </div>
@@ -150,11 +151,20 @@
 <p class="uniq-calc" id="paCalc"></p>
 <p class="uniq-answer" id="paAnswer" aria-live="polite">点一个查询，显示这一行的分数。</p>
 </div>
-<p>同一批候选，换成“他”时小明得分最高，换成“她”时妹妹最高。开头那两句在这组手工坐标里已经能分开。</p>
+<p>在这组手工数里，从“她”换成“他”，提问用的数跟着变，得分最高的人也在小明和妹妹之间翻了过来。</p>
 <p>第一格的正负是人为约定的匹配方向。两格足够演示打分怎样随问题变化。怎样从大量句子里学出合用的数字，留到第二册。</p>
 <p>把“她”这行按<strong>妹妹、小明、封面</strong>的顺序重排，得到 <span class="mi">[4,-4,0]</span>。下一篇沿用这个顺序。</p>
 <p>这组分数里有负数，总和又是 0。怎么把它们变成取用比例？</p>
 </div>
+<p>不过第 5 篇那两句借书的话，靠这套打分还分不开。两句的当前词都是“借给”，提问没有变；小明和妹妹只是换了座位。纯内容的点积只看词本身带的数，不看它坐在左边还是右边，所以每个词的分数没变，按这些分取回的内容合起来仍是同一份。要分清谁在“借给”左边、是把书借出去的人，谁在右边、是接收的人，还得让打分看得到相对位置，或者让向量先带上位置线索。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">为什么换了座位，这一组分数的和不变</span></summary>
+<div class="collapse-content">
+<p>点积是每个候选各自和 Q 相乘，再把这些乘积加总。参加的词不变、Q 不变，只是排列顺序变了，加法的总和不会变：</p>
+<div class="formula">Q·x₁＋Q·x₂＋…＋Q·x₅ ＝ Q·(x₁＋x₂＋…＋x₅)</div>
+<p>所以在纯内容打分、等权取回这一步，词的先后不改变合出来的那份内容。位置要起作用，得在打分之前让位置进到 Q 或候选向量里，或者直接在分数中加一项和距离、方向有关的数；下面这条相对距离路线，先试后一种。</p>
+</div>
+</details>
 <aside class="route-card compete">
 <p class="route-label">正式竞争方案 · 相对距离与距离偏置</p>
 <h3>不看内容，把远近直接写进分数，行不行？</h3>
@@ -239,7 +249,7 @@
 <img alt="她的Q[1,0]匹配妹妹4分封面0分，蓝色的Q[0,1]匹配妹妹0分封面4分，资料不变换Q结果就变" class="zoomable" height="477" loading="lazy" src="../assets/images/img-19.webp" width="1100"/>
 <figcaption>资料没换，只换“这次谁来问”，匹配结果就整个反过来。</figcaption>
 </figure>
-<p>静态图先把两次匹配摆出来。下面亲手拖一拖，看看 0 分那根弹簧为什么根本拉不动。</p>
+<p>静态图先把两次匹配摆出来。下面亲手拖一拖，只看哪边的匹配分高；这里“封面”是 0 分。0 分不等于最后取 0%，分数怎样换成取用比例，是下一篇的事。</p>
 <div class="demo-card" data-chapter="06" data-station="3" id="springPullDemo"></div>
 <div id="soft-4"></div>
 </section>

@@ -241,9 +241,9 @@
 </section>
 
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 对比一下通过测试的 4 种算法</h2>
-<p>如上所述，下面 4 种算法都通过了对小明 <span class="mi">[1,0]</span> 这组非零数的测试：小明换了位置以后，相应的数也跟着变了。</p>
-<p>这 4 种里到底选哪个？要看哪个最方便、容错性最高。</p>
+<h2>4. 4 种写法，各付出什么代价</h2>
+<p>小明的起始向量是 <span class="mi">[1,0]</span>，不是全零，四种写法都能让换位引起的变化进到数里。可要是起始向量是 <span class="mi">[0,0]</span>，乘上座位号，结果还是 <span class="mi">[0,0]</span>。</p>
+<p>这 4 种里到底选哪个？就比眼前两件事：这道题能不能过、要多占几格，以及以后取数、换位置方不方便。</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>写法</th><th>这一步的取舍</th></tr></thead>
@@ -317,8 +317,8 @@
 </section>
 
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p>
-<p>这一篇最大的价值，不只是把位置加进 Token 的向量数值，更是摸到了一个用数字表达不同 Token 之间关系的办法。</p>
-<p>想让某个因素影响某个 Token，就把它写成同样格数的向量，乘上某个系数，逐格加进来。</p>
+<p>这一篇试出了一种办法：想让位置影响当前这个 Token，就把位置写成同样格数的数，逐格加进它的向量；这一次是整份加进去，相当于乘 1。</p>
+<p>再往大看，想让哪个因素影响哪个 Token，都可以写成同样格数的向量、乘个系数，逐格加进来。</p>
 <p>这或许是让计算机摸索人类语言文字秘密的一个通用手段。第四章，我们继续摸索这个方法。</p>
 <details class="collapse">
 <summary><span class="math-tag">合起来自测</span>不看上面，能不能回答这三问（点开看要点）</summary>
