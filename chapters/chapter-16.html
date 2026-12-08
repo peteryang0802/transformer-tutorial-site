@@ -70,7 +70,13 @@
 <p>填 0 仍会漏过去。softmax 会把 0 变成 <span class="mi">e<sup>0</sup>＝1</span>，那一格依然有权重。这台机器在 softmax 前把盖住的分数设成 <span class="mi">−∞</span>，让它的权重变成 0。</p>
 <div class="formula">
             盖住的位置 <span class="mi">x</span> ← <span class="mi">−∞</span>，于是 <span class="mi">e<sup>−∞</sup></span> = 0
-        </div>
+        </div><div class="table-scroll"><table>
+<thead><tr><th>未来格“借给”分数调到 100，三种处理</th><th>这一格分到的权重</th></tr></thead>
+<tbody>
+<tr><td>正确掩码：softmax 前置 −∞</td><td>0（e<sup>−∞</sup>＝0）</td></tr>
+<tr><td>误填成 0（允许格分数为 0、2）</td><td>1/(e<sup>0</sup>＋e<sup>2</sup>＋e<sup>0</sup>)≈10.65%</td></tr>
+<tr><td>不掩码：保留 100</td><td>接近 100%</td></tr>
+</tbody></table></div>
 <details class="collapse math-card">
 <summary><span class="math-tag">实现边界</span> 不填 −∞，换一种写法行不行？</summary>
 <div class="collapse-content">
