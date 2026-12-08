@@ -37,6 +37,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 4 篇　让前面的词也参加计算</h1>
+<figure class="tutorial-figure">
+<img alt="第 4 篇封面：让前面的词也参加计算" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch04-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇试着让座位影响当前词。这一篇让前面的词也影响当前这一行。</p>
@@ -91,6 +94,7 @@
 <li>前面只有一个词，就直接加它。</li>
 <li>排在最前面的，就照抄自己。</li>
 </ul>
+<p>为什么先往前看、只看句子左边？我们以后不只想读懂一句话，还想让电脑接着往下写。逐字写回答的时候，右边的内容还不存在，手上只有已经写出来的词，所以先把“只用前面的词”这套算熟。</p>
 <p>用“讲｜这个｜故事”算一次，三个词的数如下。</p>
 <div class="table-scroll">
 <table>
@@ -127,6 +131,19 @@
 <div class="save-note"></div>
 </div>
 </details>
+<p>算出的新向量，存回句子表 <span class="mi">X</span> 的对应行：第 30 处的“故事”存回第 30 行；第 13 处也有一个“故事”，它参考的是自己前面的“封面”和“的”，算完存回第 13 行。</p>
+<p>到这里，我们手里有三张表，分工不同：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>表</th><th>存什么</th><th>每行对应什么</th></tr></thead>
+<tbody>
+<tr><td>起始向量表 <span class="mi">E</span></td><td>每个 Token 共用的起始向量</td><td>词表里的一个 Token，共 27 行</td></tr>
+<tr><td>位置表 <span class="mi">P</span></td><td>每个位置对应的位置向量</td><td>句中的一个位置，共 31 行</td></tr>
+<tr><td>句子表 <span class="mi">X</span></td><td>句中各位置当前的向量</td><td>句中的一个位置，共 31 行</td></tr>
+</tbody>
+</table>
+</div>
+<p>上一篇从 <span class="mi">E</span> 查起始向量、从 <span class="mi">P</span> 查位置向量，两组数相加得到 <span class="mi">X</span>；这一次把前面词的线索加进来，更新的还是 <span class="mi">X</span>。<span class="mi">E</span> 里的起点和 <span class="mi">P</span> 里的位置数都照旧不变。</p>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
@@ -189,6 +206,7 @@
 <div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p>
 <p>第 3 篇我们试过：想让一个因素影响当前词，就把它写成同样格数的向量，乘一个比例，逐格加进来。这一篇加进来的，是前两个词合成后的数。</p>
 <p>这一步一轮够不到太远的词，比例还靠手调。乘在邻居内容上的这些数，还有个统一的名字，叫权重。怎样读到更远的词、怎样让电脑自己算出各取多少，下一篇接着试。</p>
+<p>先留一个具体的缺口：回到“妹妹｜，｜因为｜她”，想弄清“她”指的是谁，按现在的办法往前只看两个词，看到的是“因为”和逗号，“妹妹”偏偏在往前第三处。只多隔一个位置，这条线索就够不到。怎么让远处的“妹妹”也影响到“她”？下一篇从扩大范围和调整配比试起。</p>
 </div><nav class="nav-bar">
 <a href="chapter-03.html">← 第 3 篇</a>
 <a href="chapter-05.html">第 5 篇 →</a>

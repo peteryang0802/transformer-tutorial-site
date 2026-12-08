@@ -121,6 +121,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 3 篇　把位置写进当前这一行</h1>
+<figure class="tutorial-figure">
+<img alt="第 3 篇封面：把位置写进当前这一行" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch03-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>前两篇把句子拆成 31 个 Token，也给每个 Token 配了起始向量。电脑按原句位置存好这些行，但“存在第几行”和“位置就在这一行的数字里”还不是一回事。</p>
@@ -144,7 +147,7 @@
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑明明知道行号，为什么还要记位置？</h2>
 <p>下一步能读到行号，就直接用行号。这里的行号就是词在句子里的位置（座位号），不是词表里的 Token 编号：E 按编号排行，C 按位置排行。如果只传这一行的向量，行号不会跟着过去。</p>
-<p>小明坐在第 3 位和第 20 位，原来的向量都是 [1,0]。如果只把这一行传下去，怎样让他换了位置，送出去的数就跟着变？</p>
+<p>小明坐在第 3 位和第 20 位，原来的向量都是 [1,0]。就算把一行行加成一个总数，加法交换律也让先后看不出来：<span class="mi">a＋b＝b＋a</span>，只看总和，分不清谁在前、谁在后。如果只把这一行向量传下去，又怎样让他换了位置，送出去的数跟着变？</p>
 <div id="soft-1"></div>
 </section>
 
@@ -274,6 +277,16 @@
 <li>方案 4（逐格相加）在当前这套有界位置码下，不会像方案 1 那样把原数随座位号放大，也不增加格数。</li>
 </ul>
 <p>综上所述，我们决定先选择方法 4。</p>
+<p>相加保持两格，也有它的代价：合成一个数以后，不一定能把原来的内容和位置分别拆回来。<span class="mi">a＋b＝c</span> 很简单，只看 <span class="mi">c</span> 反推 <span class="mi">a、b</span> 却不唯一。这一篇先要求“换了座位，数字能变”；能不能原样拆回，先记成一笔，它不是当前这一步的淘汰门槛。</p>
+<p>给每个位置配上一组数、让位置也参与计算，这套办法叫<strong>位置编码</strong>；31 个位置向量按位置号排成的表，记作 <span class="mi">P</span>。</p>
+<p>处理句中的任何一个位置，都照三步来：</p>
+<ol class="bullet-list">
+<li>看这里写的是哪个 Token，按编号从 <span class="mi">E</span> 找到它的起始向量；</li>
+<li>看它在第几位，从 <span class="mi">P</span> 取出这个位置的向量；</li>
+<li>把两组数对应相加（也就是 <span class="mi">C＋P</span>），再把结果保存在这一位置。</li>
+</ol>
+<p>从第 1 处“昨天”到第 31 处句号，都照这三步算一遍，按句子顺序一行行排好，得到的新矩阵记作 <span class="mi">X</span>：31 行、2 列。后面写 <span class="mi">n</span> 行、<span class="mi">d</span> 列，说的就是多少个位置、每行多少格。</p>
+<p>到这里，我们只是把位置数字加到起始向量上，还不能说电脑已经读懂了“谁把书借给谁”；但至少，“这次站在哪儿”这个消息，已经有办法送进计算了。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">选读</span>尺度、格数、零向量和高维向量</summary>
 <div class="collapse-content">
@@ -302,6 +315,12 @@
 </div>
 <p>乘法还有一个边界：起始向量是零向量时，0 乘任何位置编号仍是 0。拼接和相加不会因为这个原因让位置失效。</p>
 <p>如果以后每个 Token 本来就有几千格，多接一个编号的相对代价会小很多。真实维度、读取方式和任务效果，都要到那时重新算。</p>
+</div>
+</details>
+<details class="collapse">
+<summary><span class="math-tag">停下来想一想</span>小明从第 3 处换到第 20 处，位置数字要跟着他一起搬吗？</summary>
+<div class="collapse-content">
+<p>不用。位置数字由他现在坐的位置决定：第 3 位用 <span class="mi">[0,0]</span>，换到第 20 位就改用 <span class="mi">[0,1]</span>。座位牌留在座位上，谁坐到那儿，就用那块牌。</p>
 </div>
 </details>
 

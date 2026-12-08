@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 6 篇　带着问题去找：Query 和点积</h1>
+<figure class="tutorial-figure">
+<img alt="第 6 篇封面：带着问题去找，Query 和点积" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch06-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>第 5 篇我们试过多看几格、两格接力，试过把范围放大到整句，先是平均取，又试了按距离远近调权重。</p>
@@ -69,6 +72,7 @@
 <li>假设小张只爱辣，写成 [0, 1]。</li>
 </ul>
 <p>两支箭头长度一样、指向不同。都爱甜就重合，一甜一辣夹角就是 90 度。夹角大小，能看出合不合拍。</p>
+<p>把夹角换成点积的数：方向相同是 <span class="mi">[1,0]·[1,0]＝1</span>，互相垂直是 <span class="mi">[1,0]·[0,1]＝0</span>；假如另一头方向完全相反、写成 <span class="mi">[-1,0]</span>，就算出 <span class="mi">[1,0]·[-1,0]＝-1</span>。方向越一致，数越大；指向相反时会得到负数。</p>
 <figure class="tutorial-figure">
 <img alt="两种口味偏好的坐标箭头：两人都爱甜箭头重合夹角0度，一甜一辣箭头垂直夹角90度" class="zoomable" height="611" loading="lazy" src="../assets/images/img-17.webp" width="1100"/>
 <figcaption>口味一样箭头就重合，不重合箭头就岔开，先看朝向。</figcaption>
@@ -80,6 +84,7 @@
 <div class="collapse-content">
 <p><strong>转置</strong>就是把行和列对调：原来的横行变成竖列，记作 <span class="mi">b<sup>T</sup></span>。两个向量都横着写，也能对应格相乘再相加；只有把这笔点积写成矩阵乘法时，才把第二个转成一列，让尺寸对上：<span class="mi">1×d</span> 乘 <span class="mi">d×1</span>，得到一个数。</p>
 <p><strong>点积</strong>就是对应位置相乘、再把乘积全加起来，最后得到一个数。下面两个向量，初始正好是“她” [1, 0] 对“妹妹” [4, 0]，点积得 4。</p>
+<p>还记得高中向量公式的话，<span class="mi">a·b＝|a||b|cosθ</span>，<span class="mi">θ</span> 是两支箭头的夹角。夹角越小、向量越长，点积就越大。这一篇为了先单独看方向，候选的长度特意取得一样；长度带来的影响，先记着，后面再处理。</p>
 <div id="dotLab"></div>
 </div>
 </details>
