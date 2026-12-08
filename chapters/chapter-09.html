@@ -97,6 +97,14 @@
 <p>取回结果再逐格加回本轮输入 X；第 20 行“妹妹”查回的向量，就加在 X 第 20 行原来的数上。</p>
 </div>
 </details>
+<p>第 8 篇还留过一笔：把查询者自己也放进候选时，两条路线要重新比。让“借给”这一行去查妹妹、自己、小明三个候选（沿用那一篇的两格坐标）：</p>
+<div class="table-scroll"><table>
+<thead><tr><th>生成 K 的办法</th><th>妹妹</th><th>借给（自己）</th><th>小明</th><th>谁第一</th></tr></thead>
+<tbody>
+<tr><td>统一转 90°：[a,b]→[b,−a]</td><td>1</td><td>0</td><td>−1</td><td>妹妹</td></tr>
+<tr><td>只改第二格：[a,b−a]</td><td>0</td><td>1</td><td>−1</td><td>自己</td></tr>
+</tbody></table></div>
+<p>原来只比另外两处时，两条路都够用；多了“自己”这个候选，第一名就不一样了。分母和取回的数也会跟着候选一起变。</p>
 <div class="formula">
             各查询取回的向量表 = softmax(<span class="mi">QK<sup>T</sup></span>)<span class="mi">V</span>
 </div>

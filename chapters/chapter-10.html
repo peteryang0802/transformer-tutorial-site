@@ -51,9 +51,16 @@
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 81 个候选，谁能五道全过</h2>
+<h2>3. 81 张矩阵，谁能过五道两两比较？</h2>
 <p>先规定每个系数只试 -1、0、1。四个旋钮，每个旋钮有三种拧法，合起来 <span class="mi">3<sup>4</sup></span>＝81 个候选。原样通过、90° 转法都在里面。</p>
 <p>逐一用候选矩阵算 <span class="mi">K</span>，再数五道题能过几道。</p>
+<div class="table-scroll"><table>
+<thead><tr><th>这一轮的题组</th><th>候选矩阵</th><th>全过数量</th></tr></thead>
+<tbody>
+<tr><td>五道两两比较（第 6 篇两道＋第 8 篇三道，只比指定的两处）</td><td>81</td><td>1 张：[[1,−1],[0,1]]</td></tr>
+<tr><td>补回小明等完整候选，要求正确项严格最高</td><td>81</td><td>0 张；系数扩到 ±3（2401 个）才找到 7 组</td></tr>
+</tbody></table></div>
+<p class="tip-text">两个结果都成立，区别在考题有没有把竞争者放全。这一篇最值得带走的一步，是筛选前先检查考场里有没有漏掉候选。</p>
 <p>先看看第 8 篇只改第二格的办法。把第一格照旧、第二格改成 <span class="mi">b−a</span>，旧的两道题也能过。试试 81 张表，在这档整数里还有别的解吗？</p>
 <div class="demo-card" data-chapter="10" data-station="2" id="candidateFilterDemo"></div>
 <details class="collapse math-card"><summary>完成筛选后看结果</summary><div class="collapse-content"><p>这档整数里，五道小题只找到一张表，就是 <span class="mi">[[1,−1],[0,1]]</span>。</p>

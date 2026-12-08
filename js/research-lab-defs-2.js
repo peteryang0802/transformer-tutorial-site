@@ -523,7 +523,7 @@
       { key: 'b', label: 'b：蓝封面（0/1）', options: [0, 1], value: 1 }
     ],
     presets: [{ label: '00：有 ReLU', set: { a: 0, b: 0 }, abl: { noReLU: false } }, { label: '00：拆掉 ReLU', set: { a: 0, b: 0 }, abl: { noReLU: true } }],
-    ablations: [{ key: 'noReLU', label: '拆掉 ReLU', help: '负数不再归零；多层线性乘加叠起来仍只是一条直线。' }],
+    ablations: [{ key: 'noReLU', label: '拆掉 ReLU', help: '负数不再归零；中间没有 ReLU 时，几次固定的乘加合起来仍是一次乘加。' }],
     compute: function (s) {
       var rows = [[0, 0], [0, 1], [1, 0], [1, 1]].map(function (ab) {
         var raw = ab[0] + ab[1] - 1;
