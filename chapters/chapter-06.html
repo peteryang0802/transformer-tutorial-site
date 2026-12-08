@@ -24,15 +24,15 @@
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给当前词一组用来提问的数，试着用它给候选资料打匹配分。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 电脑怎样给候选打分？</h2>
-<p>比例解决的是“各取多少”。可读“她”想知道她指谁，读“蓝色”想知道什么东西是蓝的，要找的线索并不一样；只看距离的配比，顾不过来。</p>
-<p>借鉴我们人读句子：</p>
+<h2>1. 电脑怎么知道该多看哪个词</h2>
+<p>我们把“权重”理解为“重要性”的话，那么我们现在的问题，是如何让电脑来决定一个句子中其他Token对于某个Token的重要性呢？</p>
+<p>我们先思考一下，我们在读一个句子时，我们是如何理解“其他Token对于某个Token”的重要性的呢？</p>
 <ul class="bullet-list">
 <li>读“她”，心里冒出“她指谁”，回头找人物。</li>
 <li>读“蓝色”，问题换成“什么东西是蓝的”，去关联“封面”。</li>
 </ul>
 <p>问题不一样，要找的线索就不一样。所以不能只看手上有什么素材，还得带上“我现在要找什么”。</p>
-<p>还有更难分的：就算都在找人，“她”换成“他”，要找的具体人也会整个翻转。上一篇这道对照已经算过，座位和距离都没动，两次都是小明 16%、妹妹 84%，排名也一模一样。距离分不出这一翻转；要让排名跟着问题走，就得把“他”或“她”自己的内容也放进打分。</p>
+<p>就像开头那道“她”换成“他”：座位、距离都没动，距离给的排名也没动，可这一问要找的人已经从妹妹变成小明。距离不知道当前词在找谁；要让排名跟着问题走，就得把“他”或“她”自己的内容放进打分。</p>
 <p>找人物时，可以只看候选的第一格。找颜色时，改看第二格。如果两条线索都想看，就让每格乘上这次想参考的份量，再把两项加成一个分数。这里调的是同一候选的两格。不同候选各取多少，留到下一篇再算。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">如果把座位号也乘进去</span> 看看大行号怎样盖过内容分</summary>
@@ -45,33 +45,17 @@
 </div>
 </details>
 <p>人为约定两格的意思：第一格记人物线索，这根轴还能分正负方向（正向先放妹妹，负向留给小明，回到开头原题时会用上）；第二格记物品颜色。</p>
-<p>处理“她”时只想看人物这一格，我们手写 <span class="mi">[1,0]</span>，第一格乘 1、第二格乘 0。这组用来提问的数叫<strong>查询向量</strong>，记作 <span class="mi">Q</span>。这里的 1、0 是在挑候选的哪一格来看，不是候选之间的取用比例；妹妹、封面最后各占多少，要等分数换成权重（第 7 篇）。这一篇先看有了 Q 怎么算分，Q 怎样从当前词自己的向量算出来，留到后面。先算“她”找正向人物的第一笔：</p>
-<div class="formula">[1,0]·[4,0]＝1×4＋0×0＝4</div>
-<div class="formula">[1,0]·[0,4]＝1×0＋0×4＝0</div>
-<details class="collapse math-card">
-<summary><span class="math-tag">完整四组对照</span> 换一个问题，分数怎样跟着换？</summary>
-<div class="collapse-content">
-<div class="table-scroll">
-<table>
-<thead><tr><th>当前问题</th><th>Q</th><th>候选</th><th>资料向量</th><th>对应相乘再相加</th></tr></thead>
-<tbody>
-<tr><td>她</td><td>[1,0]</td><td>妹妹</td><td>[4,0]</td><td>1×4＋0×0＝4</td></tr>
-<tr><td>她</td><td>[1,0]</td><td>封面</td><td>[0,4]</td><td>1×0＋0×4＝0</td></tr>
-<tr><td>蓝色</td><td>[0,1]</td><td>妹妹</td><td>[4,0]</td><td>0×4＋1×0＝0</td></tr>
-<tr><td>蓝色</td><td>[0,1]</td><td>封面</td><td>[0,4]</td><td>0×0＋1×4＝4</td></tr>
-</tbody>
-</table>
-</div>
-<p>这些坐标是手工放好的。换查询，同一批候选的排序会变。</p>
-</div>
-</details>
+<p>处理“她”时只想看人物这一格，我们手写 <span class="mi">[1,0]</span>，第一格乘 1、第二格乘 0。这组用来提问的数叫<strong>查询向量</strong>，记作 <span class="mi">Q</span>。这里的 1、0 是在挑候选的哪一格来看，不是候选之间的取用比例；妹妹、封面最后各占多少，要等分数换成权重（第 7 篇）。这一篇先看有了 Q 以后，怎样一个候选一个候选地算分；Q 怎样从当前词自己的向量算出来，留到后面。</p>
+
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 先单独演示“她”的检索</h2>
-<p>继续用刚才的手工数：“她” [1, 0]，“妹妹” [4, 0]，“封面” [0, 4]。这组数与第 2、3 篇的起始向量各用一套。</p>
-<p>拿“她”的 [1, 0] 发起检索。这一组用来查询比对的向量，叫<strong>查询向量</strong>（Query，简称 <span class="mi">Q</span>），就对应心里那个问题。</p>
-<p><span class="mi">Q</span> 跟每一份候选资料一一比对，算出一个匹配分。</p>
+<h2>2. 一份 Q，把每个候选都算一遍</h2>
+<p>就用刚才这组数：<span class="mi">Q</span> 是“她”的 [1,0]，候选是妹妹 [4,0]、封面 [0,4]。这组数和第 2、3 篇的起始向量各用一套。</p>
+<p>现在拿这一份 <span class="mi">Q</span>，跟每个候选各算一次。</p>
+<div class="formula">[1,0]·[4,0]＝1×4＋0×0＝4</div>
+<div class="formula">[1,0]·[0,4]＝1×0＋0×4＝0</div>
+<p>两个候选算完，得到一行分数：妹妹 4 分、封面 0 分，按这个顺序写成 <span class="mi">[4,0]</span>。</p>
 <p>这个分可以理解成这次检索的合拍程度：</p>
 <ul class="bullet-list">
 <li>同一次查询里，分数越高，后面越多参考这个位置。</li>
@@ -112,24 +96,32 @@
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 回到“她”，再换成“蓝色”</h2>
-<p>“她”的 <span class="mi">Q</span> 是 [1, 0]：</p>
-<ul class="bullet-list">
-<li>跟“妹妹” [4, 0] 点积，得 4。</li>
-<li>跟“封面” [0, 4] 点积，得 0。</li>
-</ul>
-<p>“她”和“封面”在图上垂直，所以点积为 0。下一篇才把分数换成比例，0 分到时也可能取回一点内容。</p>
+<h2>4. 候选没动，换 Q 看谁排第一</h2>
+<p>先不换候选。“她”这一问，上一节已经算出妹妹 4 分、封面 0 分；[1,0] 和 [0,4] 垂直，所以封面是 0 分。0 分不等于下一篇的 0%，到时仍可能取回一点内容。</p>
 <figure class="tutorial-figure">
 <img alt="坐标系里她的Q[1,0]、妹妹[4,0]、封面[0,4]三支箭头，她和妹妹夹角0度、和封面90度" class="zoomable" height="611" loading="lazy" src="../assets/images/img-18.webp" width="1100"/>
 <figcaption>三支箭头分别朝右、朝右、朝上，夹角一眼能看出合拍程度。</figcaption>
 </figure>
-<p>再把 <span class="mi">Q</span> 换成“蓝色” [0, 1]，两份候选资料不变：</p>
-<ul class="bullet-list">
-<li>跟“妹妹”得 0。</li>
-<li>跟“封面”得 4。</li>
-</ul>
-<p>候选一样，最高分随查询从“妹妹”换成“封面”。</p>
+<p>候选还是妹妹 [4,0]、封面 [0,4]，一个数都没动；把 <span class="mi">Q</span> 换成“蓝色” [0,1]，妹妹得 0 分、封面得 4 分，最高分从妹妹换成封面。</p>
 <p>这套办法暂且叫<strong>Q 点积匹配法</strong>。</p>
+<details class="collapse math-card">
+<summary><span class="math-tag">回看每一笔怎么乘</span> 她和蓝色的四行</summary>
+<div class="collapse-content">
+<p>上面的结果都来自对应格相乘，四笔完整写在这儿；想自己核对再展开。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>当前问题</th><th>Q</th><th>候选</th><th>资料向量</th><th>对应相乘再相加</th></tr></thead>
+<tbody>
+<tr><td>她</td><td>[1,0]</td><td>妹妹</td><td>[4,0]</td><td>1×4＋0×0＝4</td></tr>
+<tr><td>她</td><td>[1,0]</td><td>封面</td><td>[0,4]</td><td>1×0＋0×4＝0</td></tr>
+<tr><td>蓝色</td><td>[0,1]</td><td>妹妹</td><td>[4,0]</td><td>0×4＋1×0＝0</td></tr>
+<tr><td>蓝色</td><td>[0,1]</td><td>封面</td><td>[0,4]</td><td>0×0＋1×4＝4</td></tr>
+</tbody>
+</table>
+</div>
+<p>这些坐标是手工放好的。换查询，同一批候选的排序会变。</p>
+</div>
+</details>
 <div class="guess-card">
 <p class="guess-label">回到开头那道原题：他找小明，她找妹妹</p>
 <p>前面“妹妹 <span class="mi">[4,0]</span>、封面 <span class="mi">[0,4]</span>、她 <span class="mi">[1,0]</span>、蓝色 <span class="mi">[0,1]</span>”这组数不变。人物这根轴还能往负方向用：把小明放在另一头 <span class="mi">[-4,0]</span>，查询“他”用 <span class="mi">[-1,0]</span>。</p>
