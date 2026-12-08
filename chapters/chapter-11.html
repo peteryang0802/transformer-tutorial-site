@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 11 篇　分数差太多，怎么稳住：缩放</h1>
+<figure class="tutorial-figure">
+<img alt="第 11 篇封面：第 11 篇　分数差太多，怎么稳住：缩放" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch11-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>上一篇筛矩阵时，只检查谁的分高。这一篇看分差有多大，以及向量多几格为什么会改变分差。</p>
@@ -33,6 +36,8 @@
 <p>把上一篇的 <span class="mi">W<sub>K</sub></span> 整体乘 10，再算 <span class="mi">K</span>。</p>
 <p>“借给”仍排第一，领先却从 1 分变成 10 分。交给 softmax 后，“妹妹”的比例从约 27% 降到约 0.005%。只多加几格，分差也会变大吗？</p>
 <div class="demo-card" data-chapter="11" data-station="0" id="scale10Demo"></div>
+<p>还记得宝宝照片吗？把取回的两份资料想成眼睛和脸颊的颜色数字：眼睛占 99%、脸颊占 1%，混进来的肤色只有一点；要是 51% 对 49%，将近一半是脸颊的颜色，合出来的结果可能被带偏。两回都是“眼睛取更多”，取回的数却差很多。</p>
+<p>不过分数拉开、配比走向极端，本身不一定是错：线索真集中在一处时，多取一些是合理的。这一篇要分清的是，哪些变化来自分数本身，哪些只是格数变多带来的额外波动。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -96,6 +101,29 @@
 <div class="demo-card" data-chapter="11" data-station="2" id="spreadScaleDemo"></div>
 <p>下面逐步点亮流程图，看每一步把什么交给下一步。</p>
 <div class="demo-card" data-chapter="11" data-station="2" id="fourStepsDemo"></div>
+<details class="collapse">
+<summary><span class="math-tag">矩阵清单</span>到这一步：七张数据表、三张系数表</summary>
+<div class="collapse-content">
+<div class="table-scroll"><table>
+<thead><tr><th>矩阵</th><th>里面放什么</th><th>本例大小</th></tr></thead>
+<tbody>
+<tr><td>输入 X</td><td>各位置交给这轮计算的向量；第 20 行放“妹妹”的输入。</td><td>31×2</td></tr>
+<tr><td>Q</td><td>各位置拿去查询的行。</td><td>31×2</td></tr>
+<tr><td>K</td><td>由 X 按 W<sub>K</sub> 算出、供别人匹配的键。</td><td>31×2</td></tr>
+<tr><td>V</td><td>供别人按比例取用的值。</td><td>31×2</td></tr>
+<tr><td>匹配分数表</td><td>一行代表谁查、一列代表查哪一处；缩放前后大小不变。</td><td>31×31</td></tr>
+<tr><td>取用比例表</td><td>每次查询给各处分到的比例，每行合计为 1。</td><td>31×31</td></tr>
+<tr><td>结果 Z</td><td>每个位置按自己的配比把各处 V 合成的结果。</td><td>31×2</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>系数矩阵</th><th>管什么</th><th>大小</th></tr></thead>
+<tbody>
+<tr><td>W<sub>Q</sub></td><td>怎样从 X 算 Q。</td><td>2×2</td></tr>
+<tr><td>W<sub>K</sub></td><td>怎样从 X 算 K。</td><td>2×2</td></tr>
+<tr><td>W<sub>V</sub></td><td>怎样从 X 算 V。</td><td>2×2</td></tr>
+</tbody></table></div>
+<p>W 里放的是计算规矩中的系数；其他表放的是输入或按规矩算出的数。第 20 行“妹妹”：X 第 20 行是她的输入，V 第 20 行供别人取用，Z 第 20 行是她查完 31 处后的结果。</p>
+</div></details>
 <div id="soft-3"></div>
 </section>
 <aside class="transfer-card">
@@ -105,7 +133,8 @@
   <a class="run-btn" href="../why-high-dimensional.html#random-directions">看具体数值</a>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>点积之后、算比例之前，加一步缩放。在每格独立且尺度相近的例子里，除以匹配格数的平方根能压住分差随宽度扩大而增加的起伏。</p><p>下一篇试着并排做两次查询，看看能不能同时收回两类资料。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>点积之后、算比例之前，加一步缩放。在每格独立且尺度相近的例子里，除以匹配格数的平方根能压住分差随宽度扩大而增加的起伏。</p><p>下一篇试着并排做两次查询，看看能不能同时收回两类资料。</p><p>再看原句里的“书”：查谁买的，想多取“妈妈”；查封面什么颜色，又想多取“蓝色”。一次查询只有一套比例，给“妈妈”九成，“蓝色”和别处就只能分剩下一成，没法同时留下一份偏重“妈妈”、一份偏重“蓝色”的结果。下一篇并排做两次查询，各收一类资料。</p>
+</div><nav class="nav-bar">
 <a href="chapter-10.html">← 第 10 篇</a>
 <a href="chapter-12.html">第 12 篇 →</a>
 </nav>

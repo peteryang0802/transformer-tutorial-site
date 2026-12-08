@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 17 篇　回答时回查原句：交叉注意力</h1>
+<figure class="tutorial-figure">
+<img alt="第 17 篇封面：第 17 篇　回答时回查原句：交叉注意力" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch17-cover.webp" width="1600"/>
+</figure>
 <!-- 前情回顾 -->
 <div class="recap-card">
 <p class="recap-label">前情回顾</p>
@@ -71,7 +74,7 @@
 <li>用 softmax 算比例。</li>
 <li>按比例把各行的 <span class="mi">V</span> 取回来。</li>
 </ul>
-<p>从一份文字发问、到另一份文字里找资料，叫<strong>交叉注意力</strong>。</p>
+<p>从一份文字发问、到另一份文字里找资料，叫<strong>交叉注意力</strong>。</p><p>原句有 31 个位置，全都可以查；回答这边只有〈起〉、书、借给、了四行，各自查完、各自加回，交回回答的仍是四行，不会变成 31 行。</p>
 <p>这一层先做带掩码的自注意力、加回、归一化，再从得到的回答表示算 <span class="mi">Q</span>。回查、加回并归一化后，再进本层的 FFN。回答堆成多层时，每层都用自己的矩阵从同一份 <span class="mi">memory</span> 算 <span class="mi">K</span> 和 <span class="mi">V</span>。</p>
 <details class="collapse math-card" id="order-without-extra-slot">
 <summary><span class="math-tag">接回第 4 篇</span>不把行号写进向量，还能分清换序吗？</summary>
@@ -287,7 +290,8 @@
 })();
 </script>
 </details>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：交叉注意力，回答能根据原句变化取回不同结果。</p><p>下一篇接着看：给候选词打分并选出下一个词。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：交叉注意力，回答能根据原句变化取回不同结果。</p><p>下一篇接着看：给候选词打分并选出下一个词。</p><p>“了”走完解码器，手里有了四个数。可词表里“妹妹”“小明”各有自己的编号，还得用这四个数给词表里的候选挨个打分，才挑得出下一个词。最后一篇就来做这一步，并回头看看我们搭出的整套东西。</p>
+</div><nav class="nav-bar">
 <a href="chapter-16.html">← 第 16 篇</a>
 <a href="chapter-18.html">第 18 篇 →</a>
 </nav>

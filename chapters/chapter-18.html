@@ -16,6 +16,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 18 篇　给词表打分，选出下一个词</h1>
+<figure class="tutorial-figure">
+<img alt="第 18 篇封面：第 18 篇　给词表打分，选出下一个词" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch18-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>编码器已经把原句整理成资料。回答写到〈起〉｜书｜借给｜了，“了”查完资料，交出四个数。现在用这四个数给下一个词打分。</p>
@@ -53,7 +56,7 @@
 <li>同一个数给“买”贡献约 0.713。</li>
 <li>给“妹妹”只贡献约 0.073。</li>
 </ul>
-<p>在 27 个可选词里挑最高分，叫<strong>贪心选词</strong>。softmax 保持排名，用分数或概率选，首选相同。</p>
+<p>在 27 个可选词里挑最高分，叫<strong>贪心选词</strong>。softmax 保持排名，用分数或概率选，首选相同。</p><p>其余候选里，“把”约 0.762 分，排第二。原句里的“了”排第 16 行，走编码器；回答末尾的“了”算上〈起〉排第 4 行，走解码器，回头查的是编码器交出的整份原句资料，最后由回答第 4 行交出这四个数。</p>
 <figure class="tutorial-figure">
 <img alt="回答末尾的「了」算上〈起〉排第4，走解码器回头查编码器交来的资料" class="zoomable" height="733" loading="lazy" src="../assets/images/img-88.webp" width="1100"/>
 <figcaption>选一个，再接着往下。</figcaption>
@@ -116,7 +119,16 @@
 <li>原句 A：接人名、接句号。</li>
 <li>原句 B（人物对调）：接人名、接句号。</li>
 </ul>
-<p>先只调输出表里的“妹妹”“小明”“。”三列。我们人为定一个便于反解的目标：每道题的正确词给 2 分，另外两项给 0 分。程序把分数对不上目标的差各自平方、相加，再找总误差最小的系数。这叫<strong>最小二乘</strong>。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>原句里谁借给谁</th><th>给电脑的开头</th><th>该接什么</th></tr></thead>
+<tbody>
+<tr><td>小明借给妹妹</td><td>书｜借给｜了</td><td>妹妹</td></tr>
+<tr><td>小明借给妹妹</td><td>书｜借给｜了｜妹妹</td><td>。</td></tr>
+<tr><td>妹妹借给小明</td><td>书｜借给｜了</td><td>小明</td></tr>
+<tr><td>妹妹借给小明</td><td>书｜借给｜了｜小明</td><td>。</td></tr>
+</tbody></table>
+</div><p>先只调输出表里的“妹妹”“小明”“。”三列。我们人为定一个便于反解的目标：每道题的正确词给 2 分，另外两项给 0 分。程序把分数对不上目标的差各自平方、相加，再找总误差最小的系数。这叫<strong>最小二乘</strong>。</p>
 <p>同一张表现在能从“书借给了”接完两句。它只校准了这四道题，换个前缀还要另测。</p>
 <details class="collapse math-card">
 <summary>选读 · 四道题能把系数定死吗？</summary>

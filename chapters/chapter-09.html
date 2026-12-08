@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 9 篇　比例该乘在哪组数上：Value</h1>
+<figure class="tutorial-figure">
+<img alt="第 9 篇封面：第 9 篇　比例该乘在哪组数上：Value" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch09-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>前面把长句排成数字。上一篇把查找两头分开：谁来查，就用谁的 <span class="mi">Q</span> 跟对方的 <span class="mi">K</span> 算分，再照第 7 篇的办法换成比例。</p>
@@ -44,6 +47,16 @@
 </ul>
 <p>这就是“小明”取回的向量。</p>
 <p>刚才的手算沿用第 8 篇：<span class="mi">K</span> 从内容转 90° 得到，<span class="mi">Q</span> 和 <span class="mi">V</span> 直接取内容。下面仍拿刚才的“借给”看分工。Q 和 V 现在可以共用同一份内容。</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>矩阵</th><th>每一行拿来做什么</th><th>这一章怎么算</th></tr></thead>
+<tbody>
+<tr><td><span class="mi">Q</span></td><td>轮到这个位置去查，就拿这一行跟各处的 K 点积。</td><td>直接用 X 里对应的那一行。</td></tr>
+<tr><td><span class="mi">K</span></td><td>别人来查这个位置，就拿这一行跟对方的 Q 算匹配分。</td><td>把 X 里对应的 <span class="mi">[a,b]</span> 变成 <span class="mi">[b,−a]</span>。</td></tr>
+<tr><td><span class="mi">V</span></td><td>这个位置分到多少比例，就用比例乘这一行，再和别处的数加起来。</td><td>直接用 X 里对应的那一行。</td></tr>
+</tbody>
+</table>
+</div>
 <div class="demo-card" data-chapter="09" data-station="1" id="qkvDemo"></div>
 <figure class="tutorial-figure">
 <img alt="宝宝照片理解QKV分工：Q像要查什么、K像去哪找、V像找到后能用的资料" class="zoomable" height="550" loading="lazy" src="../assets/images/img-29.webp" width="1100"/>
@@ -66,6 +79,24 @@
 <p>沿用第 4 篇的接法，把取回的两格加回原行的内容。座位号不参与这次加法，仍留在表上。以后向量变宽，先把两边的格数对齐，再逐格相加。</p>
 <p>手里的句子齐了，每行可以同时算 <span class="mi">Q、K、V</span>。等键和值算齐，各处也能并行查询。31 个位置两两打分，一共算 <span class="mi">31×31</span> 个分，句子越长，分数表越大。</p>
 <p>逐词接龙时，这种并行适用于已经写出的词。新词要等上一步选出来，才能接着算。</p>
+<details class="collapse">
+<summary><span class="math-tag">矩阵清单</span>到这一步一共有哪几张表</summary>
+<div class="collapse-content">
+<div class="table-scroll">
+<table>
+<thead><tr><th>矩阵</th><th>每一行拿来做什么</th><th>规模</th></tr></thead>
+<tbody>
+<tr><td>输入矩阵 X</td><td>各位置交给这轮计算的向量；第 20 行放“妹妹”这次的输入。</td><td>31 行、每行 2 格</td></tr>
+<tr><td>查询矩阵 Q</td><td>轮到谁查，就拿谁这一行去跟各处 K 算分；本章直接取 X 原数。</td><td>31 行、每行 2 格</td></tr>
+<tr><td>键矩阵 K</td><td>供别人的 Q 比对打分；本章由 <span class="mi">[a,b]→[b,−a]</span> 得到。</td><td>31 行、每行 2 格</td></tr>
+<tr><td>值矩阵 V</td><td>各位置供别人按比例取用的数；本章直接取 X 原数。</td><td>31 行、每行 2 格</td></tr>
+<tr><td>取回结果</td><td>每个位置把各处 V 按比例合起来；谁查询，结果记在谁那一行。</td><td>31 行、每行 2 格</td></tr>
+</tbody>
+</table>
+</div>
+<p>取回结果再逐格加回本轮输入 X；第 20 行“妹妹”查回的向量，就加在 X 第 20 行原来的数上。</p>
+</div>
+</details>
 <div class="formula">
             各查询取回的向量表 = softmax(<span class="mi">QK<sup>T</sup></span>)<span class="mi">V</span>
 </div>
@@ -98,7 +129,7 @@
   </details>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：<span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 分工和一版自注意力流程。</p><p>第 8 篇的转法过了三道题。拿回第 6 篇，它还能帮“她”找对人吗？第 10 篇试着用矩阵投影改这条规则。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：<span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 分工和一版自注意力流程。</p><p>第 8 篇的转法过了三道题。可拿回第 6 篇那道“她”查妹妹、封面的题：原来妹妹 4 分、封面 0 分，把两处拿来打分的向量照这次的规矩一转，分数掉了个个儿，变成妹妹 0 分、封面 4 分。新题过了，旧题反而被改错。第 6 篇的两道加第 8 篇的三道，有没有一条办法让五道题一起过？第 10 篇试着用矩阵投影改这条规则。</p></div><nav class="nav-bar">
 <a href="chapter-08.html">← 第 8 篇</a>
 <a href="chapter-10.html">第 10 篇 →</a>
 </nav>

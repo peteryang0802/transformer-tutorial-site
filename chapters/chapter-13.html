@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 13 篇　线索要加回自己：残差连接</h1>
+<figure class="tutorial-figure">
+<img alt="第 13 篇封面：第 13 篇　线索要加回自己：残差连接" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch13-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>第 12 篇让“书”分两路查，合成一份四格补充。现在要把补充写回去，原来四格里有用的数也要继续用。怎么合？</p>
@@ -46,6 +49,18 @@
 <li>第 2 回只把第二格改成 0，输入 [1,0,0,0]。</li>
 </ul>
 <p>假设这两回都算出第二格的增量是 1。直接顶替，两回都留下 1；加回去，两回分别得到 <span class="mi">1＋1＝2</span> 和 <span class="mi">0＋1＝1</span>。这组对照里，原来的差别保留到了加号的输出。</p>
+<details class="collapse">
+<summary><span class="math-tag">上一篇实数</span>用第 12 篇的分数真算一遍，四格长这样</summary>
+<div class="collapse-content">
+<p>两路查“妈妈”和“蓝色”，取回并经 W<sub>O</sub> 组合后，这一轮的增量是 <span class="mi">[0.8884, 1, 1, −0.8884]</span>。注意第 2 格的增量是 1。</p>
+<div class="table-scroll"><table>
+<thead><tr><th>哪一回</th><th>给“书”的输入</th><th>直接顶替</th><th>加回原输入</th></tr></thead>
+<tbody>
+<tr><td>第一回原样</td><td>[1,1,0,0]</td><td>[0.8884,1,1,−0.8884]</td><td>[1.8884,2,1,−0.8884]</td></tr>
+<tr><td>第二回只改第二格</td><td>[1,0,0,0]</td><td>[0.8884,1,1,−0.8884]</td><td>[1.8884,1,1,−0.8884]</td></tr>
+</tbody></table></div>
+<p>只看第二格：直接顶替两回都交出 1，原来 1 和 0 的差别没了；加回去分别是 1＋1＝2、0＋1＝1，差异留着。</p>
+</div></details>
 <div class="demo-card" data-chapter="13" data-station="1" id="residualAddDemo"></div>
 <div id="soft-2"></div>
 </section>
@@ -85,7 +100,8 @@
 <div id="soft-3"></div>
 </section>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>残差把本轮算出的改动加回原行。下一篇另给“书”的一行放入两条明确的是非线索，试试怎样用它们回答两个问题。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>残差把本轮算出的改动加回原行。下一篇另给“书”的一行放入两条明确的是非线索，试试怎样用它们回答两个问题。</p><p>有时候还想把两条线索合起来用。“妈妈买的蓝封面书”，只对上“妈妈买的”不够，只对上“蓝色封面”也不够，两条都对上才算找着。让每条线索各乘一个固定的数、再加起来，能办到吗？下一篇试这件事。</p>
+</div><nav class="nav-bar">
 <a href="chapter-12.html">← 第 12 篇</a>
 <a href="chapter-14.html">第 14 篇 →</a>
 </nav>

@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 15 篇　把尺度理一理：层归一化</h1>
+<figure class="tutorial-figure">
+<img alt="第 15 篇封面：第 15 篇　把尺度理一理：层归一化" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch15-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>注意力和 FFN 都会把新数字加回原行。等下一轮用这些行重算 <span class="mi">Q</span>、<span class="mi">K</span> 时，数的尺度也会影响取用比例。</p>
@@ -98,7 +101,14 @@
 <img alt="这层算完把更新后的31行一起交下去，下一层拿这批数重算" class="zoomable" height="398" loading="lazy" src="../assets/images/img-75.webp" width="1100"/>
 <figcaption>算完一层，往下传。</figcaption>
 </figure>
-<div id="soft-4"></div>
+<p>比如“妹妹”刚把住址算进自己这一行，“她”这一轮查到的还是更新前的妹妹；等这一层 31 行一起算完、下一层拿新表重算 Q、K、V，“她”才有机会用上这份新住址。</p>
+<ul class="bullet-list">
+<li>注意力管<strong>取</strong>：到整句找线索，按比例取回。</li>
+<li>FFN 管<strong>造</strong>：在同一行里重新组合，造出新线索。</li>
+<li>残差管<strong>留</strong>：加工前的原行直接参加相加。</li>
+<li>层归一化管<strong>稳</strong>：每次加回后理一理尺度，再往下交。</li>
+</ul>
+<p>“书”进来在第 14 行，走完一层还在第 14 行；买书人在“妈妈”那里、封面颜色在“蓝色”那里，这些原本散在别处的线索，已经汇到“书”这一行。</p><div id="soft-4"></div>
 </section>
 <div id="researchLabMount"></div>
 <aside class="route-card">

@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 12 篇　分两路查，再拼起来：多头</h1>
+<figure class="tutorial-figure">
+<img alt="第 12 篇封面：第 12 篇　分两路查，再拼起来：多头" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch12-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>第 11 篇算出一套取用比例，再按比例把邻居的 <span class="mi">V</span> 混成一份结果。</p>
@@ -239,6 +242,21 @@
 <p>只查一次，两个候选的比例加起来等于 1。只要两份资料固定，改变比例就像在两个端点之间滑动。再乘一张固定的输出矩阵，结果仍在同一条直线上。表里的三个结果拐了个直角，一条直线到不了三处。两次查询可以分别取到这些比例，顺次算或并排算都行。</p>
 </div>
 </details>
+<details class="collapse">
+<summary><span class="math-tag">矩阵清单</span>四格输入、两个头：每张表几行几列</summary>
+<div class="collapse-content">
+<div class="table-scroll"><table>
+<thead><tr><th>矩阵或表</th><th>放什么</th><th>大小</th></tr></thead>
+<tbody>
+<tr><td>E / P / X</td><td>起始向量、位置向量、本轮输入；本章起每行四格。</td><td>E 27×4；P、X 31×4</td></tr>
+<tr><td>每个头的 Q、K、V</td><td>四格输入经 W<sub>Q</sub>/W<sub>K</sub>/W<sub>V</sub> 投成两格。</td><td>各 31×2；系数各 4×2，每头一套</td></tr>
+<tr><td>匹配分数表、比例表</td><td>行是查询位置、列是被查位置；每头一张。</td><td>31×31</td></tr>
+<tr><td>Z⁽¹⁾、Z⁽²⁾</td><td>两个头各自查回的结果。</td><td>各 31×2</td></tr>
+<tr><td>Concat(Z⁽¹⁾,Z⁽²⁾)</td><td>同一行两头结果前后拼接，数字不改。</td><td>31×4</td></tr>
+<tr><td>W<sub>O</sub> 与组合结果 Z</td><td>W<sub>O</sub> 把拼好的四格重新组合；Z 交给下一步。</td><td>W<sub>O</sub> 4×4；Z 31×4</td></tr>
+</tbody></table></div>
+<p>位置变多只增加行数：40 个位置时，Q/K/V、Z 是 40 行，分数和比例表是 40×40；只要宽度不变，W 的大小不变，也不必为新位置另配系数。</p>
+</div></details>
 <div id="soft-4"></div>
 </section>
 <aside class="math-boundary violet">
@@ -254,7 +272,8 @@
   <details><summary>思考方向</summary><p>注意力矩阵能直接显示权重分布；V 投影能解释“即使权重相同，取回的坐标也可能被换过”。只存最终输出，最容易把两条路径压成同一个数字。</p></details>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：两头的独立结果、拼接结果，以及 <span class="mi">W<sub>O</sub></span> 组合后的四格向量。</p><p>下一篇用“书”的向量接着算，把这四格新数加回原来那一行。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：两头的独立结果、拼接结果，以及 <span class="mi">W<sub>O</sub></span> 组合后的四格向量。</p><p>下一篇用“书”的向量接着算，把这四格新数加回原来那一行。</p><p>第 4 篇给“故事”定过规矩：查回的邻居平均 [3,0] 不直接替换原行，而是加在它自己的 [1,1] 上，得到 [4,1]。这一轮“书”也一样，自带信息和刚捞回的线索是两份东西。再往后面的层走，要是这一圈没找到值得新增的线索，难道还要把整组向量重算一遍、整体替换？下一篇试另一条路：这一层只算“要增加、调整多少”，原本的数单独留一条通道直接往后送。</p>
+</div><nav class="nav-bar">
 <a href="chapter-11.html">← 第 11 篇</a>
 <a href="chapter-13.html">第 13 篇 →</a>
 </nav>

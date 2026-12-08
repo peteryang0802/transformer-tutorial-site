@@ -15,6 +15,9 @@
 <a href="../index.html">← 返回目录</a>
 </nav>
 <h1 class="chapter-title">第 8 篇　分开“我查”和“被查”：Key</h1>
+<figure class="tutorial-figure">
+<img alt="第 8 篇封面：分开我去查和别人来查我，引入 Key" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch08-cover.webp" width="1600"/>
+</figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>第 7 篇把分数换成取用比例。名次还是由原分数决定。现在让“小明”“借给”“妹妹”轮流来查，同一套打分还能过关吗？</p>
@@ -23,6 +26,22 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 三道题，分别想找什么</h2>
+<details class="collapse">
+<summary><span class="math-tag">先回顾</span>句子表 X 是怎么来的：E/P/X 三张表</summary>
+<div class="collapse-content">
+<div class="table-scroll">
+<table>
+<thead><tr><th>矩阵</th><th>里面放什么</th><th>有多少行</th></tr></thead>
+<tbody>
+<tr><td>起始向量表 E</td><td>每个 Token 的起始向量；两处“故事”从这里取同一组数。</td><td>27 行，每个不同 Token 一行</td></tr>
+<tr><td>位置表 P</td><td>每个位置自己的向量；谁站在第 20 处，就用第 20 行的数。</td><td>31 行，每个位置一行</td></tr>
+<tr><td>句子表 X</td><td>各位置参加这轮计算的向量；最初由 E 的起点加 P 的位置向量得到。</td><td>31 行，每个位置一行</td></tr>
+</tbody>
+</table>
+</div>
+<p>这一轮的打分、取比例和更新，改的都是 X；E 和 P 照旧。</p>
+</div>
+</details>
 <p>从“小明把书借给妹妹”取这三个位置。假定整句已经写好，每个位置轮流问一次：</p>
 <ul class="bullet-list">
 <li>小明做了什么？</li>
@@ -66,6 +85,7 @@
 <li>妹妹的 <span class="mi">Q</span> 是 [-1,-1]，两边都 -1，打平，没过。</li>
 </ul>
 <p>三道题，只过了一道。</p>
+<p>这一轮只比谁的分高：softmax 不改变分数的大小顺序，点积算完直接比就行，不用再把比例算一遍。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -91,6 +111,7 @@
 <p>“别人来查我”时，从同一个输入另算一组数，专门拿来跟对方的 <span class="mi">Q</span> 比。这组数叫<strong>键向量</strong>（Key，记作 <span class="mi">K</span>）。</p>
 <p>“小明”查“借给”，用小明的 <span class="mi">Q</span> 和借给的 <span class="mi">K</span>。反过来“借给”查“小明”，用借给的 <span class="mi">Q</span> 和小明的 <span class="mi">K</span>。</p>
 <p>两次都是点积，可拿去相乘的是两套搭配，分数就有机会不一样了。</p>
+<p>第 7 篇那张宝宝照片也是这个意思：“眼睛是什么颜色”是心里的问题，相当于 Q；真要在照片上认出眼睛，还得靠眼睛的形状和位置，那是供对方比对的线索，相当于 K。一个告诉电脑想找什么，一个帮电脑认出该找的地方。</p>
 <p><span class="mi">K</span> 该怎么算？先拿刚才没过的第二题试。</p>
 <p>图里先让 <span class="mi">K</span> 沿用原数。这时小明得 0 分，妹妹得 −1 分。要让妹妹排前，应该怎样改 <span class="mi">K</span>？</p>
 <figure class="tutorial-figure">
@@ -111,9 +132,24 @@
 <p>两条要求合起来，就得到：</p>
 <div class="formula"><span class="mi">[a,b] → K=[b,-a]</span></div>
 <p>还剩第三题。妹妹的 <span class="mi">Q=[-1,-1]</span>：小明的 <span class="mi">K=[0,-1]</span>，得分是 1；“借给”的 <span class="mi">K=[1,0]</span>，得分是 -1。小明排在前面，第三题也过了。</p>
+<p>三道题用的是同一条转法，结果放在一起：</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>发起查询的位置</th><th>希望排前的位置及匹配值</th><th>另一个位置及匹配值</th><th>检查结果</th></tr></thead>
+<tbody>
+<tr><td>小明 Q=[1,0]</td><td>借给：1</td><td>妹妹：−1</td><td>通过</td></tr>
+<tr><td>借给 Q=[0,1]</td><td>妹妹：1</td><td>小明：−1</td><td>通过</td></tr>
+<tr><td>妹妹 Q=[−1,−1]</td><td>小明：1</td><td>借给：−1</td><td>通过</td></tr>
+</tbody>
+</table>
+</div>
 <p>从图上看，这恰好是顺时针转 90°。两种写法都能过这三题。先用转法往下走。第 9 篇会把查询者自己也加进候选，那时要重算。</p>
 <div class="demo-card" data-chapter="08" data-station="3" id="queryKeyDemo"></div>
-<p>用自己的 <span class="mi">Q</span> 和对方的 <span class="mi">K</span> 点积，叫 <strong>QK 点积匹配法</strong>。换一组题，这个固定转法还管用吗？</p>
+<p>用自己的 <span class="mi">Q</span> 和对方的 <span class="mi">K</span> 点积，叫 <strong>QK 点积匹配法</strong>。</p>
+<p>还是看小明和“借给”这一对。先按同一条规矩备好 K：小明的 K 是 <span class="mi">[0,−1]</span>，借给的 K 是 <span class="mi">[1,0]</span>。</p>
+<div class="formula">小明查借给：[1,0]·[1,0]＝1</div>
+<div class="formula">借给查小明：[0,1]·[0,−1]＝−1</div>
+<p>正着查、反着查，这回是两个不同的数。换一组题，这个固定转法还管用吗？</p>
 <div class="demo-card" data-chapter="08" data-station="3" id="arrowRotateDemo"></div>
 <div id="soft-4"></div>
 </section>
