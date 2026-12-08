@@ -103,6 +103,7 @@
 <!-- 主操作按钮 -->
 <button class="run-btn" id="recallMainBtn">开始回查</button>
 <p class="tip-text" id="statusText">点上面按钮开始。</p>
+<p class="tip-text">三词小例为了手算方便，用同一组两格数既参与打分、又用第二格标记 V，是简化写法。第 8–9 篇的 K、V 分工在完整 31×4 数据和可下载 Python 里是分开的两张表：K 只用来和 Q 算匹配分，V 才按权重被取回。</p>
 <!-- 抽象坐标折叠深究 -->
 <details class="collapse" id="coordCollapse" style="display:none;">
 <summary>展开这三行取回用的 V</summary>
@@ -192,6 +193,12 @@
 <div id="r18-c17-ans-b" style="padding:12px 14px;border-radius:10px;background:#fff7ed;border-left:4px solid #ea580c"></div>
 </div>
 <p id="r18-c17-delta" style="font-size:14px;color:#334155"></p>
+<div class="table-scroll"><table>
+<thead><tr><th>操作</th><th>信息断在哪一步</th><th>回答表现</th></tr></thead>
+<tbody>
+<tr><td>只关位置（保留回查）</td><td>原句内容读到了，但“谁在谁前面”的顺序没被分清</td><td>两句可能相同，仍在取用原句的词和 V</td></tr>
+<tr><td>只断回查</td><td>回答端压根没拿到原句资料</td><td>退回同一个固定起点，和原句排列无关</td></tr>
+</tbody></table></div>
 <details class="collapse">
 <summary>两个系统都分不清原句和对调句，是同一种故障吗？（先自己判断）</summary>
 <div class="collapse-content">

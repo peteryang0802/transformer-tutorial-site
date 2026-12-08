@@ -56,11 +56,20 @@
 <li>同一个数给“买”贡献约 0.713。</li>
 <li>给“妹妹”只贡献约 0.073。</li>
 </ul>
-<p>在 27 个可选词里挑最高分，叫<strong>贪心选词</strong>。softmax 保持排名，用分数或概率选，首选相同。</p><p>其余候选里，“把”约 0.762 分，排第二。原句里的“了”排第 16 行，走编码器；回答末尾的“了”算上〈起〉排第 4 行，走解码器，回头查的是编码器交出的整份原句资料，最后由回答第 4 行交出这四个数。</p>
+<p>在 27 个可选词里挑最高分，叫<strong>贪心选词</strong>。softmax 保持排名，用分数或概率选，首选相同。</p><div class="table-scroll"><table>
+<thead><tr><th>同一组固定随机参数</th><th>第一名</th><th>该人名分数</th><th>结果</th></tr></thead>
+<tbody>
+<tr><td>原句 A：小明借给妹妹</td><td>买 约 0.929</td><td>妹妹 约 0.447</td><td>选错</td></tr>
+<tr><td>对调 B：妹妹借给小明</td><td>买 约 0.930</td><td>小明 约 −0.165</td><td>仍是“买”，两句没被区分</td></tr>
+</tbody></table></div>
+<p>这是校准前的随机表。两句的回答前缀相同、原句又还没真正影响输出打分，首选就不会跟着人物对调。</p><p>其余候选里，“把”约 0.762 分，排第二。原句里的“了”排第 16 行，走编码器；回答末尾的“了”算上〈起〉排第 4 行，走解码器，回头查的是编码器交出的整份原句资料，最后由回答第 4 行交出这四个数。</p>
 <figure class="tutorial-figure">
 <img alt="回答末尾的「了」算上〈起〉排第4，走解码器回头查编码器交来的资料" class="zoomable" height="733" loading="lazy" src="../assets/images/img-88.webp" width="1100"/>
 <figcaption>选一个，再接着往下。</figcaption>
 </figure>
+<h3 id="edit">同一台真实整机：先看它为什么选错，再亲手调分界</h3>
+<p>下面就是本篇的完整生成台，分数和导出的 Python 一致。先保留“妹妹”这一列原来的 −0.048，看它怎么输给“买”；想试系数时自己拖到 −0.36、−0.37 附近，跨过约 −0.367 的分界。直接设成 −0.4 是后面的省事做法，会跳过“差多少”这一步。</p>
+<div id="ch18PlaygroundMount"></div>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
@@ -263,8 +272,8 @@
 </ul>
 <p>我们在平行世界里沿这条路线搭出的各个部件，能在这张图上一一找到对应。</p>
 <p>最后，给出“书借给了”，让电脑接出“妹妹。”。每一步的分数都可以回到生成实验台核算。</p>
-<p class="tip-text">下面用四个候选和预设分数展示接词步骤。要核对上面的实际分数，用完整生成实验台。</p>
-<div class="demo-card" data-chapter="18" data-station="3" id="autoregressiveDemo"></div>
+<!-- 旧的预设四候选动画（2.3/0.9 等示意分）已从阅读线隐藏，统一用下方真实整机；挂载节点保留以免脚本空引用。 -->
+<div class="demo-card" data-chapter="18" data-station="3" id="autoregressiveDemo" hidden style="display:none !important" aria-hidden="true"></div>
 <p>动手接完，再看静态图：同一张表怎么把两句都接完。</p>
 <figure class="tutorial-figure">
 <img alt="调好系数后拿两句不同原句分别测试，都从书借给了起步" class="zoomable" height="612" loading="lazy" src="../assets/images/img-89.webp" width="1100"/>
@@ -303,7 +312,6 @@
 <div id="researchLabMount"></div>
 <p style="margin:18px 0;"><a href="#score-direction">↑ 返回前面的预测和复算表</a></p>
 <p style="margin:18px 0;">想跳出这篇的固定句子和系数，自己写句子、改维度、拆零件？去 <a href="../free-lab.html">自由研究台</a>，代码可改、可在浏览器直接运行。</p>
-<div id="ch18PlaygroundMount"></div>
 <aside class="math-boundary warm">
   <h3>四道题对了，换一句会怎样？</h3>
   <p>四道校准题的残差范数约 <span class="mi">4.4×10<sup>-13</sup></span>。A、B 首步的输入向量只相差约 <span class="mi">0.004804</span>，输出权重和偏置的最大绝对值分别约为 <span class="mi">381.90</span>、<span class="mi">479.66</span>。很小的输入变化可能被大系数放大。</p>
