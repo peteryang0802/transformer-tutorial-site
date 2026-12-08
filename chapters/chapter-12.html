@@ -116,7 +116,14 @@
 </div>
 <p>拼起来的四格记作 [a, b, c, d]。乘完以后，前两格是 0；第 3 格是 a+c，第 4 格是 b+d。</p>
 <div class="formula"><strong>[a, b, c, d] × W<sub>O</sub> = [0, 0, a+c, b+d]</strong></div>
-<p>也可以换个看法。第一头提出改动 [0, 0, a, b]，第二头提出改动 [0, 0, c, d]。先分头算改动，再逐格相加，和先拼接、再乘 W<sub>O</sub> 是同一笔账。</p>
+<p>也可以换个看法。第一头提出改动 [0, 0, a, b]，第二头提出改动 [0, 0, c, d]。先分头算改动，再逐格相加，和先拼接、再乘 W<sub>O</sub> 是同一笔账。</p><div class="table-scroll"><table>
+<thead><tr><th>做法</th><th>头 1 取回</th><th>头 2 取回</th><th>拼接四格</th><th>经本篇 W<sub>O</sub> 的增量</th></tr></thead>
+<tbody>
+<tr><td>A 两头分工</td><td>[0.94,0.06]</td><td>[0.06,0.94]</td><td>[0.94,0.06,0.06,0.94]</td><td>[0,0,1,1]</td></tr>
+<tr><td>B 都看妈妈、同时对调 V</td><td colspan="2">比例反过来、两份 V 也对调</td><td>同 A</td><td>[0,0,1,1]</td></tr>
+<tr><td>C 两头平均</td><td>[0.5,0.5]</td><td>[0.5,0.5]</td><td>[0.5,0.5,0.5,0.5]</td><td>[0,0,1,1]</td></tr>
+</tbody></table></div>
+<p>A、B 的注意力权重不同，但权重和对应 V 一起对调，拼接结果相同；A、C 拼接不同，经过这张只留两个合计的 W<sub>O</sub> 后增量也相同。区别要打开每头的权重和 V、或换输入才看得见。</p>
 <label><input type="checkbox" id="book-second" checked> 接通第二头</label>
 <div aria-live="polite">
 <p>第一头贡献　[0, 0, 0.94, 0.06]<br>第二头贡献　<span id="book-part">[0, 0, 0.06, 0.94]</span><br>这轮改动量　<strong id="book-delta">[0, 0, 1, 1]</strong></p>

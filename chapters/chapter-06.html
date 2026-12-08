@@ -84,7 +84,14 @@
 <div class="collapse-content">
 <p><strong>转置</strong>就是把行和列对调：原来的横行变成竖列，记作 <span class="mi">b<sup>T</sup></span>。两个向量都横着写，也能对应格相乘再相加；只有把这笔点积写成矩阵乘法时，才把第二个转成一列，让尺寸对上：<span class="mi">1×d</span> 乘 <span class="mi">d×1</span>，得到一个数。</p>
 <p><strong>点积</strong>就是对应位置相乘、再把乘积全加起来，最后得到一个数。下面两个向量，初始正好是“她” [1, 0] 对“妹妹” [4, 0]，点积得 4。</p>
-<p>还记得高中向量公式的话，<span class="mi">a·b＝|a||b|cosθ</span>，<span class="mi">θ</span> 是两支箭头的夹角。两支箭头长度固定时，夹角越小，点积越大；方向固定时，拉长箭头会按比例改变点积，原来若是负分，拉长后会更负（比如 <span class="mi">[1,0]·[−1,0]＝−1</span>，第二支拉长一倍变成 <span class="mi">−2</span>）。这一篇为了先单独看方向，候选长度特意取成一样；长度带来的影响先记着，后面再处理。</p>
+<p>还记得高中向量公式的话，<span class="mi">a·b＝|a||b|cosθ</span>，<span class="mi">θ</span> 是两支箭头的夹角。两支箭头长度固定时，夹角越小，点积越大；方向固定时，拉长箭头会按比例改变点积，原来若是负分，拉长后会更负（比如 <span class="mi">[1,0]·[−1,0]＝−1</span>，第二支拉长一倍变成 <span class="mi">−2</span>）。这一篇为了先单独看方向，候选长度特意取成一样；长度带来的影响先记着，后面再处理。</p><div class="table-scroll"><table>
+<thead><tr><th>查询 Q＝[1,0]，候选</th><th>单位长度时点积</th><th>候选长度为 4 时</th></tr></thead>
+<tbody>
+<tr><td>同向：妹妹 [1,0] / [4,0]</td><td>1</td><td>4</td></tr>
+<tr><td>垂直：封面 [0,1] / [0,4]</td><td>0</td><td>0</td></tr>
+<tr><td>反向：[−1,0] / [−4,0]</td><td>−1</td><td>−4</td></tr>
+</tbody></table></div>
+<p>方向决定正负和排序，长度在方向固定时按比例放大绝对值；原来是负分，拉长后更负。</p>
 <div id="dotLab"></div>
 </div>
 </details>
