@@ -1,7 +1,71 @@
 /* 第18篇完整生成实验台。从离线评审原型拆出，参数由固定种子的教学小模型生成。 */
 (function(){
 'use strict';
-var HTML = "<div class=\"meta\">02　 /　第一册第 18 篇　 ·　实时重算</div><div class=\"rl-kicker\">第 18 篇完整模型 · 28 项打分，27 项可选</div><h3>把“妹妹”推到第一，就算学会了吗？</h3>\n<p>这一站换到完整长句。第 17 篇的两格小例子帮助理解回查。这里用两层编码器和两层解码器，从原句重新算出四格，给 28 项打分。</p>\n<div class=\"plain\"><div class=\"row\"><label>选原句　<select id=\"case\"><option value=\"A\">A　小明借给妹妹</option><option value=\"B\">B　妹妹借给小明</option><option value=\"C\">C　删“蓝色”并前移</option><option value=\"D\">D　删“蓝色”但保留原座位</option></select></label><label style=\"margin-left:12px;\"><input type=\"checkbox\" id=\"zeroSource\" style=\"width:auto\"> 原句位置清零 P=0</label></div>\n<p id=\"src\"></p><div class=\"row\"><button id=\"raw\">恢复随机表</button><button id=\"edit\">只改第四个系数</button><button id=\"fit\">用四道题校准三列</button></div>\n<div class=\"row\"><label>“妹妹”列第 4 格　<input id=\"w\" type=\"range\" min=\"-.6\" max=\".1\" step=\".001\" value=\"-.048\"></label><output id=\"wv\"></output></div>\n<small id=\"mode\"></small><div class=\"sentence\" id=\"prefix\"></div>\n<p id=\"readout\"></p><div class=\"row\"><button class=\"go\" id=\"take\">接最高分的词</button><button id=\"undo\">退回一步</button><button id=\"reset\">重回“书借给了”</button></div>\n<p id=\"why2\" class=\"txt\" role=\"status\"></p>\n<table><thead><tr><th>强制接词 ↓</th><th>原始分</th><th>概率</th><th>占比</th></tr></thead><tbody id=\"rows\"></tbody></table>\n<label><input type=\"checkbox\" id=\"all\" style=\"width:auto\"> 展开全部 28 项</label>　<label>温度 <input id=\"temp\" type=\"range\" min=\".4\" max=\"2\" step=\".1\" value=\"1\"> <output id=\"tv\"></output></label>\n<p><small>默认列出前五名和关键候选。和正文一样，28 项一起算概率，挑最高分时排除〈起〉。温度只改概率，贪心选词仍取最高分。句号或新接四词后停止。切换原句或参数会退回同一起点。</small></p>\n<details><summary>拆开“妹妹”的分数，看每一格贡献多少</summary><div id=\"sum\"></div><pre id=\"line\"></pre></details>\n<details><summary>查看并下载与当前操作一致的 Python</summary><p>先读开头的五个设置。下载的脚本含完整模型，用 Python 3 和 NumPy 运行。页面以 JavaScript 重算，导出脚本独立计算同一题。为方便阅读，这里先展示设置与接词循环。</p><button id=\"downloadPy\" type=\"button\">下载完整 Python</button><pre id=\"py2\"></pre></details></div>\n<p class=\"hint\">先恢复随机表，接一次“买”。退回，手选“妹妹”。对照两次“了”的分数。你刚刚改写了模型的输入，下一轮不再沿固定剧本走。</p>";
+const HTML = `
+<p class="ch18-context" id="focusContext"></p>
+<div class="ch18-weight">
+  <label for="w">“妹妹”列第 4 个系数</label>
+  <input id="w" type="range" min="-.6" max=".1" step=".001" value="-.048">
+  <output id="wv" for="w"></output>
+  <button id="editWeight" type="button" hidden>恢复随机表，继续调系数</button>
+</div>
+<div class="ch18-scores" role="group" aria-label="原始分对照">
+  <div><span>买的分数</span><strong id="buyScore"></strong></div>
+  <div><span>妹妹分数</span><strong id="sisterScore"></strong></div>
+  <div><span>妹妹减买</span><strong id="scoreGap"></strong></div>
+</div>
+<p id="scoreLeader" class="ch18-leader" aria-live="polite"></p>
+<details class="plain" id="generation-cases">
+  <summary>换原句、校准或清零位置</summary>
+  <div class="row">
+    <label for="case">选原句</label>
+    <select id="case">
+      <option value="A">A　小明借给妹妹</option>
+      <option value="B">B　妹妹借给小明</option>
+      <option value="C">C　删“蓝色”并前移</option>
+      <option value="D">D　删“蓝色”但保留原座位</option>
+    </select>
+  </div>
+  <p id="src"></p>
+  <div class="row">
+    <button id="raw" type="button">恢复随机表</button>
+    <button id="fit" type="button">用四道题校准三列</button>
+    <label><input type="checkbox" id="zeroSource"> 原句位置清零</label>
+  </div>
+  <p><small>切换原句、位置或参数后，从“书借给了”重新接。</small></p>
+</details>
+<details class="plain" id="generation-trace">
+  <summary>接一个词，再看下一步</summary>
+  <div class="sentence" id="prefix"></div>
+  <p id="readout"></p>
+  <div class="row">
+    <button class="go" id="take" type="button">接最高分的词</button>
+    <button id="undo" type="button">退回一步</button>
+    <button id="reset" type="button">重回“书借给了”</button>
+  </div>
+  <p id="why2" class="txt" role="status"></p>
+  <table>
+    <thead><tr><th>点词强制接上</th><th>原始分</th><th>占比</th><th>概率</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="row">
+    <label><input type="checkbox" id="all"> 展开全部 28 项</label>
+    <label>温度 <input id="temp" type="range" min=".4" max="2" step=".1" value="1"> <output id="tv" for="temp"></output></label>
+  </div>
+  <p><small>28 项一起算概率，选词时排除〈起〉。温度只改概率。接出句号，或接满四个词，这一轮就停。调系数会重回“书借给了”。</small></p>
+  <details>
+    <summary>拆开“妹妹”的分数，看每一格的贡献</summary>
+    <div id="sum"></div>
+    <pre id="line"></pre>
+  </details>
+</details>
+<details class="plain">
+  <summary>查看并下载当前实验的 Python</summary>
+  <p>脚本用 Python 3 和 NumPy 复算同一题。下面先展示当前设置与接词过程，下载的脚本含完整模型。</p>
+  <button id="downloadPy" type="button">下载完整 Python</button>
+  <pre id="py2"></pre>
+</details>
+`;
 window.mountCh18Playground = function(root){
   root.classList.add('ch18-playground');
   root.innerHTML = HTML;
@@ -119,7 +183,7 @@ for i in np.argsort(-final_scores)[:5]:
   function att(X,Y,p,mask=false){
   let heads=p.heads.map(h=>{let k=Y.map(y=>mul(y,h.K)),v=Y.map(y=>mul(y,h.V));return X.map((x,i)=>{let q=mul(x,h.Q);return mul(soft(k.map((r,j)=>mask&&j>i?-Infinity:dot(q,r)/Math.sqrt(2))),v)})});return X.map((x,i)=>norm(plus(x,mul(heads.flatMap(h=>h[i]),p.O))))}
   function ff(X,p){return X.map(x=>norm(plus(x,mul(mul(x,p.W1).map(v=>Math.max(0,v)),p.W2))))}
-  let vocab=P.v,idx=w=>vocab.indexOf(w),J=idx('妹妹'),initial=['<起>','书','借给','了'].map(idx),mem={},zeroPos=false;
+  let vocab=P.v,idx=w=>vocab.indexOf(w),J=idx('妹妹'),buy=idx('买'),initial=['<起>','书','借给','了'].map(idx),mem={},zeroPos=false;
   function sourceRows(c){
     let ids=P.x.slice();
     let pos=P.x.map((_,i)=>i);
@@ -139,7 +203,7 @@ for i in np.argsort(-final_scores)[:5]:
   if(mode=='fit'){let u=mul(last.concat(1),P.fit);P.cols.forEach((n,j)=>z[n]=u[j]);col=P.fit.slice(0,4).map(r=>r[0]);bias=P.fit[4][0]}
   let order=vocab.map((_,i)=>i).sort((a,b)=>z[b]-z[a]),best=order.find(i=>i!=27)
   return {last,z,col,bias,order,best}}
-  let how='raw',seq=initial.slice(),current,weight=-.4,operated=false,lastForced='',lastProbs=null,lastScores=null,traceSteps=[],restoring=false
+  let how='raw',seq=initial.slice(),current,weight=P.W[3][J],operated=false,lastForced='',lastProbs=null,lastScores=null,traceSteps=[],restoring=false
   const MODEL_VERSION='ch18-fixed-teaching-model-v3-lab5'
   function stopReasonNow(){return seq.at(-1)==idx('。')?'遇到句号':(seq.length>=8?'已接满四个新词':'还在生成')}
   function currentTrace(){
@@ -180,17 +244,45 @@ for i in np.argsort(-final_scores)[:5]:
     }}))
   }
   function paint(){
-  let c=$('case').value,t=+$('temp').value,r=calc(c,seq,how,weight);current=r;let probs=soft(r.z.map(x=>x/t));lastProbs=probs.slice();lastScores=r.z.slice();let over=seq.length>=8||seq.at(-1)==idx('。')
-  const srcIds=source(c);
- $('src').textContent=srcIds.map(i=>vocab[i]).join('')+(c=='D'?'（D：只删词，其余词仍坐原来的座位，位置向量跳过“蓝色”那一行，不补空 Token。）':c=='C'?'（C：删词后后面的词前移，坐到连续的新座位。）':'');$('mode').textContent={raw:'随机表 · 恢复原始参数',edit:'手改表 · 只动一个系数',fit:'校准表 · 最小二乘拟合三列。拖滑块会回到手改表。'}[how];$('wv').textContent=r.col[3].toFixed(5);$('w').disabled=how=='fit';$('mode').textContent=how=='fit'?'校准表 · 三列一起拟合，系数超出滑块范围。点“只改第四个系数”返回。':$('mode').textContent
-  $('w').style.display=how=='fit'?'none':'';$('tv').textContent=t.toFixed(1);$('prefix').textContent=seq.slice(1).map(i=>vocab[i]).join(' ');$('take').disabled=over;$('undo').disabled=seq.length==4
-  $('readout').textContent='“'+vocab[seq.at(-1)]+'”交出的四格　'+fmt(r.last)
-  $('why2').textContent=over?'本次结束。下面保留终点处的诊断分数，不再接词。':'最高分可选词是“'+vocab[r.best]+'”。也可以点下面其他词，看看下一步。'
-  $('rows').innerHTML=r.order.filter((n,i)=>$('all').checked||i<5||P.cols.includes(n)||n==idx('买')).map(n=>'<tr><td><button data-id="'+n+'" '+(over||n==27?'disabled':'')+'>'+ (n==27?'〈起〉':vocab[n])+'</button></td><td>'+r.z[n].toFixed(4)+'</td><td><meter min="0" max="1" value="'+probs[n]+'"></meter></td><td>'+(probs[n]*100).toFixed(2)+'%</td></tr>').join('')
-  $('sum').textContent=fmt(r.last)+' × 对应系数 '+fmt(r.col)+'，各项相加，再加偏置 '+r.bias.toFixed(4)
-  $('line').textContent=r.last.map((x,i)=>(x*r.col[i]).toFixed(5)).join(' + ')+' + '+r.bias.toFixed(5)+' = '+r.z[J].toFixed(5)
-  $('py2').textContent=buildPython(c,t)
-  emitEvidence()
+    const c = $('case').value;
+    const temperature = Number($('temp').value);
+    const r = calc(c, seq, how, weight);
+    const probs = soft(r.z.map(score => score / temperature));
+    const over = seq.length >= 8 || seq.at(-1) == idx('。');
+    const prefix = seq.slice(1).map(i => vocab[i]).join(' ');
+    const gap = r.z[J] - r.z[buy];
+    const pairLead = gap === 0 ? '两词同分' : gap > 0 ? '妹妹领先' : '买领先';
+
+    current = r;
+    lastProbs = probs.slice();
+    lastScores = r.z.slice();
+    $('focusContext').textContent = `原句 ${c} · 回答 ${prefix} · ${{raw:'随机表',edit:'手改一格',fit:'四题校准'}[how]}${zeroPos?' · 位置清零':''}`;
+    $('wv').textContent = r.col[3].toFixed(5);
+    $('w').disabled = how === 'fit';
+    $('w').hidden = how === 'fit';
+    $('editWeight').hidden = how !== 'fit';
+    $('buyScore').textContent = r.z[buy].toFixed(5);
+    $('sisterScore').textContent = r.z[J].toFixed(5);
+    $('scoreGap').textContent = (gap > 0 ? '+' : '') + gap.toFixed(5);
+    $('scoreLeader').textContent = `${pairLead}。全部可选词中，“${vocab[r.best]}”${over?'的诊断分最高':'排第一'}。`;
+
+    const sourceNote = {
+      C: '（删词后，后面的词移到连续的新座位。）',
+      D: '（删词后保留其余词原来的座位，位置表跳过“蓝色”那一行。）'
+    };
+    $('src').textContent = source(c).map(i => vocab[i]).join('') + (sourceNote[c] || '');
+    $('tv').textContent = temperature.toFixed(1);
+    $('prefix').textContent = prefix;
+    $('readout').textContent = '“' + vocab[seq.at(-1)] + '”交出的四格 ' + fmt(r.last);
+    $('take').disabled = over;
+    $('undo').disabled = seq.length === initial.length;
+    $('why2').textContent = over ? '本次结束。下表是终点处的诊断分数。' : '最高分可选词是“' + vocab[r.best] + '”。';
+    $('rows').innerHTML = r.order.filter((n,i) => $('all').checked || i < 5 || P.cols.includes(n) || n === buy)
+      .map(n => '<tr><td><button data-id="' + n + '" ' + (over || n === 27 ? 'disabled' : '') + '>' + (n === 27 ? '〈起〉' : vocab[n]) + '</button></td><td>' + r.z[n].toFixed(4) + '</td><td><meter min="0" max="1" value="' + probs[n] + '"></meter></td><td>' + (probs[n]*100).toFixed(2) + '%</td></tr>').join('');
+    $('sum').textContent = fmt(r.last) + ' × 对应系数 ' + fmt(r.col) + '，各项相加，再加偏置 ' + r.bias.toFixed(4);
+    $('line').textContent = r.last.map((x,i) => (x*r.col[i]).toFixed(5)).join(' + ') + ' + ' + r.bias.toFixed(5) + ' = ' + r.z[J].toFixed(5);
+    $('py2').textContent = buildPython(c, temperature);
+    emitEvidence();
   }
   function reset(){seq=initial.slice();lastForced='';traceSteps=[];paint()}
   function recordChoice(id,selection){
@@ -217,7 +309,29 @@ for i in np.argsort(-final_scores)[:5]:
   }
   function chooseBest(){operated=true;recordChoice(current.best,'greedy')}
   function chooseForced(id){operated=true;recordChoice(id,'forced')}
-  $('case').onchange=()=>{operated=true;reset()};$('zeroSource').onchange=e=>{operated=true;zeroPos=e.target.checked;reset()};$('raw').onclick=()=>{operated=true;how='raw';$('w').value=P.W[3][J];reset()};$('edit').onclick=()=>{operated=true;how='edit';weight=P.W[3][J];$('w').value=weight;reset()};$('fit').onclick=()=>{operated=true;how='fit';reset()};$('w').oninput=()=>{operated=true;how='edit';weight=+$('w').value;reset()};$('temp').oninput=()=>{operated=true;paint()};$('all').onchange=paint;$('undo').onclick=()=>{operated=true;if(seq.length>initial.length){seq.pop();traceSteps.pop()}paint()};$('reset').onclick=reset;$('take').onclick=chooseBest;$('rows').onclick=e=>{if(e.target.dataset.id)chooseForced(+e.target.dataset.id)}
+  $('case').onchange = () => { operated = true; reset(); };
+  $('zeroSource').onchange = event => { operated = true; zeroPos = event.target.checked; reset(); };
+  function restoreRandomTable(){
+    operated = true;
+    how = 'raw';
+    weight = P.W[3][J];
+    $('w').value = weight;
+    reset();
+  }
+  $('raw').onclick = restoreRandomTable;
+  $('editWeight').onclick = restoreRandomTable;
+  $('fit').onclick = () => { operated = true; how = 'fit'; reset(); };
+  $('w').oninput = () => { operated = true; how = 'edit'; weight = Number($('w').value); reset(); };
+  $('temp').oninput = () => { operated = true; paint(); };
+  $('all').onchange = paint;
+  $('undo').onclick = () => {
+    operated = true;
+    if (seq.length > initial.length) { seq.pop(); traceSteps.pop(); }
+    paint();
+  };
+  $('reset').onclick = reset;
+  $('take').onclick = chooseBest;
+  $('rows').onclick = event => { if (event.target.dataset.id) chooseForced(Number(event.target.dataset.id)); };
   document.addEventListener('change',function(e){
     if (restoring || !(e.target instanceof HTMLInputElement) || !e.target.matches('#researchLab input[type="checkbox"][data-key="fit"]')) return;
     const want=e.target.checked?'fit':'raw';
@@ -394,6 +508,7 @@ for i in np.argsort(-final_scores)[:5]:
     reset:function(){restoring=true;reset();restoring=false;},
     modelVersion:MODEL_VERSION
   };
+  $('w').value = weight;
   paint();
 };
 })();

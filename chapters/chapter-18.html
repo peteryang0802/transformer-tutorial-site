@@ -9,7 +9,7 @@
 <title>第 18 篇：给词表打分，选出下一个词</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261207-nav1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
-<link href="../css/ch18-playground.css?v=20261205-lab5" rel="stylesheet"/>
+<link href="../css/ch18-playground.css?v=20261210-focus" rel="stylesheet"/>
 </head>
 <body>
 <nav class="nav-bar">
@@ -27,76 +27,67 @@
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 四个数，怎么给词表打分</h2>
 <p>词表有 27 个普通 Token 和一个起始符〈起〉。可以沿用第 6 篇的匹配办法，让末行和每个词的起始向量做点积。</p><p>本机的起始向量固定，这样算没有选对四道校准题中的任何一道。我们给候选词各配一列独立的系数，用末行做点积再加偏置；这样能单独调分，不必改动这组固定的随机词向量。</p><aside class="math-boundary warm"><p><strong>这只是本机为了看清关系做的选择。</strong></p><p>这组固定向量在四道校准题上一道都没过，也不能代替“词向量可训练、且输入词表与输出打分共享权重”的比较。2017 年原版的输入嵌入和输出打分权重共享，见本篇末尾对照。</p></aside>
-<p>这台模型每行 <span class="mi">d＝4</span>，词表 <span class="mi">|𝒱|＝28</span>。打分矩阵 <span class="mi">W<sub>out</sub></span> 是 4×28，偏置 <span class="mi">b<sub>out</sub></span> 有 28 项。先随机填好打分矩阵，偏置从 0 开始。固定它们跑一回。</p>
+<p>这台模型的回答向量有 <span class="mi">d＝4</span> 格，词表有 <span class="mi">|𝒱|＝28</span> 项。先随机填好打分矩阵，偏置从 0 开始。</p>
 <div class="formula">
 <span class="mi">p</span> = softmax(<span class="mi">yW<sub>out</sub></span> + <span class="mi">b<sub>out</sub></span>)
-        </div>
-<p>公式里的 <span class="mi">y</span> 是回答最后一行，<span class="mi">p</span> 是 softmax 算出的概率。28 项概率合计为 100%。展开全部 28 项时能看到〈起〉的概率，但这个词不能接到答案里。只加 27 个可选项，合计可能低于 100%。</p>
+</div>
+<dl class="ch18-formula-notes">
+<dt><span class="mi">y</span>（1×4）</dt><dd>回答末行「了」交出的四个数。</dd>
+<dt><span class="mi">W<sub>out</sub></span>（4×28）</dt><dd>每个词占一列，拿四个系数和 <span class="mi">y</span> 做一次点积。第 12 篇的 <span class="mi">W<sub>O</sub></span> 是 4×4，用来合并多头。</dd>
+<dt><span class="mi">b<sub>out</sub></span>（1×28）</dt><dd>给每列再加一个偏置，得到 28 个原始分。</dd>
+</dl>
+<p>用 softmax 把 28 个分数转成概率。选词时，〈起〉排除在外，只比较其余 27 项。</p>
 <p class="tip-text"><strong>这台实验机用哪个入口？</strong>第 4 篇先用两格内容，从表上读行号。这台整机试第 3 篇的另一条路线，同维相加。后面的矩阵直接用相加得到的整行。毕业实验室还会试三格拼接的思路和关闭位置提示的对照。</p>
 <details class="collapse math-card">
 <summary>对照代码 · 整机的形状和符号</summary>
 <div class="collapse-content">
 <p>词表 <span class="mi">E</span> 是 28×4。原句有 <span class="mi">n＝31</span> 行，按编号查出的 <span class="mi">C＝E[ids]</span> 与位置表 <span class="mi">P<sub>source</sub></span> 都是 31×4，入口计算 <span class="mi">x＝C＋P<sub>source</sub></span>。</p>
-<p>两个头各用两格匹配，所以除以 <span class="mi">√d<sub>k</sub>＝√2</span>。第 12 篇的 <span class="mi">W<sub>O</sub></span> 是 4×4，用于合并多头。这里的 <span class="mi">W<sub>out</sub></span> 是 4×28，用于词表打分。本篇公式里的小写 <span class="mi">p</span> 表示概率，第 3、10 篇用它记座位号。</p>
+<p>两个头各用两格匹配，所以除以 <span class="mi">√d<sub>k</sub>＝√2</span>。本篇公式里的小写 <span class="mi">p</span> 表示概率，第 3、10 篇用它记座位号。</p>
 </div>
 </details>
-<div class="demo-card" data-chapter="18" data-station="0" id="scoreColumnDemo"></div>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 第一次选谁</h2>
-<p>先看两个候选的分数：</p>
-<ul class="bullet-list">
-<li>“妹妹”约 0.447 分。</li>
-<li>“买”约 0.929 分，排第一。</li>
-</ul>
-<p>原句明明说借给妹妹，该接人名，却接出个“买”。</p>
-<p>差距最大的是第四项：</p>
-<ul class="bullet-list">
-<li>同一个数给“买”贡献约 0.713。</li>
-<li>给“妹妹”只贡献约 0.073。</li>
-</ul>
+<p>先看原句里两个候选的分数。回答末行的四个数分别乘各自的系数，再加起来。</p>
+<div class="table-scroll" data-ch18-compact id="scoreColumnDemo">
+<table>
+<thead><tr><th scope="col">原句 A</th><th scope="col">买</th><th scope="col">妹妹</th></tr></thead>
+<tbody>
+<tr><th scope="row">第 4 项贡献</th><td>+0.713</td><td>+0.073</td></tr>
+<tr><th scope="row">原始总分</th><td><strong>0.929</strong></td><td>0.447</td></tr>
+</tbody>
+</table>
+</div>
+<p>原句说把书借给妹妹，随机表却把「买」排在第一。两列差得最多的地方是第 4 项。</p>
 <p>在 27 个可选词里挑最高分，叫<strong>贪心选词</strong>。softmax 保持排名，用分数或概率选，首选相同。</p><div class="table-scroll"><table>
 <thead><tr><th>同一组固定随机参数</th><th>第一名</th><th>该人名分数</th><th>结果</th></tr></thead>
 <tbody>
 <tr><td>原句 A：小明借给妹妹</td><td>买 约 0.929</td><td>妹妹 约 0.447</td><td>选错</td></tr>
 <tr><td>对调 B：妹妹借给小明</td><td>买 约 0.930</td><td>小明 约 −0.165</td><td>仍是“买”，两句没被区分</td></tr>
 </tbody></table></div>
-<p>这是校准前的随机表。两句的回答前缀相同、原句又还没真正影响输出打分，首选就不会跟着人物对调。</p><p>其余候选里，“把”约 0.762 分，排第二。原句里的“了”排第 16 行，走编码器；回答末尾的“了”算上〈起〉排第 4 行，走解码器，回头查的是编码器交出的整份原句资料，最后由回答第 4 行交出这四个数。</p>
-<figure class="tutorial-figure">
-<img alt="回答末尾的「了」算上〈起〉排第4，走解码器回头查编码器交来的资料" class="zoomable" height="733" loading="lazy" src="../assets/images/img-88.webp" width="1100"/>
-<figcaption>选一个，再接着往下。</figcaption>
-</figure>
-<h3 id="edit">同一台真实整机：先看它为什么选错，再亲手调分界</h3>
-<p>下面就是本篇的完整生成台，分数和导出的 Python 一致。先保留“妹妹”这一列原来的 −0.048，看它怎么输给“买”；想试系数时自己拖到 −0.36、−0.37 附近，跨过约 −0.367 的分界。直接设成 −0.4 是后面的省事做法，会跳过“差多少”这一步。</p>
-<div id="ch18PlaygroundMount"></div>
-<div id="soft-2"></div>
-</section>
-<section class="station" data-station-index="2" id="station-2">
-<h2>3. 选完接回去，再试试抬高妹妹</h2>
-<p>每选出一个词，就把它接回开头，用同一套参数算下一个词。这叫<strong>自回归生成</strong>。</p>
-<p>照随机表接了四次，写成“书借给了买了买了”。</p>
-<p>第一步选错的“买”进入了新前缀，下一步就会据此再算。</p>
+<p>换了原句，分数有变化。两回第一名都是「买」，该接的人名都没排到前面。</p>
+<h3 id="edit">只动一个系数，能让「妹妹」追上吗？</h3>
 <aside id="score-direction">
-<p><strong>先别改系数。你能提前算出“妹妹”还差多少吗？</strong></p>
-<p>“买”约 0.929 分，“妹妹”约 0.447 分。只允许改“妹妹”这一列的第 4 个系数，它现在是 −0.048，给“妹妹”贡献了约 0.073 分。</p>
-<p>先想三件事：还差多少分才能追平？“了”交出的第 4 个数应该是正数还是负数？要让“妹妹”的分数上升，系数该往上调还是往下调？</p>
+<p>先固定原句 A 和回答前缀「书借给了」。两词现在差约 0.482 分。「妹妹」的第 4 个系数约为 −0.048，这一项给了她约 0.073 分。</p>
+<p>先猜系数该往哪个方向调。再动滑杆，看分差什么时候换符号。</p>
+</aside>
+<div id="ch18PlaygroundMount"></div>
 <details class="collapse math-card">
-<summary>我算完了，展开看推导和数字来历</summary>
+<summary>我算完了，看分界是怎么算出来的</summary>
 <div class="collapse-content">
-<p>还记得第 6 篇的点积吗？这次拿同一行数，分别和“妹妹”“买”两列做点积，再各自加上偏置。要知道谁领先，可以先把两列相减：</p>
-<div class="formula">S<sub>妹妹</sub> − S<sub>买</sub> = Y · (W<sub>妹妹</sub> − W<sub>买</sub>) + (b<sub>妹妹</sub> − b<sub>买</sub>)</div>
+<p>还记得第 6 篇的点积吗？这次拿同一行数，分别和“妹妹”“买”两列做点积，再各自加上偏置。要知道谁领先，可以先把两列相减。</p>
+<div class="formula">S<sub>妹妹</sub> − S<sub>买</sub> = y · (W<sub>妹妹</sub> − W<sub>买</sub>) + (b<sub>妹妹</sub> − b<sub>买</sub>)</div>
+<p class="tip-text"><span class="mi">y</span> 是 1×4 的回答末行；相减得到 4×1 的系数差列。相乘后是一项分差，再加上两个偏置的差。</p>
 <p>正文前面说过，“了”的第 4 个数乘 −0.048，约给“妹妹”贡献 0.073 分。把这两个已经取过近似的数倒过来除，可以估算：</p>
 <div class="formula">0.073 ÷ (−0.048) ≈ −1.521</div>
 <p>所以 <strong>−1.521 是估算值</strong>，不是完整模型里保存的原数。离线运行完整模型，回答末行第 4 格约为 <strong>−1.51567091</strong>，保留三位是 −1.516。</p>
 <p>这次只动 W<sub>妹妹</sub> 的第 4 个数。它现在约是 −0.048，而“了”交出的第 4 个数是负数。两个负数相乘得正；把这个系数再调低，“妹妹”的分数会升高。</p>
 <p>用近似值算，调低 0.1，分差约移动 (−1.521) × (−0.1) = +0.1521 分。补上约 0.482 的差距，系数约要调低 0.317，也就是到 <strong>−0.365</strong> 附近。</p>
-<p>先别往下翻答案。你可以去完整生成台，固定原句 A 和“书借给了”这个前缀，分别试 −0.36、−0.37，再收紧到 −0.366、−0.367。</p>
-<p style="margin:14px 0;"><a href="#edit" style="display:inline-block;background:#e0f2fe;color:#075985;padding:9px 15px;border-radius:999px;font-weight:700;text-decoration:none;">带着预测，去完整模型验证 ↓</a></p>
-<p style="font-size:14px;color:#475569;">如果滑块不见了，说明停在“校准表”模式。先点模型区的“只改第四个系数”，滑块就会回来。</p>
 <details class="collapse">
 <summary>展开标准复算表</summary>
 <div class="collapse-content">
+<div class="table-scroll">
 <table>
 <thead><tr><th>系数</th><th>买</th><th>妹妹</th><th>领先</th></tr></thead>
 <tbody>
@@ -107,13 +98,19 @@
 <tr><td>−0.370</td><td>0.9294</td><td>0.9344</td><td>妹妹</td></tr>
 </tbody>
 </table>
+</div>
 <p>更精确的分界约在 <strong>−0.36668841</strong>。手算预测是 −0.365 附近，差出来的一点来自前面的四舍五入。</p>
 <p>在 −0.367 这一步，两个词的原始分已经不同，但页面概率保留两位百分数时，都可能显示成 7.31%。还要记住，这里只比较两个候选；“妹妹”的概率由全部 28 项一起决定。</p>
 </div>
 </details>
 </div>
 </details>
-</aside>
+<div id="soft-2"></div>
+</section>
+<section class="station" data-station-index="2" id="station-2">
+<h2>3. 选出一个词，接回前缀</h2>
+<p>每选出一个词，就把它接回开头，用同一套参数算下一个词。这叫<strong>自回归生成</strong>。</p>
+<p>照随机表接了四次，写成「书借给了买了买了」。第一步选错的「买」进入新前缀，下一步就会用这个前缀重新算。<a href="#generation-trace">在生成台接一个词</a>，就能看到前缀怎样跟着变。</p>
 <p>试个省事办法：把“妹妹”那一列第 4 个系数，从 -0.048 改成 -0.4。</p>
 <p>两个负数相乘得正，贡献的分数变多。“妹妹”涨到约 0.98，超过“买”，这回接对了。</p>
 <p>可把原句里的“小明”“妹妹”对调，回答开头和打分表照旧，电脑仍接“妹妹”。</p>
@@ -122,7 +119,7 @@
 <p class="pause-point">这里可以先歇一下，下次从这一站接着读。</p></section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 同一张表，把两句都接完</h2>
-<p>先把手改系数恢复。</p>
+<p><a href="#generation-cases">回到生成台</a>，用四道题一起校准三列。</p>
 <p>两种原句，各出两题：</p>
 <ul class="bullet-list">
 <li>原句 A：接人名、接句号。</li>
@@ -175,19 +172,20 @@
 <details class="collapse math-card">
 <summary><span class="math-tag">毕业对照二</span> 删掉“蓝色”后，答错是因为颜色，还是因为座位移动？</summary>
 <div class="collapse-content">
-<p>四个入口使用同一套校准参数，回答前缀都是“书借给了”。下方完整生成实验台可以切换 A、B、C、D。D 删掉同一个词，其余词沿用原座位。</p>
-<div class="table-scroll">
+<p>固定校准参数和回答前缀「书借给了」。C、D 都删去「蓝色」，「封面」都排在新表第 10 行。比较的是它查位置表的哪一行。</p>
+<div class="table-scroll" data-ch18-compact>
 <table>
-<thead><tr><th>入口</th><th>怎样处理原句</th><th>妹妹得分</th><th>小明得分</th><th>首选</th></tr></thead>
+<thead><tr><th scope="col">同一前缀</th><th scope="col">C · 前移</th><th scope="col">D · 原座位</th></tr></thead>
 <tbody>
-<tr><td>A</td><td>原句：保留“蓝色”，正常座位</td><td>2.000</td><td>0.000</td><td>妹妹</td></tr>
-<tr><td>B</td><td>人物对调：保留“蓝色”，交换小明和妹妹</td><td>0.000</td><td>2.000</td><td>小明</td></tr>
-<tr><td>C</td><td>删掉“蓝色”，后面的词往前移、座位跟着重排</td><td>-0.836</td><td>2.794</td><td>小明</td></tr>
-<tr><td>D</td><td>删掉“蓝色”，同时去掉这个词对应的位置向量那一行；其余词仍配原来的座位，不增加空白 Token</td><td>2.414</td><td>-0.415</td><td>妹妹</td></tr>
+<tr><th scope="row">「封面」查位置表</th><td>第 10 行</td><td>第 11 行</td></tr>
+<tr><th scope="row">「妹妹」分数</th><td>−0.836</td><td>2.414</td></tr>
+<tr><th scope="row">「小明」分数</th><td>2.794</td><td>−0.415</td></tr>
+<tr><th scope="row">首选</th><td><strong>小明</strong></td><td><strong>妹妹</strong></td></tr>
 </tbody>
 </table>
 </div>
-<p>C 和 D 删的是同一个词，参数一样。两边“封面”都排在新表第 10 行。C 给它查位置表第 10 行，D 仍查原来的第 11 行。“本”在两边都查第 9 行，所以从“本”到“封面”的位置编号之差分别为 1 和 2。只改位置表的取法，这台机器的首选就从小明变成妹妹。</p>
+<p>「本」在两边都查第 9 行，所以它和「封面」的位置编号差分别是 1、2。删的是同一个词，单改位置表的取法，这台机器就选了不同的人。</p>
+<p><a href="#generation-cases">到生成台复算 C、D</a>。</p>
 </div>
 </details>
 <details class="collapse math-card">
@@ -272,8 +270,6 @@
 </ul>
 <p>我们在平行世界里沿这条路线搭出的各个部件，能在这张图上一一找到对应。</p>
 <p>最后，给出“书借给了”，让电脑接出“妹妹。”。每一步的分数都可以回到生成实验台核算。</p>
-<!-- 旧的预设四候选动画（2.3/0.9 等示意分）已从阅读线隐藏，统一用下方真实整机；挂载节点保留以免脚本空引用。 -->
-<div class="demo-card" data-chapter="18" data-station="3" id="autoregressiveDemo" hidden style="display:none !important" aria-hidden="true"></div>
 <p>动手接完，再看静态图：同一张表怎么把两句都接完。</p>
 <figure class="tutorial-figure">
 <img alt="调好系数后拿两句不同原句分别测试，都从书借给了起步" class="zoomable" height="612" loading="lazy" src="../assets/images/img-89.webp" width="1100"/>
@@ -342,15 +338,11 @@
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
-<script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/step-interact.js?v=20261207-r23"></script>
 <script>
         (function () {
             var chapterId = '18';
             var totalStations = 4;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
-            DemoInteract.renderAutoregressive(document.getElementById('autoregressiveDemo'));
-            StepInteract.renderScoreColumn(document.getElementById('scoreColumnDemo'));
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);
                 if (m) makeSoftMark(m, chapterId, i - 1);
@@ -359,7 +351,7 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/ch18-playground.js?v=20261207-fix18"></script>
+<script src="../js/ch18-playground.js?v=20261210-focus"></script>
 <script src="../js/research-lab.js?v=20261206-r15"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261207-fix15-18"></script>

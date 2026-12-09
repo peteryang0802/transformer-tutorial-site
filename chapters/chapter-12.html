@@ -9,6 +9,25 @@
 <title>第 12 篇：分两路查，再拼起来</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261207-nav1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
+<style>
+#book-update { margin: 12px 0; }
+#book-update .core-control { margin-top: 8px; }
+#book-update .book-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+.book-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; margin: 8px 0; list-style: none; }
+.book-flow li { padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+.book-flow strong, .book-flow .book-shape { display: block; }
+.book-shape { margin: 2px 0 6px; color: #475569; font-size: .86em; }
+.book-vector { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .92em; }
+.book-vector span { display: inline-block; padding: 0 2px; border-radius: 4px; }
+.book-head-one { background: #dbeafe; }
+.book-head-two { background: #ede9fe; }
+.book-vector .book-changed { outline: 2px solid #6d28d9; background: #ede9fe; }
+.book-compare { margin: 10px 0; padding: 9px 12px; border-left: 3px solid #c7d2fe; }
+.book-compare p { margin: 4px 0; }
+@media (max-width: 760px) {
+  .book-flow { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body>
 <nav class="nav-bar">
@@ -41,70 +60,62 @@
 </section>
 <section class="station" data-station-index="1" id="station-1">
 <h2>2. 同一个“书”，分两路</h2>
-<p>这次让两路各取回两格，拼起来就是四格。为了便于跟着算，也把这次的输入设成四格，记作模型宽度 <span class="mi">d＝4</span>。第 10 篇的三格输入可以投成四格。两个头都能读整行，输入宽度也可以另选。</p>
-<p>亲手算一笔。给三格输入 <span class="mi">X＝[1,2,3]</span> 配一张 3 行 4 列的矩阵。前三列原样传三个数，第四列把三格加起来。</p>
-<div class="formula">W ＝ [ 1 0 0 1 ；0 1 0 1 ；0 0 1 1 ]</div>
-<div class="formula">XW ＝ [1,2,3, 1＋2＋3] ＝ [1,2,3,6]</div>
-<p>上面是特意保留前三格的示范。一般的投影可以让内容和座位共同影响多个格子。后面的手算另取 <span class="mi">[1,2,3,4]</span> 当输入。</p>
+<p>一路各自打分、算比例、取回内容，叫一个<strong>注意力头</strong>。这次让两个头都读同一张输入表 <span class="mi">X</span>。全句 31 行，每行四格，所以 <span class="mi">X</span> 是 <strong>31×4</strong>。</p>
+<div class="formula">X（31×4）× W<sub>Q</sub>（4×2）→ Q（31×2）</div>
+<p><span class="mi">W<sub>Q</sub></span> 是算查询的系数表。每列系数用到输入的四格，算出查询的一格。算键的 <span class="mi">W<sub>K</sub></span> 和算值的 <span class="mi">W<sub>V</sub></span> 在本例也是 <strong>4×2</strong>，得到的 <span class="mi">K、V</span> 各是 <strong>31×2</strong>。每个头可以有自己的一套系数。</p>
 <details class="collapse math-card">
-<summary><span class="math-tag">想一想</span> 三格变成四格，信息真的增加了吗？</summary>
+<summary><span class="math-tag">选读</span> 三格输入怎样变成四格？</summary>
 <div class="collapse-content">
-<p>第四格只是前三格的和。对这个线性变换，输出有四格，最多仍有三个能独立变化的方向。多出的格子改变了数字的摆法。</p>
+<p>四格是这次手算选的输入宽度，记作 <span class="mi">d＝4</span>。第 10 篇的三格输入也可以用一张 <strong>3×4</strong> 的矩阵投成四格。试一个简单的写法：</p>
+<div class="formula">W ＝ [ 1 0 0 1 ；0 1 0 1 ；0 0 1 1 ]</div>
+<div class="formula">[1,2,3] × W ＝ [1,2,3,1＋2＋3] ＝ [1,2,3,6]</div>
+<p>前三列原样传三个数，第四列把三格加起来。能独立变化的方向最多仍是三个。这里特意保留前三格，其他投影也可以让内容和座位共同影响多个格子。</p>
 </div>
 </details>
-<p>一路各自打分、算比例、取回内容，叫一个<strong>注意力头</strong>。两个头都读同一张输入表，可以各用一套矩阵。</p>
-<p>拿一行 <span class="mi">[1,2,3,4]</span>（<strong>1×4</strong>）演示。<span class="mi">W<sub>Q</sub></span>、<span class="mi">W<sub>K</sub></span> 都是 <strong>4×2</strong>，各得到两格的 <span class="mi">q</span>、<span class="mi">k</span>。这里也选两格的 <span class="mi">v</span>，所以 <span class="mi">W<sub>V</sub></span> 也是 <strong>4×2</strong>。每一列的四个系数决定从整行四格各取多少。</p>
-<p>下面先给出两头算出的分数和 <span class="mi">v</span>，直接看两套比例怎样取回不同的结果。</p>
+<p>下面跟着“书”这一行，看看它怎样分别取回两份数。</p>
 <div id="soft-2"></div>
 <p class="pause-point">这里可以先歇一下，下次从这一站接着读。</p></section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 两路怎么算出不同配方</h2>
-<p>想看键的影响，可以让两头用相同的查询和值，只换 <span class="mi">W<sub>K</sub></span>。先用两组手设分数算一遍：</p>
-<ul class="bullet-list">
-<li>第一路：4 和 0。</li>
-<li>第二路：0 和 4。</li>
-</ul>
-<p>两个头的 <span class="mi">q</span>、<span class="mi">k</span> 都是两格，<span class="mi">d<sub>k</sub>＝2</span>。沿用第 11 篇的做法，各自先除以 <span class="mi">√d<sub>k</sub>＝√2</span>，再算 softmax。这里的 <span class="mi">d<sub>v</sub>＝2</span> 是值的宽度，决定每头<strong>取回几格</strong>；两者可以分别选。</p>
-<p>再给两个词设 <span class="mi">v</span>：</p>
-<ul class="bullet-list">
-<li>“妈妈”的 <span class="mi">v</span>：[1,0]。</li>
-<li>“蓝色”的 <span class="mi">v</span>：[0,1]。</li>
-</ul>
-<p>结果：</p>
-<ul class="bullet-list">
-<li>第一路取回约 [0.94, 0.06]。</li>
-<li>第二路取回约 [0.06, 0.94]。</li>
-</ul>
-<p>同一份输入，查出两份各有侧重的结果。</p>
-<p>让多个头分别查、再组合，叫<strong>多头注意力</strong>。</p>
-<aside class="route-card">
-<span class="route-label">正式主线 · 分工是人为安排的教学道具</span>
-<h3>“妈妈路”和“蓝色路”是我们故意分开的</h3>
-<p>分数是手设的。例子只验证两套比例可以各取一份结果。也可以换个问题再查一遍，分别存下两份结果；这里选两头，可以同时算。</p>
-</aside>
+<p>这次只查“妈妈”和“蓝色”。两个头用相同的查询和值，键可以不同。为了把取用这笔账算清楚，我们直接给两头设好原分。</p>
+<p>查询和键各有两格，<span class="mi">d<sub>k</sub>＝2</span>。每个头先把这两个分数除以 <span class="mi">√2</span>，再用 softmax 算比例。</p>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">哪一路</th><th scope="col">原分<br>妈妈、蓝色</th><th scope="col">比例<br>妈妈、蓝色</th></tr></thead>
+<tbody>
+<tr><th scope="row">第一头</th><td>[4,0]</td><td>约 94%、6%</td></tr>
+<tr><th scope="row">第二头</th><td>[0,4]</td><td>约 6%、94%</td></tr>
+</tbody>
+</table></div>
+<p>“妈妈”交出 <span class="mi">[1,0]</span>，“蓝色”交出 <span class="mi">[0,1]</span>。把这两行值排成 <span class="mi">V（2×2）</span>，两个比例分别乘两行，再加起来。</p>
+<div class="formula">一行比例（1×2）× V（2×2）→ 取回两格（1×2）</div>
+<p>第一头约取回 <span class="mi">[0.94,0.06]</span>，第二头约取回 <span class="mi">[0.06,0.94]</span>。值有两格，<span class="mi">d<sub>v</sub>＝2</span>，因此每头交回两格。<span class="mi">d<sub>k</sub></span> 管分数除以多少，<span class="mi">d<sub>v</sub></span> 管取回几格。</p>
+<p>让多个头分别查、再组合，叫<strong>多头注意力</strong>。也可以换个问题再查一遍，分别存下两份结果。这里用两头，可以同时算。</p>
+<aside class="route-card"><p>“妈妈路”和“蓝色路”是人为分工。我们先设好分数，再看两套比例怎样取回两份结果。</p></aside>
 <p class="route-boundary">头会不会在训练中形成分工、两头会不会比单头表现好，这里还没有任务和数据来比较。</p>
-<figure class="tutorial-figure">
-<img alt="按妈妈蓝色的顺序，第一路分数为 4、0，第二路为 0、4，两路各算各的比例" class="zoomable" height="611" loading="lazy" src="../assets/images/img-50.webp" width="1100"/>
-<figcaption>两路配方，刻意分开。</figcaption>
-</figure>
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 先拼接，再用 <span class="mi">W<sub>O</sub></span> 组合</h2>
-<p>两个头各取回两格。</p>
-<p>把第一头的两格放前面，第二头接后面，就得到一行四格。这一步叫<strong>拼接</strong>，四个数都不改。</p>
-<p>如果只想把两份结果放在一起，到拼接就够了。这里还想指定两路的数怎样写回原行，于是用一张 <strong>4×4</strong> 的 <span class="mi">W<sub>O</sub></span>。一行系数对应一个拼接格，一列系数算一个输出格。31 个位置共用它，输出宽度对齐原行，就能逐格加回。</p>
-<div class="demo-card" data-chapter="12" data-station="3" id="twoHeadsDemo"></div>
-<figure class="tutorial-figure">
-<img alt="把两个头各取回的两格按顺序接起来，四个数都不改" class="zoomable" height="733" loading="lazy" src="../assets/images/img-52.webp" width="1100"/>
-<figcaption>拼接就是按顺序接，不改数。</figcaption>
-</figure>
+<p>同一位置的两份结果，第一头的两格放前面，第二头的两格接在后面。这叫<strong>拼接</strong>，四个数都照抄。</p>
+<p>光想分开放两份结果，拼接就够了。要指定两路的数怎样组合，再乘一张输出系数表 <span class="mi">W<sub>O</sub></span>。这次用 <strong>4×4</strong>，让输出也是四格，可以和原行逐格相加。</p>
+<div class="formula">拼接四格（1×4）× W<sub>O</sub>（4×4）→ 改动量（1×4）</div>
 <aside id="book-update">
-<p><strong>盯住“书”这一行。两路各给它添了什么？</strong></p>
-<p>“书”原有 <span class="mi">[1,1,0,0]</span>。第一头取回 <span class="mi">[0.94,0.06]</span>，第二头取回 <span class="mi">[0.06,0.94]</span>。试试让两头合起来，给后两格各补一个 1。</p>
-<div class="book-control core-control">
-<p class="core-control-title"><strong>动手接通、切断第二头，看看哪几格会变。</strong></p>
-<p>选一张方便手算的输出矩阵，让新数字只写进后两格。</p>
+<div id="twoHeadsDemo" class="book-control core-control" data-chapter="12" data-station="3">
+<p class="core-control-title"><strong>跟着“书”这一行走完</strong></p>
+<p>“书”原有 <span class="mi">[1,1,0,0]</span>。第一头取回 <span class="mi">[0.94,0.06]</span>，第二头取回 <span class="mi" id="book-part">[0.06, 0.94]</span>。</p>
+<label class="book-toggle"><input type="checkbox" id="book-second" checked> 接通第二头</label>
+<ol class="book-flow" aria-live="polite">
+<li><strong>拼接</strong><small class="book-shape">第一头在前，第二头在后</small>
+<span class="book-vector mi" id="book-joined">[<span class="book-head-one">0.94</span>, <span class="book-head-one">0.06</span>, <span class="book-head-two">0.06</span>, <span class="book-head-two">0.94</span>]</span></li>
+<li><strong>乘 W<sub>O</sub></strong><small class="book-shape">得到四格改动量</small>
+<span class="book-vector mi" id="book-delta">[<span>0</span>, <span>0</span>, <span>1</span>, <span>1</span>]</span></li>
+<li><strong>逐格加回</strong><small class="book-shape">原行 [1,1,0,0] 加上改动量</small>
+<span class="book-vector mi" id="book-after">[<span>1</span>, <span>1</span>, <span>1</span>, <span>1</span>]</span></li>
+</ol>
+<p>这张表把拼接的第 1、3 格相加，写成第 3 格的改动。第 2、4 格相加，写成第 4 格的改动。前两格的改动是 0。31 个位置共用这张表。</p>
+<details class="collapse math-card">
+<summary>看这一笔乘法的系数</summary>
+<div class="collapse-content">
 <div class="mtx-block">
   <span class="mtx-name">W<sub>O</sub> =</span>
   <span class="mtx"><span class="mtx-numgrid" style="grid-template-columns:repeat(4,auto)">
@@ -114,127 +125,74 @@
     <span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">0</span><span class="mtx-cell">1</span>
   </span></span>
 </div>
-<p>拼起来的四格记作 [a, b, c, d]。乘完以后，前两格是 0；第 3 格是 a+c，第 4 格是 b+d。</p>
-<div class="formula"><strong>[a, b, c, d] × W<sub>O</sub> = [0, 0, a+c, b+d]</strong></div>
-<p>也可以换个看法。第一头提出改动 [0, 0, a, b]，第二头提出改动 [0, 0, c, d]。先分头算改动，再逐格相加，和先拼接、再乘 W<sub>O</sub> 是同一笔账。</p><div class="table-scroll"><table>
-<thead><tr><th>做法</th><th>头 1 取回</th><th>头 2 取回</th><th>拼接四格</th><th>经本篇 W<sub>O</sub> 的增量</th></tr></thead>
-<tbody>
-<tr><td>A 两头分工</td><td>[0.94,0.06]</td><td>[0.06,0.94]</td><td>[0.94,0.06,0.06,0.94]</td><td>[0,0,1,1]</td></tr>
-<tr><td>B 都看妈妈、同时对调 V</td><td colspan="2">比例反过来、两份 V 也对调</td><td>同 A</td><td>[0,0,1,1]</td></tr>
-<tr><td>C 两头平均</td><td>[0.5,0.5]</td><td>[0.5,0.5]</td><td>[0.5,0.5,0.5,0.5]</td><td>[0,0,1,1]</td></tr>
-</tbody></table></div>
-<p>A、B 的注意力权重不同，但权重和对应 V 一起对调，拼接结果相同；A、C 拼接不同，经过这张只留两个合计的 W<sub>O</sub> 后增量也相同。区别要打开每头的权重和 V、或换输入才看得见。</p>
-<label><input type="checkbox" id="book-second" checked> 接通第二头</label>
-<div aria-live="polite">
-<p>第一头贡献　[0, 0, 0.94, 0.06]<br>第二头贡献　<span id="book-part">[0, 0, 0.06, 0.94]</span><br>这轮改动量　<strong id="book-delta">[0, 0, 1, 1]</strong></p>
-<p>“书”原有 [1, 1, 0, 0]。把改动加回去，得到 <strong id="book-after">[1, 1, 1, 1]</strong>。</p>
+<div class="formula">[a, b, c, d] × W<sub>O</sub> ＝ [0, 0, a+c, b+d]</div>
+<p>每行系数对应一个拼接格，每列系数算一个输出格。换一张 <span class="mi">W<sub>O</sub></span>，四格的改动都可能非零。</p>
 </div>
-<p>换一张 <span class="mi">W<sub>O</sub></span>，四格的改动都可能非零。这张表算的是增量。直接覆盖原行，会把前两个 1 换成 0。</p>
-<details class="collapse math-card">
-<summary>再追一步：两头换了数，为什么结果还可能一样？</summary>
-<div class="collapse-content">
-<p>第一头 [0.94, 0.06]、第二头 [0.06, 0.94]，合起来给出 [0, 0, 1, 1]。</p>
-<p>换成第一头 [0.5, 0.5]、第二头 [0.5, 0.5]，经过同一张矩阵，结果还是 [0, 0, 1, 1]。</p>
-<p>因为这张矩阵只留下两个合计：</p>
-<div class="formula">a+c=1，b+d=1</div>
-<p>只看这两个合计，分不出 1 是 <span class="mi">0.94＋0.06</span> 还是 <span class="mi">0.5＋0.5</span>。下面用三个例子找一找，两路的区别最早在哪一步消失。</p>
+</details>
+</div>
+</aside>
 <details class="collapse math-card" id="r18-c12">
-<summary><span class="math-tag">动手对照 · 可选</span> A/B/C 三组，从哪一步开始已经看不出差别？</summary>
+<summary><span class="math-tag">选读</span> A、B、C 到哪一步变成了同一组数？</summary>
 <div class="collapse-content">
-<p>先猜一句：三组的最终改动会不会相同？再逐个切。数字沿用正文两位小数，<span class="mi">W<sub>O</sub></span> 仍是上面那张只留两个合计的教学矩阵。</p>
-<div class="btn-group" id="r18-c12-tabs">
-<button type="button" class="run-btn btn-secondary group-btn" data-i="0">A　两头分工</button>
-<button type="button" class="run-btn btn-secondary group-btn" data-i="1">B　都看妈妈、换 V</button>
-<button type="button" class="run-btn btn-secondary group-btn" data-i="2">C　两头平均</button>
+<p>A 是正文的两头分工。B 让两头都多看“妈妈”，同时对调第二头的两行 <span class="mi">V</span>。C 让两头平分。</p>
+<div class="book-compare">
+<p><strong>A 和 B：取回时已经一样。</strong></p>
+<p>A 的第二头取回 <span class="mi">0.06[1,0]＋0.94[0,1]＝[0.06,0.94]</span>。</p>
+<p>B 的第二头取回 <span class="mi">0.94[0,1]＋0.06[1,0]＝[0.06,0.94]</span>。</p>
+<p>第一头照旧，所以两组拼接出来的四格相同。只看取回的数字，分不出第二头主要查了谁。</p>
 </div>
-<div id="r18-c12-out" style="margin:12px 0;padding:12px 14px;border-radius:10px;background:#f8fafc;border-left:4px solid #0e7490;"></div>
-<details class="collapse">
-<summary>先自己说两个发现，再点开对答案</summary>
-<div class="collapse-content">
-<p><b style="color:#0e7490">A 对 B：</b>A 的第二头给“妈妈”约 6%、给“蓝色”约 94%，取回 <span class="mi">[0.06,0.94]</span>。B 把这两个比例反过来，也把两个词交出的 <span class="mi">V</span>（<span class="mi">[1,0]</span>、<span class="mi">[0,1]</span>）对调，仍取回同一组数。只看结果分不清第二头主要查了谁。</p>
-<p><b style="color:#6d28d9">A 对 C：</b>两组拼接数不同，经过 <span class="mi">W<sub>O</sub></span> 却都得到 <span class="mi">[0,0,1,1]</span>。在这道题里，查一次也能得到同样的输出：平分两份 <span class="mi">V</span>，得到 <span class="mi">[0.5,0.5]</span>，再乘 2 写进后两格。</p>
+<div class="book-compare">
+<p><strong>A 和 C：乘 W<sub>O</sub> 以后才一样。</strong></p>
+<p>A 拼成 <span class="mi">[0.94,0.06,0.06,0.94]</span>，C 拼成 <span class="mi">[0.5,0.5,0.5,0.5]</span>。同一张表只留 <span class="mi">a+c</span> 和 <span class="mi">b+d</span>，所以两组都得到 <span class="mi">[0,0,1,1]</span>。</p>
+<p>本题只查一次也能凑出同样的改动：平分两份 <span class="mi">V</span>，取回 <span class="mi">[0.5,0.5]</span>，再乘 2 写进后两格。</p>
 </div>
-</details>
-</div>
-<script>
-(function () {
-  var root = document.getElementById('r18-c12');
-  if (!root) return;
-  var tabs = root.querySelectorAll('#r18-c12-tabs button');
-  var out = root.querySelector('#r18-c12-out');
-  var DATA = [
-    { c: '#0e7490', mech: '两头分工：第一头多看妈妈，第二头多看蓝色。', h1: [0.94, 0.06], h2: [0.06, 0.94] },
-    { c: '#b45309', mech: '两头都偏向妈妈；第二头交出的资料值 V 换过，加权后取回的数恰好仍是 [0.06, 0.94]。看的对象和 A 不同，取回结果却一样。', h1: [0.94, 0.06], h2: [0.06, 0.94] },
-    { c: '#6d28d9', mech: '两头都平均取，每头都是 [0.50, 0.50]。', h1: [0.5, 0.5], h2: [0.5, 0.5] }
-  ];
-  function f2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
-  function vec(a) { return '[' + a.map(f2).join(', ') + ']'; }
-  function render(i) {
-    var d = DATA[i];
-    var cat = d.h1.concat(d.h2);
-    var o3 = cat[0] + cat[2], o4 = cat[1] + cat[3];
-    tabs.forEach(function (b, j) { b.classList.toggle('active', j === i); });
-    out.style.borderLeftColor = d.c;
-    out.innerHTML =
-      '<p style="margin:0 0 8px;color:' + d.c + ';font-weight:600">' + d.mech + '</p>' +
-      '<p style="margin:4px 0">第一头取回　<span class="mi">' + vec(d.h1) + '</span></p>' +
-      '<p style="margin:4px 0">第二头取回　<span class="mi">' + vec(d.h2) + '</span></p>' +
-      '<p style="margin:4px 0">拼接以后　<span class="mi">' + vec(cat) + '</span></p>' +
-      '<p style="margin:4px 0">乘 W<sub>O</sub>　<span class="mi">[0, 0, ' + f2(o3) + ', ' + f2(o4) + ']</span></p>';
-  }
-  tabs.forEach(function (b) { b.addEventListener('click', function () { render(Number(b.dataset.i)); }); });
-  render(0);
-})();
-</script>
-</details>
-<p>想一想：如果要求从输出恢复任意一组四格输入，<span class="mi">W<sub>O</sub></span> 要满足什么条件？</p>
-<div class="sub-answer">
-<p>这张 4×4 矩阵必须满秩，也就是 <span class="mi">rank(W<sub>O</sub>)＝4</span>，等价于行列式非零。上面的教学矩阵只有秩 2。若任务只要求区分几组特定输入，直接检查那几组的输出就够了。</p>
-<p>下一篇会给<strong>进入注意力之前</strong>的原行留一条路，让它也能走到结果里。</p>
-</div>
+<p>要从四格输出原样找回任意四格输入，<span class="mi">W<sub>O</sub></span> 要满秩，也就是秩为 4。上面的教学矩阵秩为 2。若只需分清几组指定输入，可以只检查那几组的输出。</p>
 </div>
 </details>
-</div>
 <script>
 (() => {
-  const box = document.getElementById('book-second');
-  const outer = document.querySelector('#book-update > details');
-  const inner = document.querySelector('#book-update > details > .collapse-content > details');
+  const checkbox = document.getElementById('book-second');
+  const secondOutput = document.getElementById('book-part');
+  const joined = [...document.querySelectorAll('#book-joined span')];
+  const delta = [...document.querySelectorAll('#book-delta span')];
+  const after = [...document.querySelectorAll('#book-after span')];
   const storageKey = 'transformer-ch12-book-state-v1';
-  let saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem(storageKey) || '{}'); } catch (e) { saved = {}; }
+  const headOne = [0.94, 0.06];
+  const headTwo = [0.06, 0.94];
+  const original = [1, 1, 0, 0];
 
-  if (outer && saved.outerOpen) outer.open = true;
-  if (inner && saved.innerOpen) inner.open = true;
-  if (typeof saved.secondOn === 'boolean') box.checked = saved.secondOn;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey) || '{}');
+    if (typeof saved.secondOn === 'boolean') checkbox.checked = saved.secondOn;
+  } catch (e) {}
+
+  function showRow(cells, values) {
+    cells.forEach((cell, index) => {
+      if (cell.textContent !== String(values[index])) cell.textContent = values[index];
+      cell.classList.toggle('book-changed', !checkbox.checked && index >= 2);
+    });
+  }
 
   function renderBook() {
-    const second = box.checked ? [0.06, 0.94] : [0, 0];
-    const delta = [0.94 + second[0], 0.06 + second[1]];
-    const row = (start, values) => '[' + [start, start, ...values].join(', ') + ']';
-    document.getElementById('book-part').textContent = row(0, second);
-    document.getElementById('book-delta').textContent = row(0, delta);
-    document.getElementById('book-after').textContent = row(1, delta);
+    const second = checkbox.checked ? headTwo : [0, 0];
+    const part = '[' + second.join(', ') + ']';
+    if (secondOutput.textContent !== part) secondOutput.textContent = part;
+    const concatenated = [...headOne, ...second];
+    const increment = [0, 0, concatenated[0] + concatenated[2], concatenated[1] + concatenated[3]];
+    showRow(joined, concatenated);
+    showRow(delta, increment);
+    showRow(after, original.map((value, index) => value + increment[index]));
   }
-  function saveState() {
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify({
-        outerOpen: !!(outer && outer.open),
-        innerOpen: !!(inner && inner.open),
-        secondOn: box.checked
-      }));
-    } catch (e) {}
-  }
-  box.addEventListener('change', () => { renderBook(); saveState(); });
-  if (outer) outer.addEventListener('toggle', saveState);
-  if (inner) inner.addEventListener('toggle', saveState);
+
+  checkbox.addEventListener('change', () => {
+    renderBook();
+    try { sessionStorage.setItem(storageKey, JSON.stringify({ secondOn: checkbox.checked })); } catch (e) {}
+    if (typeof markStationDone === 'function') markStationDone('12', 3);
+  });
   window.addEventListener('pageshow', renderBook);
   renderBook();
 })();
 </script>
-</aside>
-<p>拼接确认后，再用矩阵地图把这一篇出现的矩阵整理一遍。</p>
-<div class="demo-card" data-chapter="12" data-station="3" id="matrixMapDemo"></div>
 <details class="collapse math-card">
 <summary><span class="math-tag">比较</span> 怎样出题，才能看出两套比例的用处？</summary>
 <div class="collapse-content">
@@ -266,10 +224,6 @@
 </div></details>
 <div id="soft-4"></div>
 </section>
-<aside class="math-boundary violet">
-  <h3>只看拼接向量，能看出两头查了谁吗？</h3>
-  <p>A、B 的注意力权重不同，第二头交出的 <span class="mi">V</span> 也不同，取回的两份数却恰好一样。只看这一组拼接结果，分不清 A 和 B。要继续找差别，可以打开每头的权重和 <span class="mi">V</span>，也可以换输入再看。</p>
-</aside>
 <aside class="transfer-card">
   <span class="qlabel">迁移题</span>
   <h3>再给你哪些记录，就能区分 A/B？</h3>
@@ -279,7 +233,10 @@
   <details><summary>思考方向</summary><p>注意力矩阵能直接显示权重分布；V 投影能解释“即使权重相同，取回的坐标也可能被换过”。只存最终输出，最容易把两条路径压成同一个数字。</p></details>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：两头的独立结果、拼接结果，以及 <span class="mi">W<sub>O</sub></span> 组合后的四格向量。</p><p>下一篇用“书”的向量接着算，把这四格新数加回原来那一行。</p><p>第 4 篇给“故事”定过规矩：查回的邻居平均 <span class="mi">[3,0]</span> 不直接替换原行，而是加在它自己的 <span class="mi">[1,1]</span> 上，得到 <span class="mi">[4,1]</span>。</p><p>这一轮“书”也一样：自带信息和刚捞回的线索，是两份东西。</p><p>再往后面的层走，要是这一圈没找到值得新增的线索，难道还要把整组向量重算一遍、整体替换？下一篇试另一条路：这一层只算“要增加、调整多少”，原本的数单独留一条通道直接往后送。</p>
+<div class="chapter-summary">
+<p><span class="summary-label">这一篇收个尾</span></p>
+<p>“书”分两头取回两份数，拼成四格，再用 <span class="mi">W<sub>O</sub></span> 算出改动。和第 4 篇的“故事”一样，改动可以逐格加回原行。</p>
+<p>如果直接用改动量覆盖“书”，原来的前两个 1 会怎样？下一篇来看，怎样给原行留一条直达加号的路。</p>
 </div><nav class="nav-bar">
 <a href="chapter-11.html">← 第 11 篇</a>
 <a href="chapter-13.html">第 13 篇 →</a>
@@ -288,15 +245,11 @@
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
-<script src="../js/demo-interact.js?v=20261206-r16"></script>
-<script src="../js/step-interact.js?v=20261207-review"></script>
 <script>
         (function () {
             var chapterId = '12';
             var totalStations = 4;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
-            DemoInteract.renderTwoHeads(document.getElementById('twoHeadsDemo'));
-            StepInteract.renderMatrixMap(document.getElementById('matrixMapDemo'));
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);
                 if (m) makeSoftMark(m, chapterId, i - 1);
@@ -309,7 +262,6 @@
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261209-line26"></script>
 <script src="../js/reading-mode.js?v=20261207-read5"></script>
 </body>
 </html>

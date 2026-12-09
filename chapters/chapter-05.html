@@ -9,6 +9,9 @@
 <title>第 5 篇：看得到远处，怎样找对人？</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261207-nav1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
+<style>
+.table-scroll[data-compact] table { min-width: 0; width: 100%; }
+</style>
 </head>
 <body>
 <nav class="nav-bar">
@@ -20,7 +23,7 @@
 </figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>前面几篇做了三件事：</p><ul class="bullet-list"><li>把长句切成 31 个 Token，排成矩阵 <span class="mi">X</span>，一个 Token 占一行；</li><li>每个 Token 都加好了位置编码；</li><li>前两个 Token 的信息，已经收进当前向量。</li></ul><p>所以当“讲”换成“读”时，“故事”的向量会发生变化。</p>
+<p>第 4 篇用行号找到前两个 Token，把它们的内容按比例加回当前 Token。所以“讲”换成“读”时，“故事”的向量也会变。</p>
 <p>但这里碰到一个麻烦：句子后半段的“她”，真正要找的指代对象是“妹妹”，可“妹妹”却不在它前面紧邻的两个 Token 里。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>一次能读到多远？读到以后，各取多少？</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 7–10 分钟；展开选读和动手实验会更久</p></div>
 <div class="demo-card" id="recapTokenStrip"></div>
@@ -56,7 +59,6 @@
 </figure>
 <p>等第一轮算完，“她”才能在第二轮用上“因为”的新向量。就像传话，得等中间的人先听到，才有话往下传。</p>
 <p>接力的方式走得通。但短板很明显：指代隔得越远，需要传递的轮次就越多，沿路无关词语的信息也会跟着混进来，信息容易走样。</p>
-<p><strong>我要停下来，强调一条与人类习惯相悖的认知：电脑只认得数字。</strong>位置、先后顺序、谁和谁关系更近、谁的信息更重要，所有这些信息，都必须变成数字，放进向量里面，靠计算来传递。人类靠文字理解意思，可机器全程只有数字和运算。</p>
 
 <details class="collapse" id="relayOptional">
 <summary><span class="math-tag">动手算一笔 · 可选</span>换个短句：“爱 / 恨”接力，4 会怎样一层层传下去？</summary>
@@ -80,7 +82,7 @@
 
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 想法 2：通讯录就在手上，何必托人传话？</h2>
-<p>咱们有一张现成的、包含 31 个 Token 向量的矩阵 X，“妹妹”是第 20 个 Token，电脑可以直接调取它的向量，不用中间人。</p>
+<p>整句已经写完，左右都在表上。<span class="mi">X</span> 是这句话的向量表（31×2），每行是一个位置，每行两格。直接读第 20 行，就能一轮取到“妹妹”。</p>
 <p>既然所有 Token 都能直接访问，那该怎么提取信息？</p>
 <p>先试一个最简单的方案：全部一视同仁，把 31 行向量做平均。</p>
 <p>“她”也好，“蓝色”也好，拿到的都是同一个平均向量。</p>
@@ -113,40 +115,36 @@
 </section>
 
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 想法 3：比例可以根据需要调整，是不是就可以了？</h2>
-<p>还是拿奶茶举例。同样是茶和奶，有的人希望茶多，有的人希望奶多。我们也试试，同样的原材料，根据具体情况换配比，拿回来的向量会不会变？</p>
-<figure class="tutorial-figure">
-<img alt="奶茶类比：同样茶和奶，调成一半一半、茶多、奶多三种口味，每杯一样满" class="zoomable" decoding="async" height="486" loading="lazy" src="../assets/images/img-14.webp" width="1100"/>
-<figcaption>同样两样原料，比例不一样，调出的口味就不一样。</figcaption>
-</figure>
-<p>我们做一个简化小实验，假设只保留两个 Token：“妹妹”用 <span class="mi">[4, 0]</span>，“封面”用 <span class="mi">[0, 4]</span>。</p>
-<p>如果是对半配比：</p>
-<div class="formula">1/2 × [4, 0] ＋ 1/2 × [0, 4] ＝ [2, 2]</div>
-<p>再试试调高妹妹的配比到 3/4，或者调高封面的配比到 3/4，分别会怎么样？</p>
-<figure class="tutorial-figure">
-<img alt="多取妹妹：[4,0]乘3/4加[0,4]乘1/4得到[3,1]；多取封面：[4,0]乘1/4加[0,4]乘3/4得到[1,3]" class="zoomable" decoding="async" height="655" loading="lazy" src="../assets/images/ch05-ratio.webp" width="1600"/>
-<figcaption>候选不变，采用不同的取用比例，就得到不同的混合结果。</figcaption>
-</figure>
-<p>你看，数据源不变，只要改变两边占比，最后拿到的向量就完全不同。</p>
-
-<details class="collapse" id="sliderOptional">
-<summary><span class="math-tag">动手拖一拖 · 可选</span>改变“妹妹”的占比，看两格各是多少</summary>
-<div class="collapse-content">
-<p>滑块控制“妹妹”占多少，剩下的都给“封面”。先把妹妹调到 0.75，记下结果；再调到 0.25，看变大的是哪一格。</p>
-<div class="demo-card" data-chapter="05" data-station="3" id="mixSliderDemo"></div>
+<h2>4. 想法 3：换了配比，能取到不同的内容吗？</h2>
+<p>先用两份内容算一笔：“妹妹”是 <span class="mi">[4,0]</span>，“封面”是 <span class="mi">[0,4]</span>。</p>
+<div class="formula">各取一半：½ × [4,0] ＋ ½ × [0,4] ＝ [2,2]</div>
+<div class="table-scroll" data-compact>
+<table>
+<thead><tr><th scope="col">妹妹</th><th scope="col">封面</th><th scope="col">取回的两格</th></tr></thead>
+<tbody>
+<tr><td>50%</td><td>50%</td><td>[2,2]</td></tr>
+<tr><td>75%</td><td>25%</td><td>[3,1]</td></tr>
+<tr><td>25%</td><td>75%</td><td>[1,3]</td></tr>
+</tbody>
+</table>
 </div>
-</details>
+<p>多取“妹妹”，第一格就更大。多取“封面”，第二格就更大。手调能算出不同结果，可电脑该怎么自己选配比？</p>
 
-<p>但如果我们把配比写死，还是治标不治本。固定配方，意味着“她”和“蓝色”依旧只能套用同一套权重，还是匹配不上各自的需求。</p>
-<p>我们想要更灵活的效果：</p>
-<ul class="bullet-list">
-<li>当处理“她”、需要找人的时候，自动给“妹妹”更高权重；</li>
-<li>当处理“蓝色”、需要找物品的时候，自动给“封面”更高权重。</li>
-</ul>
-<p>电脑手上有当前 Token 的向量，还有整张矩阵 X，里面放着 31 个 Token 的数。能不能拿当前 Token 的向量，和每个候选比一比，算出这次每个 Token 该占多大比例？</p>
+<h3 id="distance-switch">换成“他”，只看距离会怎样？</h3>
+<p>先让电脑按距离算。候选只留小明和妹妹，分别离第 23 个 Token 20 格和 3 格。隔 <span class="mi">d</span> 格就先算 <span class="mi">1/(1+d)</span>，再把两个数换成合计 100% 的比例。</p>
+<div class="table-scroll" data-compact>
+<table>
+<thead><tr><th scope="col">当前词</th><th scope="col">想找谁</th><th scope="col">小明</th><th scope="col">妹妹</th></tr></thead>
+<tbody>
+<tr><th scope="row">她</th><td>妹妹</td><td>16%</td><td>84%</td></tr>
+<tr><th scope="row">他</th><td>小明</td><td>16%</td><td>84%</td></tr>
+</tbody>
+</table>
+</div>
+<p>“她”换成“他”，候选和距离照旧，取回的内容也照旧。变的是当前词想找的人。下一篇试一试：让当前词带着自己的问题，给小明和妹妹分别打分。</p>
 
 <details class="collapse">
-<summary><span class="math-tag">另一条路线 · 选读</span>如果只按距离分配权重，会出现什么情况？</summary>
+<summary><span class="math-tag">选读</span>距离怎么换成比例？再算一次“手机店”和“苹果”</summary>
 <div class="collapse-content">
 <p>也可以先试只取最近的词，但第 4 篇算过：只取一个位置，会漏掉另一个位置的变化。于是试一种近处多给、远处也有份的分法——隔得越远，先给的分越小。</p>
 <p>做法是：隔 <span class="mi">d</span> 格，先给 <span class="mi">1/(1+d)</span> 分（白话写成 1÷(1＋d)）；再把所有候选的分加起来当总分，每个词用自己的分除以总分，就得到它的权重。</p>
@@ -164,21 +162,6 @@
 <p class="tip-text">分母为什么写成 1＋d？如果当前词自己也参加，它的距离是 0；加 1 后这一项是 1，不会出现除以 0。</p>
 <p>第 4 篇的 70%/30% 是人用手定的，这张表里的比例是按距离算出来的。距离一变、参加的词一多，比例就跟着重算。还要注意，第 4 篇那次只换了编号起点，参加计算的词并没有变；这一次是真的扩大范围、有新候选加进来，总分变大，原来每个词分到的份额都会被稀释。</p>
 <p>但离得远，未必就不重要。“手机店”离“苹果”最远，只拿到 23%，可恰恰是这个词在告诉我们，这里的“苹果”指手机，不是水果。这个公式只看谁近，还看不出哪个词真能帮上当前这个词的意思。</p>
-<p>再看另一种情况：这一回距离一点没变，只是当前这个词想找的人换了。</p>
-<h3>把“她”换成“他”，权重为什么一点没变？</h3>
-<p>再回到开头那句的“她”。这道题候选只留两个人：小明在第 3 行，隔 20 格；妹妹在第 20 行，隔 3 格。按上面的公式归一，小明占 16%，妹妹占 84%。</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>第 23 个 Token</th><th>我们知道它指谁</th><th>小明的权重（d=20）</th><th>妹妹的权重（d=3）</th></tr></thead>
-<tbody>
-<tr><td>她</td><td>妹妹</td><td>16%</td><td>84%</td></tr>
-<tr><td>换成“他”</td><td>小明</td><td>16%</td><td>84%</td></tr>
-</tbody>
-</table>
-</div>
-<p>现在把“她”换成“他”，座位、距离、两个人的向量都不动，表里两行数字完全一样。当前词想找的人变了，这一步按权重取回来的混合资料却没变，还是 16% 的小明加 84% 的妹妹。当然，“她”和“他”自己的起始向量不同；这里说的相同，只指从别人那里取回的这份混合资料。</p>
-<p>为什么换成“他”，比例一点没变？算权重用的是 <span class="mi">1÷(1＋d)</span>，式子里只有距离。座位没动，小明还是隔 20 格、妹妹还是隔 3 格，16% 和 84% 就不会变。当前词坐在哪儿，只用来量距离；它写的是“她”还是“他”，这个内容没有作为一个数进到这一步。</p>
-<p>我们能不能先看当前词和每个候选对不对得上，再决定怎么取？要比，两边都得先有数。当前词该拿出一组什么样的数、又怎么个比法，下一篇就从“打分”这一步开始。</p>
 </div>
 </details>
 <div id="soft-4"></div>
@@ -197,7 +180,6 @@
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
-<script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script src="../js/sentence-data.js?v=20261114r3"></script>
 <script src="../js/token-strip.js?v=20261114r3"></script>
 <script src="../js/step-interact.js?v=20261208-r24"></script>
@@ -226,9 +208,6 @@
             mountWhenOpen('relayOptional', function () {
                 StepInteract.renderRelay(document.getElementById('relayDemo'));
             });
-            mountWhenOpen('sliderOptional', function () {
-                DemoInteract.renderMixSlider(document.getElementById('mixSliderDemo'));
-            });
 
             for (var i = 1; i <= totalStations; i++) {
                 var m = document.getElementById('soft-' + i);
@@ -238,7 +217,6 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/chapter-lineage.js?v=20261209-line26"></script>
 <script src="../js/reading-mode.js?v=20261207-read5"></script>
 </body>
 </html>

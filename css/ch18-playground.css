@@ -12,3 +12,26 @@
 .ch18-playground details{margin-top:12px}.ch18-playground summary{cursor:pointer;font-weight:750;color:var(--teal);padding:10px 0}.ch18-playground pre{background:#102e38;color:#f5f6e5;font:13px/1.65 ui-monospace,Menlo,monospace;padding:16px;white-space:pre;overflow:auto;border-radius:10px}
 .ch18-playground output{font-variant-numeric:tabular-nums;font-weight:700}.ch18-playground small{color:#49626b;line-height:1.7}
 @media(max-width:590px){.ch18-playground{padding:15px;border-radius:14px}.ch18-playground .plain{padding:12px}.ch18-playground .sentence{font-size:19px}.ch18-playground th,.ch18-playground td{font-size:13px;padding:6px 3px}.ch18-playground #rows td:nth-child(3){width:22%}.ch18-playground button{padding:6px 10px}}
+
+/* 第 18 篇：算式和当前这一笔实验都能在窄屏直接读。 */
+.ch18-formula-notes{display:grid;grid-template-columns:max-content 1fr;gap:7px 12px;margin:12px 0 18px}
+.ch18-formula-notes dt{font-weight:730}
+.ch18-formula-notes dd{margin:0;min-width:0}
+.table-scroll[data-ch18-compact] table{min-width:0}
+.ch18-playground .ch18-context{margin:0 0 12px;color:#49626b}
+.ch18-playground .ch18-weight{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ch18-playground .ch18-weight input[type=range]{min-width:95px;width:auto;max-width:100%;flex:1}
+.ch18-playground .ch18-weight output{min-width:7ch}
+.ch18-playground .ch18-scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 8px}
+.ch18-playground .ch18-scores div{min-width:0;padding:7px 5px;background:white;border:1px solid var(--line);border-radius:8px;text-align:center;font-variant-numeric:tabular-nums}
+.ch18-playground .ch18-scores span,.ch18-playground .ch18-scores strong{display:block;overflow-wrap:anywhere}
+.ch18-playground .ch18-scores span{font-size:.85em;color:#49626b}
+.ch18-playground .ch18-leader{margin:7px 0 12px;font-weight:650}
+.ch18-playground details.plain{margin:8px 0;padding:4px 12px}
+.ch18-playground select{max-width:100%}
+.ch18-playground .plain .row{gap:8px}
+@media(max-width:374px){
+  .ch18-formula-notes{grid-template-columns:1fr;gap:2px}
+  .ch18-formula-notes dd{margin-bottom:5px}
+  .ch18-playground .ch18-weight label{width:100%}
+}
