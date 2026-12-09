@@ -26,7 +26,7 @@
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 四个数，怎么给词表打分</h2>
-<p>词表有 27 个普通 Token 和一个起始符〈起〉。可以沿用第 6 篇的匹配办法，让末行和每个词的起始向量做点积。本机的起始向量固定，这样算没有选对四道校准题中的任何一道。我们给候选词各配一列独立的系数，用末行做点积再加偏置。这样能单独调分，不必改动这组固定的随机词向量。要注意：这只是本机为了看清关系做的选择——这组固定向量在四道校准题上一道都没过，也不能代替“词向量可训练、且输入词表与输出打分共享权重”的比较；2017 年原版的输入嵌入和输出打分权重是共享的（见本篇末尾对照）。</p>
+<p>词表有 27 个普通 Token 和一个起始符〈起〉。可以沿用第 6 篇的匹配办法，让末行和每个词的起始向量做点积。</p><p>本机的起始向量固定，这样算没有选对四道校准题中的任何一道。我们给候选词各配一列独立的系数，用末行做点积再加偏置；这样能单独调分，不必改动这组固定的随机词向量。</p><aside class="math-boundary warm"><p><strong>这只是本机为了看清关系做的选择。</strong></p><p>这组固定向量在四道校准题上一道都没过，也不能代替“词向量可训练、且输入词表与输出打分共享权重”的比较。2017 年原版的输入嵌入和输出打分权重共享，见本篇末尾对照。</p></aside>
 <p>这台模型每行 <span class="mi">d＝4</span>，词表 <span class="mi">|𝒱|＝28</span>。打分矩阵 <span class="mi">W<sub>out</sub></span> 是 4×28，偏置 <span class="mi">b<sub>out</sub></span> 有 28 项。先随机填好打分矩阵，偏置从 0 开始。固定它们跑一回。</p>
 <div class="formula">
 <span class="mi">p</span> = softmax(<span class="mi">yW<sub>out</sub></span> + <span class="mi">b<sub>out</sub></span>)
