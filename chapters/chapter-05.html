@@ -73,51 +73,6 @@
 <p>但接龙的代价不只是慢。句子越长、离得越远，要等的轮数越多；更要紧的是，<strong>一个很强的数，在和别的内容一起平均时会被摊薄。</strong></p>
 <p>这一句里，“传”的前两格是“把”和“爱”。“把”在这一维是 0，4 和 0 一平均，先少了一半。真实句子里，中间的词不会是 0，它们各自带着别的意思；线索每经过一个词，都要和这个词读到的其他内容混在一起。路上混进来的内容越多、本身的数越大，原来那个强烈的数在结果里占的份额就越小。要是同时有好几个来源，终点拿到的会是一份分不出主次的混合物。</p>
 <p>这一篇只实际算了两轮。这里说的摊薄，是指 4 第一次和 0 平均时，在这一份结果里占的份额少了一半；它不是每过一轮固定减半，我们也没有证明多算几轮以后，绝对值会一直变小或者变大。财富那个比方，比的也是单独算这一次平均：一位亿万富豪和 100 名普通人把财富放在一起，平均数落到百万级，单看这个数，贫富差距就不那么泾渭分明，像是大家都成了百万资产的中产。</p>
-<aside class="transfer-card">
-<span class="qlabel">迁移思考</span>
-<details><summary>展开逐格计算，以及和第 4 篇的差别</summary>
-<p>第一轮同步更新（都先读旧表，等这一轮全部算完再一起换新数）。“传”的前两格是“把”和“爱”，这一维一个是 0、一个是 4，平均后得到 2。</p>
-<p>“给”的前两格是“爱”和还没更新的“传”。旧的“传”在这一维还是 0，所以这一轮也得到 2。</p>
-<p>第二轮，“你”同时读到上一轮的“传”和“给”：</p>
-<div class="formula">(2 + 2) / 2 = 2</div>
-<p>第 4 篇第一轮，“里”前面只有“果篮”，所以收到全部的 4。同一轮，“的”读到“果篮”和还没更新的“里”，两份是 4 和 0，平均后是 2；第二轮“苹果”各取一半，收到 (4＋2)÷2＝3。本篇的“传”和“给”第一轮都有两个前邻，其中一个在这一维还是 0，两条路在到“你”之前，都先把 4 分成了 2。</p>
-<p>所以一个数能传多远、每轮剩多少，不只看距离，还看每个词有几个有效邻居、那些邻居当时是多少、更新用的是哪一轮的旧值。</p>
-</details>
-<details class="collapse math-card" id="r18-c5">
-<summary><span class="math-tag">反事实动手 · 可选</span> 两个位置仍各占一半：把“传”传来的数记成 0，“你”会拿到多少？</summary>
-<div class="collapse-content">
-<p>“传”和“给”仍各占一半，这里只把“传”这一条路传来的数记为 0，候选名单和比例都不变。</p>
-<label style="display:flex;gap:8px;align-items:center;margin:10px 0;cursor:pointer">
-<input type="checkbox" id="r18-c5-comma" checked style="width:18px;height:18px;accent-color:#0f766e">
-<span>保留“传”传来的数；取消后，这一份按 0 计算</span>
-</label>
-<div id="r18-c5-out" style="padding:12px 14px;border-radius:10px;background:#f8fafc;border-left:4px solid #0f766e;font-variant-numeric:tabular-nums"></div>
-<p id="r18-c5-note" style="font-size:14px;color:#526367"></p>
-</div>
-<script>
-(function () {
-  var root = document.getElementById('r18-c5');
-  if (!root) return;
-  var box = root.querySelector('#r18-c5-comma');
-  var out = root.querySelector('#r18-c5-out');
-  var note = root.querySelector('#r18-c5-note');
-  function render() {
-    var keep = box.checked;
-    out.style.borderLeftColor = keep ? '#0f766e' : '#b45309';
-    if (keep) {
-      out.innerHTML = '第一轮：传 <b>2</b>、给 <b>2</b>。<br>第二轮你：(2＋2)÷2＝<b style="color:#0f766e">2</b>。';
-      note.textContent = '两条路都在，结果就是正文的 2。';
-    } else {
-      out.innerHTML = '到“你”这一步，“传”那份按 <b>0</b> 计，“给”仍是 <b>2</b>，分母还是 2。<br>第二轮你：(0＋2)÷2＝<b style="color:#b45309">1</b>。';
-      note.textContent = '这是仍按两个位置、各占一半来算。要是到第二轮直接把“传”从“你”的候选里删掉、只剩“给”，“给”就占 100%，结果是 2，不是 1。';
-    }
-  }
-  box.addEventListener('change', render);
-  render();
-})();
-</script>
-</details>
-</aside>
 </div>
 </details>
 <div id="soft-2"></div>
@@ -177,7 +132,7 @@
 <details class="collapse" id="sliderOptional">
 <summary><span class="math-tag">动手拖一拖 · 可选</span>改变“妹妹”的占比，看两格各是多少</summary>
 <div class="collapse-content">
-<p>滑块控制“妹妹”占多少，剩下的都给“封面”。先把妹妹调到 0.75，记下结果；再调到 0.25，看变大的是哪一格。“两格都至少为 1，妹妹最多占几成”这道判题放在页面下方的本章实验里。</p>
+<p>滑块控制“妹妹”占多少，剩下的都给“封面”。先把妹妹调到 0.75，记下结果；再调到 0.25，看变大的是哪一格。</p>
 <div class="demo-card" data-chapter="05" data-station="3" id="mixSliderDemo"></div>
 </div>
 </details>
@@ -229,7 +184,6 @@
 <div id="soft-4"></div>
 </section>
 
-<div id="researchLabMount"></div>
 <div class="chapter-summary">
 <p><span class="summary-label">这一篇收个尾</span></p>
 <p>第 3 篇，我们用逐格相加，把位置的影响加进当前 Token 的数值；第 4 篇还是用相加，把前面两个 Token 的影响加进来；到这一篇，取数范围从前两个一路放大到整句，远处的词也能直接取到。</p>
@@ -286,11 +240,7 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261206-r15"></script>
-<script src="../js/research-lab-defs.js?v=20261207-mix"></script>
-<script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
-<script src="../js/research-lab-init.js?v=20261205-audit1"></script>
-<script src="../js/chapter-lineage.js?v=20261207-line25"></script>
+<script src="../js/chapter-lineage.js?v=20261209-line26"></script>
 <script src="../js/reading-mode.js?v=20261207-read5"></script>
 </body>
 </html>
