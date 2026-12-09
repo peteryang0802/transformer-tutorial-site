@@ -20,7 +20,7 @@
 </figure>
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
-<p>在前面几篇中（第一篇、第二篇、第三篇、第四篇），我们把下面长句切出 31 个 Token，排成矩阵 X：一行放一个 Token。每一行向量里，我们已经加好了位置编码，也把前面两个 Token 的信息一并收进当前向量。当“讲”换成“读”的时候，“故事”的向量会发生变化。</p>
+<p>前面几篇做了三件事：</p><ul class="bullet-list"><li>把长句切成 31 个 Token，排成矩阵 <span class="mi">X</span>，一行放一个 Token；</li><li>每一行都加好了位置编码；</li><li>前两个 Token 的信息，已经收进当前向量。</li></ul><p>所以当“讲”换成“读”时，“故事”的向量会发生变化。</p>
 <p>但这里碰到一个麻烦：句子后半段的“她”，真正要找的指代对象是“妹妹”，可“妹妹”却不在它前面紧邻的两个 Token 里。</p>
 </div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>一次能读到多远？读到以后，各取多少？</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 7–10 分钟；展开选读和动手实验会更久</p></div>
 <div class="demo-card" id="recapTokenStrip"></div>

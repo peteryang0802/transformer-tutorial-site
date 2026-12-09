@@ -145,7 +145,7 @@
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 回到整句：这就是 FFN</h2>
-<p>上面的两个 0/1 是为判断题另设的数字。整机里，先把“书”更新后的四格做一次整理，下一篇会算这一步。FFN 取整理后的四格做输入。第一次乘加算出 <span class="mi">m</span> 个中间数，再逐格过 ReLU。第二次乘加算回四格，给原行的每一格一个改变量。这套接法叫<strong>前馈网络</strong>（FFN）。</p>
+<p>上面的两个 0/1 是为判断题另设的数字。整机里，先把“书”更新后的四格做一次整理；整理方法下一篇算。FFN 取整理后的四格做输入。</p><div class="table-scroll"><table><thead><tr><th>步骤</th><th>计算和尺寸</th></tr></thead><tbody><tr><td>第一次乘加</td><td><span class="mi">W₁</span> 是 4×m，把 1×4 变成 1×m；偏置 <span class="mi">b₁</span> 是 1×m</td></tr><tr><td>逐格 ReLU</td><td>负数归零，正数保留</td></tr><tr><td>第二次乘加</td><td><span class="mi">W₂</span> 是 m×4，把 1×m 变回 1×4；偏置 <span class="mi">b₂</span> 是 1×4，给原行每一格一个改变量</td></tr></tbody></table></div><p>这套接法叫<strong>前馈网络</strong>（FFN）。31 个位置各算自己那一行，共用同一套参数。第 18 篇取 <span class="mi">m＝8</span>，也可以试别的中间宽度。</p>
 <p>31 个位置各算自己那一行，共用同一套参数。<span class="mi">W<sub>1</sub></span> 是 <strong>4×m</strong>，把 <strong>1×4</strong> 变成 <strong>1×m</strong>；<span class="mi">W<sub>2</sub></span> 是 <strong>m×4</strong>，把结果变回 <strong>1×4</strong>。偏置 <span class="mi">b<sub>1</sub></span>、<span class="mi">b<sub>2</sub></span> 是乘完后逐格加上的一行数，分别是 <strong>1×m</strong> 和 <strong>1×4</strong>。第 18 篇取 <span class="mi">m＝8</span>，也可以试别的中间宽度。</p>
 <p>用 <span class="mi">h<sub>i</sub></span> 表示整理后的第 <span class="mi">i</span> 行。照上一篇的方法，把 FFN 算出的改变量逐格加回 <span class="mi">h<sub>i</sub></span>，再整理一次才交给下一轮。两次整理都留到第 15 篇实算。</p>
 <div class="formula">

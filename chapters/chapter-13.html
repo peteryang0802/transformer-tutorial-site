@@ -60,7 +60,7 @@
 </section>
 <section class="station" data-station-index="2" id="station-2">
 <h2>3. 残差连接：给原输入留一条直达加号的路</h2>
-<p>第 4 篇已经做过“原行＋邻居资料”。现在把它写成一条通用的接法：输入 <span class="mi">X</span> 直达加号，另一条路从 <span class="mi">X</span> 算出这一轮的增量 <span class="mi">Z</span>。两份数按行、按格对齐，得到 <span class="mi">Y＝X+Z</span>。直达加号的 <span class="mi">X</span> 是本轮收到的表示，内容和位置这时可能已经混在几格里。</p>
+<p>第 4 篇已经做过“原行＋邻居资料”。现在把它写成一条通用接法。</p><p>输入 <span class="mi">X</span> 直达加号，另一条路从 <span class="mi">X</span> 算出这一轮的增量 <span class="mi">Z</span>。两份数按行、按格对齐，得到 <span class="mi">Y＝X+Z</span>。</p><p>直达加号的 <span class="mi">X</span> 是本轮收到的表示；内容和位置到这一步，可能已经混在几格里。</p>
 <p>原数绕开这轮计算、直接走到加号，这条路叫<strong>残差连接</strong>。某格的增量是 0，这一格在加号处就不变。增量可以抵消原数，后面的整理也可以改变结果，第 15 篇会实际算一遍。</p>
 <div class="demo-card" data-chapter="13" data-station="2" id="residualDemo"></div>
 <details class="collapse math-card">
