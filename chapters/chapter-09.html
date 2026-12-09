@@ -108,7 +108,7 @@
 <div class="formula">
             各查询取回的向量表 = softmax(<span class="mi">QK<sup>T</sup></span>)<span class="mi">V</span>
 </div>
-<p class="tip-text">拿 Q 的一行，跟 K 的每一行各点积一次，就得到一排分数。写成矩阵乘法时，把 K 的行摆成列，记成 K<sup>T</sup>：<span class="mi">31×2 乘 2×31</span>，得到 <span class="mi">31×31</span> 的分数表。每行各算一次 softmax，再乘 <span class="mi">31×2</span> 的 V，得到 <span class="mi">31×2</span> 的取回结果。</p>
+<p>拿 Q 的一行，跟 K 的每一行各点积一次，就得到一排分数。写成矩阵乘法时，把 K 的行摆成列，记成 <span class="mi">K<sup>T</sup></span>。</p><div class="table-scroll"><table><thead><tr><th>计算步骤</th><th>尺寸变化</th></tr></thead><tbody><tr><td>Q 乘 K<sup>T</sup></td><td>31×2 乘 2×31，得到 31×31 的分数表</td></tr><tr><td>每行各做一次 softmax</td><td>仍是 31×31，每一行的比例加起来为 1</td></tr><tr><td>权重乘 V</td><td>31×31 乘 31×2，得到 31×2 的取回结果</td></tr></tbody></table></div>
 <div class="demo-card" data-chapter="09" data-station="2" id="dataFlowDemo"></div>
 
 <figure class="tutorial-figure">
@@ -137,7 +137,7 @@
   </details>
 </aside>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：<span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 分工和一版自注意力流程。</p><p>第 8 篇的转法过了三道题。可拿回第 6 篇那道“她”查妹妹、封面的题：原来妹妹 4 分、封面 0 分，把两处拿来打分的向量照这次的规矩一转，分数掉了个个儿，变成妹妹 0 分、封面 4 分。新题过了，旧题反而被改错。第 6 篇的两道加第 8 篇的三道，有没有一条办法让五道题一起过？第 10 篇试着用矩阵投影改这条规则。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：<span class="mi">Q</span>、<span class="mi">K</span>、<span class="mi">V</span> 分工和一版自注意力流程。</p><p>第 8 篇的转法过了三道题。可拿回第 6 篇那道“她”查妹妹、封面的题：原来妹妹 4 分、封面 0 分；把两处拿来打分的向量照这次的规矩一转，分数掉了个个儿。</p><div class="table-scroll"><table><thead><tr><th>“她”这一问</th><th>妹妹</th><th>封面</th></tr></thead><tbody><tr><td>第 6 篇原来的分</td><td>4</td><td>0</td></tr><tr><td>按第 8 篇规矩转后</td><td>0</td><td>4</td></tr></tbody></table></div><p>新题过了，旧题反而被改错。第 6 篇的两道加第 8 篇的三道，有没有一条办法让五道题一起过？第 10 篇试着用矩阵投影改这条规则。</p></div><nav class="nav-bar">
 <a href="chapter-08.html">← 第 8 篇</a>
 <a href="chapter-10.html">第 10 篇 →</a>
 </nav>

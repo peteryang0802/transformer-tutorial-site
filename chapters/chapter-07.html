@@ -221,7 +221,7 @@
 </table>
 </div>
 <p>把小明也加回来，三份内容一起算，“她”取回约 <span class="mi">[3.925,0.072]</span>；“蓝色”这一行三个分是 <span class="mi">[0,0,4]</span>，取回约 <span class="mi">[0,3.859]</span>。</p>
-<p>就像开头那张宝宝照片，问题一换，重点看的位置也跟着换。先打匹配分、再按比例取回内容，这套按当前需要取资料的办法叫<strong>注意力</strong>；各位置分到的比例叫<strong>注意力权重</strong>（attention weights）。查询一个位置，就在这个位置允许看的候选中算一组权重。整句都可读时，“她”要把包括自己在内的 31 个候选分一起送进 softmax；轮到下一个词，再另算一组。</p>
+<p>就像开头那张宝宝照片，问题一换，重点看的位置也跟着换。</p><p>先打匹配分、再按比例取回内容。这套按当前需要取资料的办法叫<strong>注意力</strong>；各位置分到的比例叫<strong>注意力权重</strong>（attention weights）。</p><p>查询一个位置，就在这个位置允许看的候选中算一组权重。整句都可读时，“她”要把包括自己在内的 31 个候选分一起送进 softmax；轮到下一个词，再另算一组。</p>
 <details class="collapse math-card">
 <summary>选读 · 固定妹妹、封面两个分数，调温度会怎样？</summary>
 <div class="collapse-content">
