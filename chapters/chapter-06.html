@@ -21,10 +21,7 @@
 <div class="recap">
 <p class="recap-label">我们在这儿</p>
 <p>第 5 篇我们试过多看几格、两格接力，试过把范围放大到整句，先是平均取，又试了按距离远近调权重。</p>
-<p>这些方法的核心特征是把位置作为核心关注点，但是在第 5 篇我们已经知道，最重要的信息并不一定紧挨着自己。</p>
-<p>第 5 篇结尾时，我们做了一个实验：把当前词从“她”换成“他”，从女生换成男生，其他不发生任何变化，算出来仍是男生小明 16%、女生妹妹 84%；要找的性别变了，但是占大头的还是妹妹。</p>
-<p>所以光靠位置传递不了性别的变化，我们这一篇摸索一下“如何突破位置的局限找到最有价值的信息”。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给当前词一组用来提问的数，试着用它给候选资料打匹配分。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
+<p>这些办法都围着位置转。可第 5 篇已经看到，最重要的信息不一定紧挨着当前词。</p><p>结尾把当前词从“她”换成“他”，其他都不动，结果仍是小明 16%、妹妹 84%；要找的性别变了，占大头的还是妹妹。</p><p>所以光靠位置，分数不会跟着要找的人变。我们这一篇摸索一下“如何突破位置的局限找到最有价值的信息”。</p></div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给当前词一组用来提问的数，试着用它给候选资料打匹配分。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–12 分钟；展开动手实验和选读内容会更久</p></div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
 <h2>1. 电脑怎么知道该多看哪个词</h2>
@@ -36,11 +33,16 @@
 <li>读“蓝色”，问题换成“什么东西是蓝的”，去关联“封面”。</li>
 </ul>
 <p>问题不一样，要找的线索就不一样。所以不能只看手上有什么素材，还得带上“我现在要找什么”。</p>
-<p>就像开头那道“她”换成“他”：座位、距离都没动，距离给的排名也没动，可这一问要找的人已经从妹妹变成小明。距离不知道当前词在找谁；要让排名跟着问题走，就得把“他”或“她”自己的内容放进打分。</p>
-<p>找人物时，可以只看候选的第一格。找颜色时，改看第二格。如果两条线索都想看，就让每格乘上这次想参考的份量，再把两项加成一个分数。这里调的是同一候选的两格。不同候选各取多少，留到下一篇再算。</p>
+<div class="table-scroll"><table>
+<thead><tr><th>当前读到</th><th>心里的问题</th><th>看候选的哪一格</th><th>这次手写的数</th></tr></thead>
+<tbody>
+<tr><td>她</td><td>她指谁？</td><td>第一格：人物</td><td><span class="mi">[1,0]</span></td></tr>
+<tr><td>蓝色</td><td>什么东西是蓝的？</td><td>第二格：颜色</td><td><span class="mi">[0,1]</span></td></tr>
+</tbody></table></div>
+<p>开头的“她/他”就是这样：座位、距离都没动，距离排名也不动，要找的人却变了。把当前词自己的内容放进打分，排名才会跟着问题走。</p><p>两条线索都想看，就给每格一个份量，相乘后加成一个分数。这里调的是同一候选的不同格；不同候选各取多少，第 7 篇再算。</p>
 <p>人为约定两格的意思：第一格记人物线索，这根轴还能分正负方向（正向先放妹妹，负向留给小明，回到开头原题时会用上）；第二格记物品颜色。</p>
-<p>处理“她”时只想看人物这一格，我们手写 <span class="mi">[1,0]</span>，第一格乘 1、第二格乘 0。这组用来提问的数叫<strong>查询向量</strong>，记作 <span class="mi">Q</span>。这里的 1、0 是在挑候选的哪一格来看，不是候选之间的取用比例；妹妹、封面最后各占多少，要等分数换成权重（第 7 篇）。这一篇先看有了 Q 以后，怎样一个候选一个候选地算分；Q 怎样从当前词自己的向量算出来，留到后面。</p>
-
+<p>处理“她”时只看人物格，写 <span class="mi">[1,0]</span>：第一格乘 1，第二格乘 0。这组用来提问的数叫<strong>查询向量</strong>，记作 <span class="mi">Q</span>。</p>
+<p>这里的 1、0 是在挑候选的哪一格，不是候选之间的取用比例。各候选最后占多少，等第 7 篇把分数换成权重。Q 怎样从当前词自己的向量算出来，也留到后面。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
@@ -50,12 +52,7 @@
 <div class="formula">[1,0]·[4,0]＝1×4＋0×0＝4</div>
 <div class="formula">[1,0]·[0,4]＝1×0＋0×4＝0</div>
 <p>两个候选算完，得到一行分数：妹妹 4 分、封面 0 分，按这个顺序写成 <span class="mi">[4,0]</span>。</p>
-<p>这个分可以理解成这次检索的合拍程度：</p>
-<ul class="bullet-list">
-<li>同一次查询里，分数越高，后面越多参考这个位置。</li>
-<li>它不是固定不变的永久权重。</li>
-<li>也不等于答案正确的概率。</li>
-</ul>
+<p>这个分只表示这次查询有多合拍：分越高，后面越可能多取这个位置的内容。它不是最终权重，也不是正确概率。</p>
 <figure class="tutorial-figure">
 <img alt="第23处她[1,0]本次直接作Q，分别匹配第20处妹妹[4,0]和第11处封面[0,4]" class="zoomable" height="501" loading="lazy" src="../assets/images/img-16.webp" width="1100"/>
 <figcaption>查询来自“她”，候选是“妹妹”和“封面”，逐份去比。</figcaption>
@@ -71,27 +68,22 @@
 <li>假设小明只爱甜，写成 [1, 0]。</li>
 <li>假设小张只爱辣，写成 [0, 1]。</li>
 </ul>
-<p>两支箭头长度一样、指向不同。都爱甜就重合，一甜一辣夹角就是 90 度。夹角大小，能看出合不合拍。</p>
-<p>把夹角换成点积的数：方向相同是 <span class="mi">[1,0]·[1,0]＝1</span>，互相垂直是 <span class="mi">[1,0]·[0,1]＝0</span>；假如另一头方向完全相反、写成 <span class="mi">[-1,0]</span>，就算出 <span class="mi">[1,0]·[-1,0]＝-1</span>。方向越一致，数越大；指向相反时会得到负数。</p>
-<figure class="tutorial-figure">
+<p>两支箭头长度一样、指向不同。都爱甜就重合，一甜一辣，夹角就是 90 度。</p><p>夹角越小，方向越一致，点积越大；垂直得 0，反向得负，例如 <span class="mi">[1,0]·[-1,0]＝-1</span>。</p><figure class="tutorial-figure">
 <img alt="两种口味偏好的坐标箭头：两人都爱甜箭头重合夹角0度，一甜一辣箭头垂直夹角90度" class="zoomable" height="611" loading="lazy" src="../assets/images/img-17.webp" width="1100"/>
-<figcaption>口味一样箭头就重合，不重合箭头就岔开，先看朝向。</figcaption>
+<figcaption>先看朝向。</figcaption>
 </figure>
 <p>把两个行向量记作 <span class="mi">a</span>、<span class="mi">b</span>。将 <span class="mi">b</span> 横变竖（叫转置），刚才的点积就可以写成 <span class="mi">ab<sup>T</sup></span>。</p>
-<p>点积同时受方向和长度影响。下面这组手工数并不同长：<span class="mi">Q=[1,0]</span>、<span class="mi">妹妹=[4,0]</span>。后面的角度实验为了先单独看方向，会把箭头缩成单位长度，所以图上初始显示 1；乘回妹妹的长度 4，才是这里的 4。</p>
-<details class="collapse math-card">
+<p>点积还受长度影响。<span class="mi">Q=[1,0]</span>、<span class="mi">妹妹=[4,0]</span>并不同长。后面的角度图为了只看方向，先把箭头缩成单位长度，所以初始显示 1；乘回妹妹的长度 4，才是上面的 4。</p><details class="collapse math-card">
 <summary><span class="math-tag">数学小卡片</span>点积怎么算？转置又是什么？</summary>
 <div class="collapse-content">
 <p><strong>转置</strong>就是把行和列对调：原来的横行变成竖列，记作 <span class="mi">b<sup>T</sup></span>。两个向量都横着写，也能对应格相乘再相加；只有把这笔点积写成矩阵乘法时，才把第二个转成一列，让尺寸对上：<span class="mi">1×d</span> 乘 <span class="mi">d×1</span>，得到一个数。</p>
-<p><strong>点积</strong>就是对应位置相乘、再把乘积全加起来，最后得到一个数。下面两个向量，初始正好是“她” [1, 0] 对“妹妹” [4, 0]，点积得 4。</p>
-<p>还记得高中向量公式的话，<span class="mi">a·b＝|a||b|cosθ</span>，<span class="mi">θ</span> 是两支箭头的夹角。两支箭头长度固定时，夹角越小，点积越大；方向固定时，拉长箭头会按比例改变点积，原来若是负分，拉长后会更负（比如 <span class="mi">[1,0]·[−1,0]＝−1</span>，第二支拉长一倍变成 <span class="mi">−2</span>）。这一篇为了先单独看方向，候选长度特意取成一样；长度带来的影响先记着，后面再处理。</p><div class="table-scroll"><table>
+<p><strong>点积</strong>就是对应格相乘再相加；这里 <span class="mi">[1,0]·[4,0]＝4</span>。</p><p>还记得高中向量公式的话，<span class="mi">a·b＝|a||b|cosθ</span>，<span class="mi">θ</span> 是两支箭头的夹角。两支箭头长度固定时，夹角越小，点积越大；方向固定时拉长箭头，点积按比例变化；负分拉长后更负，例如 <span class="mi">−1</span> 拉长一倍变成 <span class="mi">−2</span>。长度影响先记着，后面再处理。</p><div class="table-scroll"><table>
 <thead><tr><th>查询 Q＝[1,0]，候选</th><th>单位长度时点积</th><th>候选长度为 4 时</th></tr></thead>
 <tbody>
 <tr><td>同向：妹妹 [1,0] / [4,0]</td><td>1</td><td>4</td></tr>
 <tr><td>垂直：封面 [0,1] / [0,4]</td><td>0</td><td>0</td></tr>
 <tr><td>反向：[−1,0] / [−4,0]</td><td>−1</td><td>−4</td></tr>
 </tbody></table></div>
-<p>方向决定正负和排序，长度在方向固定时按比例放大绝对值；原来是负分，拉长后更负。</p>
 <div id="dotLab"></div>
 </div>
 </details>
@@ -100,13 +92,11 @@
 </section>
 <section class="station" data-station-index="3" id="station-3">
 <h2>4. 候选没动，换 Q 看谁排第一</h2>
-<p>先不换候选。“她”这一问，上一节已经算出妹妹 4 分、封面 0 分；[1,0] 和 [0,4] 垂直，所以封面是 0 分。0 分不等于下一篇的 0%，到时仍可能取回一点内容。</p>
-<figure class="tutorial-figure">
+<p>先不换候选。她这一问是妹妹 4 分、封面 0 分。注意，0 分不等于第 7 篇的 0%，仍可能取回一点内容。</p><figure class="tutorial-figure">
 <img alt="坐标系里她的Q[1,0]、妹妹[4,0]、封面[0,4]三支箭头，她和妹妹夹角0度、和封面90度" class="zoomable" height="611" loading="lazy" src="../assets/images/img-18.webp" width="1100"/>
 <figcaption>三支箭头分别朝右、朝右、朝上，夹角一眼能看出合拍程度。</figcaption>
 </figure>
-<p>候选还是妹妹 [4,0]、封面 [0,4]，一个数都没动；把 <span class="mi">Q</span> 换成“蓝色” [0,1]，妹妹得 0 分、封面得 4 分，最高分从妹妹换成封面。</p>
-<p>这套办法暂且叫<strong>Q 点积匹配法</strong>。</p>
+<p>候选不动，把 <span class="mi">Q</span> 换成“蓝色” <span class="mi">[0,1]</span>：妹妹 0 分、封面 4 分，第一名换成封面。</p><p>这套办法暂且叫<strong>Q 点积匹配法</strong>。</p>
 <details class="collapse math-card">
 <summary><span class="math-tag">回看每一笔怎么乘</span> 她和蓝色的四行</summary>
 <div class="collapse-content">
@@ -122,7 +112,6 @@
 </tbody>
 </table>
 </div>
-<p>这些坐标是手工放好的。换查询，同一批候选的排序会变。</p>
 </div>
 </details>
 <div class="guess-card">
@@ -149,32 +138,27 @@
 <p class="uniq-calc" id="paCalc"></p>
 <p class="uniq-answer" id="paAnswer" aria-live="polite">点一个查询，显示这一行的分数。</p>
 </div>
-<p>在这组手工数里，从“她”换成“他”，提问用的数跟着变，得分最高的人也在小明和妹妹之间翻了过来。</p>
-<p>这道题其实还有个更省事的做法。这套数里妹妹在正头、小明在负头，正负正好能借来当男女标记：先按“他/她”把不对的人删掉，只留同一头的。“她”这一问，筛完就只剩妹妹，取回来的自然全是妹妹，连点积和 <span class="mi">16%/84%</span> 都不用算。</p>
-<details class="collapse math-card">
+<p>她和他的第一名，就在妹妹和小明之间翻了过来。</p><p>还有个更省事的做法：妹妹在正头、小明在负头，正负正好当男女标记。按“他/她”删掉另一头，“她”就只剩妹妹，连点积和 <span class="mi">16%/84%</span> 都不用算。</p><details class="collapse math-card">
 <summary><span class="math-tag">那为什么不一直用筛的</span> 它什么时候不够用</summary>
 <div class="collapse-content">
 <p>筛得动，是因为两个前提凑齐了：男女正好落在这一格的两头，而且要找的人在这格上和别人不一样。要是候选里有两个女生，这一格在她俩身上相同，筛完还是没分开，得再找别的线索。</p>
-<p>问题换成“蓝色”也一样。要找的是什么东西是蓝的，性别这一格帮不上，得改看颜色那一格；上面算过，<span class="mi">[0,1]</span> 对封面 <span class="mi">[0,4]</span> 得 4。每换一类问题，筛的条件就得跟着换；想同时看人物和颜色，还得把几个条件拼起来。筛这一步本身只有留和删，被删掉的词后面不再参与。打分不先删谁，而是给每个候选一个有大小的数，各取多少留到下一篇换成比例。</p>
-<p>这不是说筛的办法不对。只问人物、性别又分得开时，它最简单、最省。我们往下试打分，是想让同一套算法换个问题就能用，也能同时看好几格、保留分数的大小。</p>
-</div>
+<p>问题换成“蓝色”，性别格就帮不上，得看颜色格：<span class="mi">[0,1]·[0,4]＝4</span>。同时看人物和颜色，还得把几个条件拼起来。</p>
+<p>筛只有留和删，被删掉的词不再参与。打分不先删谁，而给每个候选一个有大小的数，下一篇再换成比例。</p><p>这不是说筛不对。只问人物、性别又分得开时，它最省。往下试打分，是为了一套算法能换问题、能同时看多格，也保留分数大小。</p></div>
 </details>
 <p>第一格的正负是人为约定的匹配方向。两格足够演示打分怎样随问题变化。</p>
 <p>把“她”这行按<strong>妹妹、小明、封面</strong>的顺序重排，得到 <span class="mi">[4,-4,0]</span>。下一篇沿用这个顺序。</p>
 <p>这组分数里有负数，总和又是 0。怎么把它们变成取用比例？</p>
 </div>
-<p>不过第 5 篇那两句借书的话，靠这套打分还分不开。两句的当前词都是“借给”，提问没有变；小明和妹妹只是换了座位。纯内容的点积只看词本身带的数，不看它坐在左边还是右边，所以每个词的分数没变，按这些分取回的内容合起来仍是同一份。要分清谁在“借给”左边、是把书借出去的人，谁在右边、是接收的人，还得让打分看得到相对位置，或者让向量先带上位置线索。</p>
-<details class="collapse math-card">
+<p>不过第 5 篇那两句借书的话，这套打分仍分不开。当前词都是“借给”，<span class="mi">Q</span> 相同；小明和妹妹只是换了座位。纯内容点积不看座位，分数不变，按分数取回的内容合起来也不变。要分清谁借出、谁接收，还得让位置进入打分，或先进入向量。</p><details class="collapse math-card">
 <summary><span class="math-tag">为什么换座后取回的仍是同一份内容（不是因为分数的和不变）</span></summary>
 <div class="collapse-content">
-<p>点积是每个候选各自和 Q 相乘，再把这些乘积加总。参加的词不变、Q 不变，只是排列顺序变了，加法的总和不会变：</p>
-<div class="formula">Q·x₁＋Q·x₂＋…＋Q·x₅ ＝ Q·(x₁＋x₂＋…＋x₅)</div>
-<p>真正保证结果不变的，不是两个分数的和相同。分数 <span class="mi">1、0</span> 和 <span class="mi">0、1</span> 的和都是 1，可如果它们各自配一份固定内容 10、20，再按固定位置相乘，结果并不会一样。换座时一起换位的是三样：每个词的分数、它分到的比例、以及它供取的内容 V。只要候选是谁、怎样打分、怎样分比例都不读座位，每份内容乘到的比例就还是原来那个，只是成对换了位置，加总后仍是同一份。位置要起作用，可以在打分前让行号进到 Q 或候选向量（第 3 篇的拼座位、第 10 篇的投影），也可以像第 4 篇那样按行号改变能看的候选范围，或者直接在分数里加一项和距离、方向有关的数。</p>
+<p>每个候选各自和 Q 点积。词不变、Q 不变，分数的总和确实不变：</p><div class="formula">Q·x₁＋Q·x₂＋…＋Q·x₅ ＝ Q·(x₁＋x₂＋…＋x₅)</div>
+<p>但输出相同，不是因为这个总和。分数 <span class="mi">1、0</span> 和 <span class="mi">0、1</span> 的和都是 1；若各自配固定内容 10、20，再按固定位置相乘，结果并不一样。真正一起换位的是三样：分数、分到的比例、供取的内容 V。只要打分和分比例都不读座位，每份 V 乘到的比例还是原来那一对，只是位置一起换，加总后仍是同一份。位置要起作用，可以在打分前让行号进到 Q 或候选向量（第 3 篇的拼座位、第 10 篇的投影），也可以像第 4 篇那样按行号改变能看的候选范围，或者直接在分数里加一项和距离、方向有关的数。</p>
 </div>
 </details>
 <figure class="tutorial-figure">
 <img alt="她的Q[1,0]匹配妹妹4分封面0分，蓝色的Q[0,1]匹配妹妹0分封面4分，资料不变换Q结果就变" class="zoomable" height="477" loading="lazy" src="../assets/images/img-19.webp" width="1100"/>
-<figcaption>资料没换，只换“这次谁来问”，匹配结果就整个反过来。</figcaption>
+<figcaption>只换 Q，排序反转。</figcaption>
 </figure>
 </section>
 <div id="researchLabMount"></div>
@@ -182,7 +166,7 @@
 <p class="route-label">前面的问题，这里回收 · 第 2 篇的“一维够不够”</p>
 <p>作为固定候选，用一个数字配纯点积时，只有最小或最大的候选能独占第一。增加格数或换一种打分，都能改变这个结果。</p>
 </aside>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：距离只回答“谁近”，在“他/她”同距不同指的句子上不够用；让当前词的内容成为 <span class="mi">Q</span>、和候选内容格点积，分数才会跟着“这次找谁”变。借书那两句当前词相同、只是候选换了座位，纯内容点积还是分不开；词的先后和位置怎样进打分，留到后面解决。</p><p>下一篇接着看：把有正有负的点积分，转成总和为 1 的比例。</p></div><nav class="nav-bar">
+<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：距离看不出“他/她”要找的人；把当前词内容作为 <span class="mi">Q</span> 与候选点积，分数会随问题变。但借书两句的 Q 相同、只差座位，纯内容点积仍分不开。位置怎样进入打分，后面解决。</p><p>下一篇接着看：把有正有负的点积分，转成总和为 1 的比例。</p></div><nav class="nav-bar">
 <a href="chapter-05.html">← 第 5 篇</a>
 <a href="chapter-07.html">第 7 篇 →</a>
 </nav>
