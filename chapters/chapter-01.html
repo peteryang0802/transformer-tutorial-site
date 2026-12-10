@@ -9,6 +9,45 @@
 <title>从一句话构建出Transformer的核心算法-1</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261207-nav1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
+<style>
+.token-seats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 4px;
+    padding: 0;
+    list-style: none;
+}
+.token-seats li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 33px;
+    margin: 0;
+    padding: 3px 7px 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f8fafc;
+    line-height: 1.25;
+}
+.token-seats .token-position {
+    font-size: 10.5px;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+}
+.token-seats .token-text {
+    font-size: 14px;
+    color: #0f172a;
+    white-space: nowrap;
+}
+.token-seats .is-focus {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+.token-seats .is-focus .token-position { color: #2563eb; }
+.token-seats .is-focus .token-text { font-weight: 700; color: #1d4ed8; }
+</style>
 </head>
 <body>
 <nav class="nav-bar">
@@ -62,23 +101,39 @@
 <p> “故事”在句子中出现了2次，去重后，我们把不重复的Token列成一张表，这个表叫做<strong>词表</strong>，给词表中的每个独一无二的Token编上数字，这个数字就叫<strong>Token编号</strong>。</p>
 <p>我们从句子的头走到尾，第一次遇到某个Token就给个新号码，再遇到就沿用旧号。从0开始编，于是“昨天”是0，“故事”是11，“书”是12。这个长句有31个位置，但是词表只收录了27个不同的Token。</p>
 <p>这个词表就是我们的《新华字典》，一个字在词表中只出现一次，只拥有一个编号。同一个字，在长句中可以出现多次，拥有多个位置。比如“故事”在新华字典只有一个编号11，但是它在句子分别出现了第13和第30个位置。</p>
-<div class="table-scroll"><table>
-<thead>
-<tr><th scope="col"><strong>位置</strong></th><th scope="col"><strong>Token</strong></th><th scope="col"><strong>位置</strong></th><th scope="col"><strong>Token</strong></th><th scope="col"><strong>位置</strong></th><th scope="col"><strong>Token</strong></th></tr>
-</thead>
-<tbody>
-<tr><td>1</td><td>昨天</td><td>12</td><td>的</td><td>23</td><td>她</td></tr>
-<tr><td>2</td><td>，</td><td>13</td><td>故事</td><td>24</td><td>下周</td></tr>
-<tr><td>3</td><td>小明</td><td>14</td><td>书</td><td>25</td><td>要</td></tr>
-<tr><td>4</td><td>把</td><td>15</td><td>借给</td><td>26</td><td>给</td></tr>
-<tr><td>5</td><td>妈妈</td><td>16</td><td>了</td><td>27</td><td>孩子</td></tr>
-<tr><td>6</td><td>买</td><td>17</td><td>住在</td><td>28</td><td>讲</td></tr>
-<tr><td>7</td><td>的</td><td>18</td><td>上海</td><td>29</td><td>这个</td></tr>
-<tr><td>8</td><td>那</td><td>19</td><td>的</td><td>30</td><td>故事</td></tr>
-<tr><td>9</td><td>本</td><td>20</td><td>妹妹</td><td>31</td><td>。</td></tr>
-<tr><td>10</td><td>蓝色</td><td>21</td><td>，</td><td></td><td></td></tr>
-<tr><td>11</td><td>封面</td><td>22</td><td>因为</td><td></td><td></td></tr>
-</tbody></table></div>
+<ol class="token-seats" role="list" aria-label="位置号与 Token">
+<li><span class="token-position">1</span><span class="token-text">昨天</span></li>
+<li><span class="token-position">2</span><span class="token-text">，</span></li>
+<li><span class="token-position">3</span><span class="token-text">小明</span></li>
+<li><span class="token-position">4</span><span class="token-text">把</span></li>
+<li><span class="token-position">5</span><span class="token-text">妈妈</span></li>
+<li><span class="token-position">6</span><span class="token-text">买</span></li>
+<li><span class="token-position">7</span><span class="token-text">的</span></li>
+<li><span class="token-position">8</span><span class="token-text">那</span></li>
+<li><span class="token-position">9</span><span class="token-text">本</span></li>
+<li><span class="token-position">10</span><span class="token-text">蓝色</span></li>
+<li><span class="token-position">11</span><span class="token-text">封面</span></li>
+<li><span class="token-position">12</span><span class="token-text">的</span></li>
+<li class="is-focus"><span class="token-position">13</span><span class="token-text">故事</span></li>
+<li><span class="token-position">14</span><span class="token-text">书</span></li>
+<li><span class="token-position">15</span><span class="token-text">借给</span></li>
+<li><span class="token-position">16</span><span class="token-text">了</span></li>
+<li><span class="token-position">17</span><span class="token-text">住在</span></li>
+<li><span class="token-position">18</span><span class="token-text">上海</span></li>
+<li><span class="token-position">19</span><span class="token-text">的</span></li>
+<li><span class="token-position">20</span><span class="token-text">妹妹</span></li>
+<li><span class="token-position">21</span><span class="token-text">，</span></li>
+<li><span class="token-position">22</span><span class="token-text">因为</span></li>
+<li><span class="token-position">23</span><span class="token-text">她</span></li>
+<li><span class="token-position">24</span><span class="token-text">下周</span></li>
+<li><span class="token-position">25</span><span class="token-text">要</span></li>
+<li><span class="token-position">26</span><span class="token-text">给</span></li>
+<li><span class="token-position">27</span><span class="token-text">孩子</span></li>
+<li><span class="token-position">28</span><span class="token-text">讲</span></li>
+<li><span class="token-position">29</span><span class="token-text">这个</span></li>
+<li class="is-focus"><span class="token-position">30</span><span class="token-text">故事</span></li>
+<li><span class="token-position">31</span><span class="token-text">。</span></li>
+</ol>
 <p>通常情况下，句子中Token的位置号从1开始，而Token编号习惯从0开始。这只是编号约定，没有特别的数学含义。</p>
 <figure class="tutorial-figure">
 <img alt="第 13 位和第 30 位的“故事”共用编号 11" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch01-04.png" width="1800" height="660"/>
