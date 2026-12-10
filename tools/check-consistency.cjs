@@ -3,7 +3,7 @@
  * 第一册全书口径一致性扫描（D6）。
  * 只放高置信、确定性的规则：
  *   1. 18 章 style.css 缓存版本一致，且与 check-reading-mode.cjs 的断言相同；
- *   2. Transformer 真名在第 1-17 篇正文不出现（D1：推迟到第 18 篇；前言/目录除外）；
+ *   2. 第 1-17 篇正文按 D1 推迟揭示真名，作者 Word 定稿中指定的原文除外；
  *   3. 维度主线、距离竞争、投影恒等式、训练分工边界、第18篇三列对照等关键锚点仍在，
  *      防止后续修改把已统一的口径改回去。
  * 数学不变量由 check-chapter04-lab.cjs、check-chapter03-lab.cjs、
@@ -59,10 +59,18 @@ if (styleVersions.size !== 1) {
   }
 }
 
-// 2. 真名推迟：第 1-17 篇可见正文不得出现首字母大写的 Transformer 专名。
+// 2. 真名推迟：保留作者 Word 定稿中的两处标题和一段原文，其余正文仍按 D1 检查。
 //    小写 transformer 可能是脚本/文件标识符（如 transformer_18_reference.py），不拦。
+const wordTitleAndText = {
+  '01': [
+    '从一句话构建出Transformer的核心算法-1',
+    '接下来，我们将从这个长句开始，一步步摸索着怎么让电脑把这些字与字之间的关系算出来，凑出一套合理完整的计算方法，这个算法，就是我们常说的Transformer。',
+  ],
+  '02': ['从一句话构建出Transformer的核心算法-2'],
+};
 for (const n of chapterNums.slice(0, 17)) {
-  const text = textByCh[n] || '';
+  const body = stripTags((htmlByCh[n] || '').replace(/<title>[^<]*<\/title>/i, ''));
+  const text = (wordTitleAndText[n] || []).reduce((rest, approved) => rest.replace(approved, ''), body);
   if (/Transformer/.test(text)) {
     failures.push(`ch${n}: 正文提前出现 Transformer 真名（D1 要求推迟到第18篇）`);
   }
@@ -73,7 +81,7 @@ for (const n of chapterNums.slice(0, 17)) {
 
 // 3. 关键口径锚点（在去标签纯文本上匹配；全角符号按正文实际写法）
 const mustContain = {
-  '02': ['C＝E[ids]', '27×2', '31×2'],
+  '02': ['3张表：词表、起始向量表E、句子表C', '27行、2列', '27 x 2', '31 x 2'],
   '03': ['[a,b,p]', 'C＋P', '备选'],
   '04': ['座位', '一格的词 70%，隔两格的词 30%'],
   '05': ['1/(1+d)', '46%', '距离'],

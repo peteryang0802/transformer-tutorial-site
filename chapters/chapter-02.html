@@ -6,162 +6,97 @@
 <meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>第 2 篇：给每个 Token 配一组数</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
+<title>从一句话构建出Transformer的核心算法-2</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261207-nav1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
-<style>
-.ecmp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin:14px 0 8px;min-width:0;}
-.ecmp-col{border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;min-width:0;}
-.ecmp-col>header{display:flex;flex-direction:column;gap:3px;padding:10px 14px;border-bottom:1px solid #e5e7eb;}
-.ecmp-e>header{background:#eff6ff;border-bottom-color:#bfdbfe;}
-.ecmp-c>header{background:#f0fdfa;border-bottom-color:#99f6e4;}
-.ecmp-title{font-weight:700;font-size:15px;}
-.ecmp-e .ecmp-title{color:#1d4ed8;}
-.ecmp-c .ecmp-title{color:#0f766e;}
-.ecmp-shape{font-size:12.5px;color:#6b7280;}
-.ecmp-col table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;}
-.ecmp-col th{text-align:left;padding:7px 12px;font-size:12.5px;color:#6b7280;background:#f9fafb;font-weight:600;}
-.ecmp-col td{padding:8px 12px;border-top:1px solid #f1f5f9;color:#1f2937;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;}
-.ec-c1{width:44px;}.ec-c3{width:84px;}
-.ecmp-col td.num{width:40px;color:#374151;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.ecmp-col td.vec{white-space:nowrap;}
-.ecmp-col tr.same td{background:#fffbeb;}
-.ecmp-col tr.same td:first-child{box-shadow:inset 3px 0 0 #f59e0b;font-weight:700;}
-.ecmp-from{font-style:normal;color:#b45309;font-size:12.5px;margin-left:5px;white-space:nowrap;}
-.ecmp-col tr.omit td{font-size:12.5px;color:#9ca3af;background:#fafafa;line-height:1.55;}
-.ecmp-col footer{padding:9px 14px;font-size:12.5px;line-height:1.65;color:#6b7280;border-top:1px solid #f1f5f9;overflow-wrap:anywhere;}
-@media (max-width:720px){.ecmp-grid{grid-template-columns:minmax(0,1fr);gap:12px;}.ecmp-col table{font-size:13px;}.ecmp-col th,.ecmp-col td{padding:7px 9px;}.ec-c1{width:30px;}.ec-c3{width:56px;}.ecmp-col td.num{padding-left:6px;padding-right:6px;}.ecmp-col td.vec{font-size:12px;}.ecmp-from{display:block;margin:2px 0 0;white-space:normal;}}
-</style>
 </head>
 <body>
 <nav class="nav-bar">
 <a href="../index.html">← 返回目录</a>
 </nav>
-<h1 class="chapter-title">第 2 篇　给每个 Token 配一组能计算的数</h1>
+<h1 class="chapter-title">从一句话构建出Transformer的核心算法-2</h1>
 <figure class="tutorial-figure">
-<img alt="第 2 篇封面：给每个 Token 配一组能计算的数" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch02-cover.webp" width="1600"/>
+<img alt="第 2 篇封面" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/word-ch02-06.png" width="1923" height="818"/>
 </figure>
 <div class="recap">
-<p class="recap-label">我们在这儿</p>
-<p>上一篇我们把例句拆成 31 个 Token，去重后词表有 27 个，也各自有了编号。现在电脑能按编号找到它们，可这些编号说明不了 Token 之间的其他联系。这一篇，我们试着给每个 Token 配一组数字，电脑以后可以拿这些数字来算。</p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>给每个 Token 配一组能计算的起始向量，并按原句位置存好。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 9–11 分钟；展开动手实验和选读内容会更久</p></div>
+<h2>我们在这儿：</h2>
+<p>在第一篇中，我们把例句拆成了31个Token，除重后的词表有27个独一无二的Token，给每个Token设置了编号。现在电脑能根据编号找到它们，但是这些编号说明不了这些Token之间的其他联系。</p>
+<p>昨天｜，｜小明｜把｜妈妈｜买｜的｜那｜本｜蓝色｜封面｜的｜故事｜书｜借给｜了｜住在｜上海｜的｜妹妹｜，｜因为｜她｜下周｜要｜给｜孩子｜讲｜这个｜故事｜。</p>
+<p>这一章，我们试着给每个Token分配一组数字，让电脑可以用这些数字进行计算。</p>
+</div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 按编号认出 Token，这还不够</h2>
-<p>“小明”的编号是 2，“妹妹”是 17。17 比 2 大，可这没有任何意义：</p>
-<ul class="bullet-list">
-<li>不表示妹妹更年长。</li>
-<li>也不表示她更重要。</li>
-</ul>
-<p>编号就像身份证号，拿它们相减，算不出两个人的年龄差。</p>
-<p>但编号不是没用。它不直接当成向量里的数，而是负责找到对应那一行。这个区别，等下查到“妹妹”时就能看到。</p>
-<p>再看两处“故事”。同一个 Token，编号都是 11，可一处在“故事｜书”里，另一处在“讲｜这个｜故事”里。编号能告诉电脑“两处都是故事”，但这两个位置、周围文字带来的区别，它说明不了。</p>
-<div class="table-scroll">
-<table>
-<thead><tr><th>对照项</th><th>第 13 处</th><th>第 30 处</th></tr></thead>
+<h2>电脑根据编号认出Token，这还不够。</h2>
+<p>根据上一篇的编号，“小明”的编号是2，“妹妹”的编号是17。17比2大，但是这没有任何意义，既不表示妹妹更年长，也不表示妹妹更重要。</p>
+<p>编号是Token的身份证号码，拿身份证号相加或者相减，算不出两个人的年龄差，得不出任何有意义的信息。</p>
+<p>再看原句中的两处“故事”。同一个Token，编号都是11，而出现的位置和周围文字完全不同：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr><th scope="col"><strong>对照项</strong></th><th scope="col"><strong>第13处</strong></th><th scope="col"><strong>第30处</strong></th></tr>
+</thead>
 <tbody>
-<tr><td>Token 及编号</td><td>“故事”，编号 11</td><td>“故事”，编号 11</td></tr>
+<tr><td>Token及编号</td><td>“故事”，编号11</td><td>“故事”，编号11</td></tr>
 <tr><td>所在片段</td><td>故事｜书</td><td>讲｜这个｜故事</td></tr>
-</tbody>
-</table>
-</div>
-<p>我们既想让这两个“故事”共用一个起点，又想让它们各自遇到的区别也能参与计算。怎么办？</p>
+</tbody></table></div>
+<p>编号能告诉电脑“两处都是‘故事’这两个汉字”，但是这两个词所处位置和周围文字带来的区别，这个编号说明不了。</p>
+<p>举一个例子：</p>
+<p>“我好爱你”和“我好恨你”这两个短句中的“我”用的是同一个Token编号，但是一个“我”爱意泛滥，一个“我”恨意冲天，“我”的Token编号完全看不出这两个“我”的差别。</p>
+<p>我们既想让这两个“故事”共用一个起点，又想让它们各自遇到不同的情况时，这些区别信息也可以体现在每个“故事“的数值中，应该如何才能实现这个目的呢？</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 还要放一组能计算的数</h2>
-<p>联想一下每个人的档案：</p>
-<ul class="bullet-list">
-<li>档案号帮我们找到这个人。</li>
-<li>想了解年龄、身高、教育背景，还得取出里面的资料。</li>
-</ul>
-<p>照这个思路，编号负责查找，再准备一组数字，让同一个 Token 不同方面的联系可以拿来算。</p>
-<p>先从两个数试起，比如“妹妹”暂用 [1, 2]。</p>
-<p>为什么是 1 和 2？完整模型通常从很多个小的随机数起步。这里只有两格，还得能手算，就直接挑了 1 和 2。</p>
-<p>换一组也行。合不合用，得放进后面的计算看结果才知道。</p>
-<p>这样按顺序排好的一组数，数学上叫<strong>向量</strong>。</p>
-<ul class="bullet-list">
-<li>这个例子有两格，叫二维向量。</li>
-<li>每格叫一个分量。</li>
-<li>[1, 2] 和 [2, 1] 顺序不同，不能混着用。</li>
-</ul>
-<details class="collapse math-card">
-<summary><span class="math-tag">数学小卡片</span>什么是向量？</summary>
+<h2>Token中，还要放一组能计算的数</h2>
+<p>联想一下现实生活中的档案。</p>
+<p>档案号能帮我们找到某个人的档案存放位置，但是如果我们想要了解他的年龄、身高、教育背景，得取出里面的多项资料详细理解。</p>
+<p>我们借用这个想法：</p>
+<p>Token编号负责定位Token，但是还需要给每个Token准备一组数字，让同一个Token不同方面的特征可以通过数字来表示。</p>
+<p>你不禁要问，为什么要一组数，不能是一个数？</p>
+<p>跟人的档案类似，一个人的档案里的信息涉及方方面面，只用一个数很难表示出这么多信息。</p>
+<p>比如两个苹果，一个甜度 8、酸度 2，另一个甜度 2、酸度 8。如果只记总分，两个都是 10。</p>
+<p>如果你想吃甜的那个，光看分值 10完全区分不出来，我们用两格数字分别表示甜度和酸度，想挑甜的就看第一格，想挑酸的就看第二格。</p>
+<figure class="tutorial-figure">
+<img alt="两个苹果同为 10 分，一个甜度 8、酸度 2，一个甜度 2、酸度 8" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch02-07.png" width="1536" height="1024"/>
+</figure>
+<p>同样的道理，我们先用最简单的办法：从两个数试起，“妹妹” 暂时记作 [1, 2]。</p>
+<p>为什么是 1 和 2？</p>
+<p>只是数小、好算，先把怎么存、怎么取、怎么算跑通。换成别的数当然也可以，这组数合不合用，要看后面算出来的结果。</p>
+<p>像这样按顺序排好的一组数，数学上叫向量。这里有两格，所以叫二维向量；每一格叫一个分量，后文也常直接说 “一格”。</p>
+<p> [1, 2] 和 [2, 1] 的顺序不同，不能混用。画成图时，第一格可以看作 x 坐标，第二格看作 y 坐标。</p>
+<p>到目前为止，向量中的每一格不对应类似 “人物”“动作” 这类具体属性，我们没有规定第 1 格必须放人物、第 2 格必须放动作，也没有把一个 Token 的所有词义逐条塞进两格。</p>
+<p>档案是帮我们跨过这一步的类比：编号负责找到资料，向量先让资料能参与计算。</p>
+<p>后面做某一道具体题时，我们可能会临时约定：这一题用某一格看人物、另一格看颜色。这是为了手算方便做的约定，不是起始向量天生带的标签。换一道题，格子的用法也可以重新约定。</p>
+<p>别忘了，我们处于一个没有AI技术积累的平行世界，我们得自己慢慢摸索，我们坚持“用便捷的方法解决问题“的原则。</p>
+<p>现在我们已经认识到每个Token除了编号，还得有一组能计算的数字，接下来我们慢慢摸索怎么用好这些数。</p>
+<details class="collapse">
+<summary>动手交互：向量坐标</summary>
 <div class="collapse-content">
-<p>向量就是按顺序排好的一组数，用方括号括起来。里面每一个数叫一个<strong>分量</strong>，也常说“一格”；有几个数，就叫几维向量。</p>
-<div class="math-eg">
-<p>[1, 2] 是一个二维向量：第 1 格是 1，第 2 格是 2。</p>
-<p>顺序很要紧，[1, 2] 和 [2, 1] 是两个不同的向量，不能混。</p>
-<p>也可以把它想成从原点出发的一个箭头：第 1 格决定横着走多少，第 2 格决定竖着走多少。</p>
-</div>
+<div class="demo-card" data-chapter="02" data-station="1" id="vectorArrowDemo"></div>
 </div>
 </details>
-<p>档案只是帮我们跨过这一步的类比。</p>
-<ul class="bullet-list">
-<li>我们没有规定第 1 格必须填“人物”。</li>
-<li>也没有规定第 2 格填“动作”。</li>
-<li>更不是把所有词义逐条塞进两格。</li>
-</ul>
-<p>别忘了，我们处于一个没有 AI 技术积累的平行世界，得自己慢慢摸索。现在已经认识到每个 Token 除了编号，还得有一组能计算的数字，接下来就慢慢摸索怎么用好这些数。</p>
-<div class="demo-card" data-chapter="02" data-station="1" id="vectorArrowDemo"></div>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. 把向量排成表的形式</h2>
-<p>我们给词表每个 Token 准备一组共用的出发数字，叫<strong>起始向量</strong>，按编号存好。</p>
-<p>这次先这样安排：</p>
-<ul class="bullet-list">
-<li>“小明”用 [1, 0]。</li>
-<li>“妹妹”用 [1, 2]。</li>
-<li>“故事”用 [1, 1]。</li>
-</ul>
-<p>词表收了 27 个 Token；现在给每个编号配一组两格的出发数字。这些数按编号排成 27 行、2 列，这样的数字表叫<strong>矩阵</strong>。</p>
-<p>这张起始向量表记作 <span class="mi">E</span>，也叫<strong>嵌入矩阵</strong>。词表管“这个词是几号”，<span class="mi">E</span> 管“这个号对应哪组出发数字”；两张表按同一套编号对齐，都是 27 行，但不是同一张。<span class="mi">E</span> 的形状是 <span class="mi">27×2</span>。</p>
-<p>电脑要用“妹妹”时，先找它的编号 17，再到表里取出对应那一行 [1, 2]。这一步叫查表（Embedding Lookup）：给一个编号，从 <span class="mi">E</span> 里抄一行。</p>
-<p>我们用 <span class="mi">d</span> 表示每个向量有几格，这里 <span class="mi">d＝2</span>。</p>
-<p>这种把 Token 用向量表示、放进能计算的数字空间的办法，叫<strong>嵌入</strong>（Embedding）。</p>
-<p>这里先把 <span class="mi">E</span> 和当前句子的计算结果分开。第一册只看电脑怎样处理一句话，所以 <span class="mi">E</span> 先固定：不管查多少次，“妹妹”这一行出发时都是 [1, 2]。查出来的数会在当前这句话里被加位置、逐层更新；改的是这些句子里的临时结果，<span class="mi">E</span> 里的出发数字不跟着变。</p>
-<aside class="train-card">
-<p class="train-card-label"><span class="mk mk-brain" title="需要通过训练获得的能力，第一册只说明它从哪来">🧠 训练获得</span>先说好，“训练”是怎么回事</p>
-<p>我们暂时知道：机器将来可以根据错误调整这些数字，这个过程叫<strong>训练</strong>。这里先研究机器怎样计算，这里的数都由人先给定。</p>
-</aside>
-<details class="collapse math-card">
-<summary><span class="math-tag">训练时再看</span><span class="mi">E</span> 里的数永远不变吗？</summary>
+<h2>向量一行一行排好，会是什么样？</h2>
+<p>我们给词表里的每个Token准备一组数字，叫起始向量，按Token编号存好。本次“小明”用[1, 0]作为它的起始向量，“妹妹”用[1, 2]，“故事”用[1, 1]。</p>
+<p>编号像档案柜上的号码，向量才是从档案中取出来参与计算的那组资料。</p>
+<p>给每个Token配上一个向量，就像把它放进一个由多组数字组成的世界：原来只能人眼辨认的文字，现在电脑也能拿来计算了。</p>
+<p>这种把Token用向量表示，从而实现文字放进能够计算的数字空间的办法叫作<strong>嵌入（Embedding）</strong>。</p>
+<p>接下来，把每个Token的起始向量排成一行：第一格放第1列，第二格放第2列。</p>
+<p>词表有27个Token，每个向量两格，整张数字表就是27行、2列。这样的数字表，数学上叫矩阵。</p>
+<p>先只抽出“小明”和“妹妹”两行，看看矩阵的样子。</p>
+<p>下面的矩阵第一行是“小明”，第二行是“妹妹”，两列依次放第1格、第2格。</p>
+<math display="block"><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>
+<p>完整的<strong>起始向量表记作E</strong>，也叫<strong>嵌入矩阵</strong>。</p>
+<p>如下图所示，当电脑要用“妹妹”这个Token时，先找到它的Token编号17，再到起始向量表里取出对应的一行[1, 2]。</p>
+<figure class="tutorial-figure">
+<img alt="用“妹妹”的 Token 编号 17 查到起始向量 [1, 2]" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch02-08.png" width="3600" height="1880"/>
+</figure>
+<p>这个教程中，我们用d来表示每个向量有几格，上面的例子中d＝2。</p>
+<p>这个例句中出现了两次“故事”，到现在为止，它俩共用一个起始向量[1,1]。</p>
+<details class="collapse">
+<summary>动手交互：按编号取向量</summary>
 <div class="collapse-content">
-<p>正常回答问题时，模型不会因为读了一句“苹果手机”，就回头把词表里“苹果”的起始向量永久改掉。它只是在当前这句话的计算中，得到新的上下文向量。</p>
-<p>等真的进入训练，嵌入矩阵 <span class="mi">E</span> 也可以和后面的系数一起调整。训练结束、开始回答问题后，这些数一般就固定下来。</p>
-<table>
-<thead><tr><th>对象</th><th>正常回答一句话</th><th>训练时</th></tr></thead>
-<tbody>
-<tr><td>Token 编号和词表映射</td><td>固定</td><td>通常也固定</td></tr>
-<tr><td>起始向量矩阵 <span class="mi">E</span></td><td>固定，只负责被查</td><td>通常会更新</td></tr>
-<tr><td>当前句子的向量 <span class="mi">X</span></td><td>随输入和计算层数变化</td><td>同样是每句话的临时计算结果</td></tr>
-</tbody>
-</table>
-<p>也可以一开始就把 <span class="mi">E</span> 固定住，只调后面的系数。哪种做法更好，现在不用急着比较。</p>
-<p>这一篇的 <span class="mi">E</span> 是人为挑好的教学数字，先保证每个 Token 都能被区分开。</p>
-</div>
-</details>
 <div class="demo-card" data-chapter="02" data-station="2" id="lookupTableDemo"></div>
-<details class="collapse math-card">
-<summary><span class="math-tag">数学小卡片</span>什么是矩阵？</summary>
-<div class="collapse-content">
-<p>把一组向量一行一行对齐排好，就是<strong>矩阵</strong>。横着数叫<strong>行</strong>，竖着数叫<strong>列</strong>，所以说一个矩阵“几行几列”。数学上用一个大写字母代表整张矩阵，比如这张起始向量表记作 <span class="mi">E</span>。</p>
-<div class="mtx-block">
-<span></span>
-<span class="mtx-cls"><span class="mtx-cl">第 1 列</span><span class="mtx-cl">第 2 列</span></span>
-<span class="mtx-rls"><span class="mtx-rl">第 1 行</span><span class="mtx-rl">第 2 行</span><span class="mtx-rl">第 3 行</span></span>
-<span class="mtx"><span class="mtx-numgrid">
-<span class="mtx-cell">1</span><span class="mtx-cell">0</span>
-<span class="mtx-cell">1</span><span class="mtx-cell">2</span>
-<span class="mtx-cell">1</span><span class="mtx-cell">1</span>
-</span></span>
-</div>
-<p class="mtx-note">这里只画 3 行示意，实际嵌入矩阵 <span class="mi">E</span> 有 27 行、2 列。括号里每个数叫矩阵的<strong>元素</strong>，用“大写字母加两个下标”定位：<span class="mi">E<sub>ij</sub></span> 表示第 <span class="mi">i</span> 行、第 <span class="mi">j</span> 列那个数。比如 <span class="mi">E<sub>12</sub></span> 就是第 1 行第 2 列，这里等于 0。</p>
-<div class="math-eg">
-<p>27 行、2 列的意思：一共 27 个向量，每个向量两格。</p>
-<p>后面会反复看到“<span class="mi">n</span> 行 <span class="mi">d</span> 列”，就是 <span class="mi">n</span> 个位置、每个位置的向量有 <span class="mi">d</span> 格。</p>
-</div>
 </div>
 </details>
 <details class="collapse math-card">
@@ -225,130 +160,64 @@
 </div>
 </div>
 </details>
-<details class="collapse math-card">
-<summary><span class="math-tag">读者追问</span>为什么不直接把编号当成一个数算？</summary>
-<div class="collapse-content">
-<p>编号当然可以当数字输入，电脑也能算出结果。问题是，编号的大小和间隔通常来自词表怎么排，不来自词语本身的远近。</p>
-<p>拿这一篇的三个编号试。假设任务是判断“指人还是指物”：小明是 2，指人；故事是 11，指物；妹妹是 17，指人。</p>
-<p>如果只允许一个输入 <span class="mi">x</span>，按“乘一个固定数 <span class="mi">w</span>、再加一个固定数 <span class="mi">b</span>”来打分（这叫线性打分，<span class="mi">s＝wx＋b</span>），再按正负分类，一维里的正分区域只能是左边一段或右边一段。它没法同时把 2、17 放在“人”这一侧，又把中间的 11 单独留在另一侧。</p>
-<p>这话不能说满。如果词表把“小明”和“妹妹”排在一起，一个阈值可能就分开了；如果允许两个阈值，或者让后面的网络拐弯，也能处理两端同类、中间异类的排列。</p>
-<p>所以真正的问题不是“一维绝对算不出来”，而是不能让词表排列和编号间距，偷偷决定词语之间的关系。换一种切词方法或重排词表，语言没变，直接拿编号做乘加的结果却可能大变。</p>
-<p>多维向量的办法，是给每个 Token 一行坐标。等将来这些数能根据错误自己调整，它们有机会慢慢把相关的词挪到方便计算的位置。比如把小明和妹妹放得近一些，把故事放到另一边，一条直线就有机会把两类分开。维度多一些，也能同时放下多组不同关系。</p>
-<p>但不是维度一多，语义就自动出现。教材现在这组 [1, 0]、[1, 1]、[1, 2] 只是好算的起点，并没有已经按“人”和“物”分好。</p>
-<p>非线性也不是不行。等后面遇到一条直线不好表达的组合条件时，我们再让计算出现折点。这里先选择多维嵌入，是想用更多存储和计算，换更方便表示关系的坐标。</p>
-<p>等后面学完点积和打分，再回来看“编号直接相乘”和“按行取向量”的差别，会更具体。</p>
-
-<details class="collapse math-card">
-<summary><span class="math-tag">先猜后看</span>只给一个自由数，能不能把“人”和“物”分开？三栏并排比一比</summary>
-<p>先别往下看数字。假设你可以给每个词随便定一个数（不再是固定编号），只用一维、切一刀，能不能让小明、妹妹在一边，故事在另一边？想好了再展开。</p>
-<p>下面三栏用的是同一组词，差别在“这个数从哪来、允不允许重排”。</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0">
-  <div style="border:1px solid #e5e7eb;border-left:4px solid #dc2626;border-radius:10px;padding:10px 12px;background:#fef2f2">
-    <p style="margin:0 0 6px;font-weight:700;color:#b91c1c">① 原始编号（不能重排）</p>
-    <p style="margin:2px 0">小明 <b>2</b>，故事 <b>11</b>，妹妹 <b>17</b>。</p>
-    <p style="margin:6px 0 0">顺序是人—物—人，故事夹在中间。单阈值切一刀，没法让 2 和 17 同属一侧、又把 11 单独留在另一侧。</p>
-  </div>
-  <div style="border:1px solid #e5e7eb;border-left:4px solid #059669;border-radius:10px;padding:10px 12px;background:#ecfdf5">
-    <p style="margin:0 0 6px;font-weight:700;color:#047857">② 自由一维（允许重排/学习）</p>
-    <p style="margin:2px 0">小明 <b>1</b>，妹妹 <b>2</b>，故事 <b>−1</b>。</p>
-    <p style="margin:6px 0 0">在 0 附近切一刀，正数是人、负数是物，一维就分开了。这一步的好处来自“把坐标排到合适位置”，不是来自加维度。</p>
-  </div>
-  <div style="border:1px solid #e5e7eb;border-left:4px solid #2563eb;border-radius:10px;padding:10px 12px;background:#eff6ff">
-    <p style="margin:0 0 6px;font-weight:700;color:#1d4ed8">③ 当前二维起点</p>
-    <p style="margin:2px 0">小明 <b>[1,0]</b>，故事 <b>[1,1]</b>，妹妹 <b>[1,2]</b>。</p>
-    <p style="margin:6px 0 0">第一格都是 1，三个点仍排在一条线上，并没有自动按人、物分开；要区分还得看第二格的具体取值。</p>
-  </div>
-</div>
-<p>所以别把两件事记成一件：把编号换成可学习的语义坐标，哪怕仍是一维，也可能立刻变好分；而加到二维，不代表语义自动出现。多维真正多出来的本事，是同时放下好几组关系、给后面的匹配和投影（按一张系数表，把原来的数重新组合成另一组数）留出格子；它是不是必需，要等一维在新任务里装不下才看得出来。</p>
-<p>先解释一个后面常用的词：<strong>碰撞</strong>。它说的是这样一件事：两个不同的词或位置，按当前这套算法算出了同一行数。只看这一行，电脑分不清它的来历。</p>
-<p>第 3 篇就拿几组词和座位试一试。换一组编码，结果也可能变。</p>
-<p>一维到底在什么条件下、对哪种打分装不下？要等第 6 篇有了查询和点积，才能给出干净的说法。</p>
-</details>
-</div>
-</details>
-<p>查表只是第一步。取出的数还要按原句顺序，放到各自的位置上。</p>
-<p>具体做法是：</p>
-<ul class="bullet-list">
-<li>先按编号查表。</li>
-<li>再把取出的向量，存到按句子顺序排的矩阵里。</li>
-<li>一个位置对应一行。</li>
-</ul>
-<p>查出来、按句子顺序排好的这张内容表，我们另记一个字母 <span class="mi">C</span>。这句有 31 个位置，每个位置抄的是 <span class="mi">E</span> 里的一行，所以 <span class="mi">C</span> 是 <span class="mi">31×2</span>。</p>
-<p>写成一行规矩就是 <span class="mi">C＝E[ids]</span>：ids 是这句话的 31 个编号，方括号表示按编号取行。第 13 个位置的编号是 11，所以 <span class="mi">C₁₃＝E₁₁＝[1, 1]</span>。</p><div class="table-scroll"><table><thead><tr><th>数法</th><th>两处“故事”的位置</th><th>写法</th></tr></thead><tbody><tr><td>数学行号，从 1 数</td><td>第 13、30 行</td><td>C₁₃、C₃₀</td></tr><tr><td>代码下标，从 0 数</td><td>12、29</td><td><span class="mi">C[12,:]＝C[29,:]＝E[11,:]＝[1,1]</span></td></tr></tbody></table></div><p>Token 编号和代码方括号从 0 开始；数学里说“第 13、30 行”从 1 数。</p>
-<p>同一个“故事”（编号 <span class="mi">11</span>）在 <span class="mi">E</span> 只有一行，在 <span class="mi">C</span> 被抄到第 13、30 行。两张表摆在一起看：</p>
-<div class="ecmp-grid" id="ecmpCompare">
-  <section class="ecmp-col ecmp-e">
-    <header>
-      <span class="ecmp-title">起始向量 <span class="mi">E</span></span>
-      <span class="ecmp-shape">27 行 × 2 列 · 每个编号一行</span>
-    </header>
-    <table>
-      <colgroup><col class="ec-c1"><col><col class="ec-c3"></colgroup>
-      <thead><tr><th>编号</th><th>Token</th><th>出发数字</th></tr></thead>
-      <tbody>
-        <tr><td class="num">2</td><td>小明</td><td class="vec"><span class="mi">[1, 0]</span></td></tr>
-        <tr class="same"><td class="num">11</td><td>故事</td><td class="vec"><span class="mi">[1, 1]</span></td></tr>
-        <tr><td class="num">17</td><td>妹妹</td><td class="vec"><span class="mi">[1, 2]</span></td></tr>
-        <tr class="omit"><td colspan="3">只列正文给过数的三行，其余 24 个编号省略。同一个词出现几次，这里都只有一行。</td></tr>
-      </tbody>
-    </table>
-    <footer>词表管编号，<span class="mi">E</span> 管每个编号的出发数字。后面计算改的是 <span class="mi">C</span>，<span class="mi">E</span> 出发时不动。</footer>
-  </section>
-  <section class="ecmp-col ecmp-c">
-    <header>
-      <span class="ecmp-title">句中内容表 <span class="mi">C</span></span>
-      <span class="ecmp-shape">31 行 × 2 列 · 每个位置一行</span>
-    </header>
-    <table>
-      <colgroup><col class="ec-c1"><col><col class="ec-c3"></colgroup>
-      <thead><tr><th>位置</th><th>查到的编号 / 词</th><th>向量</th></tr></thead>
-      <tbody>
-        <tr class="same"><td class="num">13</td><td><span class="mi">11</span> 故事<em class="ecmp-from">＝ E₁₁</em></td><td class="vec"><span class="mi">[1, 1]</span></td></tr>
-        <tr class="same"><td class="num">30</td><td><span class="mi">11</span> 故事<em class="ecmp-from">＝ E₁₁</em></td><td class="vec"><span class="mi">[1, 1]</span></td></tr>
-        <tr class="omit"><td colspan="3">其余 29 个位置省略。<span class="mi">C＝E[ids]</span>，按本句 31 个编号逐行取。</td></tr>
-      </tbody>
-    </table>
-    <footer>每行对应句中一个位置。这两行虽然各有行号，查来的内容却都是 <span class="mi">[1, 1]</span>。下一篇就试试让座位也影响这一行的数。</footer>
-  </section>
-</div>
-<figure class="tutorial-figure">
-<img alt="词表里的“故事”编号 11、起始向量 [1,1]，分别取出存到第 13 处和第 30 处，此刻两处都是 [1,1]" class="zoomable" height="611" loading="lazy" src="../assets/images/img-06.webp" width="1100"/>
-<figcaption>同一个起点，按两个位置分别存好，后面再把各处情况算进去。</figcaption>
-</figure>
-<p>后面用 <span class="mi">n</span> 表示句中有多少个位置。对这句，<span class="mi">n＝31</span>。</p>
-<div class="demo-card" data-chapter="02" data-station="2" id="embeddingMapDemo"></div>
-<details class="collapse">
-<summary><span class="math-tag">停下来想一想</span>两处“故事”的向量分别存进矩阵的两行，数字就已经不同了吗？</summary>
-<div class="collapse-content">
-<p>还没有，两行都是 <span class="mi">[1, 1]</span>。我们只是把它们分开放好了。怎样让各自的位置和周围文字影响这些数字，接下来还得继续摸索。</p>
-</div>
-</details>
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 表有行号，一行数里有位置吗？</h2>
-<p>现在查表、按原句顺序存行，都做完了。但还有个问题。</p>
-<p>两处“故事”都从 [1, 1] 出发。一个挨着“书”，一个在“讲这个故事”里，后面要处理的关系并不一样。</p>
-<p>这就像同一张红桃 7，跟 5、6、8、9 放在一起能补成顺子，换到另一手牌里，作用可能完全不同。牌面没有变，它旁边的牌和先后组合变了。</p>
+<h2>两处“故事”，共用起点够吗？</h2>
+<p>例句中，一处是“故事｜书”，另一处是“讲｜这个｜故事”，我们知道它们遇到的情况不同，可电脑目前查到的都是[1, 1]。对于电脑而言，目前它俩用的是同一个向量。</p>
+<p>想想同一张红桃7：</p>
+<ul class="bullet-list">
+<li>和5、6、8、9放在一起，能组成顺子；</li>
+<li>换成3、10、Q、A，就凑不成顺子</li>
+</ul>
+<p>牌还是那张牌，能不能组成顺子，得看它跟谁搭在一起。</p>
 <figure class="tutorial-figure">
-<img alt="同一张红桃7，跟 5、6、8、9 能补成顺子，跟 3、10、Q、A 就凑不成，作用要看眼前组合" class="zoomable" height="428" loading="lazy" src="../assets/images/img-05.webp" width="1100"/>
-<figcaption>牌面没有变，它在这一局里的位置和邻居变了。</figcaption>
+<img alt="同一张红桃 7 放进两组牌，能否组成顺子取决于搭配" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch02-09.png" width="1800" height="700"/>
 </figure>
-<p>前面已经把两处“故事”存在第 13 行、第 30 行。电脑当然知道它们放在哪一行，可两行向量本身仍然都是 [1, 1]。如果计算时只看这些数字，位置号还没有变成能参与运算的信息。</p>
-<p>把原句打乱，查到的还是这批向量，只是排放顺序变了。若计算只看用了哪些向量，谁在前、谁在后就分不清。</p>
-<p><strong>怎么办呢？</strong></p>
-<p>一个直接想法是：给每个位置也准备一组数，再把它和 Token 的起始向量合起来。这样同一个词站在第 13 位和第 30 位，出发数字就可能不一样。</p>
-<p>接起来、加进去，哪种能让同一个词换座后算出不同的数字？下一篇动手试。</p>
+<p>长句中的两处“故事”也一样：</p>
+<ul class="bullet-list">
+<li>写的是同一个Token，出发时共用一个起始向量；</li>
+<li>接下来，要结合各自的位置和周围文字，分别往下算。</li>
+</ul>
+<figure class="tutorial-figure">
+<img alt="两处“故事”共用起始向量，分别放在句子表的第 13 和第 30 行" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch02-10.png" width="3600" height="2000"/>
+</figure>
+<h2>3张表：词表、起始向量表E、句子表C</h2>
+<p>到目前为止，我们出现了3张表：</p>
+<p>先按编号查表，再把取出的向量存到按句子顺序排列的矩阵中。一个出现位置对应一行。</p>
+<p>两处“故事”都查编号11，取到[1, 1]，然后分别保存在矩阵的第13行、第30行。</p>
+<p>注意，分开保存不会自动让数字不同。此刻两处仍都是[1, 1]。</p>
+<p>我们只是先把两处的向量分开存好，后面才方便各自计算和更新。位置和周围Token怎样参与，还要接着摸索。</p>
+<p>把两种存法放在一起看：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr><th scope="col"><strong>名字</strong></th><th scope="col"><strong>记什么</strong></th><th scope="col"><strong>行按什么排</strong></th><th scope="col"><strong>大小</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>词表</td><td>Token和编号的对应关系</td><td>编号</td><td>27项</td></tr>
+<tr><td>起始向量表E</td><td>每个编号对应的起点向量，比如11-&gt;[1,1]</td><td>编号</td><td>27 x 2</td></tr>
+<tr><td>句子表C</td><td>这句话每个位置实际查到的向量</td><td>句子出现的位置</td><td>31 x 2</td></tr>
+</tbody></table></div>
+<p>E表是给词表里的27个Token准备共用起点；C表是给句中的31个位置分别保存当前的向量，比如句子中出行的 “故事”分别保存在E表的第11行和C表的第13行和第30行。</p>
+<p>我们在本教程中用n表示句中有多少个位置，对这句长句来说，n＝31。</p>
+<details class="collapse">
+<summary>动手交互：同一词的两处位置</summary>
+<div class="collapse-content">
+<div class="demo-card" data-chapter="02" data-station="3" id="embeddingMapDemo"></div>
+</div>
+</details>
 <div id="soft-4"></div>
 </section>
-<aside class="transfer-card">
-  <span class="qlabel">额外阅读</span>
-  <h3>为什么非要把编号变成高维向量？</h3>
-  <p>这一篇先记住“编号负责查行，向量参与计算”。如果想继续追问：一维编号为什么不够方便、二维坐标怎样分开“人”和“物”、非线性是不是也能解决，可以看这篇数学番外。</p>
-  <a class="run-btn" href="../why-high-dimensional.html#question">打开数学番外</a>
-</aside>
+<div class="chapter-summary">
+<p><strong>• 这一章干了啥：</strong></p>
+<p>我们为词表里的27个Token各准备了一个2维的起始向量，再按原句的31个位置查表取数，建立了起始向量表E和句子表C。</p>
+<p><strong>• 下一步要解决：</strong></p>
+<p>如果我们把句子中的“小明”和“妹妹”对调，谁借书、谁收书，就反过来了。可“小明”不管站在哪儿，电脑从起始向量表E中查到的一直是同一组向量，没有任何变化， “妹妹”也是如此。</p>
+<p>人都换位置了，数字缺没收到消息，怎么办？</p>
+<p>且听下回分解。</p>
+</div>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇拿到：每个 Token 的起始向量，以及按 31 个位置存好的矩阵。</p><p>下一篇接着看，怎样让一行数字跟着座位变。</p></div><nav class="nav-bar">
+<nav class="nav-bar">
 <a href="chapter-01.html">← 第 1 篇</a>
 <a href="chapter-03.html">第 3 篇 →</a>
 </nav>
@@ -374,7 +243,6 @@
                 const lab = document.getElementById('oneHotLab');
                 if (!lab) return;
                 const E = [[1, 0], [1, 1], [1, 2]];
-                const names = ['小明', '故事', '妹妹'];
                 const explanations = [
                     '<strong>1 落在第 0 格。</strong>前面的 0 把另外两行乘没，最后只剩小明这一行。',
                     '<strong>1 落在第 1 格。</strong>另外两行都被 0 乘掉，最后取出故事这一行 [1, 1]。',
@@ -417,7 +285,7 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261206-r15"></script>
+<script src="../js/research-lab.js?v=20261210-word"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>

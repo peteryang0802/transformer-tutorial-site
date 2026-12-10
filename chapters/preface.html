@@ -6,7 +6,7 @@
 <meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>写在前面</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
+<title>写在前面：我想从一句话开始，把 Transformer 重新搭一遍。</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261205-r9" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
@@ -14,43 +14,56 @@
 <nav class="nav-bar">
 <a href="../index.html">← 返回目录</a>
 </nav>
-<h1>写在前面：我想从一句话开始，把 Transformer 重新搭一遍</h1>
-<p>过去几年，我用了不少 AI 工具，也零碎读了些技术原理的书。我一直觉得，想了解一个工具，最好的办法是弄懂它的原理。可拿 Transformer 来说，我没找到一份门槛够低的教程——适合本职工作忙、大学数学只剩个印象的人看的那种。</p>
-<p>于是就有了这个系列的第一部：《从一句话出发逐步构造 Transformer》。</p>
-<h2>先做个设定</h2>
-<p>我们都生活在一个没有任何 AI 知识的平行世界里。这个世界数学很发达，我们手里有一台算力够强的电脑。现在想让电脑实现两个能力：<strong>看得懂人话，说得出人话</strong>。</p>
-<p>结合我们从小学习语文的经历，我们有两点朴素的直觉：</p>
-<ul class="bullet-list">
-<li>第一，研究人话，得先把句子拆成一个一个的小单元。电脑擅长处理数字，先把一句话拆成小块，再想办法用数字表示。这样，研究一句话就能变成电脑能跑的计算。</li>
-<li>第二，语言里的规律，藏在大量例子里。我们很难把搭配规律用清单全列出来，但从小听人说话、看书，就慢慢会了。电脑是不是也能从大量文字里，靠反复计算摸出规律？</li>
-</ul>
-<p>带着这两点直觉，我们从一句普通的中文长句出发，看能不能搭出 Transformer 的核心算法。</p>
-<h2>读完你能亲手做到什么</h2>
-<p>不要求你一开始就懂这些词。跟着一篇篇动手，争取做成三件小事：</p>
-<ul class="bullet-list">
-<li>给电脑一段话和一个开头，看它一个词一个词往下接，至少接住两个词；</li>
-<li>换一句语序不同、或者专门藏了反例的话，故意让它接错，再回头找是哪一步把线索弄丢了；</li>
-<li>到最后一篇，拿到一组能调的系数，把指定的几个权重调成 0，亲眼看模型的输出怎么变。这一步只当提前看一眼，现在不懂“权重”是什么完全没关系，走到第 18 篇会把它讲清楚。</li>
-</ul>
-<p>书里第一次出现的术语，比如“碰撞”“投影”“掩码”，都会先用大白话说清它在当前这一步到底指什么动作、什么现象，然后再给名字；能不用术语的地方，就尽量不用。</p>
-<h2>先体会一下：同一句话，两副面孔</h2>
-<p>我们读字，电脑读数。下面花一分钟玩一玩，看看同一句话在电脑眼里长什么样。</p>
+<h1>写在前面：我想从一句话开始，把 Transformer 重新搭一遍。</h1>
+<figure class="tutorial-figure">
+<img alt="教程前言封面" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/word-preface-01.png" width="1774" height="887"/>
+</figure>
+<p>过去几年，我用了不少 AI 工具，也零零碎碎读了不少AI的技术原理书籍，发现许多人对 AI 的能力存在不少误解。</p>
+<p>我一直认为，想了解一个工具，最好的办法是了解它的原理。遗憾的是，以大语言模型最常见的核心技术Transformer为例，我读过不少教程，却没有看到一份门槛足够低、适合我这种本职工作忙得不亦乐乎、勉强还记得些许大学数学的人的教程。</p>
+<p>于是，就有了这个《从一句话建构出 Transformer 的核心算法》。</p>
+<p>我认为一个适合非专业人员的教程，应该是从下到上、而不是从上到下地介绍知识。</p>
+<p><strong>先做个设定：</strong></p>
+<p>我们都生活在一个没有任何 AI 知识的平行世界里。这个世界有丰富的数学知识，我们手里有一台计算能力足够强大的电脑。现在，我们希望让电脑实现两个能力：</p>
+<p>看得懂人话，说得出人话。</p>
+<p>如何让电脑来学习人类的语言？结合我们从小学开始学习语文的经历，我们坚信两点朴素的直觉：</p>
+<p><strong>第一，研究人类的语言，必须把句子拆分成一个一个的小单元。</strong></p>
+<p>电脑擅长处理数字，我们可以先把一句话拆成小块，再想办法用数字表示这些小块。这样，研究一句话，就可以变成电脑能够执行的计算。</p>
+<p><strong>第二，语言中的规律，蕴含在大量的实例中。</strong></p>
+<p>我们很难把，我们从小学会说话，并不是父母和身边人把语言的搭配和表达规律用清晰准确的列表全部罗列出来后，我们才学会的。我们是听到身边人说的话、看到书中的文字，久而久之，就知道文字可以怎样搭配、如何表达。</p>
+<p>那么，电脑是不是也可以从大量文字资料通过反复计算，找到其中可以意会、不能言表的组合规律呢？</p>
+<p>带着这两点信条，我们将从一句普通的中文长句出发，看看是否能够建构出Transformer的核心算法。</p>
+<p>我需要坦白一件事。</p>
+<p>这份教程不是我关起门来一个人啃下来的。资料查阅和每一步的验证过程中，我使用了几个主流 AI工具，就连贯穿全书的那个长例句，就是我反复思考、提出要求，再请 AI 协助生成的。</p>
+<p>不过，推导走哪条路、每一步怎么取舍，最后是我自己拿的主意。AI提供的建议和内容，我都在能力范围内尽可能地验证琢磨过，如果出了错，责任在我，不在工具。</p>
+<p>我知道，今天还有人觉得，用了 AI 就不算真本事。然而对我而言，能保持独立的判断和思考，同时熟练、大胆地使用 AI 工具，我觉得是一件值得骄傲的事。工具可以替我查询、帮我试错，但往哪走，最终得自己拿主意。</p>
+<p>我不敢保证每一处都讲得对、讲得清楚，毕竟我不是 AI 业者，知识储备和能力都有限，先请各位谅解；看到错误或者读不懂的地方，敬请批评指正。</p>
+<details class="collapse">
+<summary>动手交互</summary>
+<div class="collapse-content">
 <div id="twoFacesDemo"></div>
-<h2>坦白一件事</h2>
-<p>这教程不是我关起门一个人啃下来的。查资料、验证、还有贯穿全书的长例句，我都用了主流 AI 工具帮忙；但走哪条路、每一步怎么取舍，最后是我自己拿的主意。工具帮我查、帮我试错，往哪走得自己定，真出了错，责任在我，不在工具。</p>
-<p>我不敢保证每处都讲得对、讲得清楚，毕竟我不是 AI 业者；看到错误或读不懂的地方，敬请批评指正。</p>
-<p class="tip-text">老规矩，我说的可能都是错的。</p>
+</div>
+</details>
+<details class="collapse">
+<summary>动手研究台</summary>
+<div class="collapse-content">
 <div id="researchLabMount"></div>
+</div>
+</details>
 <nav class="nav-bar">
 <a href="chapter-01.html">开始第 1 篇 →</a>
 </nav>
 <script src="../js/iframeResizer.contentWindow.min.js?v=20261114r3"></script>
+<script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/anchor-lines.js?v=20261114r3"></script>
 <script src="../js/two-faces.js?v=20261114r3"></script>
 <script>
-        renderTwoFaces(document.getElementById('twoFacesDemo'));
+    const demo = document.getElementById('twoFacesDemo');
+    const experiment = demo.closest('details');
+    experiment.addEventListener('toggle', () => {
+        if (experiment.open && !demo.firstElementChild) renderTwoFaces(demo);
+    });
     </script>
-<script src="../js/research-lab.js?v=20261206-r15"></script>
+<script src="../js/research-lab.js?v=20261210-word"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-lab5"></script>

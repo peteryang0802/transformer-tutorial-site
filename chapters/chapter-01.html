@@ -6,7 +6,7 @@
 <meta name="darkreader-lock">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>第 1 篇：把长句拆成小单元</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
+<title>从一句话构建出Transformer的核心算法-1</title><link href="../favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="../css/style.css?v=20261207-nav1" rel="stylesheet"/>
 <link href="../css/research-lab.css?v=20261205-lab5" rel="stylesheet"/>
 </head>
@@ -14,112 +14,125 @@
 <nav class="nav-bar">
 <a href="../index.html">← 返回目录</a>
 </nav>
-<h1 class="chapter-title">第 1 篇　把长句拆成一个一个的小单元</h1>
+<h1 class="chapter-title">从一句话构建出Transformer的核心算法-1</h1>
 <figure class="tutorial-figure">
-<img alt="第 1 篇封面：先把一句话拆开，认识每个字还不够" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/ch01-cover.webp" width="1600"/>
+<img alt="第 1 篇封面" class="zoomable" decoding="async" fetchpriority="high" src="../assets/images/word-ch01-02.png" width="1918" height="820"/>
 </figure>
 <div class="recap">
-<p class="recap-label">我们在这儿</p>
-<p>前言里我们定了两个出发点：</p>
-<ul class="bullet-list">
-<li>想研究人话，得先把句子拆成一个个小单元；</li>
-<li>语言里的规矩，藏在大量例子里头，得靠例子去摸。</li>
-</ul>
-<p>这一篇先争取把第一个想法实现了：看能不能把一个中文长句，解剖成一个一个的小单元。</p>
-<p>我们一直要用的长句是这句：<br/><strong>昨天，小明把妈妈买的那本蓝色封面的故事书借给了住在上海的妹妹，因为她下周要给孩子讲这个故事。</strong></p>
-</div><div class="chapter-guide"><p class="guide-row goal"><span class="guide-label">这一篇要解决</span>把长句拆成 31 个 Token，并给词表里的 Token 编号。</p><p class="guide-row read-time"><span class="guide-label">大概阅读</span>主线约 8–10 分钟；展开动手实验和选读内容会更久</p></div>
+<h2>我们在这儿：</h2>
+<p>我们手上有一台计算能力很强大的电脑，同时坚信两条上一篇提到的信条：</p>
+<p>1. 想研究人话，得先把句子拆成一个个小单元；</p>
+<p>2. 语言里的规矩，藏在大量例子里头，得靠例子去摸。</p>
+<p>这一章我们争取先把第一个想法实现了，看能不能把一个中文长句解剖成一个个的小单元。</p>
+<p>下面是我们这个教程一直要用的长句：</p>
+<p><strong>昨天，小明把妈妈买的那本蓝色封面的故事书借给了住在上海的妹妹，因为她下周要给孩子讲这个故事。</strong></p>
+</div>
 <div class="station-progress" id="stationProgress"></div>
 <section class="station" data-station-index="0" id="station-0">
-<h2>1. 每个字都认识，不等于读懂</h2>
-<p>假设把新华字典输给电脑，它就认得每个字。可这不代表它读得懂上面这个长句。</p>
-<p>比如问“谁把什么借给了谁”，它得知道：</p>
+<h2>每个字都认识，不等于能读懂这个句子。</h2>
+<p>假设我们把《新华字典》输入给电脑，这样电脑就能认得每个字，但是，这并不代表它读得懂上面这个长句。</p>
+<p>比如问：“谁把什么借给了谁”，它得知道</p>
 <ul class="bullet-list">
-<li>“小明”是借出的人。</li>
-<li>“妹妹”是收书的人。</li>
+<li>“小明”是借出的人，</li>
+<li>“妹妹”是收书的人，</li>
 <li>“故事书”是借走的东西。</li>
 </ul>
-<p>再问“借的是哪本书”，又得把“妈妈买的”“蓝色封面的”都归到“故事书”上。</p>
-<p>还有那个“她”，单看这个字，谁知道指谁。</p>
-<p>到现在为止，字跟字是什么关系，电脑一点都不知道。可读一句话，难就难在这些关系上。</p>
-<p>我们就从这个长句开始，一步步摸索怎么算这些关系，争取自己凑出一套完整算法。它在现实里叫什么名字、和别人后来的版本是不是一回事，先不打听；等自己这套凑齐了，最后一篇再拿去和真实算法对名字。</p>
+<p>再比如问“借的是哪本书”，电脑得知道把“妈妈买的”、“蓝色封面的”都归到“故事书”上。</p>
+<p>还有长句中的那个“她”，单看这个字，电脑怎么知道指的是谁呢？</p>
+<p>《新华字典》不是《新华句典》，它只介绍了“字”。这世界也不存在一本书，把全世界所有的句子都包括进来。</p>
 <figure class="tutorial-figure">
-<img alt="卡通电脑面对“小明把书借给了妹妹”，每个字都认得却不懂整句在说什么，旁边有字典和字卡" class="zoomable" height="550" loading="lazy" src="../assets/images/img-01.webp" width="1100"/>
-<figcaption>字都认得，可字跟字的关系，电脑还一点不知道。</figcaption>
+<img alt="电脑认得单字，但还不知道字与字的关系" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch01-03.png" width="1774" height="887"/>
 </figure>
+<p>到现在为止，这个长句中，字跟字之间的关系，电脑一点都不知道。而要想真正读懂一句话，恰恰就要搞清楚字和字之间的关系。</p>
+<p>接下来，我们将从这个长句开始，一步步摸索着怎么让电脑把这些字与字之间的关系算出来，凑出一套合理完整的计算方法，这个算法，就是我们常说的Transformer。</p>
 <div id="soft-1"></div>
 </section>
 <section class="station" data-station-index="1" id="station-1">
-<h2>2. 怎么切成一个一个的单元</h2>
-<p>对汉语来说，最自然的拆法是拆成一个一个的汉字，可像“小明”“故事”这样的词，还得再组合起来。</p>
-<p>句子该切成多少个单元，没有标准答案。单元可以是一个字、一个词、词的一部分或者标点，哪怕它没有独立完整的意思。这些单元我们给它起个时髦的英文名字，叫 <strong>Token</strong>。不叫 word，是因为很多时候它并不是一个字或一个词。</p>
-<p>先说清楚，AI 里很多事没有标准答案。一个办法能用、结果也不错，就算好办法。后面我们一直按这个规矩来。</p>
-<p>这里我们把长句切成 31 个 Token，只是约定的切法，后文一直沿用。</p>
-<div id="tokenStrip"></div>
+<h2>如何把句子切割成一个个的单元？</h2>
+<p>对于汉语而言，最自然的的拆分办法就是拆成一个一个的汉字，但是类似“小明”、“故事”这样的常见组合词，可以视为一个单元。</p>
+<p>句子应该切割成多少个单元，这个问题没有标准答案。单元可以是一个字、一个词、词的一部分或标点，哪怕这个单元没有独立完整的意义。这些单元我们给它起个英文名字“Token“，之所以不叫它“word”，因为许多情况下，单元并不是一个字或者一个词。在这部教程中，为了方便大家理解，我们常常会用“字”、“词”来表示Token。</p>
+<p>在此，我想特别提醒一下：</p>
+<p>在这部教程中，我们将坚持实用主义的原则：只要一种办法能用，输出的结果符合我们的要求，且相对而言更加简单，我们就优先选择它。&nbsp;</p>
 <div id="soft-2"></div>
 </section>
 <section class="station" data-station-index="2" id="station-2">
-<h2>3. Token 编号和位置号是两回事</h2>
-<p>“故事”这样的 Token 在句子里重复出现。我们去重后，把不重复的 Token 列成一张表，叫<strong>词表</strong>，再给表里每个 Token 编个号，这个号码叫 <strong>Token 编号</strong>。</p>
-<p>这就像查一本编好号的小字典。一个词可以在句子里出现很多次，位置换来换去；只要还在同一本字典里，它的编号就不变。“故事”在第 13 个位置和第 30 个位置，查到的都是第 11 号词条。</p>
-<p>切法和词表顺序会影响编号。同一个“故事”，换位置、换到新文章里，编号都不变。</p>
+<h2>给Token编号</h2>
+<p>在这个教程中，我们把长句切成31个Token。这只是本教程约定的切法，后文会一直沿用它，如果有些特殊案例不遵循这个切法，我们会额外说明。</p>
+<p>昨天｜，｜小明｜把｜妈妈｜买｜的｜那｜本｜蓝色｜封面｜的｜故事｜书｜借给｜了｜住在｜上海｜的｜妹妹｜，｜因为｜她｜下周｜要｜给｜孩子｜讲｜这个｜故事｜。</p>
+<p> “故事”在句子中出现了2次，去重后，我们把不重复的Token列成一张表，这个表叫做<strong>词表</strong>，给词表中的每个独一无二的Token编上数字，这个数字就叫<strong>Token编号</strong>。</p>
+<p>我们从句子的头走到尾，第一次遇到某个Token就给个新号码，再遇到就沿用旧号。从0开始编，于是“昨天”是0，“故事”是11，“书”是12。这个长句有31个位置，但是词表只收录了27个不同的Token。</p>
+<p>这个词表就是我们的《新华字典》，一个字在词表中只出现一次，只拥有一个编号。同一个字，在长句中可以出现多次，拥有多个位置。比如“故事”在新华字典只有一个编号11，但是它在句子分别出现了第13和第30个位置。</p>
 <div class="table-scroll"><table>
-<thead><tr><th>情况</th><th>编号会怎样</th></tr></thead>
+<thead>
+<tr><th scope="col"><strong>位置</strong></th><th scope="col"><strong>Token</strong></th><th scope="col"><strong>位置</strong></th><th scope="col"><strong>Token</strong></th><th scope="col"><strong>位置</strong></th><th scope="col"><strong>Token</strong></th></tr>
+</thead>
 <tbody>
-<tr><td>“故事”出现在第 13 位、第 30 位，或另一篇文章里</td><td>仍是第 11 号</td></tr>
-<tr><td>把“故事书”整体切成一个 Token</td><td>成为另一条、另一个号</td></tr>
-<tr><td>重新编词表，或挪动了词条顺序</td><td>编号才会变</td></tr>
+<tr><td>1</td><td>昨天</td><td>12</td><td>的</td><td>23</td><td>她</td></tr>
+<tr><td>2</td><td>，</td><td>13</td><td>故事</td><td>24</td><td>下周</td></tr>
+<tr><td>3</td><td>小明</td><td>14</td><td>书</td><td>25</td><td>要</td></tr>
+<tr><td>4</td><td>把</td><td>15</td><td>借给</td><td>26</td><td>给</td></tr>
+<tr><td>5</td><td>妈妈</td><td>16</td><td>了</td><td>27</td><td>孩子</td></tr>
+<tr><td>6</td><td>买</td><td>17</td><td>住在</td><td>28</td><td>讲</td></tr>
+<tr><td>7</td><td>的</td><td>18</td><td>上海</td><td>29</td><td>这个</td></tr>
+<tr><td>8</td><td>那</td><td>19</td><td>的</td><td>30</td><td>故事</td></tr>
+<tr><td>9</td><td>本</td><td>20</td><td>妹妹</td><td>31</td><td>。</td></tr>
+<tr><td>10</td><td>蓝色</td><td>21</td><td>，</td><td></td><td></td></tr>
+<tr><td>11</td><td>封面</td><td>22</td><td>因为</td><td></td><td></td></tr>
 </tbody></table></div>
-<p>编号不是每读一篇文章就重发一次。</p>
-<p>位置号通常按习惯从 1 开始；Token 编号为了方便电脑取数，通常从 0 开始。这只是编号约定，没有特别的数学含义。</p>
-<p>我们这句的词表，就按第一次遇到的顺序编号：“昨天”是 0，“故事”是 11，“书”是 12。本句有 31 个位置，词表收录了 27 个不同的 Token。</p>
-<p>先把三件事分开：Token 编号回答“是哪个词”，位置号回答“它在句子的哪里”。至于这个词在这句话里到底是什么意思，现在还不知道；等后面把每个词变成一组能计算的数（这组数叫<strong>向量</strong>），再让它结合上下文去猜。</p>
-<div class="demo-card" data-chapter="01" data-station="2" id="sameTokenDemo"></div>
-<p>动手点完，再看静态图：两个位置虽然不同，箭头都指向同一个编号。</p>
+<p>通常情况下，句子中Token的位置号从1开始，而Token编号习惯从0开始。这只是编号约定，没有特别的数学含义。</p>
 <figure class="tutorial-figure">
-<img alt="第13处和第30处的“故事”位置不同，却指向同一个 Token 编号 11" class="zoomable" height="403" loading="lazy" src="../assets/images/img-02.webp" width="1100"/>
-<figcaption>位置号不同，Token 编号相同，两处“故事”共用 11。</figcaption>
+<img alt="第 13 位和第 30 位的“故事”共用编号 11" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch01-04.png" width="1800" height="660"/>
 </figure>
 <details class="collapse">
-<summary><span class="math-tag">停下来想一想</span>如果把“故事”的编号从 11 改成 100，它的意思会变吗？</summary>
+<summary>动手交互：两处“故事”</summary>
 <div class="collapse-content">
-<p>不会。编号只是查找用的代号。把 11 换成 100，“故事”还是“故事”，不会因此变成长篇小说。</p>
+<div class="demo-card" data-chapter="01" data-station="2" id="sameTokenDemo"></div>
 </div>
 </details>
 <div id="soft-3"></div>
 </section>
 <section class="station" data-station-index="3" id="station-3">
-<h2>4. 怎么让电脑给新句子切 Token</h2>
-<p>这个教程只研究一句话，所以我们手工切。要是成千上万句话，就得让电脑按规则切 Token、查编号，这个程序叫<strong>分词器</strong>（Tokenizer）。</p>
-<p>先试个笨办法：一个字算一个 Token，再数哪些 Token 总挨着出现，哪一对出现得最多，就先把它们合起来。</p>
-<p>假设一份材料里，“故事书”出现 3 次，“故事会”出现 1 次，让电脑分析两轮。</p>
+<h2>如何让电脑给新句子切出Token？</h2>
+<p>这个教程只研究一句话，所以我们手工切分它。如果是成千上万篇文章，成千上万句话，那就需要让电脑能够按某个规则切出Token，并查出对应编号。这个切Token的程序叫分词器，英文名Tokenizer。</p>
+<p>电脑应该怎么切？</p>
+<p>先从笨办法开始：一个字、一个标点就算一个Token。切完后，再观察一下，哪些Token总是挨着出现。出现得最多那一对，就把它们合起来作为一个Token。</p>
+<p>假设在一份材料里，“故事书”出现3次，“故事会”出现1次，让电脑对这份材料分析两轮。</p>
 <ul class="bullet-list">
-<li>第一轮，每个字都是一个 Token：故｜事｜书（3 次），故｜事｜会（1 次）。“故”和“事”挨着出现 4 次，最多，先合成“故事”。</li>
-<li>第二轮得重新数：故事｜书（3 次），故事｜会（1 次）。“故事”和“书”挨着 3 次，先合成“故事书”。</li>
+<li>第一轮，每个字都是一个Token：</li>
 </ul>
-<p>电脑就这么不厌其烦地“统计、合并、再统计”，我们先约好合并多少轮，到了就停。它只管哪对更常挨着，不判断合出来的是不是一个词。这套反复合并相邻 Token 的办法，叫 <strong>BPE</strong>（Byte Pair Encoding）。</p>
+<p>故｜事｜书，出现3次；</p>
+<p>故｜事｜会，出现1次。</p>
+<p>“故”和“事”挨着出现了4次，次数最多，电脑先把它们合成“故事”。</p>
+<ul class="bullet-list">
+<li>第二轮，重新数：</li>
+</ul>
+<p>故事｜书，出现3次；</p>
+<p>故事｜会，出现1次。</p>
+<p>这回，“故事”和“书”挨着出现3次，“故事”和“会”只有1次，把“故事”和“书”合成“故事书”。</p>
+<p>电脑会不厌其烦地按照这种“统计、合并、再统计”进行，我们可以先约好合并多少轮，到了就停。电脑只管哪一对更常挨着，不判断合出来的是不是一个在汉语中有真实意义的词或者词组。</p>
 <figure class="tutorial-figure">
-<img alt="BPE 两轮合并示意：字级 Token 先合成“故事”，再合成“故事书”，并标注各序列出现次数" class="zoomable" height="483" loading="lazy" src="../assets/images/img-03.webp" width="1100"/>
-<figcaption>每轮重新统计，再合最常相邻的那一对，图里就是两轮。</figcaption>
+<img alt="先合并“故”和“事”，再合并“故事”和“书”" class="zoomable" decoding="async" loading="lazy" src="../assets/images/word-ch01-05.jpg" width="1800" height="790"/>
 </figure>
-<p>图先把两轮合并摆出来。下面这个小演示，可以自己点“下一轮”跟着走。</p>
+<p>这套反复合并相邻Token的办法，我们给它起了个高大上的英文名字：Byte Pair Encoding，简称BPE。</p>
+<details class="collapse">
+<summary>动手交互：BPE</summary>
+<div class="collapse-content">
 <div class="demo-card" data-chapter="01" data-station="3" id="bpeDemo"></div>
-<div class="table-scroll"><table>
-<thead><tr><th>阶段</th><th>面对什么</th><th>做什么</th></tr></thead>
-<tbody>
-<tr><td><strong>学规则</strong></td><td>给定语料</td><td>反复统计相邻片段，得到按顺序排好的合并表，比如先合“故事”、再合“故事书”</td></tr>
-<tr><td><strong>用规则</strong></td><td>没统计过的新句子</td><td>通常不重新数频率，直接按顺序套合并规则，再查词表编号</td></tr>
-</tbody></table></div>
-<p>切出 Token 以后，再逐个查词表编号。比如新句子里切出“故事”，只要它在词表里，查的还是编号 <span class="mi">11</span>，跟它在第几个位置、这句话是不是新来的都没关系。位置是另一个问题。第 2、3 篇会试怎样让它参与计算。</p>
-<p>万一切出词表里没有的片段，分词器还有退回更小单位等办法。这一册的固定句子都在词表内，先不展开。</p>
-<aside class="math-boundary warm">
-<p><strong>别把两份材料接成一句。</strong></p>
-<p>“故事书／故事会”的两轮合并，用的是另一份假设材料，只演示规则怎么学出来。后面每一篇仍用开头那句手工切好的 <strong>31 个 Token</strong>，“故事”和“书”一直分开，不会因为这个演示变成 30 个位置。</p>
-<p>哪怕再数第三轮，“故事会”那一对仍可能被合并；但这里约定只做两轮，也不回头改固定句子的切法。</p>
-</aside>
+</div>
+</details>
+<p>如何让电脑切分出Token先介绍到这儿。</p>
+<p>回到我们手工切出31个Token的长句，我们已经实现了我们的第一个信条：要想研究语言，一定要把句子切成了一个个的单元，接下来，我们要思考如何摸索每个单元之间的关系，如何用电脑熟悉的计算来模式这种关系。</p>
+<p>现在我们已经给每个Token赋予了一个独一无二的Token编号，是不是直接可以用这个Token编号来计算呢？</p>
 <div id="soft-4"></div>
 </section>
+<div class="chapter-summary">
+<p><strong>• 这一章干了啥：</strong></p>
+<p>我们把长句拆成31个Token，为词表里的27个Token编了号，还想出了一个让电脑统计、合并、切分出Token的办法。</p>
+<p><strong>• 下一步要解决：</strong></p>
+<p>电脑现在能按编号找到Token了。那么通过研究、计算这个编号，能不能说出它对应的Token跟句子中其他Token之间的关系？我们下回分解。</p>
+</div>
 <div id="researchLabMount"></div>
-<div class="chapter-summary"><p><span class="summary-label">这一篇收个尾</span></p><p>这一篇把长句拆成 31 个 Token，给词表里的 27 个 Token 编了号，还看了电脑怎样用“统计、合并”的办法切出新词（BPE）。</p><p>电脑现在能按编号找到 Token 了。下一篇接着看：给每个 Token 配一组能计算的数，研究这个编号能不能说出它和句中其他 Token 的关系。</p></div><nav class="nav-bar">
+<nav class="nav-bar">
 <a href="preface.html">← 写在前面</a>
 <a href="chapter-02.html">第 2 篇 →</a>
 </nav>
@@ -127,7 +140,6 @@
 <script src="../js/progress.js?v=20261206-r16"></script>
 <script src="../js/common-ui.js?v=20261206-r18"></script>
 <script src="../js/sentence-data.js?v=20261114r3"></script>
-<script src="../js/token-strip.js?v=20261114r3"></script>
 <script src="../js/lightbox.js?v=20261114r3"></script>
 <script src="../js/demo-interact.js?v=20261206-r16"></script>
 <script>
@@ -135,10 +147,6 @@
             var chapterId = '01';
             var totalStations = 4;
             renderStationProgress(document.getElementById('stationProgress'), chapterId, totalStations);
-            TokenStrip.render(document.getElementById('tokenStrip'), {
-                title: '长句切成 31 个 Token',
-                showNumbers: true
-            });
             DemoInteract.renderSameToken(document.getElementById('sameTokenDemo'));
             DemoInteract.renderBPE(document.getElementById('bpeDemo'));
             for (var i = 1; i <= totalStations; i++) {
@@ -149,7 +157,7 @@
             refreshProgress(chapterId);
         })();
     </script>
-<script src="../js/research-lab.js?v=20261206-r15"></script>
+<script src="../js/research-lab.js?v=20261210-word"></script>
 <script src="../js/research-lab-defs.js?v=20261206-r16"></script>
 <script src="../js/research-lab-defs-2.js?v=20261206-r16"></script>
 <script src="../js/research-lab-init.js?v=20261205-audit1"></script>

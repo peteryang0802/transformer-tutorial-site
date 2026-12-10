@@ -339,6 +339,9 @@
       l1.appendChild(h('button', {
         class: 'rl-btn secondary',
         onclick: function () {
+          for (var detail = watchTarget.closest('details'); detail; detail = detail.parentElement.closest('details')) {
+            detail.open = true;
+          }
           watchTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
           markLayer(id, 1);
         }
